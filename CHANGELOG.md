@@ -1,5 +1,10 @@
 <!-- Dated release copy records preserve older financial terminology as history. -->
 
+## 2026-11-28 — Retained local test scan (local)
+
+- Allow the support scanner to use Ala’s explicit private source-sync folder, preserving the other checkout’s state.
+- Retain the requested folder in private scan evidence and keep partial scans visibly incomplete. Existing default commands and hosted/device limits are retained.
+
 ## 2026-11-25 — Account-required browsing (local)
 
 - Guests see the welcome and up to three safe Highlight previews. Profiles, search, school/team browsing and other app sections request an account on web and phone.

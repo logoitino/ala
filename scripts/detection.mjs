@@ -1,7 +1,8 @@
 /**
  * Engineering Support's local sensor inventory and retained quality-check scanner.
- * Commands are fixed here: the catalog cannot execute code. Logs are private local artifacts,
- * bounded and redacted; a passing scan never proves hosted, device or visual health.
+ * Commands are fixed here: the catalog cannot execute code.
+ * An explicit source-sync folder is forwarded only to the fixed quality gate; defaults and ownership checks stay intact.
+ * Logs are private local artifacts, bounded and redacted; a passing scan never proves hosted, device or visual health.
  */
 import fs from 'node:fs';
 import { mkdir, writeFile, rename } from 'node:fs/promises';
@@ -132,24 +133,52 @@ export async function saveScan(directory, report) {
   await rename(temporary, path.join(directory, 'latest.json'));
 }
 
+const USAGE = 'Usage: detection.mjs --check | --scan [--only quality-gate|portal-tests] [--state-dir ABSOLUTE_PRIVATE_EXTERNAL]';
+
+/** Parse only the supported scan scope and source-sync folder; never accept a command from input. */
+export function parseDetectionArgs(args) {
+  if (!args.length || args[0] === '--check') {
+    if (args.length > 1) throw new Error(USAGE);
+    return {mode:'check', selected:[], stateDir:null};
+  }
+  if (args[0] !== '--scan') throw new Error(USAGE);
+  let selected = Object.keys(COMMANDS);
+  let stateDir = null;
+  const seen = new Set();
+  for (let i = 1; i < args.length; i += 2) {
+    const flag = args[i], value = args[i + 1];
+    if (!['--only','--state-dir'].includes(flag) || seen.has(flag) || !value || value.startsWith('--')) throw new Error(USAGE);
+    seen.add(flag);
+    if (flag === '--only') {
+      if (!Object.hasOwn(COMMANDS,value)) throw new Error(USAGE);
+      selected = [value];
+    } else {
+      const absolute = path.resolve(value), checkout = path.resolve(ROOT);
+      // Fail before running checks for obvious in-repo paths; Exit still validates real paths and state ownership.
+      if (!path.isAbsolute(value) || /[\x00-\x1f\x7f]/.test(value) || absolute === checkout || absolute.startsWith(checkout + path.sep)) throw new Error(USAGE);
+      stateDir = value;
+    }
+  }
+  return {mode:'scan', selected, stateDir};
+}
+
 async function main(args) {
+  const {mode, selected, stateDir} = parseDetectionArgs(args);
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/engineering/detection-sensors.json'), 'utf8'));
   const registry = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude/agents/registry.json'), 'utf8'));
   const problems = [...validateCatalog(catalog, { root: ROOT, calls: new Set(registry.agents.map((agent) => agent.call)) }), ...validateTeam(registry.agents)];
   if (problems.length) throw new Error(problems.join('\n'));
-  if (!args.length || args[0] === '--check') {
-    if (args.length > 1) throw new Error('Usage: detection.mjs --check | --scan [--only quality-gate|portal-tests]');
+  if (mode === 'check') {
     console.log(`detection:check ok (${catalog.sensors.length} declared sensors; ${catalog.sensors.filter((s) => s.status !== 'implemented').length} partial/gap declarations; runtime not verified)`);
     return;
   }
-  if (args[0] !== '--scan' || (args.length !== 1 && !(args.length === 3 && args[1] === '--only' && Object.hasOwn(COMMANDS, args[2])))) throw new Error('Usage: detection.mjs --check | --scan [--only quality-gate|portal-tests]');
-  const selected = args.length === 3 ? [args[2]] : Object.keys(COMMANDS);
-  const report = { version: 1, runId: `${new Date().toISOString().replace(/[:.]/g, '-')}-${randomUUID().slice(0, 8)}`, startedAt: new Date().toISOString(), checks: [], sensors: catalog.sensors };
+  const report = { version: 1, runId: `${new Date().toISOString().replace(/[:.]/g, '-')}-${randomUUID().slice(0, 8)}`, startedAt: new Date().toISOString(), checks: [], sensors: catalog.sensors, sourceSync:{stateDir} };
   const directory = path.join(ROOT, '.smoke/detection');
   // Persist a checkpoint before executing: an interrupted scan is visibly incomplete.
   await saveScan(directory, { ...report, summary: summarizeScan([], Object.keys(COMMANDS), catalog.sensors) });
   for (const id of selected) {
-    const [command, commandArgs] = COMMANDS[id];
+    const [command, fixedArgs] = COMMANDS[id];
+    const commandArgs = id === 'quality-gate' && stateDir != null ? [...fixedArgs,'--state-dir',stateDir] : fixedArgs;
     console.log(`Detection: running ${id}`);
     const startedAt = new Date().toISOString();
     const result = await runCommand(command, commandArgs, { cwd: id === 'portal-tests' ? path.join(ROOT, 'apps/admin-portal') : ROOT });

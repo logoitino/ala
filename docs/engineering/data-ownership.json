@@ -3381,6 +3381,15 @@
       "destination": "Guest preview and AppRuntimeContext only; explicit public client has persistence, refresh and URL session detection disabled. Account APIs/admin mutations keep their originating client. Runtime subscription is centralized in lib/runtime.subscribeAppRuntime; guest callbacks strip draft fields and clean up through the originating public client.",
       "retention": "Lazy client for this JS lifetime; preview current-window only. Existing media retention unchanged. Public media URLs bypass authenticated Storage RLS and remain a separate release concern.",
       "source": "apps/mobile/src/frontend/lib/supabase.ts"
+    },
+    {
+      "id": "retained-support-scan-scope",
+      "owner": "RELIABILITY",
+      "purpose": "Bind the retained local quality scan to an explicitly selected private source-sync folder without changing another checkout state.",
+      "data": "Existing redacted bounded check output and fixed command IDs/status/timestamps; optional requested absolute private source-sync folder recorded as sourceSync.stateDir (null means existing default). No credentials, app records or new visitor identity.",
+      "destination": "Existing private .smoke/detection per-run JSON and latest checkpoint; only fixed quality-gate argv receives the folder. Existing Exit ownership/realpath guards remain authoritative; portal argv unchanged.",
+      "retention": "Existing historical scan retention and file permissions remain; old failed runs are preserved. --only reports omitted checks and runtimeVerified stays false even when commands pass.",
+      "source": "scripts/detection.mjs"
     }
   ]
 }

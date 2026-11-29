@@ -1,7 +1,7 @@
 <!-- Current local implementation and observed readiness; hosted activation requires original evidence. -->
 # STATE — read this first
 
-**Last updated:** 2026-11-25 — Account-required browsing on web and phone (local; hosted rollout pending).
+**Last updated:** 2026-11-28 — Complete retained support scan passes with Ala’s explicit source-sync folder.
 
 This is the living state of Tapua'i Sports (`ala-sports`). Other docs describe how things *should* work; this file is **where the project is right now**.
 
@@ -176,6 +176,8 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
 ---
 
 ## 4. Recent changes (rolling — newest first)
+
+- **2026-11-28 — Retained scan folder repair (local):** Scanner accepts an explicit private --state-dir and forwards it only to the fixed quality gate; private reports retain requested scope. Existing defaults, Exit ownership guards, portal command, historical failures and --only skipped-check reporting remain. 13 regression cases and the full retained scan pass (quality gate plus 217 portal tests, no skips). Independent bounded source review found no issues. Actual results are in [COORD-01](agents/COORD-01.md#detect-state-01--retained-scanner-state-folder-repair-2026-11-28). Guest UI/server source remains at the previous build; hosted guest migration/browser/device/formal release checks remain pending.
 
 - **2026-11-25 — Guest account access (local):** Both web and phone retain welcome/auth/legal and three sanitized free Highlight previews. Restricted screen children and web rails wait for a registered current account, hydrated profile and existing age steps; failed setup offers retry/sign out. Public preview/runtime reads use a sessionless SDK client. Local migration revokes anonymous raw/RPC access, preserves non-guest effective grants, blocks anonymous-auth tokens through an installed role hook and Storage policy, and excludes unconfirmed raw player tags. Code review corrected four Important findings. Full Ala-state repository check passes346 suites/3,246 tests plus217 portal cases; guest SQL9 and caption regression13 cases pass. The retained detector fails only its known default source-state mismatch. Actual local checks and open hosted/domain/browser/device acceptance are in [GUEST_ACCESS](engineering/GUEST_ACCESS.md) and [COORD-01](agents/COORD-01.md). No hosted SQL/Edge application or release approval is claimed.
 

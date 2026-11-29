@@ -1,5 +1,5 @@
 {
- "planVersion": "e7dd4a514380",
+ "planVersion": "962250e947cf",
  "inventory": {
   "schemas": [
    "fan_zone_private"
@@ -2716,7 +2716,7 @@
    "pnpm-lock.yaml 18a150c53c8adff566b1227429f5f04a44178a7dbdb8c2f139039945bfb9a507",
    "pnpm-workspace.yaml 60ce4d1dbf137701a4683d171391c51662700c2f3e32a7caab8b2efc22540e65",
    "scripts/__tests__/check-feature-admin.test.mjs 02e7f06f1309c8812200e58c12a43ba60b8514acfc8badbde462678f7cee807c",
-   "scripts/__tests__/detection.test.mjs 1353e4b50f2e79b16c8936b9031f5b0576e58242b6c0cfb2dddbab22ebffe427",
+   "scripts/__tests__/detection.test.mjs 7b17e5dc484011cbabb8bfb1dcd30bbf9744313a60628b68913dd9c03db2f5e9",
    "scripts/__tests__/exit-map.test.mjs 3ea0d970080b3b7812670fa6733f811de993c03da04b7e6ce0ab85856cf3f702",
    "scripts/__tests__/exit-workflow.test.mjs 473fb82897e579f8d03b53d0856561278f6289c92b6728ecff15ded6b08bae03",
    "scripts/__tests__/guest-access.test.mjs 211c1e51be32cac474980f4356bbae1d525b4fa6d42d4d948abab8b9a5956802",
@@ -2738,7 +2738,7 @@
    "scripts/check-no-ssn.mjs f07cd0d908c37ee33efec79a58821ddb9654aea461175316fd6f2496ada756bd",
    "scripts/check-unused.mjs 607eb04e1390b0dd11b098aca28dee0698c1befecd07f15c8731722a9b31071e",
    "scripts/data-map.mjs 2e7b25667a1d0ad82b936acb81153ff048e4f14b6c1fc2bb981699e1176b8505",
-   "scripts/detection.mjs 60ae38834463b10fdc24fdb7dc89288b0ba4f408ab6dffc427a48f68677ea7ca",
+   "scripts/detection.mjs e52dcffc6cb624342700eb190348ab029df9b5c1639f6d0d5f1eae2a3c7ef3c5",
    "scripts/exit-inventory.mjs 44e3d395c4d2105caf2eb649f4f7ec8fea42c7614febfb2dab41d634eab24709",
    "scripts/exit-map-guard.sh e7c219d071d912427f4724e9e3c625676be71b9835bf4e729ae67605e4255469",
    "scripts/exit-map-output.mjs 6a410382a2c749462e9929416777909dcecd56fb330d1c616621005823ac4e46",

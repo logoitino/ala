@@ -10,6 +10,14 @@ An announcement is a notice, not a review or an approval. Do not edit tool-writt
 
 <!-- entries below, newest first -->
 
+## 2026-11-29 · plan `e7dd4a514380` → `962250e947cf` · announced by Codex (owner approved) DETECT-STATE-01 source scope
+
+App at announcement: commit `f924cf722142f26f524be0871a0ae0e605550b68` + 2 uncommitted file(s), source `962250e947cfe81705e0174541fdc00eb34e99ff19878574c47861071f365a58`, app 1.0.0, latest migration `20261125180000_guest_account_access.sql`.
+
+- **Source/configuration content fingerprints** — added `scripts/__tests__/detection.test.mjs 7b17e5dc484011cbabb8bfb1dcd30bbf9744313a60628b68913dd9c03db2f5e9`, `scripts/detection.mjs e52dcffc6cb624342700eb190348ab029df9b5c1639f6d0d5f1eae2a3c7ef3c5`; removed `scripts/__tests__/detection.test.mjs 1353e4b50f2e79b16c8936b9031f5b0576e58242b6c0cfb2dddbab22ebffe427`, `scripts/detection.mjs 60ae38834463b10fdc24fdb7dc89288b0ba4f408ab6dffc427a48f68677ea7ca`. Notify: `REDUNDANCY_LEAD`, `EXIT_CLOUD`, `EXIT_DATABASE`, `EXIT_SERVICES`, `EXIT_SYNC`, `INFRA_SECURITY`, `RECOVERY`, `RECOVERY_SECURITY`, `RLS_SECURITY`, `SECURITY`, `SESSION_SECURITY`, `SUPPLY_CHAIN_SECURITY`, `THREAT_DETECTION`.
+
+**Review status:** notified; each named agent reviews its part against the exit map and records the result below this line in its next task.
+
 ## 2026-11-25 · plan `6adf04bd3eaa` → `e7dd4a514380` · announced by Codex (owner approved) GUEST-ACCESS-01 infrastructure currency
 
 App at announcement: commit `49ff516eb08149ed6fdada35ef250e4b9df79a98` + 40 uncommitted file(s), source `e7dd4a51438049a953cf43c8e9f7209aad9b60d984feb55460e5dae7d656fa65`, app 1.0.0, latest migration `20261125180000_guest_account_access.sql`.

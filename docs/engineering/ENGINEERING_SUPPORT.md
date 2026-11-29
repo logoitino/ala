@@ -98,9 +98,26 @@ checks. These controls do not prove fleet delivery or hosted repair.
 pnpm detection:check
 pnpm detection:test
 pnpm detection:scan
+# Use the private source-sync state owned by this Ala checkout:
+corepack pnpm detection:scan --state-dir "$HOME/Library/Application Support/Tapuai/exit-source-documents-ala"
 # A subset remains explicitly incomplete:
 pnpm detection:scan --only portal-tests
 ```
+
+`--state-dir` is optional and scan-only. It forwards the requested absolute external folder as
+one argument to the fixed quality-gate command, `pnpm check --state-dir <folder>`; the separate
+portal command is unchanged. Without the option, the scanner retains its existing default
+behavior. Missing, duplicate or malformed options, control characters, relative folders and
+obvious paths inside this checkout are refused before checks start; `--check` accepts no extras.
+Exit still validates real paths and source-state ownership. Choosing a folder does not reset or
+adopt another checkout's state, repair a mismatched target or grant permission for hosted work.
+The catalog/CLI cannot select arbitrary commands.
+
+The retained receipt records the requested folder in `sourceSync.stateDir`, or `null` for the
+default. This describes the request, not snapshot freshness or proof that a selected check used
+the folder. `--state-dir` may be combined with `--only`; the skipped outer command stays listed
+and the scan remains incomplete even if the selected command exits zero. Existing ownership,
+command failures and timeouts remain failures rather than being hidden by the option.
 
 The scan runs `pnpm check` and the separate Next `lib/*.test.ts` suite, sequentially. A failure in
 one does not suppress the other. `pnpm check` itself stops at its first failed subcheck; its
