@@ -47,7 +47,6 @@ import { FOCAL, SPRING_SHEET } from '@/theme/motion';
 import { FeedPicksSheet } from '@/components/Reels/FeedPicksSheet';
 import { useWebDesktopMode } from '@/hooks/useAppViewport';
 import {
-  HIGHLIGHT_CLIPS,
   HIGHLIGHT_FEED_BEYOND,
   HIGHLIGHT_FEED_HOME,
   homePagerClips,
@@ -108,6 +107,7 @@ export default function HighlightsTab() {
   /** Last free desktop clip id for guests (mirrors guestAllowedIndex on the phone pager). */
   const guestAllowedClipId = useRef<string | null>(null);
   const [desktopPlayClipId, setDesktopPlayClipId] = useState<string | null>(null);
+  const desktopWelcomeStarted = useRef(false);
   const { user, profile, loading: authLoading, isGuest, isSessionCurrent } = useAuth();
   const accountScope = useRef({ userId: user?.id, guard: isSessionCurrent, epoch: 0, mounted: true });
   if (accountScope.current.userId !== user?.id || accountScope.current.guard !== isSessionCurrent) {
@@ -129,7 +129,9 @@ export default function HighlightsTab() {
   const { requireAuth, visible: accountSheetOpen } = useSoftWall();
   const { subscribeUploaded, openUpload } = useUploadSheet();
   const { players, applyBackerCount } = useRoster();
-  const { reels, refresh, loading: reelsLoading, error: reelsError, setReels, applyReelHype, applyReelTips } = useReels();
+  const { reels, refresh, loading: reelsLoading, error: reelsError, setReels, applyReelHype, applyReelTips } = useReels({
+    enabled: !authLoading && !isGuest, scopeKey: accountEpoch, isCurrent: accountCurrent,
+  });
   const { receipts } = useFanTipHistory();
   const feedPrefs = useFeedPrefs();
   const liveGame = useLiveGame();
@@ -224,14 +226,8 @@ export default function HighlightsTab() {
       const player = playerFromReel(reel, players);
       return { clip: reelToClip(reel, player), player };
     });
-    const seeded = HIGHLIGHT_CLIPS.map((clip, index) => ({
-      clip,
-      player:
-        players.find((item) => item.name.toLowerCase() === clip.athleteName.toLowerCase()) ??
-        players[index % Math.max(players.length, 1)] ??
-        null,
-    }));
-    return homePagerClips(uploaded, seeded).filter((item) => {
+    // Member Home contains real playable posts. Blank sample athletes cannot stand in for a feed.
+    return homePagerClips(uploaded, []).filter((item) => {
       const uploadedReel = reels.find((reel) => reel.id === item.clip.id);
       return !reelHiddenForUser(uploadedReel ?? { id: item.clip.id }, user?.id, hiddenIds);
     });
@@ -311,19 +307,33 @@ export default function HighlightsTab() {
   const welcomePlayback = launchedFromWelcome && feedFilter === 'home';
   const rankedFeed = useMemo(() => pinFeedOrder(feedOrder, clips), [clips, feedOrder]);
   // Existing moderation and rank order still own the feed. Move only a public video ahead at entry.
-  const firstPublic = useMemo(() => welcomePlayback
+  const firstPublic = useMemo(() => feedFilter === 'home'
     ? (rankedFeed.find(({ clip }) => !isClipVaultOnly(clip) && !isPhotoStory(clip) && clip.videoUrl.trim())
       ?? rankedFeed.find(({ clip }) => !isClipVaultOnly(clip) && isPhotoStory(clip)))
-    : undefined, [rankedFeed, welcomePlayback]);
+    : undefined, [rankedFeed, feedFilter]);
   const feed = useMemo(() => firstPublic && rankedFeed[0] !== firstPublic
     ? [firstPublic, ...rankedFeed.filter(item => item !== firstPublic)]
     : rankedFeed, [firstPublic, rankedFeed]);
-  const welcomeStatus = welcomePlayback && (!cacheReady || !clientFeed || (!useDesktopCards && !pageHeight) || (reelsLoading && !reels.length))
+  const welcomeStatus = feedFilter === 'home' && (authLoading || !cacheReady || !clientFeed || (!useDesktopCards && !pageHeight) || (reelsLoading && !reels.length))
     ? 'loading'
-    : welcomePlayback && !firstPublic
-      ? (reelsError ? 'unavailable' : 'empty')
+    : feedFilter === 'home' && (!feed.length || (isGuest && welcomePlayback && !firstPublic))
+      ? (reelsError ? 'unavailable'
+        : reels.length > 0 && reels.every(row => reelHiddenForUser(row, user?.id, hiddenIds)) ? 'hidden' : 'empty')
       : null;
   const retryWelcome = () => { if (!reelsLoading) void refresh(); };
+
+  const previousPlaybackEpoch = useRef(accountEpoch);
+  useEffect(() => {
+    if (previousPlaybackEpoch.current === accountEpoch) return;
+    previousPlaybackEpoch.current = accountEpoch;
+    desktopWelcomeStarted.current = false;
+    setFeedFilter('home');
+    setActiveIndex(0);
+    setPendingClipId(null);
+    setDesktopPlayClipId(null);
+    pagerY.value = 0;
+    listRef.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [accountEpoch, pagerY]);
 
   /** Pill badges: "All 24" / "Seki 8" reads as a promise about what is behind the tab. */
   const feedCounts = useMemo<Record<HighlightFeedFilter, number>>(
@@ -440,7 +450,6 @@ export default function HighlightsTab() {
     [accountSheetOpen, isGuest, requireAuth],
   );
 
-  const desktopWelcomeStarted = useRef(false);
   useEffect(() => {
     if (!useDesktopCards || !homeFocused || authLoading || welcomeStatus || !firstPublic || desktopWelcomeStarted.current) return;
     desktopWelcomeStarted.current = true;

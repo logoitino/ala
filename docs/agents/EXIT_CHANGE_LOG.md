@@ -10,6 +10,38 @@ An announcement is a notice, not a review or an approval. Do not edit tool-writt
 
 <!-- entries below, newest first -->
 
+## 2026-11-29 · plan `92373e44c88d` → `0c27463b3d08` · announced by Codex HIGHLIGHTS-ENTRY-01 report-aware empty-state repair
+
+App at announcement: commit `98e094c060bd1fa6965dff0b7c14a637f9987a65` + 5 uncommitted file(s), source `0c27463b3d082a2dd286a18d2ff3d80690256a0fa87b76aafd72875f724f80c3`, app 1.0.0, latest migration `20261125180000_guest_account_access.sql`.
+
+- **Source/configuration content fingerprints** — added `apps/mobile/app/(tabs)/__tests__/highlights-jump.test.tsx 2ad8785f52a84283014cd0cfbac5547db3885b4209a2a7986daa357c4b8ef13a`, `apps/mobile/app/(tabs)/index.tsx 5ca3c8c65acea6064243911b8f5b2b727c7abb2d9cc72f37189bc8184d8f5521`, `apps/mobile/src/frontend/components/Onboarding/WelcomeHighlightsStage.tsx cea9046d67bf53605120f78f9ee1f0b27a095229b49ac79069460930e548e814`; removed `apps/mobile/app/(tabs)/__tests__/highlights-jump.test.tsx acf165a62c8befecd2ae82b86a50e456072f81418f228dd4cf3423f33cbba726`, `apps/mobile/app/(tabs)/index.tsx a85acf506b13889168b8e717bd366bd8d1e2405e3875974ac03ec8cf808a2add`, `apps/mobile/src/frontend/components/Onboarding/WelcomeHighlightsStage.tsx d770426caa89692070128a9db55ced50969f636643f77cbb0219c263ac28950a`. Notify: `REDUNDANCY_LEAD`, `EXIT_CLOUD`, `EXIT_DATABASE`, `EXIT_SERVICES`, `EXIT_SYNC`, `INFRA_SECURITY`, `RECOVERY`, `RECOVERY_SECURITY`, `RLS_SECURITY`, `SECURITY`, `SESSION_SECURITY`, `SUPPLY_CHAIN_SECURITY`, `THREAT_DETECTION`.
+
+**Review status:** notified; each named agent reviews its part against the exit map and records the result below this line in its next task.
+
+## 2026-11-29 · plan `95f13783e7a0` → `92373e44c88d` · announced by Codex HIGHLIGHTS-ENTRY-01 final test cleanup
+
+App at announcement: commit `98e094c060bd1fa6965dff0b7c14a637f9987a65` + 4 uncommitted file(s), source `92373e44c88d6e82c384bcb6de5760f486b18c9a4a3e7e0cad49d4642c9ceadc`, app 1.0.0, latest migration `20261125180000_guest_account_access.sql`.
+
+- **Source/configuration content fingerprints** — added `apps/mobile/app/(tabs)/__tests__/highlights-jump.test.tsx acf165a62c8befecd2ae82b86a50e456072f81418f228dd4cf3423f33cbba726`; removed `apps/mobile/app/(tabs)/__tests__/highlights-jump.test.tsx b582826f8c94f4c9aa1fe6e20cf82c69f24ce83ffef06c5d588320a2498576e8`. Notify: `REDUNDANCY_LEAD`, `EXIT_CLOUD`, `EXIT_DATABASE`, `EXIT_SERVICES`, `EXIT_SYNC`, `INFRA_SECURITY`, `RECOVERY`, `RECOVERY_SECURITY`, `RLS_SECURITY`, `SECURITY`, `SESSION_SECURITY`, `SUPPLY_CHAIN_SECURITY`, `THREAT_DETECTION`.
+
+**Review status:** notified; each named agent reviews its part against the exit map and records the result below this line in its next task.
+
+## 2026-11-29 · plan `bce79b2e829b` → `95f13783e7a0` · announced by Codex HIGHLIGHTS-ENTRY-01 member-entry follow-up
+
+App at announcement: commit `98e094c060bd1fa6965dff0b7c14a637f9987a65` + 4 uncommitted file(s), source `95f13783e7a08609267bc306d8ba91be7b6ec4967ddd4cbcd5d67310e7292eba`, app 1.0.0, latest migration `20261125180000_guest_account_access.sql`.
+
+- **Source/configuration content fingerprints** — added `apps/mobile/app/(tabs)/__tests__/highlights-jump.test.tsx b582826f8c94f4c9aa1fe6e20cf82c69f24ce83ffef06c5d588320a2498576e8`, `apps/mobile/app/(tabs)/index.tsx a85acf506b13889168b8e717bd366bd8d1e2405e3875974ac03ec8cf808a2add`; removed `apps/mobile/app/(tabs)/__tests__/highlights-jump.test.tsx 868ee052f6b98a37084c485937d812b7648cb45719e138a1d3bc67f6ac665987`, `apps/mobile/app/(tabs)/index.tsx 596ae98ad64b7fd0b1eda79a753518e2c36d8b2c814f816fef4e769057cc019c`. Notify: `REDUNDANCY_LEAD`, `EXIT_CLOUD`, `EXIT_DATABASE`, `EXIT_SERVICES`, `EXIT_SYNC`, `INFRA_SECURITY`, `RECOVERY`, `RECOVERY_SECURITY`, `RLS_SECURITY`, `SECURITY`, `SESSION_SECURITY`, `SUPPLY_CHAIN_SECURITY`, `THREAT_DETECTION`.
+
+**Review status:** notified; each named agent reviews its part against the exit map and records the result below this line in its next task.
+
+## 2026-11-29 · plan `962250e947cf` → `bce79b2e829b` · announced by Codex HIGHLIGHTS-ENTRY-01
+
+App at announcement: commit `98e094c060bd1fa6965dff0b7c14a637f9987a65` + 4 uncommitted file(s), source `bce79b2e829b96dc86386d0074b3ca6e3e4d0a06f0f8183854ff67ac21eb78b0`, app 1.0.0, latest migration `20261125180000_guest_account_access.sql`.
+
+- **Source/configuration content fingerprints** — added `apps/mobile/app/(tabs)/__tests__/highlights-jump.test.tsx 868ee052f6b98a37084c485937d812b7648cb45719e138a1d3bc67f6ac665987`, `apps/mobile/app/(tabs)/index.tsx 596ae98ad64b7fd0b1eda79a753518e2c36d8b2c814f816fef4e769057cc019c`, `apps/mobile/src/frontend/hooks/__tests__/useReels.captionRefresh.test.tsx 618636a285decb39f9ef5decb457419f3b1c55dd1fba4c9d0a96636936a79d3f`, `apps/mobile/src/frontend/hooks/useReels.ts e6d73ef1c63bc5572e8264e65e6d0752f6223b6a481d7022dec44563e70fffa0`; removed `apps/mobile/app/(tabs)/__tests__/highlights-jump.test.tsx 0b3903f31000afd5abbbab07306a00e0dbe92c046a03da5acae0f0a537c30d13`, `apps/mobile/app/(tabs)/index.tsx a1c51c5c90ad14e0e0944418951170c92a5cd0aa06a3ac25a605dbe147c83f15`, `apps/mobile/src/frontend/hooks/__tests__/useReels.captionRefresh.test.tsx 1b980c4cc9694921903ae26971bed6e3446f906553d0e9d274d5c217e26ea6d3`, `apps/mobile/src/frontend/hooks/useReels.ts ea2734ce9c114027e684d92cb6e2703566c4e4fea6d433217f6435425086db15`. Notify: `REDUNDANCY_LEAD`, `EXIT_CLOUD`, `EXIT_DATABASE`, `EXIT_SERVICES`, `EXIT_SYNC`, `INFRA_SECURITY`, `RECOVERY`, `RECOVERY_SECURITY`, `RLS_SECURITY`, `SECURITY`, `SESSION_SECURITY`, `SUPPLY_CHAIN_SECURITY`, `THREAT_DETECTION`.
+
+**Review status:** notified; each named agent reviews its part against the exit map and records the result below this line in its next task.
+
 ## 2026-11-29 · plan `e7dd4a514380` → `962250e947cf` · announced by Codex (owner approved) DETECT-STATE-01 source scope
 
 App at announcement: commit `f924cf722142f26f524be0871a0ae0e605550b68` + 2 uncommitted file(s), source `962250e947cfe81705e0174541fdc00eb34e99ff19878574c47861071f365a58`, app 1.0.0, latest migration `20261125180000_guest_account_access.sql`.

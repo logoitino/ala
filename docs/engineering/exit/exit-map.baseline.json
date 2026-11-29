@@ -1,5 +1,5 @@
 {
- "planVersion": "962250e947cf",
+ "planVersion": "0c27463b3d08",
  "inventory": {
   "schemas": [
    "fan_zone_private"
@@ -1619,7 +1619,7 @@
    "apps/mobile/app/(sponsor)/_layout.tsx 4389b04be87d6d74397f479ce1b4557818911fe063269e5b1ce526206f55f369",
    "apps/mobile/app/(sponsor)/sponsor/index.tsx f161e27ffaf0d0664b088eee340a49f1e24ae5bac49e2afb8a75bae03248bfb4",
    "apps/mobile/app/(tabs)/__tests__/fan-role-access.test.tsx 3b258cdd1440ed0bcaba7f94b321486fe83a7cdad702d0a74395360859168117",
-   "apps/mobile/app/(tabs)/__tests__/highlights-jump.test.tsx 0b3903f31000afd5abbbab07306a00e0dbe92c046a03da5acae0f0a537c30d13",
+   "apps/mobile/app/(tabs)/__tests__/highlights-jump.test.tsx 2ad8785f52a84283014cd0cfbac5547db3885b4209a2a7986daa357c4b8ef13a",
    "apps/mobile/app/(tabs)/__tests__/profile-quiz-history.test.tsx d8ab2f1dc5167c0234e2bc96c1161e7a266fb1fa4223684c93a832cd79f505b7",
    "apps/mobile/app/(tabs)/__tests__/public-profile-navigation.test.tsx 7c5b62432e71ce9b972fdaa8f7cfda3f7f5f14ec5fd5141014b929257a32caf3",
    "apps/mobile/app/(tabs)/__tests__/spotlight-recovery.test.tsx 4f5f86a8a4961054aefe7898ee24c801cb94bee7e8399dd65b5fe12cabfe4ebc",
@@ -1630,7 +1630,7 @@
    "apps/mobile/app/(tabs)/athlete/_layout.tsx cd1b594efd4f856981fb7c61ade58e3d5804d8c656afcd7320fcd0c5291953e8",
    "apps/mobile/app/(tabs)/beyond.tsx 396de53b060320efa9c09d60efbb3876b32fc250bf5515304c43c07ea216e86a",
    "apps/mobile/app/(tabs)/drip.tsx cfe88a41af0f870a65080ac230d1eab268c0effd4ee320a755ea4eedab5eaf62",
-   "apps/mobile/app/(tabs)/index.tsx a1c51c5c90ad14e0e0944418951170c92a5cd0aa06a3ac25a605dbe147c83f15",
+   "apps/mobile/app/(tabs)/index.tsx 5ca3c8c65acea6064243911b8f5b2b727c7abb2d9cc72f37189bc8184d8f5521",
    "apps/mobile/app/(tabs)/local/_layout.tsx 89edc6c59945b3a3593765e0da9ef1f2a111bb4bcdd8de70fa2a6d2e3dd67ff7",
    "apps/mobile/app/(tabs)/local/directory.tsx 5612db99603f8c8fd55d11c5327ab94d0d55d5476c5d9e16d16f98fb60c71612",
    "apps/mobile/app/(tabs)/local/game/[id].tsx e0adfdd8c363e16fd6ad4b4e91dd9c2a11854e65bb24345441208b5625b7e9f6",
@@ -1965,7 +1965,7 @@
    "apps/mobile/src/frontend/components/Local/__tests__/SchoolDirectory.test.tsx 95186df04bc502ce0532a7a76acefecc23a8d319525995440c6f384dc04312aa",
    "apps/mobile/src/frontend/components/Local/gamePresentation.ts 250e6ffde7c0a55f17bf69fb0641bbf31a65e149142550d625468108a9ccdd02",
    "apps/mobile/src/frontend/components/Onboarding/SlangGuideBanner.tsx 1caede589c2c0813e3a51d4bbcf1c52c1c1c71fa07abe782142f07a9832e6a9a",
-   "apps/mobile/src/frontend/components/Onboarding/WelcomeHighlightsStage.tsx d770426caa89692070128a9db55ced50969f636643f77cbb0219c263ac28950a",
+   "apps/mobile/src/frontend/components/Onboarding/WelcomeHighlightsStage.tsx cea9046d67bf53605120f78f9ee1f0b27a095229b49ac79069460930e548e814",
    "apps/mobile/src/frontend/components/Onboarding/WelcomeOverlay.tsx 3eec3ed2e41ac683de45698d810bf2fce04a9d2a194d59089d63e35f878e5cfa",
    "apps/mobile/src/frontend/components/Onboarding/__tests__/WelcomeOverlay.test.tsx fe2b198cf5b8b21c144344ed86c260285f2bcb92228aaa3b484754bbd6f946ca",
    "apps/mobile/src/frontend/components/Operator/CalloutButton.tsx 10e8118105a9e4b20e837b1ef77e10ab086450f682ed0f9132539f7bd21a1eca",
@@ -2247,7 +2247,7 @@
    "apps/mobile/src/frontend/hooks/__tests__/useReceivedMalo.test.tsx 8102b60d83b08b9e6645ed4f6c3288732986157eaa94555cb0b19ed6ff124d95",
    "apps/mobile/src/frontend/hooks/__tests__/useReduceTransparency.test.tsx a5f4c1d829602a5d3b5a658bb7496652bfea08eb89a95f617a00166efd4c4e8e",
    "apps/mobile/src/frontend/hooks/__tests__/useReelViewTracker.test.tsx d0d8fd48b56be4178662a8e9651bcc6e250649af80b6fd774944c0b3f3d459a1",
-   "apps/mobile/src/frontend/hooks/__tests__/useReels.captionRefresh.test.tsx 1b980c4cc9694921903ae26971bed6e3446f906553d0e9d274d5c217e26ea6d3",
+   "apps/mobile/src/frontend/hooks/__tests__/useReels.captionRefresh.test.tsx 618636a285decb39f9ef5decb457419f3b1c55dd1fba4c9d0a96636936a79d3f",
    "apps/mobile/src/frontend/hooks/__tests__/useScreenMountTime.test.tsx ae6d1c353f9cbca178ea6d51fca31fce06d48b6f5ff08c6f592b337760fd87c1",
    "apps/mobile/src/frontend/hooks/__tests__/useSheetFrame.test.tsx f88dad3506b284cefc9824040f8a86c26950831689a9b31b7c6d7045af9ae250",
    "apps/mobile/src/frontend/hooks/__tests__/useSportQuiz.test.tsx a139bd9a18a208ed518101fcdf3924a8b8b0bf01996b068b4c94602028ffe03e",
@@ -2303,7 +2303,7 @@
    "apps/mobile/src/frontend/hooks/useReduceMotion.ts 11aed988bca0c6b8734592dd4f6059965027d2d816b671f1bb7c4f75829752a8",
    "apps/mobile/src/frontend/hooks/useReduceTransparency.ts 2decd6f689f45b86aae2330a279657ddbf7d2a6b40b1b4640c2fb7e7610b4050",
    "apps/mobile/src/frontend/hooks/useReelViewTracker.ts d0088fdef1de4b48c5bc97f24fe4fbe65c7bfc6ad3961b2667f7c3f0805548f8",
-   "apps/mobile/src/frontend/hooks/useReels.ts ea2734ce9c114027e684d92cb6e2703566c4e4fea6d433217f6435425086db15",
+   "apps/mobile/src/frontend/hooks/useReels.ts e6d73ef1c63bc5572e8264e65e6d0752f6223b6a481d7022dec44563e70fffa0",
    "apps/mobile/src/frontend/hooks/useRoster.ts f99d4648b4995dcf57fc696bb98a43e0bd3204a03dba6102a4c73aa03647b71b",
    "apps/mobile/src/frontend/hooks/useSavedReel.ts 945704b570eeef6a1b498566eb2b24dcff53051838b67599befb50d6d0689e75",
    "apps/mobile/src/frontend/hooks/useSchoolBadge.ts 7b072a51d27e9c0cd75e309fb876e48d2a08b89563b9241d97c6852839ffcb0e",

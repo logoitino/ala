@@ -1,7 +1,7 @@
 <!-- Current local implementation and observed readiness; hosted activation requires original evidence. -->
 # STATE — read this first
 
-**Last updated:** 2026-11-28 — Complete retained support scan passes with Ala’s explicit source-sync folder.
+**Last updated:** 2026-11-28 — Android startup restored; sole loaded Highlight is hidden by this account’s report; report-aware empty-state repair passes full local checks.
 
 This is the living state of Tapua'i Sports (`ala-sports`). Other docs describe how things *should* work; this file is **where the project is right now**.
 
@@ -176,6 +176,12 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
 ---
 
 ## 4. Recent changes (rolling — newest first)
+
+- **2026-11-28 — Highlights report-filter diagnosis:** owner Android counts confirm the sole loaded video is personally report-hidden. Preserve reports; explain hidden posts in the empty stage, remove temporary diagnostics and retain real video-first entry. Focused26 and full retained local gate pass; physical eligible-video playback remains unverified.
+
+### 2026-11-28 — HIGHLIGHTS-ENTRY-01 (local)
+
+Home reloads its existing authorized feed when the caller session becomes eligible or changes, masks outgoing rows and refuses late callbacks/results. Ordinary Home prioritizes an available public video ahead of photos, keeps permitted photo-only feeds, and uses the existing loading/error/retry stage instead of blank sample posts. Account changes reset Home/playback; guest previews, RLS, moderation, admin source controls and role destinations remain existing contracts. Root Codex owns the repair, outside Documentation/reviewer execution follows COORD-01. Complete Ala-scoped retained scan passes at 2026-11-29T03:45:55.885Z (28Nov Denver): full quality gate and 217 portal tests, no skips/failures; runtime verification remains false. Independent bounded peer review has no remaining findings. Final follow-up gate also passes at 2026-11-29T04:02:52.742Z after the member-welcome empty-state correction and test/currency cleanup. Approved staging demo diagnostics find one unremoved/unflagged public video and its file HEAD200. Fresh Android LAN connection fails before AuthContext loads with missing ExpoCrypto; installed phone runtime version/update retry is pending. This is not a verified native playback result or proof of current-account visibility. Formal release verdicts remain pending; no hosted action.
 
 - **2026-11-28 — Retained scan folder repair (local):** Scanner accepts an explicit private --state-dir and forwards it only to the fixed quality gate; private reports retain requested scope. Existing defaults, Exit ownership guards, portal command, historical failures and --only skipped-check reporting remain. 13 regression cases and the full retained scan pass (quality gate plus 217 portal tests, no skips). Independent bounded source review found no issues. Actual results are in [COORD-01](agents/COORD-01.md#detect-state-01--retained-scanner-state-folder-repair-2026-11-28). Guest UI/server source remains at the previous build; hosted guest migration/browser/device/formal release checks remain pending.
 
@@ -1865,6 +1871,8 @@ data/write, SQL, publication or release acceptance. Concurrent BOOKS-01 work is 
 - **2026-10-11 — Test account on the preview server.** `demo@tapuai.app` was missing on staging, so Sign in and Use test account both returned invalid credentials. The confirmed test account is there now, with the password the sheet shows. The sign-in sheet is Apple, Google, email, and password, plus a Create an account link. The 13+ confirmation, the prototype terms line, and the email link are only on that create step. No new SQL migration. The current preview install can sign in with the test account before the next build.
 
 ## 5. Known broken / not yet applied
+
+**2026-11-28 Android Highlights (HIGHLIGHTS-ENTRY-01):** owner updated Expo Go and confirms startup now works. Current-checkout diagnostic shows1 loaded/0 visible/0 locally hidden/1 hidden by reports: this account’s existing report intentionally excludes the only available staging video. Root preserves the report and adds a truthful hide/report-aware empty state, with existing Retry. Another eligible unreported video remains playable/video-first in regression tests. No report reset, SQL, hosted write, cryptographic fallback, downgrade or new build occurred. Exact phone runtime version and real eligible-video playback/account-switch checks remain unverified. Earlier ExpoCrypto failure is resolved by the owner runtime update, not a package change.
 
 Do not re-diagnose these. Fix them or leave them.
 

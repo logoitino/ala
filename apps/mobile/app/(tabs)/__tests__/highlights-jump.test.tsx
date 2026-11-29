@@ -2,10 +2,11 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import HighlightsTab from '../index';
-import { FlatList } from 'react-native';
+import { FlatList, Platform } from 'react-native';
 import { FUN_IDS } from '@/lib/__fixtures__/fanZoneFixtures';
 let mockRealDiscovery = false;
 let mockDockHeight = 92;
+let mockDesktopMode = 'mobile';
 jest.mock('@/context/FanNavigationContext', () => ({ useFanDockHeight: () => mockDockHeight }));
 const mockDiscoveryReads: string[] = [];
 jest.mock('@/services/MediaUploadService', () => ({ bytesFromUri: jest.fn(), compressHighlight: jest.fn() }));
@@ -67,9 +68,12 @@ jest.mock('@/components/FamilyFun/FamilyFunDiscovery', () => ({ FamilyFunDiscove
 } }));
 jest.mock('@/components/TipSheetModal', () => ({ MaloTipModal: () => null }));
 // Phone-pager suite: stub the desktop card column so OfflineQueue/NetInfo never boots on import.
-jest.mock('@/components/Reels/DesktopHighlightFeed', () => ({ DesktopHighlightFeed: () => null }));
+jest.mock('@/components/Reels/DesktopHighlightFeed', () => {
+  const { Text } = require('react-native');
+  return { DesktopHighlightFeed: ({ playClipId }: { playClipId: string | null }) => <Text>{`desktop-playing:${playClipId}`}</Text> };
+});
 jest.mock('@/hooks/useAppViewport', () => ({
-  useWebDesktopMode: () => 'mobile',
+  useWebDesktopMode: () => mockDesktopMode,
   webDesktopMode: () => 'mobile',
 }));
 jest.mock('@/components/Reels/ReelPage', () => {
@@ -178,6 +182,9 @@ const mockReels = {
 const mockTipHistory = { receipts: [] };
 const mockLiveGame = { gameId: null };
 const mockSurfaceUsage = { noteScrollPct: jest.fn(), trackFeature: jest.fn() };
+// Jump/geometry tests use chronological fixtures; personalized ranking has its own pure suites.
+const mockFeedPrefs = { prefs: { personalizationOn: false, sports: [], schools: [] }, implicit: null, promptOpen: false };
+jest.mock('@/hooks/useFeedPrefs', () => ({ useFeedPrefs: () => mockFeedPrefs }));
 
 jest.mock('@/hooks/useRoster', () => ({ useRoster: () => mockRoster }));
 jest.mock('@/hooks/useReels', () => ({ useReels: () => mockReels }));
@@ -189,7 +196,6 @@ jest.mock('@/lib/crew', () => ({ fetchSquadAthleteIds: (id: string | undefined) 
 jest.mock('@/lib/reels', () => ({
   ...jest.requireActual('@/lib/reels'),
   readHiddenReelIds: jest.fn(async () => []),
-  reelHiddenForUser: () => false,
 }));
 
 // Pills announce their clip count too ("All, 5 clips"), so match on the leading label.
@@ -228,10 +234,15 @@ async function mountTab() {
 beforeEach(() => {
   jest.clearAllMocks();
   mockWelcome = undefined;
-  mockReels.reels = [];
+  mockDesktopMode = 'mobile';
+  // Synthetic playable posts keep geometry/jump tests independent of the retired blank sample feed.
+  mockReels.reels = jest.requireActual('@/data/highlights').HIGHLIGHT_CLIPS.map((clip: { id: string; tag: string; category?: string; sekiPlay?: boolean }, index: number) => ({
+    id: clip.id, title: clip.tag, category: clip.category, seki_count: clip.sekiPlay ? 10 : 0,
+    video_url: `https://example.test/${clip.id}.mp4`, created_at: `2026-11-${28 - index}T12:00:00Z`,
+  }));
   mockReels.loading = false;
   mockReels.error = null;
-  mockAuth = { user: null, profile: null, loading: false, isGuest: true };
+  mockAuth = { user: { id: 'member' }, profile: null, loading: false, isGuest: false };
   mockRealDiscovery = false; mockSquad.mockReset().mockResolvedValue([]); mockRankContexts.length = 0;
   (mockRuntime.live.tabs as Record<string, boolean>).beyond = false;
   mockSpotlight.award = null;
@@ -240,7 +251,9 @@ beforeEach(() => {
 });
 
 it('keeps the welcome art through loading and retry, then opens the public video without an account or Spotlight prompt', async () => {
+  mockAuth = { user: null, profile: null, loading: false, isGuest: true };
   mockWelcome = 'highlights';
+  mockReels.reels = [];
   mockReels.loading = true;
   mockSpotlight.visible = true;
   const view = await render(<HighlightsTab />);
@@ -264,6 +277,87 @@ it('keeps the welcome art through loading and retry, then opens the public video
   expect(screen.getByTestId('active-reel-card').props.welcomePoster).toBe(true);
   expect(screen.queryByLabelText('watch-full-highlight')).toBeNull();
   expect(mockSoftWall.requireAuth).not.toHaveBeenCalled();
+});
+
+it('starts an ordinary signed-in Home visit on a video ahead of a photo story', async () => {
+  mockAuth = { user: { id: 'member' }, profile: null, loading: false, isGuest: false };
+  mockReels.reels = [
+    { id: 'photos', title: 'Photo story', media_type: 'photo_story', photo_count: 3, video_url: '' },
+    { id: 'video', title: 'Video highlight', video_url: 'https://example.test/highlight.mp4' },
+  ];
+  await mountTab();
+  expect(await screen.findByText('active:video')).toBeTruthy();
+});
+
+it('explains a report-hidden feed without playing the reported video', async () => {
+  mockReels.reels = [{ id: 'reported', title: 'Reported video', reported_by: ['member'], video_url: 'https://example.test/reported.mp4' }];
+  await render(<HighlightsTab />);
+  await fireEvent(screen.getByTestId('home-pager-viewport'), 'layout', { nativeEvent: { layout: { width: 390, height: 800 } } });
+  expect(screen.getByRole('header', { name: 'You’re caught up on Highlights' })).toBeTruthy();
+  expect(screen.getByText('The available posts are hidden because you hid or reported them. New Highlights will appear here when they’re available.')).toBeTruthy();
+  expect(screen.queryByTestId('active-reel-card')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Retry Highlights' }));
+  expect(mockReels.refresh).toHaveBeenCalledTimes(1);
+});
+
+it('plays another available video while preserving the current account’s report filter', async () => {
+  mockReels.reels = [
+    { id: 'reported', title: 'Reported video', reported_by: ['member'], video_url: 'https://example.test/reported.mp4' },
+    { id: 'available', title: 'Available video', reported_by: ['another-member'], video_url: 'https://example.test/available.mp4' },
+  ];
+  await mountTab();
+  expect(await screen.findByText('active:available')).toBeTruthy();
+  expect(screen.queryByText('active:reported')).toBeNull();
+  expect(screen.queryByTestId('welcome-highlights-stage')).toBeNull();
+});
+
+it('starts desktop video playback again after switching accounts', async () => {
+  const originalOS = Platform.OS;
+  Object.defineProperty(Platform, 'OS', { configurable: true, value: 'web' });
+  try {
+    mockDesktopMode = 'desktop';
+    mockAuth = { user: { id: 'member-a' }, profile: null, loading: false, isGuest: false };
+    mockReels.reels = [{ id: 'video-a', title: 'First account video', video_url: 'https://example.test/a.mp4' }];
+    const view = await render(<HighlightsTab />);
+    expect(await screen.findByText('desktop-playing:video-a')).toBeTruthy();
+    mockAuth = { user: { id: 'member-b' }, profile: null, loading: false, isGuest: false };
+    mockReels.reels = [{ id: 'video-b', title: 'Second account video', video_url: 'https://example.test/b.mp4' }];
+    await view.rerender(<HighlightsTab />);
+    expect(await screen.findByText('desktop-playing:video-b')).toBeTruthy();
+  } finally {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: originalOS });
+  }
+});
+
+it('keeps a permitted photo-only feed when no videos exist', async () => {
+  mockReels.reels = [{ id: 'photos', title: 'Photo story', media_type: 'photo_story', photo_count: 3, video_url: '' }];
+  await mountTab();
+  expect(await screen.findByText('active:photos')).toBeTruthy();
+});
+
+it('does not call an existing member feed empty merely because welcome entry has no public clips', async () => {
+  mockWelcome = 'highlights';
+  mockReels.reels = [{ id: 'member-video', title: 'Member clip', is_vault_only: true, video_url: 'https://example.test/member.mp4' }];
+  await render(<HighlightsTab />);
+  await fireEvent(screen.getByTestId('home-pager-viewport'), 'layout', { nativeEvent: { layout: { width: 390, height: 800 } } });
+  expect(await screen.findByText('active:member-video')).toBeTruthy();
+  expect(screen.queryByText('No public Highlights yet')).toBeNull();
+});
+
+it('shows loading and a retryable failure rather than blank sample videos on ordinary Home', async () => {
+  mockAuth = { user: { id: 'member' }, profile: null, loading: false, isGuest: false };
+  mockReels.loading = true;
+  mockReels.reels = [];
+  const view = await render(<HighlightsTab />);
+  await fireEvent(screen.getByTestId('home-pager-viewport'), 'layout', { nativeEvent: { layout: { width: 390, height: 800 } } });
+  expect(screen.getByRole('header', { name: 'Getting Highlights ready' })).toBeTruthy();
+  expect(screen.queryByTestId('active-reel-card')).toBeNull();
+  mockReels.loading = false;
+  mockReels.error = 'Read unavailable';
+  await view.rerender(<HighlightsTab />);
+  expect(screen.getByRole('header', { name: 'Highlights couldn’t load' })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Retry Highlights' }));
+  expect(mockReels.refresh).toHaveBeenCalledTimes(1);
 });
 
 it('includes optional discovery inside measured chrome without changing the reel viewport', async () => {

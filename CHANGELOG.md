@@ -1,5 +1,12 @@
 <!-- Dated release copy records preserve older financial terminology as history. -->
 
+## 2026-11-28 — Highlights video entry (local)
+
+- Reload Highlights after sign-in and account changes; keep outgoing account results out of the incoming feed.
+- Start Home with a real available video ahead of photo stories and preserve photo-only feeds when no videos exist.
+- Replace blank sample posts with clear loading, unavailable and retry states; reset playback on account changes.
+- Explain when available posts are hidden by the viewer’s hide/report choices; preserve reports and play other eligible videos.
+
 ## 2026-11-28 — Retained local test scan (local)
 
 - Allow the support scanner to use Ala’s explicit private source-sync folder, preserving the other checkout’s state.

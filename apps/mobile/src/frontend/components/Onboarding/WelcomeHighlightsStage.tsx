@@ -24,7 +24,7 @@ export function WelcomeHighlightsStage({
   onRetry,
   bottomInset = 0,
 }: {
-  status: 'loading' | 'unavailable' | 'empty';
+  status: 'loading' | 'unavailable' | 'empty' | 'hidden';
   onRetry: () => void;
   bottomInset?: number;
 }) {
@@ -35,10 +35,12 @@ export function WelcomeHighlightsStage({
         <View style={[styles.copy, { paddingBottom: bottomInset + 24 }]} accessibilityLiveRegion="polite">
           <BrandMark dark size={28} />
           <Text accessibilityRole="header" style={styles.title}>
-            {status === 'loading' ? 'Getting Highlights ready' : status === 'empty' ? 'No public Highlights yet' : 'Highlights couldn’t load'}
+            {status === 'loading' ? 'Getting Highlights ready' : status === 'hidden' ? 'You’re caught up on Highlights' : status === 'empty' ? 'No public Highlights yet' : 'Highlights couldn’t load'}
           </Text>
           <Text style={styles.body}>
-            {status === 'loading' ? 'Big moments from athletes worth cheering for.' : 'Try loading Highlights again, or keep exploring Tapua’i.'}
+            {status === 'loading' ? 'Big moments from athletes worth cheering for.'
+              : status === 'hidden' ? 'The available posts are hidden because you hid or reported them. New Highlights will appear here when they’re available.'
+                : 'Try loading Highlights again, or keep exploring Tapua’i.'}
           </Text>
           {status !== 'loading' ? <KitButton label="Retry Highlights" variant="light" size="md" onPress={onRetry} /> : null}
         </View>

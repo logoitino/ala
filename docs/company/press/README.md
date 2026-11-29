@@ -26,3 +26,5 @@ optional tip/estimated processing controls now differ from these historical capt
 device captures; changed giving screens have a source string-table diff in the engineering evidence.
 
 **2026-11-25 guest entry STALE:** both-platform guest Home now uses a bounded welcome-style preview and account gates. Current browser credential failure prevents recapture; physical Expo Go screenshots remain pending.
+
+**2026-11-28 Highlights entry STALE:** ordinary signed-in Home now uses the existing welcome-style loading/retry stage and starts with available real videos; account changes reset playback. No new browser/physical-device screenshots were captured.
