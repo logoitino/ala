@@ -9,6 +9,9 @@ import { WelcomeOverlay } from '@/components/Onboarding/WelcomeOverlay';
 import { DONATION_MISSION, TAGLINE_HEADLINE, TAGLINE_LINE } from '@/data/malo';
 import { ONBOARDING_SEEN_KEY } from '@/lib/auth';
 
+const mockRequireAuth = jest.fn();
+jest.mock('@/context/SoftWallContext', () => ({ useOptionalSoftWall: () => ({ requireAuth: mockRequireAuth }) }));
+jest.mock('@/components/Onboarding/WelcomeBackdrop', () => ({ WelcomeBackdrop: () => { const { View } = require('react-native'); return <View testID="welcome-story-backdrop" />; } }));
 let mockPathname = '/';
 const mockNavigate = jest.fn();
 jest.mock('expo-router', () => ({ usePathname: () => mockPathname, useRouter: () => ({ navigate: mockNavigate }) }));
@@ -21,7 +24,7 @@ jest.mock('@/lib/haptics', () => ({ impactPress: jest.fn() }));
 describe('WelcomeOverlay brand message', () => {
   beforeEach(async () => {
     mockPathname = '/';
-    mockNavigate.mockClear();
+    mockNavigate.mockClear(); mockRequireAuth.mockClear();
     await AsyncStorage.clear();
   });
 
@@ -38,6 +41,7 @@ describe('WelcomeOverlay brand message', () => {
     await render(<WelcomeOverlay />);
     await act(async () => { await Promise.resolve(); });
     expect(screen.queryByText(TAGLINE_HEADLINE)).toBeNull();
+    expect(screen.queryByTestId('welcome-story-backdrop', { includeHiddenElements: true })).toBeNull();
   });
 
   it('sends a guest to the Highlights entry even when another fan route is underneath', async () => {
@@ -62,6 +66,16 @@ describe('WelcomeOverlay brand message', () => {
     expect(await AsyncStorage.getItem(ONBOARDING_SEEN_KEY)).toBe('1');
   });
 
+  it('hands the same landing story into explicit Sign in without changing seen/navigation semantics', async () => {
+    await render(<WelcomeOverlay />);
+    expect(await screen.findByText(TAGLINE_HEADLINE)).toBeTruthy();
+    expect(screen.getByTestId('welcome-story-backdrop')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
+    expect(mockRequireAuth).toHaveBeenCalledWith(expect.objectContaining({ kind: 'signin', resume: expect.any(Function) }));
+    expect(await AsyncStorage.getItem(ONBOARDING_SEEN_KEY)).toBe('1');
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('welcome-story-backdrop', { includeHiddenElements: true })).toBeNull();
+  });
   it('does not treat /administrator as an admin route', async () => {
     mockPathname = '/administrator';
     await render(<WelcomeOverlay />);

@@ -1,4 +1,5 @@
 /** Web account workspace groups discoverable settings and returns to its overview after a detail closes. */
+import { GUEST_PREVIEW_HIGHLIGHTS } from '@tapuai/shared-types';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -109,7 +110,7 @@ export function DesktopAccountSettings({ compact = false }: { compact?: boolean 
               </Pressable>
             </View>
             <ScrollView style={styles.workspaceBody} contentContainerStyle={styles.workspaceContent}>
-              <Text style={styles.intro}>{signedIn ? 'Your account settings' : 'Browse freely. Sign in to personalize your account.'}</Text>
+              <Text style={styles.intro}>{signedIn ? 'Your account settings' : `Preview up to ${GUEST_PREVIEW_HIGHLIGHTS} public Highlights. Sign in to explore and personalize your account.`}</Text>
               {['Your profile', 'Your preferences', 'Account management'].map(group => {
                 const rows = OPTIONS.filter(row => row.group === group && (signedIn || row.panel === 'legal')
                   && (row.panel !== 'highlights' || live.tabs.home !== false));

@@ -4669,6 +4669,10 @@ export type Database = {
         }
         Returns: Json
       }
+      account_browsing_allowed: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       account_tag_label: {
         Args: {
           target: Database["public"]["Tables"]["profiles"]["Row"]
@@ -5806,6 +5810,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      enforce_registered_api_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       expire_operator_checkins: {
         Args: {
           p_older_than_days?: number
@@ -6242,6 +6250,17 @@ export type Database = {
         }
         Returns: Database["public"]["Tables"]["rallies"]["Row"][]
       }
+      get_profile_crew_directory: {
+        Args: {
+          target_profile_id?: string
+          target_athlete_id?: string
+          direction?: string
+          search_query?: string
+          page_offset?: number
+          page_size?: number
+        }
+        Returns: Json
+      }
       get_public_profiles: {
         Args: {
           profile_ids?: string[]
@@ -6397,6 +6416,15 @@ export type Database = {
           minor: string
         }
         Returns: Json
+      }
+      guest_highlights_preview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          video_url: string
+          title: string
+          created_at: string
+        }[]
       }
       hash_secret: {
         Args: {

@@ -3,6 +3,7 @@
  * Spotlight → Boards: tabbed leaderboards (hype, views, highlights, schools, fans, filmers) with loading,
  * error + Retry, "open athlete", and a share of the current board's leader. Data arrives as props from
  * `hooks/useLeaderboards`; no money amounts are shown on any board.
+ * UX-22 keeps full identities and supporting stats readable; wide metrics wrap instead of crowding names.
  * UX-13 aligns existing readable type and wrapping without changing any action or notice.
  */
 
@@ -198,11 +199,11 @@ export function LeaderboardsBoard({ boards, loading, error, onRetry, onOpenAthle
                   <Text style={[styles.rankText, index === 0 && styles.rankTextFirst, index > 0 && index < 3 && styles.rankTextPodium]}>{index + 1}</Text>
                 </View>
                 <View style={styles.copy}>
-                  <Text style={[styles.title, index === 0 && styles.titleFirst]} numberOfLines={1}>
+                  <Text style={[styles.title, index === 0 && styles.titleFirst]}>
                     {row.title}
                   </Text>
                   {row.subtitle ? (
-                    <Text style={[styles.subtitle, index === 0 && styles.subtitleFirst]} numberOfLines={1}>
+                    <Text style={[styles.subtitle, index === 0 && styles.subtitleFirst]}>
                       {row.subtitle}
                     </Text>
                   ) : null}
@@ -330,8 +331,11 @@ const styles = StyleSheet.create({
     ...TYPE.title,
   },
   copy: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 160,
     minWidth: 0,
+    maxWidth: '100%',
   },
   title: {
     color: colors.text,
@@ -344,6 +348,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   metric: { ...figtree('400'),
+    flexShrink: 1,
+    maxWidth: '100%',
     ...SCOREBOARD_DIGITS,
     color: colors.text,
     ...TYPE.body,

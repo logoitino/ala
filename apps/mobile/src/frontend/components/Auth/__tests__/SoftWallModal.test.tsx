@@ -1,6 +1,16 @@
 /** Account creation keeps Google available without email fields or bank setup; age rules remain separate. */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
+import * as RN from 'react-native';
+const originalDimensions = { window: RN.Dimensions.get('window'), screen: RN.Dimensions.get('screen') };
+let mockVisible = true;
+let mockIntent: { kind: string } | null = { kind: 'signin' };
+let mockPresentId = 1;
+let mockInsets = { top: 0, bottom: 0, left: 0, right: 0 };
+const mockClose = jest.fn();
+const mockPlayClose = jest.fn((onSettled?: () => void) => { onSettled?.(); });
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => mockInsets }));
+jest.mock('@/components/Onboarding/WelcomeBackdrop', () => ({ WelcomeBackdrop: () => { const { View } = require('react-native'); return <View testID="welcome-story-backdrop" />; } }));
 
 import { SoftWallModal } from '@/components/Auth/SoftWallModal';
 
@@ -14,10 +24,10 @@ const mockSignInWithGoogle = jest.fn(async () => undefined);
 // else stubbed here is a native module or a layout hook with no Node implementation.
 jest.mock('@/context/SoftWallContext', () => ({
   useSoftWall: () => ({
-    visible: true,
-    intent: { kind: 'signin' as const },
-    presentId: 1,
-    close: jest.fn(),
+    visible: mockVisible,
+    intent: mockIntent,
+    presentId: mockPresentId,
+    close: mockClose,
   }),
 }));
 
@@ -42,14 +52,12 @@ jest.mock('@/hooks/useFanSheetMotion', () => ({
     sheetStyle: {},
     backdropStyle: {},
     playOpen: jest.fn(),
-    playClose: jest.fn((onSettled?: () => void) => {
-      onSettled?.();
-    }),
+    playClose: mockPlayClose,
     reduceMotion: true,
   }),
 }));
 jest.mock('@/services/TelemetryManager', () => ({ telemetry: { trackFeature: jest.fn() } }));
-jest.mock('expo-blur', () => ({ BlurView: 'BlurView' }));
+jest.mock('expo-blur', () => ({ BlurView: (props: any) => { const { View } = require('react-native'); return <View {...props} testID="contextual-account-blur" />; } }));
 // MINOR-01: the under-13 device pause lives in AsyncStorage; keep it in memory per test (`?.`: the Supabase client
 // reads storage while modules load, before this map exists).
 const mockStore = new Map<string, string>();
@@ -92,11 +100,68 @@ async function enterBirth(year: number | string = 1990, month = 'Apr') {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockVisible = true; mockIntent = { kind: 'signin' }; mockPresentId = 1;
+  mockInsets = { top: 0, bottom: 0, left: 0, right: 0 };
+  mockPlayClose.mockReset().mockImplementation(done => done?.());
   mockStore.clear();
 });
 
-afterEach(() => {
-  cleanup();
+afterEach(async () => {
+  await cleanup();
+  RN.Dimensions.set(originalDimensions);
+  jest.restoreAllMocks();
+});
+
+describe('UX-25 story and bounded layout', () => {
+  it('keeps the photo story through Sign in and Create, but other intents use contextual blur', async () => {
+    await openSheet();
+    expect(screen.getByTestId('welcome-story-backdrop', { includeHiddenElements: true })).toBeTruthy();
+    await openCreate();
+    expect(screen.getByTestId('welcome-story-backdrop', { includeHiddenElements: true })).toBeTruthy();
+    for (const kind of ['browse', 'upload', 'malo']) {
+      mockIntent = { kind }; mockPresentId += 1;
+      await cleanup(); await openSheet();
+      expect(screen.queryByTestId('welcome-story-backdrop', { includeHiddenElements: true })).toBeNull();
+      expect(screen.getByTestId('contextual-account-blur', { includeHiddenElements: true })).toBeTruthy();
+    }
+  });
+  it('retains only the visual through cleared intent and exit, then drops it for a new presentation', async () => {
+    let settled: (() => void) | undefined;
+    mockPlayClose.mockImplementation(done => { settled = done; });
+    const view = await render(<SoftWallModal />);
+    mockVisible = false; mockIntent = null;
+    await view.rerender(<SoftWallModal />);
+    expect(screen.getByTestId('welcome-story-backdrop', { includeHiddenElements: true })).toBeTruthy();
+    await act(async () => settled?.());
+    expect(screen.queryByTestId('welcome-story-backdrop', { includeHiddenElements: true })).toBeNull();
+    mockVisible = true; mockIntent = { kind: 'upload' }; mockPresentId += 1;
+    await view.rerender(<SoftWallModal />);
+    expect(screen.queryByTestId('welcome-story-backdrop', { includeHiddenElements: true })).toBeNull();
+  });
+  it('a rapid new browse presentation never inherits outgoing Sign in artwork', async () => {
+    mockPlayClose.mockImplementation(() => {});
+    const view = await render(<SoftWallModal />);
+    mockVisible = false; mockIntent = null; await view.rerender(<SoftWallModal />);
+    mockVisible = true; mockIntent = { kind: 'browse' }; mockPresentId += 1;
+    await view.rerender(<SoftWallModal />);
+    expect(screen.queryByTestId('welcome-story-backdrop', { includeHiddenElements: true })).toBeNull();
+  });
+  it('bounds the sheet to the numeric viewport/safe area with the handle outside its shrinking body', async () => {
+    mockInsets = { top: 24, bottom: 34, left: 0, right: 0 };
+    RN.Dimensions.set({ window: { width: 320, height: 568, scale: 1, fontScale: 1 }, screen: { width: 320, height: 568, scale: 1, fontScale: 1 } });
+    await openSheet(); await openCreate();
+    let sheet = screen.getByLabelText('Close').parent;
+    while (sheet && typeof StyleSheet.flatten(sheet.props.style)?.maxHeight !== 'number') sheet = sheet.parent;
+    expect(StyleSheet.flatten(sheet?.props.style).maxHeight).toBe(486);
+    let body = screen.getByPlaceholderText('Email').parent;
+    while (body && body.props.keyboardShouldPersistTaps !== 'handled') body = body.parent;
+    expect(StyleSheet.flatten(body?.props.style)).toEqual(expect.objectContaining({ flexShrink: 1, minHeight: 0 }));
+    let handleParent = screen.getByLabelText('Close').parent;
+    while (handleParent && handleParent !== body) handleParent = handleParent.parent;
+    expect(handleParent).toBeNull();
+    expect(mockSignUpWithEmailPassword).not.toHaveBeenCalled();
+    expect(createButton()).toBeDisabled();
+  });
 });
 
 describe('SoftWallModal email form', () => {

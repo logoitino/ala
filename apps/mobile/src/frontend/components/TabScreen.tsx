@@ -11,7 +11,7 @@ import { supportFeatureForPath } from '@/services/supportRuntime';
 import { type ReactNode } from 'react';
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Animated, { FadeIn, FadeInDown, FadeOut, useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, useReducedMotion } from 'react-native-reanimated';
 
 import { colors } from '@/constants/theme';
 import { useAppRuntime } from '@/context/AppRuntimeContext';
@@ -34,7 +34,8 @@ export function TabScreen({ children, style, dark = false }: TabScreenProps) {
       style={[styles.root, { backgroundColor: dark ? colors.night : live.theme.background }, style, { paddingBottom: dark ? 0 : dockHeight }]}
     >
       <Animated.View
-        entering={reduce ? FadeIn.duration(80) : FadeInDown.duration(160)}
+        // Fade in place: tabs should not shift the page or floating dock as the destination changes.
+        entering={FadeIn.duration(reduce ? 80 : 160)}
         exiting={FadeOut.duration(100)}
         style={styles.scene}
       >

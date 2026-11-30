@@ -1,9 +1,10 @@
 /** UX-13 readable shared type preserves every action and required notice.
  * Expo web left navigation for the three-panel desktop shell (WEB-DESKTOP-01).
  * Replaces the bottom FanTabBar at ≥820px; collapses labels below 1280 (icons only).
- * The web-only rail carries the welcome brand and exposes existing account settings.
+ * UX-26 makes the left rail the one navigation home, including the existing qualified Booster route.
+ * The web-only rail carries the welcome brand and exposes existing account settings; Crew stays on profiles.
  */
-import { useEffect, useState } from 'react';
+import { Fragment, useId, useState } from 'react';
 import { type Href, usePathname, useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -12,8 +13,6 @@ import { useAuth } from '@/context/AuthContext';
 import { useAppRuntime } from '@/context/AppRuntimeContext';
 import { colors, space } from '@/constants/theme';
 import { FONT, TYPE } from '@/theme/fonts';
-import { fetchCrewShortcuts, type CrewShortcut } from '@/lib/crew';
-import { userProfileHref } from '@/lib/navigation';
 import { ROLE_HOME } from '@/lib/roles';
 import { useWebDesktopMode } from '@/hooks/useAppViewport';
 import { BrandMark } from '@/components/UI/BrandMark';
@@ -26,6 +25,8 @@ type NavItem = {
   href: Href;
   icon: keyof typeof Ionicons.glyphMap;
   iconOn: keyof typeof Ionicons.glyphMap;
+  accessibilityLabel?: string;
+  hint?: string;
 };
 
 const FAN_NAV: NavItem[] = [
@@ -44,6 +45,7 @@ const FAN_NAV: NavItem[] = [
   { key: 'activity', label: 'Activity', href: '/activity', icon: 'notifications-outline', iconOn: 'notifications' },
   { key: 'receipts', label: 'Receipts', href: '/receipts', icon: 'receipt-outline', iconOn: 'receipt' },
   { key: 'profile', label: 'Profile', href: '/profile', icon: 'person-outline', iconOn: 'person' },
+  { key: 'booster', label: 'Booster program', href: '/booster', icon: 'business-outline', iconOn: 'business', accessibilityLabel: 'Open Booster HQ', hint: 'Program donations are web checkout only.' },
 ];
 
 const ROLE_NAV: { role: UserRole; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
@@ -62,37 +64,36 @@ function pathMatches(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** A real web description, with a touch/keyboard/hover disclosure when navigation is icon-only. */
+function BoosterNote({ id, compact = false }: { id: string; compact?: boolean }) {
+  const [expanded, setExpanded] = useState(false);
+  return <>
+    {compact ? <Pressable accessibilityRole="button" accessibilityLabel="Booster checkout information"
+      accessibilityState={{ expanded }} aria-describedby={id}
+      onPress={() => setExpanded(value => !value)} onHoverIn={() => setExpanded(true)} onBlur={() => setExpanded(false)}
+      style={styles.infoButton}>
+      <Ionicons name="information-circle-outline" size={18} color={colors.textMuted} accessible={false} />
+    </Pressable> : null}
+    <Text nativeID={id} style={[styles.navHint, compact && styles.compactNote, compact && !expanded && styles.hiddenNote]}>Program donations are web checkout only.</Text>
+  </>;
+}
+
 /**
- * @purpose Left rail links for Expo web desktop / tablet (WEB-DESKTOP-01), including Schools (`/local/directory`) and Crew shortcuts.
+ * @purpose Left rail links for Expo web desktop / tablet (WEB-DESKTOP-01), including Schools (`/local/directory`) and account settings.
  * @param compact When true (tablet), show icons only.
- * @sideEffects `fetchCrewShortcuts` (`crew_follows` + `players`) for signed-in fans.
  */
 export function DesktopLeftRail({ compact }: { compact?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const mode = useWebDesktopMode();
   const iconsOnly = compact ?? mode !== 'desktop';
-  const { user, roles, isGuest, isAdmin } = useAuth();
+  const { roles, isAdmin } = useAuth();
   const { live } = useAppRuntime();
-  const [crew, setCrew] = useState<CrewShortcut[]>([]);
-
-  useEffect(() => {
-    let active = true;
-    if (isGuest || !user?.id) {
-      setCrew([]);
-      return () => {
-        active = false;
-      };
-    }
-    void fetchCrewShortcuts(user.id, 5).then((rows) => {
-      if (active) setCrew(rows);
-    });
-    return () => {
-      active = false;
-    };
-  }, [isGuest, user?.id]);
+  const boosterDescriptionId = `booster-checkout-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   const fanItems = FAN_NAV.filter((item) => {
+    // The existing role slot already opens this destination; never show it twice in navigation.
+    if (item.key === 'booster' && roles.includes('booster')) return false;
     if (item.key === 'drip' && live.tabs.drip === false) return false;
     if (item.key === 'activity' && live.tabs.activity === false) return false;
     if (item.key === 'spotlight' && live.tabs.spotlight === false) return false;
@@ -127,25 +128,24 @@ export function DesktopLeftRail({ compact }: { compact?: boolean }) {
         {fanItems.map((item) => {
           const on = pathMatches(pathname, String(item.href));
           return (
-            <Pressable
-              key={item.key}
-              onPress={() => router.push(item.href)}
-              accessibilityRole="link"
-              accessibilityState={{ selected: on }}
-              accessibilityLabel={item.label}
-              style={[styles.item, on && styles.itemOn, iconsOnly && styles.itemCompact]}
-            >
-              <Ionicons
-                name={on ? item.iconOn : item.icon}
-                size={22}
-                color={on ? colors.primary : colors.text}
-              />
-              {!iconsOnly ? (
-                <Text style={[styles.label, on && styles.labelOn]}>
-                  {item.label}
-                </Text>
-              ) : null}
-            </Pressable>
+            <Fragment key={item.key}>
+              <Pressable
+                onPress={() => router.push(item.href)}
+                accessibilityRole="link"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={item.accessibilityLabel ?? item.label}
+                accessibilityHint={item.hint}
+                aria-describedby={item.hint ? boosterDescriptionId : undefined}
+                style={[styles.item, on && styles.itemOn, iconsOnly && styles.itemCompact]}
+              >
+                <Ionicons name={on ? item.iconOn : item.icon} size={22} color={on ? colors.primary : colors.text} />
+                {!iconsOnly ? <View style={styles.itemCopy}>
+                  <Text style={[styles.label, on && styles.labelOn]}>{item.label}</Text>
+                  {item.hint ? <BoosterNote id={boosterDescriptionId} /> : null}
+                </View> : null}
+              </Pressable>
+              {iconsOnly && item.hint ? <BoosterNote id={boosterDescriptionId} compact /> : null}
+            </Fragment>
           );
         })}
 
@@ -153,78 +153,27 @@ export function DesktopLeftRail({ compact }: { compact?: boolean }) {
           <View style={styles.section}>
             {!iconsOnly ? <Text style={styles.sectionTitle}>Roles</Text> : null}
             {roleItems.map((row) => (
-              <Pressable
-                key={row.role}
-                onPress={() => router.push(ROLE_HOME[row.role] as Href)}
-                accessibilityRole="link"
-                accessibilityLabel={row.label}
-                style={[styles.item, iconsOnly && styles.itemCompact]}
-              >
-                <Ionicons name={row.icon} size={22} color={colors.text} />
-                {!iconsOnly ? (
-                  <Text style={styles.label}>
-                    {row.label}
-                  </Text>
-                ) : null}
-              </Pressable>
+              <Fragment key={row.role}>
+                <Pressable
+                  onPress={() => router.push(ROLE_HOME[row.role] as Href)}
+                  accessibilityRole="link"
+                  accessibilityLabel={row.label}
+                  accessibilityHint={row.role === 'booster' ? 'Program donations are web checkout only.' : undefined}
+                  aria-describedby={row.role === 'booster' ? boosterDescriptionId : undefined}
+                  style={[styles.item, iconsOnly && styles.itemCompact]}
+                >
+                  <Ionicons name={row.icon} size={22} color={colors.text} />
+                  {!iconsOnly ? <View style={styles.itemCopy}>
+                    <Text style={styles.label}>{row.label}</Text>
+                    {row.role === 'booster' ? <BoosterNote id={boosterDescriptionId} /> : null}
+                  </View> : null}
+                </Pressable>
+                {iconsOnly && row.role === 'booster' ? <BoosterNote id={boosterDescriptionId} compact /> : null}
+              </Fragment>
             ))}
           </View>
         ) : null}
 
-        <View style={styles.section}>
-          {!iconsOnly ? <Text style={styles.sectionTitle}>Crew</Text> : null}
-          {isGuest ? (
-            <Pressable
-              onPress={() => router.push('/profile')}
-              accessibilityRole="link"
-              accessibilityLabel="Sign in to see Crew"
-              style={[styles.item, iconsOnly && styles.itemCompact]}
-            >
-              <Ionicons name="flash-outline" size={22} color={colors.textMuted} />
-              {!iconsOnly ? (
-                <Text style={[styles.label, styles.muted]}>
-                  Sign in for Crew
-                </Text>
-              ) : null}
-            </Pressable>
-          ) : crew.length === 0 ? (
-            <Pressable
-              onPress={() => router.push('/profile')}
-              accessibilityRole="link"
-              accessibilityLabel="Open Profile for Crew"
-              style={[styles.item, iconsOnly && styles.itemCompact]}
-            >
-              <Ionicons name="flash-outline" size={22} color={colors.textMuted} />
-              {!iconsOnly ? (
-                <Text style={[styles.label, styles.muted]}>
-                  Follow athletes to fill Crew
-                </Text>
-              ) : null}
-            </Pressable>
-          ) : (
-            crew.map((row) => {
-              const initial = row.name.trim().charAt(0).toUpperCase() || '?';
-              return (
-                <Pressable
-                  key={row.id}
-                  onPress={() => router.push(userProfileHref(row.id))}
-                  accessibilityRole="link"
-                  accessibilityLabel={`Open ${row.name} profile`}
-                  style={[styles.item, iconsOnly && styles.itemCompact]}
-                >
-                  <View style={styles.crewDot} accessibilityElementsHidden>
-                    <Text style={styles.crewInitial}>{initial}</Text>
-                  </View>
-                  {!iconsOnly ? (
-                    <Text style={styles.label}>
-                      {row.name}
-                    </Text>
-                  ) : null}
-                </Pressable>
-              );
-            })
-          )}
-        </View>
         {live.tabs.profile !== false ? <DesktopAccountSettings compact={iconsOnly} /> : null}
       </ScrollView>
     </View>
@@ -277,6 +226,11 @@ const styles = StyleSheet.create({
   itemOn: { minHeight: 44,
     backgroundColor: colors.primaryMuted,
   },
+  itemCopy: { flex: 1, minWidth: 0, gap: 3 },
+  infoButton: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
+  compactNote: { paddingHorizontal: 4, paddingBottom: 8 },
+  hiddenNote: { display: 'none' },
+  navHint: { fontFamily: FONT.regular, ...TYPE.caption, color: colors.textMuted },
   label: {
     flex: 1,
     fontFamily: FONT.semibold,
@@ -285,11 +239,6 @@ const styles = StyleSheet.create({
   },
   labelOn: {
     color: colors.primary,
-  },
-  muted: {
-    color: colors.textMuted,
-    fontFamily: FONT.regular,
-    ...TYPE.caption,
   },
   section: {
     marginTop: space.md,
@@ -303,18 +252,5 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     paddingHorizontal: space.sm,
     marginBottom: 4,
-  },
-  crewDot: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.primaryMuted,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  crewInitial: {
-    fontFamily: FONT.bold,
-    ...TYPE.caption,
-    color: colors.primary,
   },
 });

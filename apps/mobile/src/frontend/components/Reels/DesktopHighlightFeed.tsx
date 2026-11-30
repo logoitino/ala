@@ -1,6 +1,7 @@
 /**
  * Lovable-outline desktop Highlights center column (WEB-DESKTOP-01 Phase 4): scrollable cards,
  * sport / All pills, Cheer + Send a gift. Phone pager stays on native and narrow web.
+ * UX-26 gives wide desktop cards more usable space; tablet keeps its existing640px layout.
  * UX-13 aligns existing readable type and wrapping without changing any action or notice.
  */
 import { useCallback, useMemo, useState } from 'react';
@@ -14,6 +15,7 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useWebDesktopMode } from '@/hooks/useAppViewport';
 
 import { DesktopHighlightCard } from '@/components/Reels/DesktopHighlightCard';
 import { HomeFeedEmpty } from '@/components/Reels/HomeFeedEmpty';
@@ -98,6 +100,7 @@ export function DesktopHighlightFeed({
   onTipped,
 }: DesktopHighlightFeedProps) {
   const router = useRouter();
+  const desktopMode = useWebDesktopMode();
   const { live: runtime } = useAppRuntime();
   const { openUpload } = useUploadSheet();
   const [sportPick, setSportPick] = useState<string>('All');
@@ -137,7 +140,7 @@ export function DesktopHighlightFeed({
     <View style={styles.root} testID="desktop-highlight-feed" accessibilityLabel="Highlights">
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, desktopMode === 'desktop' && styles.desktopContent]}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -263,6 +266,7 @@ const styles = StyleSheet.create({
     paddingBottom: 48,
     gap: space.md,
   },
+  desktopContent: { maxWidth: 760 },
   heading: {
     fontFamily: FONT.display,
     ...TYPE.display,

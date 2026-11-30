@@ -3,7 +3,7 @@
  * Matching display names are not enough to lend another public athlete the viewer's credentials.
  * Story uses only supplied subject text/links; a visitor sees actual Highlights before that optional content.
  */
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { FONT } from '@/theme/fonts';
 import * as WebBrowser from 'expo-web-browser';
@@ -170,6 +170,32 @@ describe('AthleteProfileView direct navigation', () => {
     await fireEvent.press(screen.getByRole('tab', { name: /Stats/ }));
     expect(screen.queryByText('Wishlist content')).toBeNull();
     expect(screen.getByText(/^Stats: Football/)).toBeTruthy();
+  });
+  it('UX-23 wraps all six eligible section controls without squeezing labels into equal slots', async () => {
+    mockProfile = { id: 'owner', user_id: 'owner-user', full_name: player.name, role: 'athlete', is_verified: false, player_id: player.id };
+    await render(<AthleteProfileView player={player} name={player.name} role="athlete" clips={[]} stats={stats} auraPoints={0} rosterPlayers={[player]} />);
+    let track = screen.getByRole('tab', { name: /Highlights/ }).parent;
+    while (track && track.props.accessibilityLabel !== 'Athlete profile sections') track = track.parent;
+    expect(track).not.toBeNull();
+    expect(StyleSheet.flatten(track!.props.style).flexWrap).toBe('wrap');
+    const buttons = screen.getAllByRole('tab').filter(button => {
+      let parent = button.parent;
+      while (parent && parent !== track) parent = parent.parent;
+      return parent === track;
+    });
+    expect(buttons.map(button => button.props.accessibilityLabel)).toEqual(['Highlights ⚡', 'Stats 📊', 'Goals', 'Vault 🔒', 'Team', 'Manage']);
+    for (const button of buttons) {
+      const box = StyleSheet.flatten(button.props.style);
+      expect(box.minWidth).toBeGreaterThanOrEqual(44); expect(box.minHeight).toBeGreaterThanOrEqual(44);
+      expect(box.flexBasis).toBe('auto');
+      const label = within(button).getByText(button.props.accessibilityLabel.split(' ')[0]);
+      expect(label.props.numberOfLines).toBeUndefined(); expect(label.props.adjustsFontSizeToFit).not.toBe(true);
+      expect(StyleSheet.flatten(label.props.style).textAlign).toBe('center');
+    }
+    await fireEvent.press(screen.getByRole('tab', { name: 'Goals' })); expect(screen.getByText('Wishlist content')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('tab', { name: /Stats/ })); expect(screen.getByText(/^Stats: Football/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Manage' })); expect(screen.getByText('Donation thank-yous')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('tab', { name: /Highlights/ })); expect(screen.queryByText('Donation thank-yous')).toBeNull();
   });
   it('keeps owner thank-yous under Manage', async () => {
     mockProfile = { id: 'owner', user_id: 'owner-user', full_name: player.name, role: 'athlete', is_verified: false, player_id: player.id };

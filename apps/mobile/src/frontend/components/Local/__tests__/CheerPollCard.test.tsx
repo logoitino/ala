@@ -5,9 +5,15 @@ import { CheerPollCard } from '@/components/Local/CheerPollCard';
 import { COMPLIANCE_POLL } from '@/data/legal';
 
 const mockVote = jest.fn();
+const mockRefresh = jest.fn();
+let mockStatus = 'ready';
+let mockBusy = false;
+let mockQueued = false;
+let mockVoteError: string | null = null;
+let mockHomeVotes = 130, mockAwayVotes = 102;
 let mockVoteSide: 'home' | 'away' | null = null;
 jest.mock('@/hooks/useCheerPoll', () => ({
-  useCheerPoll: () => ({ poll: { slug: 's', home_label: 'Westlake', away_label: 'Lone Peak', home_votes: 130, away_votes: 102 }, myVote: mockVoteSide, vote: mockVote }),
+  useCheerPoll: () => ({ poll: { slug: 's', home_label: 'Westlake', away_label: 'Lone Peak', home_votes: mockHomeVotes, away_votes: mockAwayVotes }, myVote: mockVoteSide, vote: mockVote, refresh: mockRefresh, status: mockStatus, error: 'Cheer totals are unavailable. Please retry.', voteBusy: mockBusy, queued: mockQueued, voteError: mockVoteError }),
 }));
 const mockRequireAuth = jest.fn((intent: { resume: () => void }) => intent.resume());
 jest.mock('@/context/SoftWallContext', () => ({ useSoftWall: () => ({ requireAuth: mockRequireAuth }) }));
@@ -38,7 +44,7 @@ function choiceSurface(text: ReturnType<typeof screen.getByText>) {
 }
 
 describe('CheerPollCard (compact)', () => {
-  beforeEach(() => { mockVoteSide = null; mockVote.mockClear(); mockRequireAuth.mockClear(); });
+  beforeEach(() => { mockVoteSide = null; mockVote.mockReset().mockResolvedValue(false); mockRefresh.mockClear(); mockRequireAuth.mockClear(); mockStatus = 'ready'; mockBusy = false; mockQueued = false; mockVoteError = null; mockHomeVotes = 130; mockAwayVotes = 102; });
 
   it.each(['home', 'away'] as const)('shows a visible selection cue for the %s team without changing shares or voting again', async side => {
     mockVoteSide = side;
@@ -82,6 +88,50 @@ describe('CheerPollCard (compact)', () => {
     await fireEvent.press(screen.getByLabelText('Cheer Westlake, 56%'));
     // Votes go through the soft wall: guests sign in first, then the vote lands.
     expect(mockRequireAuth).toHaveBeenCalledWith(expect.objectContaining({ kind: 'signin' }));
-    expect(mockVote).toHaveBeenCalledWith('home');
+    expect(mockVote).toHaveBeenCalledWith('home', expect.any(Function));
   });
+  it.each(['loading', 'unavailable'])('never presents unavailable totals as LIVE while %s', async status => {
+    mockStatus = status;
+    await render(<CheerPollCard />);
+    expect(screen.queryByText('LIVE')).toBeNull();
+    expect(screen.queryByText('232 cheers')).toBeNull();
+    const home = screen.getByLabelText('Cheer Westlake, totals unavailable');
+    expect(home.props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(home);
+    expect(mockVote).not.toHaveBeenCalled();
+    if (status === 'unavailable') {
+      await fireEvent.press(screen.getByLabelText('Retry cheer totals'));
+      expect(mockRefresh).toHaveBeenCalledTimes(1);
+    } else expect(screen.queryByLabelText('Retry cheer totals')).toBeNull();
+  });
+  it('allows the first genuine cheer without fake shares or a LIVE label', async () => {
+    mockStatus = 'missing'; mockHomeVotes = 0; mockAwayVotes = 0;
+    await render(<CheerPollCard />);
+    expect(screen.getByText('0 cheers')).toBeTruthy();
+    expect(screen.getByText('No cheers yet. Be the first to cheer.')).toBeTruthy();
+    expect(screen.queryByText('LIVE')).toBeNull();
+    const home = screen.getByLabelText('Cheer Westlake, 0%');
+    expect(home.props.accessibilityState.disabled).toBe(false);
+    await fireEvent.press(home); expect(mockVote).toHaveBeenCalledTimes(1);
+  });
+  it('locks repeat requests while sending and keeps queued intent separate from counted votes', async () => {
+    mockBusy = true;
+    const { rerender } = await render(<CheerPollCard />);
+    expect(screen.getByText('Sending cheer…')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Cheer Westlake, 56%'));
+    expect(mockVote).not.toHaveBeenCalled();
+    mockBusy = false; mockQueued = true; mockVoteSide = 'home';
+    await rerender(<CheerPollCard />);
+    expect(screen.getByText('Cheer saved on this device for offline delivery.')).toBeTruthy();
+    expect(screen.getByText('232 cheers')).toBeTruthy();
+    expect(screen.queryByText('+1 Vote ⚡')).toBeNull();
+  });
+  it('does not celebrate a rejected request', async () => {
+    mockVoteError = 'Your cheer was not sent. Tap a team to retry.';
+    await render(<CheerPollCard />);
+    await fireEvent.press(screen.getByLabelText('Cheer Westlake, 56%'));
+    expect(screen.getByText(mockVoteError)).toBeTruthy();
+    expect(screen.queryByText('+1 Vote ⚡')).toBeNull();
+  });
+
 });

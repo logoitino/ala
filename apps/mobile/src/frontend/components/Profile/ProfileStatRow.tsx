@@ -1,10 +1,10 @@
-/** Guest Join resumes only its mounted athlete, and unknown Crew loads offer Retry. UX-13 readable shared type preserves every action and required notice.
+/** PROFILE-CREW-01 opens read-only member lists from counts; community Crew never uses a favorite athlete graph. Guest Join resumes only its mounted athlete, and unknown Crew loads offer Retry. UX-13 readable shared type preserves every action and required notice.
  * The count row under the athlete hero: Seki, Riding, Crew and Squad, with the Join control at the end of the row
  * and the pulsing Teammates badge for a mutual follow (split out of AthleteProfileView.tsx for R4-03; behaviour unchanged).
  * The parent passes peak Seki / Flex; Crew and Squad come from `useCrew`, and Join goes through the soft wall.
  * @sideEffects `useCrew` RPC and toggle; SoftWall on Join.
  */
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Reanimated, {
@@ -21,13 +21,13 @@ import { useAppRuntime } from '@/context/AppRuntimeContext';
 import { useAuth } from '@/context/AuthContext';
 import { useSoftWall } from '@/context/SoftWallContext';
 import {
-  CREW_COUNTER_LABEL,
   IN_CREW_LABEL,
   JOIN_CREW_LABEL,
-  SQUAD_COUNTER_LABEL,
   TEAMMATES_BADGE,
 } from '@/data/crew';
 import { useCrew } from '@/hooks/useCrew';
+import { ProfileCrewSheet } from '@/components/Profile/ProfileCrewSheet';
+import type { CrewDirection } from '@/lib/crewDirectory';
 import { formatCompactCount } from '@/lib/hype';
 import type { Player } from '@/types/database';
 import { FOCAL } from '@/theme/motion';
@@ -46,16 +46,35 @@ export function ProfileStatRow({
   sekiCount,
   flexCount,
   showCrew,
+  community = false,
+  subjectProfileId,
+  name,
+  onOpenAthlete,
 }: {
   player: Player;
   sekiCount: number;
   flexCount: number;
   showCrew: boolean;
+  community?: boolean;
+  subjectProfileId?: string;
+  name?: string;
+  onOpenAthlete?: (id: string) => void;
 }) {
-  const { profile } = useAuth();
+  const { profile, user, isGuest, isSessionCurrent } = useAuth();
   const { live } = useAppRuntime();
   const { requireAuth } = useSoftWall();
-  const crew = useCrew(player.id);
+  const crew = useCrew(community ? undefined : player.id);
+  const subject = community ? { profileId: subjectProfileId } : { athleteId: player.id };
+  const identity = `${user?.id ?? 'guest'}/${community ? 'profile' : 'athlete'}:${community ? subjectProfileId ?? '' : player.id}`;
+  const lifetime = useRef({ identity, guard: isSessionCurrent, showCrew });
+  if (lifetime.current.identity !== identity || lifetime.current.guard !== isSessionCurrent || lifetime.current.showCrew !== showCrew) lifetime.current = { identity, guard: isSessionCurrent, showCrew };
+  const scope = lifetime.current;
+  const [open, setOpen] = useState<{ scope: typeof scope; direction: CrewDirection } | null>(null);
+  const openList = (direction: CrewDirection) => {
+    if (lifetime.current !== scope || !(isSessionCurrent?.() ?? true)) return;
+    if (!user?.id || isGuest || user.is_anonymous) { requireAuth({ kind: 'signin', resume: () => undefined }); return; }
+    setOpen({ scope, direction });
+  };
   const isOwn = Boolean(profile?.player_id && profile.player_id === player.id);
 
   const onJoin = () => {
@@ -70,7 +89,7 @@ export function ProfileStatRow({
     });
   };
 
-  const showJoin = showCrew && live.buttons.crew && !isOwn;
+  const showJoin = showCrew && live.buttons.crew && !isOwn && !community;
 
   const join = showJoin ? (
     crew.mutual ? (
@@ -96,6 +115,7 @@ export function ProfileStatRow({
   ) : null;
 
   return (
+    <>
     <View style={styles.statRow}>
       {/* Compact: one line of counts; the Crew join control sits at the end instead of opening a gap in every column. */}
       <ProfileCount value={sekiCount} label="Seki" color={FOCAL.cyanInk} accessibilityLabel={`${formatCompactCount(sekiCount)} Seki`} />
@@ -103,21 +123,25 @@ export function ProfileStatRow({
       {showCrew ? (
         <>
           <ProfileCount
-            value={crew.loading || crew.error ? null : crew.crew_count}
-            label="Crew"
-            color={FOCAL.jadeInk}
-            accessibilityLabel={`${CREW_COUNTER_LABEL} ${crew.error ? 'unavailable' : crew.loading ? 'loading' : crew.crew_count}`}
+            value={community ? undefined : crew.loading || crew.error ? null : crew.crew_count}
+            label="Crew" color={FOCAL.jadeInk}
+            accessibilityLabel={community ? 'View your Crew' : `View ${player.name}’s followers`}
+            onPress={() => openList(community ? 'following' : 'followers')}
           />
-          <ProfileCount
+          {!community ? <ProfileCount
             value={crew.loading || crew.error ? null : crew.squad_count}
-            label="Squad"
-            color={colors.text}
-            accessibilityLabel={`${SQUAD_COUNTER_LABEL} ${crew.error ? 'unavailable' : crew.loading ? 'loading' : crew.squad_count}`}
-          />
+            label="Following" color={colors.text}
+            accessibilityLabel={`View ${player.name}’s following`}
+            onPress={() => openList('following')}
+          /> : null}
           {crew.error ? <Pressable accessibilityRole="button" accessibilityLabel="Retry Crew" onPress={() => void crew.refresh()} style={[styles.joinCell, { minWidth: 44, minHeight: 44, justifyContent: 'center' }]}><Text style={styles.statLabel}>Retry Crew</Text></Pressable> : join ? <View style={styles.joinCell}>{join}</View> : null}
         </>
       ) : null}
     </View>
+    <ProfileCrewSheet visible={Boolean(showCrew && open?.scope === scope && user?.id && !isGuest && (isSessionCurrent?.() ?? true))}
+      subject={subject} name={name ?? player.name} initialDirection={open?.direction ?? 'followers'} community={community}
+      onClose={() => { if (lifetime.current === scope) setOpen(null); }} onOpenAthlete={onOpenAthlete} />
+    </>
   );
 }
 
@@ -126,18 +150,21 @@ function ProfileCount({
   label,
   color,
   accessibilityLabel,
+  onPress,
 }: {
-  value: number | null;
+  value: number | null | undefined;
   label: string;
   color: string;
   accessibilityLabel: string;
+  onPress?: () => void;
 }) {
-  return (
-    <View style={styles.stat} accessibilityRole="text" accessibilityLabel={accessibilityLabel}>
-      <Text style={[styles.statValue, { color }]}>{value === null ? '—' : formatCompactCount(value)}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
-    </View>
-  );
+  const body = <>
+    {value === undefined ? <Ionicons name="people-outline" size={16} color={color} /> : <Text style={[styles.statValue, { color }]}>{value === null ? '—' : formatCompactCount(value)}</Text>}
+    <Text style={styles.statLabel}>{label}</Text>
+  </>;
+  return onPress ? <Pressable style={[styles.stat, { minHeight: 44, minWidth: 44 }]} accessibilityRole="button" accessibilityLabel={accessibilityLabel}
+    accessibilityHint="Opens searchable Crew lists" onPress={onPress}>{body}</Pressable>
+    : <View style={styles.stat} accessibilityRole="text" accessibilityLabel={accessibilityLabel}>{body}</View>;
 }
 
 function TeammatesBadge({

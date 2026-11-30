@@ -2,10 +2,13 @@
  * GUEST-ACCESS-01 signed-out chrome never mounts discovery data or account navigation.
  * Expo web chrome: at ≥820px, Facebook-style desktop rails (WEB-DESKTOP-01) around the existing
  * Router stack. Native ignores this wrapper. Below 820px the phone layout is unchanged.
+ * UX-26 allocates the right column only when existing summaries add context, and reclaims empty rail space.
  * The tablet drawer loads extras only when open and dismisses on navigation. Desktop vs narrow branching waits until after mount so SSR HTML matches the first client paint.
  */
 import { type ReactNode, useEffect, useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { usePathname } from 'expo-router';
+import { useAppRuntime } from '@/context/AppRuntimeContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { useAuth } from '@/context/AuthContext';
@@ -20,7 +23,7 @@ import {
 } from '@/hooks/useAppViewport';
 import { FOCAL } from '@/theme/motion';
 import { DesktopLeftRail } from '@/components/Common/DesktopLeftRail';
-import { DesktopRightRail } from '@/components/Common/DesktopRightRail';
+import { DesktopRightRail, desktopExtrasPanels } from '@/components/Common/DesktopRightRail';
 
 export { WEB_DESKTOP_TABLET as WEB_PHONE_BREAKPOINT, WEB_DESKTOP_THREE };
 
@@ -36,16 +39,23 @@ type WebAppShellProps = {
  */
 export function WebAppShell({ children, backgroundColor = colors.background }: WebAppShellProps) {
   const { width } = useWindowDimensions();
+  const pathname = usePathname();
+  const { live } = useAppRuntime();
+  const panels = desktopExtrasPanels(pathname, live);
+  const hasExtras = panels.matchups || panels.boosters;
   const { accountReady, needsAgeConfirmation, birthPrompt, isGuest, loading, session } = useAuth();
   const [layoutReady, setLayoutReady] = useState(Platform.OS !== 'web');
-  const [rightOpen, setRightOpen] = useState(false);
+  const [rightOpen, setRightOpen] = useState<{ path: string; account: string | undefined; mode: WebDesktopMode } | null>(null);
 
   useEffect(() => {
     setLayoutReady(true);
   }, []);
 
   const mode: WebDesktopMode = webDesktopMode(width, Platform.OS, layoutReady);
-  useEffect(() => { if (mode !== 'tablet') setRightOpen(false); }, [mode]);
+  const chromeEligible = Boolean(accountReady && !needsAgeConfirmation && birthPrompt == null && !loading && !isGuest && hasAccountSession(session));
+  const drawerOpen = Boolean(rightOpen && rightOpen.path === pathname && rightOpen.account === session?.user.id && rightOpen.mode === mode && mode === 'tablet' && chromeEligible && hasExtras);
+  // Scope in render to prevent a stale first paint, then clear to prevent revival on return.
+  useEffect(() => { setRightOpen(null); }, [mode, pathname, hasExtras, chromeEligible, session?.user.id]);
 
   if (Platform.OS !== 'web') return <>{children}</>;
 
@@ -64,36 +74,36 @@ export function WebAppShell({ children, backgroundColor = colors.background }: W
       <View style={[styles.shellRow, { backgroundColor }]}>
         <DesktopLeftRail compact={!three} />
         <View style={styles.centerColumn}>{children}</View>
-        {three ? <DesktopRightRail /> : null}
+        {three && hasExtras ? <DesktopRightRail /> : null}
       </View>
 
-      {!three ? (
+      {!three && hasExtras ? (
         <>
           <Pressable
-            onPress={() => setRightOpen(true)}
+            onPress={() => setRightOpen({ path: pathname, account: session?.user.id, mode })}
             accessibilityRole="button"
             accessibilityLabel="Open extras panel"
             style={styles.fab}
           >
             <Ionicons name="albums-outline" size={22} color={colors.surface} />
           </Pressable>
-          {rightOpen ? <Modal
-            visible={rightOpen}
+          {drawerOpen ? <Modal
+            visible={drawerOpen}
             transparent
             animationType="fade"
-            onRequestClose={() => setRightOpen(false)}
+            onRequestClose={() => setRightOpen(null)}
           >
             <View style={styles.drawerRoot}>
               <Pressable
                 style={styles.drawerScrim}
-                onPress={() => setRightOpen(false)}
+                onPress={() => setRightOpen(null)}
                 accessibilityLabel="Close extras panel"
               />
               <View style={styles.drawerPanel}>
                 <View style={styles.drawerHeader}>
                   <Text accessibilityRole="header" style={styles.drawerTitle}>Explore Tapua’i</Text>
                   <Pressable
-                    onPress={() => setRightOpen(false)}
+                    onPress={() => setRightOpen(null)}
                     accessibilityRole="button"
                     accessibilityLabel="Close extras panel"
                     style={styles.drawerClose}
@@ -101,7 +111,7 @@ export function WebAppShell({ children, backgroundColor = colors.background }: W
                     <Ionicons name="close" size={22} color={colors.text} />
                   </Pressable>
                 </View>
-                <DesktopRightRail drawer onNavigate={() => setRightOpen(false)} />
+                <DesktopRightRail drawer onNavigate={() => setRightOpen(null)} />
               </View>
             </View>
           </Modal> : null}
@@ -126,7 +136,7 @@ const styles = StyleSheet.create({
   shellRow: {
     flex: 1,
     flexDirection: 'row',
-    maxWidth: 1440,
+    maxWidth: 1680,
     width: '100%',
     alignSelf: 'center',
     overflow: 'hidden',

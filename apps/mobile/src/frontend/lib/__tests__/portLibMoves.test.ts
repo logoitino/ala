@@ -91,3 +91,22 @@ it('reads the Aura board with display names, and reads profiles only when the bo
   await expect(fetchAuraBoard(5)).resolves.toEqual([]);
   expect(mockFrom).not.toHaveBeenCalled();
 });
+
+
+it('does not broaden search after a permission refusal or turn a failed fallback into no matches', async () => {
+  mockRpc.mockResolvedValueOnce({ data: null, error: { code: '42501', message: 'permission denied' } });
+  await expect(searchLocalEntities('sam', 'athlete')).rejects.toThrow('Search is unavailable');
+  expect(mockFrom).not.toHaveBeenCalled();
+  mockRpc.mockResolvedValueOnce({ data: null, error: { code: 'PGRST202', message: 'missing' } });
+  mockFrom.mockReturnValueOnce(query({ data: null, error: { message: 'private server detail' } }));
+  await expect(searchLocalEntities('sam', 'athlete')).rejects.toThrow('Search is unavailable');
+});
+
+
+it('refuses malformed search rows while keeping a successful empty result', async () => {
+  mockRpc.mockResolvedValueOnce({ data: [{ entity_type: 'athlete', entity_id: 'p1', title: null }], error: null });
+  await expect(searchLocalEntities('sam', 'athlete')).rejects.toThrow('Search is unavailable');
+  mockRpc.mockResolvedValueOnce({ data: [], error: null });
+  await expect(searchLocalEntities('sam', 'athlete')).resolves.toEqual([]);
+  expect(mockFrom).not.toHaveBeenCalled();
+});

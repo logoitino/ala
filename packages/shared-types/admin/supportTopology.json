@@ -1946,6 +1946,7 @@
       "sqlReaders": [
         "get_admin_reports",
         "get_crew_graph",
+        "get_profile_crew_directory",
         "quiz_fact_viewer_ok",
         "set_reel_flash_unlock"
       ],
@@ -3648,6 +3649,7 @@
         "get_leaderboards",
         "get_my_donation_thanks",
         "get_pending_player_tags",
+        "get_profile_crew_directory",
         "get_received_malo",
         "get_spotlight_standings",
         "guardian_list_minors",
@@ -3870,6 +3872,7 @@
         "get_my_account_tags",
         "get_my_verification",
         "get_pending_player_tags",
+        "get_profile_crew_directory",
         "get_received_malo",
         "get_reel_account_tags",
         "get_spotlight_standings",
@@ -6976,6 +6979,7 @@
       ],
       "sqlWriters": [],
       "sqlReaders": [
+        "get_profile_crew_directory",
         "get_public_profiles"
       ],
       "removers": [],
@@ -7162,6 +7166,7 @@
       "callers": [
         "sql:RLS policy",
         "sql:check constraint",
+        "sql:get_profile_crew_directory",
         "sql:get_public_profiles"
       ],
       "manual": "Registered, non-anonymous, age-eligible account predicate; additional restrictive read condition preserves existing RLS. Auth user flags are server-managed, never user_metadata.",
@@ -10594,6 +10599,21 @@
       ]
     },
     {
+      "name": "get_profile_crew_directory",
+      "owner": "CREW",
+      "callers": [
+        "apps/mobile/src/frontend/lib/crewDirectory.ts"
+      ],
+      "manual": "PROFILE-CREW-01 read-only authenticated bounded Followers/Following on existing account-to-athlete edges; subject direction-specific Crew/Followers and Friends-list/Following audience, bilateral blocks and member privacy before search/pages; only public name/photo/profile/player IDs. No auth IDs/email, raw edge fallback, write or query logging.",
+      "writes": [],
+      "reads": [
+        "crew_follows",
+        "players",
+        "profiles",
+        "profiles_public"
+      ]
+    },
+    {
       "name": "get_public_profiles",
       "owner": "PROFILE",
       "callers": [
@@ -11191,6 +11211,7 @@
         "sql:fun_signature",
         "sql:fun_snapshot",
         "sql:fun_vote",
+        "sql:get_profile_crew_directory",
         "sql:guardian_invite_for_code",
         "sql:list_my_friends",
         "sql:quiz_fact_audience_ok",
@@ -11633,6 +11654,7 @@
         "sql:get_athlete_sports",
         "sql:get_my_privacy",
         "sql:get_my_supervision",
+        "sql:get_profile_crew_directory",
         "sql:guard_reel_caption_edit",
         "sql:guard_reel_recorded_sport",
         "sql:guardian_decide_approval",
@@ -11915,6 +11937,7 @@
       "owner": "PROFILE",
       "callers": [
         "sql:beyond_legacy_posts",
+        "sql:get_profile_crew_directory",
         "sql:search_local_entities"
       ],
       "manual": null,
@@ -12066,6 +12089,7 @@
         "sql:get_athlete_sports",
         "sql:get_aura_board",
         "sql:get_leaderboards",
+        "sql:get_profile_crew_directory",
         "sql:get_top_filmers",
         "sql:list_my_friends",
         "sql:visible_avatar_url"
@@ -16185,6 +16209,7 @@
         "sql:get_athlete_sports",
         "sql:get_aura_board",
         "sql:get_leaderboards",
+        "sql:get_profile_crew_directory",
         "sql:get_top_filmers",
         "sql:player_hidden_from_viewer",
         "sql:profile_item_visible",
@@ -16653,8 +16678,7 @@
       "readers": [
         "apps/mobile/app/(tabs)/drip.tsx",
         "apps/mobile/app/(tabs)/profile.tsx",
-        "apps/mobile/src/frontend/components/Common/DesktopLeftRail.tsx",
-        "apps/mobile/src/frontend/components/Common/DesktopRightRail.tsx"
+        "apps/mobile/src/frontend/components/Common/DesktopLeftRail.tsx"
       ]
     },
     {
@@ -16664,7 +16688,6 @@
       "readers": [
         "apps/mobile/app/(tabs)/_layout.tsx",
         "apps/mobile/src/frontend/components/Common/DesktopLeftRail.tsx",
-        "apps/mobile/src/frontend/components/Common/DesktopRightRail.tsx",
         "apps/mobile/src/frontend/components/UI/FanTabBar.tsx"
       ]
     },
@@ -16757,7 +16780,6 @@
       "key": "vault",
       "path": "buttons.vault",
       "readers": [
-        "apps/mobile/src/frontend/components/Common/DesktopRightRail.tsx",
         "apps/mobile/src/frontend/components/Profile/AthleteProfileView.tsx",
         "apps/mobile/src/frontend/components/Profile/AthleteReelManager.tsx",
         "apps/mobile/src/frontend/components/Reels/ReelActionOverlay.tsx"

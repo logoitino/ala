@@ -19,6 +19,7 @@ jest.mock('@/context/SoftWallContext', () => ({ useSoftWall: () => ({ requireAut
 jest.mock('@/lib/crew', () => ({ fetchCrewGraph: (...args: unknown[]) => mockFetch(...args), setCrewFollow: (...args: unknown[]) => mockSet(...args) }));
 jest.mock('@/services/OfflineQueue', () => ({ offlineQueue: { captureActor: () => { const owner = mockUser, guard = mockGuard; return owner ? { userId: owner, isCurrent: () => mockUser === owner && mockGuard === guard } : null; } } }));
 jest.mock('@/lib/offlineActor', () => ({ createOfflineActorClient: async () => ({}) }));
+jest.mock('../ProfileCrewSheet', () => { const { Text } = jest.requireActual('react-native'); return { ProfileCrewSheet: (props: { visible: boolean; initialDirection: string; subject: { athleteId?: string; profileId?: string } }) => props.visible ? <Text>{`Crew sheet ${props.initialDirection} ${props.subject.profileId ?? props.subject.athleteId}`}</Text> : null }; });
 const player = { id: 'p1', name: 'Mele' } as never;
 
 beforeEach(() => {
@@ -47,7 +48,25 @@ describe('ProfileStatRow (compact)', () => {
   it('never offers Join on your own profile', async () => {
     mockProfile = { player_id: 'p1' };
     await render(<ProfileStatRow player={player} sekiCount={0} flexCount={0} showCrew />);
-    expect(screen.queryByRole('button', { name: /Crew/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Join Crew ⚡' })).toBeNull();
+  });
+
+  it('opens the correct list from counts without joining or leaving', async () => {
+    mockUser = 'A';
+    await render(<ProfileStatRow player={player} sekiCount={0} flexCount={0} showCrew />);
+    await fireEvent.press(screen.getByRole('button', { name: 'View Mele’s followers' }));
+    expect(screen.getByText('Crew sheet followers p1')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'View Mele’s following' }));
+    expect(screen.getByText('Crew sheet following p1')).toBeTruthy();
+    expect(mockToggle).not.toHaveBeenCalled();
+  });
+
+  it('uses the fan account for Crew instead of a favorite athlete', async () => {
+    mockUser = 'A';
+    await render(<ProfileStatRow player={player} sekiCount={0} flexCount={0} showCrew community subjectProfileId="fan-profile" />);
+    await fireEvent.press(screen.getByRole('button', { name: 'View your Crew' }));
+    expect(screen.getByText('Crew sheet following fan-profile')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Join Crew ⚡' })).toBeNull();
   });
 });
 

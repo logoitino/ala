@@ -407,7 +407,8 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   socialInput: {
-    minHeight: 42,
+    // Match other editable fields; a compact social handle still needs a comfortable target.
+    minHeight: 48,
   },
   visRow: { minHeight: 44,
     flexDirection: 'row',

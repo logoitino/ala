@@ -27,6 +27,8 @@ Current gift-release packet: [COORD-02](agents/COORD-02.md) (whole-team duties),
 
 ## engineering/ — how the system is built
 
+[Conversation request audit](engineering/evidence/CONVERSATION_REQUEST_AUDIT_20261130.md) reconciles all owner requests and remaining external steps; [REQUEST-AUDIT-01](agents/REQUEST-AUDIT-01.md) records current repairs and verification.
+
 | Document | What it answers |
 | --- | --- |
 | [UX-12](agents/UX-12.md) | Readable panels, compact decorative icons, wrapping text and popup spacing; actual local evidence and device/reference limits. |
@@ -284,9 +286,15 @@ with these files.
 - [UX-16 compact fan navigation](agents/UX-16.md) — bounded bottom dock and Search/Home/Beyond/Local density, preserved touch/font/clearance contracts and actual local verification.
 - [UX-17 existing school/team directory](agents/UX-17.md) — bounded roster browsing, optional pending selection, distinct Local polls and verified admin-first handling.
 - [UX-18 tighter navigation and Activity panels](agents/UX-18.md) — Android owner feedback, compact spacing and decoration with readable text and preserved actions.
+- [UX-26 complementary web rails](agents/UX-26.md) — left navigation, right game/community context and desktop space without changing tablet/phone gates.
+- [UX-25 welcome story continuity](agents/UX-25.md) — shared moving-photo landing/Sign in backdrop and measured small-screen account-sheet cap, with unchanged account gates.
+- [UX-24 clear recovery cards](agents/UX-24.md) — shared heading hierarchy and bounded light/dark action labels with unchanged recovery handlers.
+- [UX-23 Profile fit and motion-aware filters](agents/UX-23.md) — whole-control section wrapping and live Reduce Motion indicator handling; source/visual/device evidence distinguished.
 - [UX-22 readable surfaces and consistent motion](agents/UX-22.md) — source-bound guest contrast, action/tab motion, wrapping Activity/Spotlight rows and standard profile fields; native acceptance remains separate.
 - [UX-21 public profile and video presentation](agents/UX-21.md) — open a visible profile photo and give Highlights more room.
 - [POST-EDIT-01 caption editing](agents/POST-EDIT-01.md) — ownership, moderation and local verification.
 - [UX-20 compact Activity panels](agents/UX-20.md) — tighter Notifications and gift rows with local verification and device follow-up.
 - [UX-19 compact, consistent fan tabs](agents/UX-19.md) — one heading style, compact panels and a frosted navigation bar across the five fan tabs; text stays 14/12.
 - [UX-19 implementation plan](agents/UX-19-PLAN.md) — eight tasks with tests: heading token, header, frosted bar, Activity, Local, Spotlight, Profile/Home, screenshots and gate.
+
+- [PROFILE-CREW-01](agents/PROFILE-CREW-01.md) — expanded profile photos and bounded searchable Crew directory, local evidence and hosted rollout gaps.

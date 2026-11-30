@@ -1,4 +1,5 @@
 /**
+ * PROFILE-CREW-01 maps private list browsing and distinct owner photo editing without search telemetry.
  * GUEST-ACCESS-01 maps the cross-platform account boundary to the existing Features desk.
  * The production map: every fan-visible control is listed with its admin desk, optional runtime flag and
  * telemetry id. Powers the Overview and Coverage desks ("what is live, what is paused, what is not instrumented").
@@ -12,6 +13,7 @@
  * gates for production native Exclusive — keep portal Coverage (`PORTAL_COVERAGE_SURFACES`) in sync.
  */
 
+import { GUEST_PREVIEW_HIGHLIGHTS } from '@tapuai/shared-types';
 import type { AdminNavHref } from '@/lib/admin';
 import {   type AppRuntimeFlagPath } from '@/lib/runtime';
 
@@ -120,7 +122,9 @@ const fanControls: CoverageControl[] = [
  * @purpose Production map: every fan-visible control has an admin desk, an optional runtime flag, and a telemetry id.
  */
 export const COVERAGE_CONTROLS: CoverageControl[] = [
-  { id: 'profile.photo.preview', label: 'View profile photo', hint: 'Enlarge only the already visible, privacy-filtered photo; no runtime switch or telemetry.', surface: 'profile', fanHref: '/profile', adminHref: '/admin/athletes' },
+  { id: 'profile.photo.preview', label: 'View profile photo', hint: 'Enlarge only the already visible, privacy-filtered photo on own or visitor profile; Change photo is separate. No runtime switch or telemetry.', surface: 'profile', fanHref: '/profile', adminHref: '/admin/athletes' },
+  { id: 'profile.photo.change', label: 'Change my profile photo', hint: 'Existing owner-only avatar picker/upload; current account/subject guards. No new upload path or usage metric.', surface: 'profile', fanHref: '/profile', adminHref: '/admin/people' },
+  ...(['open', 'followers', 'following', 'search', 'more', 'retry', 'close'] as const).map(action => ({ id: `profile.crew.${action}`, label: `Crew list · ${action}`, hint: 'Read-only bounded account-to-athlete membership, subject crew/friends-list privacy and bilateral blocks; unavailable is not empty. No name/query logging or follow telemetry.', surface: 'profile' as const, fanHref: '/profile', adminHref: '/admin/people' as const, flag: 'profile.showCrew' as const })),
   { id: 'highlights.caption.edit', label: 'Edit Highlight description', hint: 'Uploader-only, exact current caption; flagged and removed clips cannot be edited. SQL grant is the stop boundary; no usage metric.', surface: 'home', fanHref: '/', adminHref: '/admin/moderation' },
   { id: 'beyond.caption.edit', label: 'Edit Beyond description', hint: 'Owner-only, exact revision, changed post returns to the existing pending review queue. Existing Beyond server switch; no usage metric.', surface: 'beyond', fanHref: '/beyond', adminHref: '/admin/highlights' },
   { id: 'directory.local.open', label: 'Schools and teams', hint: 'Existing public school catalog/roster; no account directory or imported rows. Local runtime entry; no tap telemetry.', surface: 'local', fanHref: '/local/directory', adminHref: '/admin/athletes', flag: 'tabs.local' },
@@ -219,6 +223,7 @@ export const COVERAGE_CONTROLS: CoverageControl[] = [
   { id: 'suggest', label: 'Suggest an improvement', hint: 'Feedback inbox', surface: 'home', fanHref: '/', adminHref: '/admin/feedback', flag: 'buttons.suggest', telemetry: 'suggestion' },
   { id: 'vault_unlock', label: 'Open Vault', hint: 'Exclusive PaymentSheet', surface: 'home', fanHref: '/', adminHref: '/admin/features', flag: 'buttons.vault', telemetry: 'vault_unlock' },
   { id: 'athlete_profile', label: 'Athlete name', hint: 'Opens /user/[id]', surface: 'home', fanHref: '/', adminHref: '/admin/athletes', telemetry: 'athlete_profile' },
+  { id: 'home_search_retry', label: 'Retry Home search', hint: 'Retry the current actor/query after a safe unavailable result; no query or identity logging', surface: 'home', fanHref: '/', adminHref: '/admin/features', flag: 'layouts.homeSearch' },
   { id: 'home_search_pills', label: 'Search kind pills', hint: 'Clips / athletes / schools in the overlay', surface: 'home', fanHref: '/', adminHref: '/admin/features', flag: 'layouts.homeSearch' },
   { id: 'live_banner_dismiss', label: 'Dismiss scoreboard', hint: 'Swipe the live banner away', surface: 'home', fanHref: '/', adminHref: '/admin/games', flag: 'layouts.liveMatches' },
   { id: 'slang_dismiss', label: 'Dismiss slang guide', hint: 'Hides the gifts / Seki line', surface: 'home', fanHref: '/', adminHref: '/admin/look', flag: 'layouts.slangGuide' },
@@ -237,11 +242,13 @@ export const COVERAGE_CONTROLS: CoverageControl[] = [
   { id: 'challenge.settings', label: 'Workout settings / private badge', hint: 'Own athlete switch, mutes, private noncash recognition, own-data export', surface: 'profile', fanHref: '/profile', adminHref: '/admin/highlights' },
 
   { id: 'tab.local', label: 'Local', hint: 'Home pill → /local', surface: 'local', fanHref: '/local', adminHref: '/admin/features', flag: 'tabs.local', telemetry: 'tab.local' },
-  { id: 'local_search', label: 'Local Explore', hint: 'Players, schools, sponsors', surface: 'local', fanHref: '/local', adminHref: '/admin/features', flag: 'layouts.localSearch' },
+  { id: 'local_search_retry', label: 'Retry Local search', hint: 'Safe source recovery distinguishes failure from a successful empty search; no permissive fallback after denial', surface: 'local', fanHref: '/local', adminHref: '/admin/features', flag: 'layouts.localSearch' },
+  { id: 'local_search', label: 'Local Explore', hint: 'Players, schools and sponsors; unavailable reads show Retry. Legacy table reads only for a missing RPC; fixed errors expose no search/name payload', surface: 'local', fanHref: '/local', adminHref: '/admin/features', flag: 'layouts.localSearch' },
   { id: 'local_directions', label: 'Get directions', hint: 'Public per-game venue address; Games edits/corrects/clears destination. No new runtime flag: clear address disables directions. Fixed tap/failure codes only; no location collection or destination logs.', surface: 'local', fanHref: '/local', adminHref: '/admin/games', telemetry: 'local_directions' },
   { id: 'hub.matches', label: 'Live Matches', hint: 'Scoreboard list', surface: 'local', fanHref: '/local', adminHref: '/admin/games', flag: 'layouts.liveMatches', telemetry: 'hub.matches' },
   { id: 'live_game', label: 'Open match', hint: '/local/game/[id]', surface: 'local', fanHref: '/local', adminHref: '/admin/games', telemetry: 'live_game' },
   { id: 'hub.polls', label: 'School Polls', hint: 'Cheer matchups', surface: 'local', fanHref: '/local', adminHref: '/admin/polls', flag: 'layouts.cheerPolls', telemetry: 'hub.polls' },
+  { id: 'cheer_poll_refresh', label: 'Retry cheer poll', hint: 'Source retry after loading/unavailable; totals and confirmation remain distinct from local offline delivery', surface: 'local', fanHref: '/local', adminHref: '/admin/polls' },
   { id: 'cheer_poll', label: 'Cast a cheer', hint: 'cast_cheer_vote', surface: 'local', fanHref: '/local', adminHref: '/admin/polls', telemetry: 'cheer_poll' },
   { id: 'hub.boosters', label: 'Top Boosters', hint: 'Sponsorship rail', surface: 'local', fanHref: '/local', adminHref: '/admin/boosters', flag: 'layouts.topBoosters', telemetry: 'hub.boosters' },
   { id: 'sponsorship', label: 'Become a sponsor', hint: 'Silver / Gold / Platinum', surface: 'local', fanHref: '/local', adminHref: '/admin/boosters', flag: 'layouts.sponsorshipModal', telemetry: 'sponsorship' },
@@ -323,7 +330,7 @@ export const COVERAGE_CONTROLS: CoverageControl[] = [
   { id: 'auth.google', label: 'Continue with Google', hint: 'SoftWallModal · OAuth browser', surface: 'auth', fanHref: '/', adminHref: '/admin/people', telemetry: 'auth.google', owner: 'code' },
   { id: 'auth.magic_link', label: 'Send Magic Link', hint: 'SoftWallModal · email OTP', surface: 'auth', fanHref: '/', adminHref: '/admin/people', telemetry: 'auth.magic_link', owner: 'code' },
   { id: 'auth.demo', label: 'Continue as Demo Fan', hint: 'demo@tapuai.app password session · QA', surface: 'auth', fanHref: '/', adminHref: '/admin/people', telemetry: 'auth.demo', owner: 'code' },
-  { id: 'browse_guest', label: 'Guest browse hub', hint: 'Highlights / cards / wishlist view without session', surface: 'auth', fanHref: '/', adminHref: '/admin/coverage', owner: 'code' },
+  { id: 'browse_guest', label: 'Guest browse hub', hint: `Welcome and up to ${GUEST_PREVIEW_HIGHLIGHTS} safe public Highlights; profiles, cards, search and wishlist require a registered account`, surface: 'auth', fanHref: '/', adminHref: '/admin/coverage', owner: 'code' },
 
   { id: 'tab.upload', label: 'Upload +', hint: 'Center FAB', surface: 'upload', fanHref: '/', adminHref: '/admin/features', flag: 'tabs.upload', telemetry: 'tab.upload' },
   { id: 'upload', label: 'Publish Reel', hint: 'reels Storage (fallback game_highlights)', surface: 'upload', fanHref: '/', adminHref: '/admin/highlights', telemetry: 'upload' },

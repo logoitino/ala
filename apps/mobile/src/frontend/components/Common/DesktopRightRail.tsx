@@ -1,7 +1,9 @@
-/** Web discovery complements the current page, groups existing shortcuts, and mounts data panels only when shown. Native uses its existing screens. */
+/** UX-26 keeps navigation on the left and the right for eligible game/community context only.
+ * Source hooks, exact summary values and retry behavior remain; native uses its existing screens.
+ */
 import { type Href, usePathname, useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import type { AppRuntimeConfig } from '@/lib/runtime';
 
 import { useLiveScores } from '@/hooks/useLiveScores';
 import { useAuraBoosters } from '@/hooks/useAuraBoosters';
@@ -71,52 +73,38 @@ function CommunityPanel() {
   </View>;
 }
 
-/** Existing destinations share one discoverable group instead of repeating card titles and button labels. */
+/** Pure presentation policy shared with the shell; no fetch is needed to decide whether extras have a purpose. */
+export function desktopExtrasPanels(pathname: string, live: Pick<AppRuntimeConfig, 'tabs' | 'layouts'>) {
+  const localHub = pathname === '/local' || pathname === '/local/index';
+  const showLocalSummaries = live.tabs.local !== false && !localHub;
+  return {
+    matchups: showLocalSummaries && live.layouts.liveMatches !== false,
+    boosters: showLocalSummaries && live.layouts.topBoosters !== false,
+  };
+}
+
+/** The right side provides context, not another menu; navigation destinations stay in the left rail. */
 export function DesktopRightRail({ drawer = false, onNavigate }: { drawer?: boolean; onNavigate?: () => void }) {
   const router = useRouter();
   const pathname = usePathname();
   const { live } = useAppRuntime();
-  const localHub = pathname === '/local' || pathname === '/local/index';
-  const profilePage = pathname === '/profile' || pathname.startsWith('/profile/')
-    || pathname.startsWith('/user/') || pathname.startsWith('/athlete/');
-  const showLocalSummaries = live.tabs.local !== false && !localHub;
-  const showMatchups = showLocalSummaries && live.layouts.liveMatches !== false;
-  const showBoosters = showLocalSummaries && live.layouts.topBoosters !== false;
-  const vaultOn = live.buttons.vault !== false;
+  const panels = desktopExtrasPanels(pathname, live);
   const gameId = pathname.startsWith('/local/game/') ? pathname.slice('/local/game/'.length).split('/')[0] : undefined;
   const navigate: Navigate = href => { router.push(href); onNavigate?.(); };
-  const shortcuts = [
-    ...(live.tabs.profile !== false && !profilePage ? [{ label: vaultOn ? 'Profile and Vault' : 'Profile', hint: vaultOn ? 'Exclusive clips live on athlete profiles.' : 'Your profile and posts.', href: '/profile' as Href, accessibilityLabel: vaultOn ? 'Open Profile for Vault' : 'Open Profile', icon: 'lock-closed-outline' as const }] : []),
-    ...(!/^\/booster(?:\/|$)/.test(pathname) ? [{ label: 'Booster program', hint: 'Program donations are web checkout only.', href: '/booster' as Href, accessibilityLabel: 'Open Booster HQ', icon: 'business-outline' as const }] : []),
-    ...(live.tabs.drip !== false && !/^\/(drip|shop)(?:\/|$)/.test(pathname) ? [{ label: 'Drip', hint: 'Browse the collection.', href: '/drip' as Href, accessibilityLabel: 'Open Drip', icon: 'shirt-outline' as const }] : []),
-  ];
+  if (!panels.matchups && !panels.boosters) return null;
   return <View style={[styles.root, drawer && styles.drawerRoot]} accessibilityLabel="Extras">
     <ScrollView style={styles.scrollFlex} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <Text style={styles.lede}>Stay close to the action.</Text>
-      {showMatchups ? <LiveMatchupsPanel navigate={navigate} excludeGameId={gameId} /> : null}
-      {showBoosters ? <CommunityPanel /> : null}
-      {shortcuts.length ? <View style={styles.panel}>
-        <Text accessibilityRole="header" style={styles.panelTitle}>More from Tapua’i</Text>
-        {shortcuts.map(shortcut => <Pressable key={shortcut.href as string} accessibilityRole="link"
-          accessibilityLabel={shortcut.accessibilityLabel} onPress={() => navigate(shortcut.href)} style={styles.shortcut}>
-          <Ionicons name={shortcut.icon} size={20} color={colors.primary} accessible={false} />
-          <View style={styles.shortcutCopy}>
-            <Text style={styles.rowMain}>{shortcut.label}</Text>
-            <Text style={styles.muted}>{shortcut.hint}</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={16} color={colors.textMuted} accessible={false} />
-        </Pressable>)}
-      </View> : null}
+      {panels.matchups ? <LiveMatchupsPanel navigate={navigate} excludeGameId={gameId} /> : null}
+      {panels.boosters ? <CommunityPanel /> : null}
     </ScrollView>
   </View>;
 }
 
 const styles = StyleSheet.create({
   drawerRoot: { width: '100%', flex: 1 },
-  shortcut: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
-  shortcutCopy: { flex: 1, minWidth: 0, gap: 4 },
   root: {
-    width: 320,
+    width: 288,
     flexShrink: 0,
     borderLeftWidth: StyleSheet.hairlineWidth,
     borderLeftColor: colors.border,

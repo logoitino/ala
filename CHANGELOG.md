@@ -1,5 +1,54 @@
 <!-- Dated release copy records preserve older financial terminology as history. -->
 
+## 2026-11-30 — Conversation acceptance and recovery repairs (REQUEST-AUDIT-01, local)
+
+- Reconciled 24 actionable requests and later platform/scope overrides; retained unfinished hosted, device and GitHub acceptance in the linked ledger.
+- Search shows safe Retry on failed/malformed reads, preserves real empty results and uses current-account transport across bounded missing-RPC fallback.
+- Local polls show genuine counts/status, resist stale account/poll responses, preserve confirmed selection, and distinguish offline saved intent from counted cheers. Welcome/account copy matches the shared guest-preview limit.
+- Independent corrected-source review, 356 mobile suites/3373 tests and 40 local SQL replay cases pass. Frontend line coverage72.01% is a bounded source metric; final repository gate and217 portal tests pass; hosted/device and GitHub acceptance remain separate.
+
+## 2026-11-30 — Profile photo viewer and searchable Crew (PROFILE-CREW-01, local)
+
+- Tap an existing profile photo for a larger contained view; owners use a separate Change photo action that waits for iOS native dismissal. Account/subject changes discard old photo and upload callbacks.
+- Crew and Following counts open searchable Followers/Following lists with bounded pages, distinct private/error/empty recovery, and compact phone/wider web layouts. Fan Crew uses the fan account's actual athlete follows, with no favorite-athlete attribution or invented account followers.
+- New read-only migration `20261130235000_profile_crew_directory.sql` preserves existing follow writes, per-tab privacy, bilateral blocks and filtered photos/names. Prepared locally, not applied to staging; actual hosted/device verification remains open.
+
+## 2026-11-30 — Complementary web rails (UX-26, local)
+
+- Keep navigation on the left; move the existing Booster destination/disclosure there once and remove duplicate Profile/Drip links from the right.
+- Right-side context uses existing matchups/community summaries only; omit empty extras on Local or paused sources and reset tablet drawers when their page/account/layout changes.
+- Use more desktop space with a1,680px shell,288px context rail and760px Highlights card area. Tablet feed640px/drawer420px, phone/native and account rules remain.
+- No new sources, permissions, roles, money behavior or dependencies; actual browser/source and release limits are recorded in `docs/agents/UX-26.md`.
+
+## 2026-11-30 — Carry the welcome story into Sign in (UX-25, local)
+
+- Reuse the original moving sports-photo wall and night gradient behind explicit Sign in/Create; other account prompts keep their contextual blur.
+- Preserve the landing story, artwork, destinations and account rules; cancel hidden/reduced decorative motion.
+- Bound account sheets to viewport/safe-area height so their Close handle stays above the scrolling form on short screens.
+- No new imagery, account/API/data/permission or provider change; actual local browser and native acceptance are recorded separately in `docs/agents/UX-25.md`.
+
+## 2026-11-30 — Clear recovery headings and action fit (UX-24, local)
+
+- Use the shared compact section heading so recovery titles are distinct from supporting text.
+- Bound existing light/dark recovery controls and center complete wrapping labels with44pt outer targets.
+- Preserve fan/admin/Upload availability, exact recovery copy, original routes/actions and haptics.
+- No data, permission, shared API/token, dependency or feature change; actual narrow/native evidence remains separate in `docs/agents/UX-24.md`.
+
+## 2026-11-30 — Profile fit and motion-aware filters (UX-23, local)
+
+- Let existing Profile section controls wrap as whole buttons instead of squeezing six labels into equal slots.
+- Center complete section labels and retain44pt targets, selection, order and owner-only management.
+- Respect the existing live Reduce Motion preference for shared filter indicators; normal springs, scrolling and selection/haptics remain.
+- No new app capability, data, permission, shared API or token; source/device verification boundaries are recorded in `docs/agents/UX-23.md`.
+
+## 2026-11-30 — Readable surfaces and quiet motion (UX-22, local)
+
+- Correct guest-preview and account-setup text/action contrast while preserving existing access and preview limits.
+- Use quieter shared press feedback, reset disabled press visuals and fade tab content in place.
+- Show complete friend sender names and Spotlight identities/stats; let wide metrics wrap.
+- Match social profile inputs to the existing48pt field height. No data, rights, payment, provider or permission changes.
+- Local verification and separate browser/native limitations are recorded in `docs/agents/UX-22.md`; this is not release acceptance.
+
 ## 2026-11-28 — Highlights video entry (local)
 
 - Reload Highlights after sign-in and account changes; keep outgoing account results out of the incoming feed.

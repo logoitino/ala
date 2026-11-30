@@ -60,7 +60,7 @@ export function GuestHighlightsPreview() {
           <Pressable accessibilityRole="button" accessibilityLabel="Previous preview Highlight" disabled={index === 0} accessibilityState={{ disabled: index === 0 }} onPress={() => setIndex(current => Math.max(0, current - 1))} style={[styles.secondary, index === 0 && styles.disabled]}><Text style={styles.secondaryText}>Previous</Text></Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={index < rows.length - 1 ? 'Next preview Highlight' : 'Continue with an account'} onPress={() => index < rows.length - 1 ? setIndex(current => current + 1) : account()} style={styles.primary}><Text style={styles.primaryText}>{index < rows.length - 1 ? 'Next Highlight' : 'Join to keep exploring'}</Text></Pressable>
         </View></> : null}
-      <Pressable accessibilityRole="button" accessibilityLabel="Sign in or create an account" onPress={account} style={styles.secondary}><Text style={styles.secondaryText}>Sign in or create an account</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Sign in or create an account" onPress={account} style={[styles.secondary, styles.account]}><Text style={[styles.secondaryText, styles.accountText]}>Sign in or create an account</Text></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Terms and privacy" onPress={() => setLegal(true)} style={styles.secondary}><Text style={styles.counter}>Terms and privacy</Text></Pressable>
       {legal ? <LegalModal visible onClose={() => setLegal(false)} /> : null}
     </View>
@@ -73,5 +73,6 @@ const styles = StyleSheet.create({
  title: { ...TYPE.title, ...figtree('800'), color: '#fff' }, body: { ...TYPE.body, ...figtree('400'), color: '#C4D2CE' }, counter: { ...TYPE.caption, ...figtree('500'), color: '#AFBFB8' }, caption: { ...TYPE.body, ...figtree('600'), color: '#fff' },
  media: { gap: 8 }, video: { width: '100%', height: 380, borderRadius: 16, backgroundColor: '#050907' }, play: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
  actions: { flexDirection: 'row', gap: 12 }, primary: { flex: 1, minHeight: 48, padding: 12, borderRadius: 14, backgroundColor: FOCAL.neonJade, alignItems: 'center', justifyContent: 'center' }, primaryText: { ...TYPE.body, ...figtree('700'), color: FOCAL.ink, textAlign: 'center' },
+ account: { minHeight: 48, borderRadius: 14, backgroundColor: FOCAL.mistJade }, accountText: { color: FOCAL.jadeInk },
  secondary: { minHeight: 44, padding: 10, justifyContent: 'center', alignItems: 'center' }, secondaryText: { ...TYPE.body, ...figtree('600'), color: '#D8E5E0', textAlign: 'center' }, disabled: { opacity: 0.4 },
 });

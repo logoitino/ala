@@ -1,6 +1,7 @@
 /** Web extras complement the current route and preserve real source calls, flags and destination callbacks. */
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { DesktopRightRail } from '@/components/Common/DesktopRightRail';
+import { DesktopRightRail, desktopExtrasPanels } from '@/components/Common/DesktopRightRail';
+import { DEFAULT_APP_RUNTIME } from '@/lib/runtime';
 
 const mockPush = jest.fn(), mockRefresh = jest.fn();
 const mockScores = jest.fn(), mockBoosters = jest.fn();
@@ -28,7 +29,8 @@ it('omits duplicate Local hub content without mounting its data panels', async (
   expect(screen.queryByText('Top Aura Boosters')).toBeNull();
   expect(mockScores).not.toHaveBeenCalled();
   expect(mockBoosters).not.toHaveBeenCalled();
-  expect(screen.getByText('More from Tapua’i')).toBeTruthy();
+  expect(screen.queryByText('More from Tapua’i')).toBeNull();
+  expect(screen.queryByLabelText('Extras')).toBeNull();
 });
 
 it('honors Local and Profile pauses before mounting data or exposing their shortcuts', async () => {
@@ -38,7 +40,8 @@ it('honors Local and Profile pauses before mounting data or exposing their short
   expect(mockBoosters).not.toHaveBeenCalled();
   expect(screen.queryByLabelText('Open Profile for Vault')).toBeNull();
   expect(screen.queryByLabelText('Open Drip')).toBeNull();
-  expect(screen.getByLabelText('Open Booster HQ')).toBeTruthy();
+  expect(screen.queryByLabelText('Open Booster HQ')).toBeNull();
+  expect(screen.queryByLabelText('Extras')).toBeNull();
 });
 
 it('keeps complementary summaries on Schools and excludes the current game on game detail', async () => {
@@ -80,11 +83,24 @@ it('honors individual published layout pauses without subscribing to hidden summ
   await render(<DesktopRightRail />);
   expect(mockScores).not.toHaveBeenCalled();
   expect(mockBoosters).not.toHaveBeenCalled();
+  expect(screen.queryByLabelText('Extras')).toBeNull();
 });
 
-it('retains the profile destination without promising a paused Vault', async () => {
+it('keeps navigation destinations left regardless of Vault state while preserving contextual summaries', async () => {
   mockButtons = { vault: false };
   await render(<DesktopRightRail />);
   expect(screen.queryByLabelText('Open Profile for Vault')).toBeNull();
-  expect(screen.getByLabelText('Open Profile')).toBeTruthy();
+  expect(screen.queryByLabelText('Open Profile')).toBeNull();
+  expect(screen.queryByLabelText('Open Drip')).toBeNull();
+  expect(screen.queryByLabelText('Open Booster HQ')).toBeNull();
+  expect(screen.getByText('Live matchups')).toBeTruthy();
+});
+
+it('uses source-free eligibility for Local aliases and preserves complementary Schools panels', () => {
+  const enabled = { ...DEFAULT_APP_RUNTIME, tabs: { ...DEFAULT_APP_RUNTIME.tabs, local: true }, layouts: { ...DEFAULT_APP_RUNTIME.layouts, liveMatches: true, topBoosters: true } };
+  for (const path of ['/local', '/local/index']) expect(desktopExtrasPanels(path, enabled)).toEqual({ matchups: false, boosters: false });
+  expect(desktopExtrasPanels('/local/directory', enabled)).toEqual({ matchups: true, boosters: true });
+  expect(desktopExtrasPanels('/', { ...enabled, layouts: { ...enabled.layouts, liveMatches: false } })).toEqual({ matchups: false, boosters: true });
+  expect(desktopExtrasPanels('/', { ...enabled, tabs: { ...enabled.tabs, local: false } })).toEqual({ matchups: false, boosters: false });
+  expect(mockScores).not.toHaveBeenCalled(); expect(mockBoosters).not.toHaveBeenCalled();
 });

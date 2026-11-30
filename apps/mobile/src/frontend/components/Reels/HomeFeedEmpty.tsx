@@ -2,6 +2,7 @@
  * The empty Home feed message and, on the Beyond switch, its Share a clip / Open Beyond the Game actions
  * (split out of app/(tabs)/index.tsx for R4-03; behaviour unchanged). The route still owns the copy choice,
  * the centred `boot` wrapper and the upload sheet; this file only renders what it is handed.
+ * UX-24 bounds recovery controls and wraps complete action labels without changing route/upload behavior.
  * UX-13 aligns existing readable type and wrapping without changing any action or notice.
  */
 import { StyleSheet, Text, View } from 'react-native';
@@ -42,12 +43,12 @@ export function HomeFeedEmpty({
       {feedFilter === 'beyond' ? (
         <View style={styles.emptyActions}>
           {runtime.tabs.upload ? (
-            <AnimatedButton haptic="light" accessibilityRole="button" accessibilityLabel="Share a clip" contentStyle={styles.emptyPrimary} onPress={openUpload}>
+            <AnimatedButton haptic="light" accessibilityRole="button" accessibilityLabel="Share a clip" style={styles.actionHit} contentStyle={styles.emptyPrimary} onPress={openUpload}>
               <Ionicons name="add" size={18} color="#FFFFFF" />
               <Text style={styles.emptyPrimaryLabel}>Share a clip</Text>
             </AnimatedButton>
           ) : null}
-          <AnimatedButton haptic="selection" accessibilityRole="link" accessibilityLabel="Open Beyond the Game" contentStyle={styles.emptySecondary} onPress={() => router.push('/beyond')}>
+          <AnimatedButton haptic="selection" accessibilityRole="link" accessibilityLabel="Open Beyond the Game" style={styles.actionHit} contentStyle={styles.emptySecondary} onPress={() => router.push('/beyond')}>
             <Text style={styles.emptySecondaryLabel}>Open Beyond the Game</Text>
           </AnimatedButton>
         </View>
@@ -64,7 +65,9 @@ const styles = StyleSheet.create({
     ...figtree('700'),
     textAlign: 'center',
   },
+  actionHit: { minHeight: 44, minWidth: 44, maxWidth: '100%' },
   emptyActions: {
+    maxWidth: '100%',
     marginTop: 12,
     gap: 8,
     alignItems: 'center',
@@ -72,13 +75,18 @@ const styles = StyleSheet.create({
   emptyPrimary: {
     minHeight: 44,
     paddingHorizontal: 20,
+    paddingVertical: 6,
     borderRadius: 999,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
     backgroundColor: FOCAL.jadeInk,
   },
   emptyPrimaryLabel: {
+    maxWidth: '100%',
+    flexShrink: 1,
+    textAlign: 'center',
     color: '#FFFFFF',
     ...TYPE.button,
     ...figtree('800'),
@@ -86,12 +94,16 @@ const styles = StyleSheet.create({
   emptySecondary: {
     minHeight: 44,
     paddingHorizontal: 18,
+    paddingVertical: 6,
     borderRadius: 999,
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: colors.onVideoMuted,
   },
   emptySecondaryLabel: {
+    maxWidth: '100%',
+    flexShrink: 1,
+    textAlign: 'center',
     color: colors.onVideo,
     ...TYPE.button,
     ...figtree('700'),
