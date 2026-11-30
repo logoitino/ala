@@ -1,4 +1,6 @@
-/** GUEST-ACCESS-01 authorizes route children before they mount; the root navigator and shared auth/age overlays stay available. */
+/** GUEST-ACCESS-01 authorizes route children before they mount; the root navigator and shared auth/age overlays stay available.
+ * UX-22 gives denied/setup states readable Daylight inks without changing eligibility or recovery.
+ */
 import { Fragment, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { usePathname, useRouter } from 'expo-router';

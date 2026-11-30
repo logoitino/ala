@@ -1,4 +1,6 @@
-/** GUEST-ACCESS-01 guest-only preview: no full feed, roster, search, reaction, upload or account-detail hooks mount. */
+/** GUEST-ACCESS-01 guest-only preview: no full feed, roster, search, reaction, upload or account-detail hooks mount.
+ * UX-22 keeps this video-first entry on a readable night surface; source, playback and guest limits stay unchanged.
+ */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -65,11 +67,11 @@ export function GuestHighlightsPreview() {
   </ScrollView>;
 }
 const styles = StyleSheet.create({
- root: { flex: 1, backgroundColor: FOCAL.backgroundBase }, scroll: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 24, paddingBottom: 36 },
+ root: { flex: 1, backgroundColor: FOCAL.videoBase }, scroll: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 24, paddingBottom: 36 },
  content: { width: '100%', maxWidth: 620, alignSelf: 'center', gap: 14 },
  header: { flexDirection: 'row', alignItems: 'center', gap: 10 }, brand: { ...TYPE.body, ...figtree('800'), color: '#fff', flex: 1 }, signIn: { minHeight: 44, padding: 10, justifyContent: 'center' },
  title: { ...TYPE.title, ...figtree('800'), color: '#fff' }, body: { ...TYPE.body, ...figtree('400'), color: '#C4D2CE' }, counter: { ...TYPE.caption, ...figtree('500'), color: '#AFBFB8' }, caption: { ...TYPE.body, ...figtree('600'), color: '#fff' },
  media: { gap: 8 }, video: { width: '100%', height: 380, borderRadius: 16, backgroundColor: '#050907' }, play: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
- actions: { flexDirection: 'row', gap: 12 }, primary: { flex: 1, minHeight: 48, padding: 12, borderRadius: 14, backgroundColor: FOCAL.neonJade, alignItems: 'center', justifyContent: 'center' }, primaryText: { ...TYPE.body, ...figtree('700'), color: FOCAL.backgroundBase, textAlign: 'center' },
+ actions: { flexDirection: 'row', gap: 12 }, primary: { flex: 1, minHeight: 48, padding: 12, borderRadius: 14, backgroundColor: FOCAL.neonJade, alignItems: 'center', justifyContent: 'center' }, primaryText: { ...TYPE.body, ...figtree('700'), color: FOCAL.ink, textAlign: 'center' },
  secondary: { minHeight: 44, padding: 10, justifyContent: 'center', alignItems: 'center' }, secondaryText: { ...TYPE.body, ...figtree('600'), color: '#D8E5E0', textAlign: 'center' }, disabled: { opacity: 0.4 },
 });

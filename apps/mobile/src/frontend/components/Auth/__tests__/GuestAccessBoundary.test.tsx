@@ -1,7 +1,7 @@
 /** GUEST-ACCESS-01 checks denial before child effects and session/age recovery across web and phone. */
 import { useEffect } from 'react';
-import { Text, Platform } from 'react-native';
-import { render, screen, fireEvent } from '@testing-library/react-native';
+import { Text, Platform, StyleSheet } from 'react-native';
+import { render, screen, fireEvent, act } from '@testing-library/react-native';
 import { GuestAccessBoundary } from '@/components/Auth/GuestAccessBoundary';
 const originalOS=Platform.OS;
 afterEach(()=>Object.defineProperty(Platform,'OS',{configurable:true,value:originalOS}));
@@ -44,3 +44,29 @@ it('a different active auth callback cannot exempt a retained private screen',as
 it('does not mount a destination before profile eligibility is known and offers recovery',async()=>{mockAuth={...account(),accountReady:false,refreshProfile:jest.fn(),signOut:jest.fn()};await render(<GuestAccessBoundary><PrivateChild /></GuestAccessBoundary>);expect(mockMount).not.toHaveBeenCalled();await fireEvent.press(screen.getByRole('button',{name:'Retry account setup'}));expect(mockAuth.refreshProfile).toHaveBeenCalledTimes(1);});
 
 it('published Home pause stops mounting the public preview',async()=>{mockPath='/';await render(<GuestAccessBoundary previewEnabled={false}><PrivateChild /></GuestAccessBoundary>);expect(screen.queryByText('Guest preview')).toBeNull();expect(screen.getByText('Highlights will be back soon')).toBeTruthy();expect(mockMount).not.toHaveBeenCalled();});
+
+it('UX-22 uses readable Daylight text and an opaque jade primary on denied screens', async () => {
+  await render(<GuestAccessBoundary><PrivateChild /></GuestAccessBoundary>);
+  expect(StyleSheet.flatten(screen.getByRole('header', { name: 'There’s more inside' }).props.style).color).toBe('#14191B');
+  expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Sign in or create an account' }).props.style).backgroundColor).toBe('#0B6E4F');
+  expect(StyleSheet.flatten(screen.getByText('Sign in or create an account').props.style).color).toBe('#FFFFFF');
+  expect(mockMount).not.toHaveBeenCalled();
+});
+it('UX-22 setup retry stays locked during a rejected read and never mounts private children', async () => {
+  let reject!: (error: Error) => void;
+  const refreshProfile = jest.fn(() => new Promise<void>((_resolve, fail) => { reject = fail; }));
+  mockAuth = { ...account(), accountReady: false, refreshProfile, signOut: jest.fn() };
+  await render(<GuestAccessBoundary><PrivateChild /></GuestAccessBoundary>);
+  await act(async () => { void screen.getByRole('button', { name: 'Retry account setup' }).props.onPress(); });
+  expect(screen.getByRole('button', { name: 'Retry account setup' })).toBeDisabled();
+  expect(refreshProfile).toHaveBeenCalledTimes(1);
+  await act(async () => reject(new Error('Synthetic setup unavailable')));
+  expect(screen.getByRole('button', { name: 'Retry account setup' })).toBeEnabled();
+  expect(mockMount).not.toHaveBeenCalled();
+});
+it('UX-22 a pending birth prompt still gates an otherwise ready account', async () => {
+  mockAuth = { ...account(), birthPrompt: {} };
+  await render(<GuestAccessBoundary><PrivateChild /></GuestAccessBoundary>);
+  expect(screen.getByLabelText('Finish account confirmation')).toBeTruthy();
+  expect(mockMount).not.toHaveBeenCalled();
+});

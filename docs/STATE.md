@@ -1,7 +1,7 @@
 <!-- Current local implementation and observed readiness; hosted activation requires original evidence. -->
 # STATE — read this first
 
-**Last updated:** 2026-11-28 — Android startup restored; sole loaded Highlight is hidden by this account’s report; report-aware empty-state repair passes full local checks.
+**Last updated:** 2026-11-30 — Approved mock media verified locally; Google-compatible private-admin/roster SQL prepared for owner staging application; actual publication and playback remain unverified.
 
 This is the living state of Tapua'i Sports (`ala-sports`). Other docs describe how things *should* work; this file is **where the project is right now**.
 
@@ -176,6 +176,10 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
 ---
 
 ## 4. Recent changes (rolling — newest first)
+
+- **2026-11-28 — Private admin prerequisite:** owner only uses shared Demo Fan and requests their own admin account. Prepared read-only private-login/admin-SQL helper outsidegit; owner approves the helper and reports private signup completed. Actual private-login/targetSQL proof and owner Studio grant remain pending. Never promote shared demo credentials. No private account/admin grant/mock publication verified.
+
+- **2026-11-28 — Mock feed preparation:** created three synthetic portrait H.264 videos (6/8/10s) and nine JPEGs outside git, grouped for three clearly labeled demo athlete-view subjects. Native decode/hashes pass; owner read-only demo role check returns fan, no admin access/app writes. Existing-admin publish helper prepared and independently reviewed after omitting server-owned uploaded_by. Non-admin refusal and duplicate-safe mock-server simulations pass; no actual publication. Owner approved this specific shared-staging pack; an existing admin login and actual publication are required next. [TESTER_SCRIPT](engineering/TESTER_SCRIPT.md).
 
 - **2026-11-28 — Highlights report-filter diagnosis:** owner Android counts confirm the sole loaded video is personally report-hidden. Preserve reports; explain hidden posts in the empty stage, remove temporary diagnostics and retain real video-first entry. Focused26 and full retained local gate pass; physical eligible-video playback remains unverified.
 
@@ -2047,3 +2051,8 @@ sibling-geometry checks), **19 interactions**, and **32 stable reviewed source h
 Ordinary sample Home is restored with its heading at y=162 and no test iframe. Aggregate
 evidence: `.smoke/main-admin/consolidate-acceptance.json`; reviewed captures are in
 MAIN_ADMIN_PORTAL. This acceptance covers local source and fixtures.
+
+
+### Mock content pickup — 2026-11-30
+
+Owner private login uses Google; the password helper failed and did not grant admin. Reviewed external `Documents/ala-admin-and-mocks.sql` combines one confirmed private-account admin bootstrap and three labelled synthetic roster subjects; owner Studio application remains pending. Pure local PGlite tests cover private-only grant, Demo Fan unchanged, unambiguous confirmed target, roster admin prerequisite/idempotency and conflict rollback. These are local evidence, not hosted acceptance. Normal web Google upload supports a video with Tag later before admin; tagged demo subjects and photo stories require the prepared roster/admin step. Root read-only staging diagnostic could not connect today; no local publish-receipt exists, so hosted publication and Android playback cannot be claimed. No app source, schema or provider configuration changed.

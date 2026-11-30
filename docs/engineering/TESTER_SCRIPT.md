@@ -1078,3 +1078,50 @@ Latest source, local app-ready and commit/capture evidence is in [COORD-01](../a
 7. Expo `/admin` Auth/Support/control-map must describe the guest contract and repair/source status; Next oversight remains read-only. Missing/unapplied source is unknown, not healthy. A cosmetic flag or client-provided role/platform must not reopen protected data. Before hosted application, verify the current PostgREST pre-request configuration and deployment sequence: unrelated hooks and database-specific blank overrides must stop the migration before grant changes. Actual hosted HTTP requests must exercise the installed guard; a direct local SQL guard call is insufficient. Verify updated Edge deployments and old-client failure/recovery without a broader anonymous fallback.
 
 Record source/build hashes, platform, actual identities/roles using synthetic labels, commands/counts, original failures and repair evidence in the feature checkpoints. Local mounted tests and SQL replay do not certify current hosted application or physical-device UX. Known public media URLs, server rate limiting and comprehensive scraping protection remain separate boundaries; verify them separately before making those claims.
+
+
+## Synthetic multi-profile media preparation — 2026-11-28
+
+Local fixture preparation is complete at `/Users/seiuliian/Documents/ala-mock-content-20261128`, outside git. The assets are visibly synthetic and contain no real people. `manifest.json` records filenames, sizes and SHA-256 hashes; `native-report.json` records root's native media validation. The documentation worker checked the original manifest files' byte sizes/hashes with no mismatches; it did not independently run native decoding or phone playback.
+
+| Planned athlete-view subject | Folder/video | Native video report | Three-photo story |
+| --- | --- | --- | --- |
+| Demo Football (test only) | `football/synthetic-video-6s.mp4` | 6s, 144 frames, 244,007 bytes | `synthetic-story-01.jpg` through `03.jpg` |
+| Demo Basketball (test only) | `basketball/synthetic-video-8s.mp4` | 8s, 192 frames, 261,316 bytes | `synthetic-story-04.jpg` through `06.jpg` |
+| Demo Volleyball (test only) | `volleyball/synthetic-video-10s.mp4` | 10s, 240 frames, 412,565 bytes | `synthetic-story-07.jpg` through `09.jpg` |
+
+All three videos are H.264, 720×1280 at 24fps; the nine JPEGs are 1080×1350. The sport folders group the matching copies. `publish-plan.json` proposes three synthetic player/athlete-view subjects, each with one video post and one three-photo story: six posts total. These subjects are not Auth users or new login accounts; school/team fields remain blank and display names/titles identify test-only content. No athlete account, role grant or report reset is part of the plan.
+
+Preparation/review recipe:
+
+1. Review the local manifest/native report, labels and grouped assets before shared publication. Keep the manifest/hash identity and exact proposed batch with the evidence; local format validation does not prove Android/web playback.
+2. Root's external read-only `m.mjs` helper returned HTTP 200 for the existing staging demo sign-in and identified the account as a fan, which cannot publish as admin. Its temporary session was closed and no app data was written. Confirm an already authorized admin account for the selected staging project; do not create an Auth user, grant a role or bypass existing access rules to run this test.
+3. The external interactive `p.mjs` publisher is prepared with an existing-admin check and a local `--check` mode, but independent review is pending. Explicit owner confirmation is required for this specific shared-staging batch after that review and existing-admin confirmation. No publishing command is supplied here before those conditions are met. Direct backend access and Browser Bridge are unreachable from the agent session, so any authorized hosted step must use the owner Terminal path supplied by root after approval.
+4. Only after an approved publication has an actual receipt, use the current web/Android build to check the three named athlete views, one video and one three-photo story per subject, video-first Highlights entry and guest account limits. Record actual appearance, playback, story navigation and profile associations separately. Existing reported content stays filtered; these fixtures do not authorize clearing reports or forcing a hidden clip into the feed.
+
+At this local preparation checkpoint, no hosted posts/media/subjects have been written by this task, and publication is not yet authorized. Mock preparation adds no app code, schema or provider change. Actual review, authorization, publishing/partial-failure receipts and later playback evidence belong with root in COORD-01 and private local records. Do not treat the local manifest, a successful demo sign-in or the proposed six-post plan as successful hosted publication or runtime acceptance.
+
+
+### Later staging-pack approval — 2026-11-28
+
+The owner explicitly approved this staging mock pack: three synthetic player subjects, three video posts and three three-photo stories. This supersedes the preparation checkpoint’s pending approval; that earlier record remains historical. Root supplied the owner Terminal `node p.mjs` step. The helper accepts the password locally without displaying it and checks an existing admin before app-data writes; it does not create accounts or grant roles. Actual existing-admin login and hosted publication receipts are still required. The previously checked demo account was a fan, and its temporary session was closed without app writes.
+
+Root reports all 12 native assets verified, with a combined payload of 1,593,259 bytes. The final publisher source review found no findings after omitting `uploaded_by`; its SHA-256 starts `90b7f0` and the full reviewed fingerprint is retained in [COORD-01](../agents/COORD-01.md). A local mocked-server simulation checked canonical insert fields, ownership, tags and the photo RPC: the first run produced three profiles, six posts and 12 objects; a rerun made zero new data writes; a non-admin made zero app-data calls. These are simulation results, not real network or hosted RLS acceptance. Owner publisher output, actual row/object associations and web/Android playback remain separate evidence; approval alone does not establish successful publication.
+
+
+### Private-admin prerequisite follow-up — 2026-11-28
+
+The owner had only the demo fan account, requested a private admin account, approved the prepared external `a.mjs` helper, and reports creating a private account through Ala’s normal UI. Account creation does not establish an admin grant. Root supplied the owner Terminal `node a.mjs` step for the new private login; the owner’s helper result and server verification are not yet recorded.
+
+The helper performs read-only authentication and checks the account’s own confirmed profile, refuses Demo accounts, targets the exact staging TLS endpoint without redirects, hides the password and closes its temporary session. Only after a verified private login does it create a mode-0600, single-account SQL file outside git. The owner then reviews and applies that exact-target file in Studio using the documented first-admin two-field change before running the already approved mock batch. Keep the private SQL, email and user id outside git; do not promote the Demo account. No SQL file or admin grant is claimed ready at this checkpoint.
+
+Root reports the final helper source review found no findings after correcting the outer SQL delimiter collision and enabling standard-conforming strings; its SHA-256 is `8f5f7b799b0ffb3822d64c5c4649f4af5abac06ca9da81bb2d5378900324d0e3`. Five local PGlite tests of the extracted SQL template passed, covering the normal/private-only case, dollar signs, apostrophes, backslashes and Demo-fan rejection. An initial fixture failure from an existing public schema was corrected with `IF NOT EXISTS`. These template tests do not verify a hosted grant: the agent did not run the account helper or handle live credentials. Actual private-admin verification, owner-applied SQL, mock publication and playback require separate receipts in [COORD-01](../agents/COORD-01.md).
+
+
+### Google private-account pickup — 2026-11-30
+
+The owner’s private signup uses Google. The password-based `a.mjs` attempt failed; no role-grant or publication receipt was recorded from that attempt. Reviewed, Google-compatible owner-only SQL is prepared outside git in Documents: `ala-admin-setup.sql` and `ala-mock-profiles.sql`, combined as `ala-admin-and-mocks.sql`. Root reports pure local PGlite checks passed for a private-only grant with Demo Fan unchanged, a confirmed unambiguous target, the roster admin prerequisite, idempotency and conflict rollback. These checks do not establish hosted application. The owner’s Studio application/result remains to be recorded; the agent has not applied hosted SQL.
+
+Before an admin grant, the normal web app can use Google sign-in and `+ → Highlight → Library` to upload the first synthetic football video with **Tag later**, completing the normal rights confirmation. The three demo tagged subjects and their photo stories depend on the roster/admin SQL being applied and the usual rights confirmation; preparation alone does not make those subjects available. Record the actual upload result and later subject/story associations separately.
+
+Root’s read-only staging diagnostic on 2026-11-30 failed to connect, and no local `publish-receipt.json` exists. Neither observation proves that hosted posts are absent. Actual Studio results, any hosted publication and web/Android playback remain evidence to collect in [COORD-01](../agents/COORD-01.md). This pickup changes documentation only; no app source changed and no full quality-gate rerun is claimed.

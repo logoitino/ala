@@ -3,6 +3,46 @@
   "version": 1,
   "features": [
     {
+      "id": "UX-22",
+      "title": "Readable guest surfaces, quiet action motion and wrapping activity/board rows",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-11-30T19:15:05Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Correct existing guest-preview and setup-gate contrast using current tokens; damp existing button feedback and make tab entry fade-only; wrap existing sender names and board identity/stats/metrics; inherit the existing social field height. No new data, writes, permissions, collection, business behavior, provider, runtime flag or reporting duty.",
+        "reviewedBy": "Independent outside-session Agent, native session c020b689-b4a4-4a4a-b14f-673cc1c0bacb, DESIGN/ACCESSIBILITY/MOTION preimplementation functions"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/",
+        "paths": [
+          "apps/mobile/src/frontend/components/Auth/GuestHighlightsPreview.tsx",
+          "apps/mobile/src/frontend/components/Auth/GuestAccessBoundary.tsx",
+          "apps/mobile/src/frontend/components/UI/AnimatedButton.tsx",
+          "apps/mobile/src/frontend/components/TabScreen.tsx",
+          "apps/mobile/src/frontend/components/Activity/FriendRequestsCard.tsx",
+          "apps/mobile/src/frontend/components/Spotlight/LeaderboardsBoard.tsx",
+          "apps/mobile/src/frontend/components/Profile/EditProfileModal.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-11-30T19:15:43Z",
+          "evidence": [{
+            "path": "docs/agents/UX-22.md",
+            "command": "Independent read-only seven-module presentation exemption review against baseline 71920f0537e8; actual browser computed-style/contrast defect supplied",
+            "result": "Independent reviewer accepted the scoped presentation-only exemption before app edits; required preserved behavior and regression expectations recorded. No pinned-model, native, hosted or release acceptance."
+          }]
+        },
+        "app": null
+      }
+    },
+    {
       "id": "FEED-01",
       "title": "Interest-based Highlights Home feed (explicit picks; Phase 2/3 behind counsel flag)",
       "owner": "HIGHLIGHTS",
