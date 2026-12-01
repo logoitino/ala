@@ -3,6 +3,127 @@
   "version": 1,
   "features": [
     {
+      "id": "VENDOR-UPDATE-01",
+      "title": "Owner-run staging vendor update command",
+      "owner": "Outside Codex root, RELEASE/INFRASTRUCTURE tooling responsibility",
+      "status": "app-ready",
+      "plannedAt": "2026-12-01T02:58:30.230Z",
+      "exemption": null,
+      "source": {
+        "description": "Committed source, existing staging project/preview channel and private per-run statuses. No new app data or provider settings. Pure fixed command policy with fail-closed target and native compatibility guards.",
+        "paths": [
+          "scripts/vendor-update-policy.mjs",
+          "docs/engineering/VENDOR_UPDATES.md"
+        ]
+      },
+      "admin": {
+        "route": "/admin/support",
+        "actions": [
+          "Existing Support release ownership reviews owner-run deployment statuses and source/hash; Terminal owner explicitly applies SQL and deploys selected staging code. No app admin/Next writes added."
+        ],
+        "paths": [
+          "docs/engineering/VENDOR_UPDATES.md",
+          "scripts/vendor-update-policy.mjs"
+        ]
+      },
+      "report": {
+        "route": "/admin/support",
+        "metrics": [
+          "Private per-run command exit statuses and exact source commit; no customer metrics, logs, secrets or automatic hosted/phone success claim. Report stays local, not automatically ingested into Support."
+        ],
+        "paths": [
+          "docs/agents/VENDOR-UPDATE-01.md",
+          "docs/engineering/VENDOR_UPDATES.md"
+        ]
+      },
+      "disable": {
+        "strategy": "Default plan executes no provider commands. Owner cancels before apply/SQL prompt; failures stop later steps, retain earlier status and require explicit rerun. No automatic rollback of schema or public code.",
+        "paths": [
+          "scripts/vendor-update-policy.mjs",
+          "docs/engineering/VENDOR_UPDATES.md"
+        ]
+      },
+      "access": {
+        "roles": [
+          "Authenticated Terminal owner with staging provider permissions; private credentials remain in CLI credential store/environment."
+        ],
+        "deniedBehavior": "Fixed staging targets, clean reviewed commit, TTY confirmation, explicit migration review, CLI capability and preview/test env checks; production/webhook/secrets/config/role writes rejected.",
+        "paths": [
+          "scripts/vendor-update-policy.mjs",
+          "docs/engineering/VENDOR_UPDATES.md"
+        ]
+      },
+      "app": {
+        "route": "/admin/support",
+        "paths": [
+          "scripts/vendor-update.mjs"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T03:08:42.186Z",
+          "evidence": [
+            {
+              "path": "docs/agents/VENDOR-UPDATE-01.md",
+              "command": "node --test scripts/__tests__/vendor-update.test.mjs and independent read-only policy source review",
+              "result": "Six local policy cases pass; fixed target/options/test environment/native baseline/finished build guards accepted after wrong-project and incomplete baseline corrections. Runner and hosted acceptance are separate."
+            },
+            {
+              "path": "docs/agents/VENDOR-UPDATE-01.md",
+              "command": "Independent final five-file operational source review after correction plus node local policy/child/source tests",
+              "result": "Current fixed source SHA09e7fc... accepted with12cases pass; source/SQL/completion/child boundaries corrected and no provider execution. Original operational checkpoint preserved."
+            }
+          ]
+        },
+        "app": {
+          "date": "2026-12-01T04:24:49.729Z",
+          "evidence": [
+            {
+              "path": "docs/agents/VENDOR-UPDATE-01.md",
+              "command": "corepack pnpm vendors:update, vendors:test, and interactive dirty-checkout apply denial",
+              "result": "Actual offlineplan zero vendor calls,12Nodecases pass, dirtyinteractive apply safely refuses before provider/auth/state. Five-file source review accepted; final fullgate and actual owner hosted runs remain separate."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "UX-27",
+      "title": "Contained desktop welcome story and reachable actions",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T00:31:33Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Constrain the existing welcome story/action subtree to600px on wide web and give it safe-area-aware scrolling for short windows. Full-screen art/motion/current copy/actions and all narrow/native, seen/admin/provider behavior stay unchanged. No new data, permission, asset, dependency, role, route, business logic or API/token.",
+        "reviewedBy": "Independent outside native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb VISUAL/ACCESSIBILITY preimplementation review"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/",
+        "paths": [
+          "apps/mobile/src/frontend/components/Onboarding/WelcomeOverlay.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T00:31:33Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-27.md",
+              "command": "Independent one-app-file preimplementation desktop wrapper/sizing and overflow scope review",
+              "result": "Accepted on exact d031e63 source before implementation; original subtree, narrow/native path and account handlers required. Actual responsive/native/full release acceptance remains separate."
+            }
+          ]
+        },
+        "app": null
+      }
+    },
+    {
       "id": "PROFILE-CREW-01",
       "title": "Expanded profile photos and searchable Crew followers/following",
       "owner": "Outside Codex root, PROFILE integration responsibility",

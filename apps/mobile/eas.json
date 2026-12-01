@@ -29,7 +29,8 @@
         "APP_ENV": "preview",
         "EXPO_PUBLIC_APP_ENV": "preview",
         "ORG_GRADLE_PROJECT_reactNativeArchitectures": "armeabi-v7a,arm64-v8a"
-      }
+      },
+      "environment": "preview"
     },
     "production": {
       "channel": "production",

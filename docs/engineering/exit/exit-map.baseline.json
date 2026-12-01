@@ -1,5 +1,5 @@
 {
- "planVersion": "b8b6b8aa7441",
+ "planVersion": "7caab755bbc2",
  "inventory": {
   "schemas": [
    "fan_zone_private"
@@ -1687,7 +1687,7 @@
    "apps/mobile/assets/welcome/welcome-rugby.jpg e8f69f05ad5beb27663f925995432ff6c26c305bb6a8dda2186aafc297a4f877",
    "apps/mobile/assets/welcome/welcome-volleyball.jpg 95f3d5033ad3fe5ffc2a76206bece39b826d78616739e4c10a70bbcbfea4a93c",
    "apps/mobile/babel.config.js f43f812de30f292f7cd567d2ea34ec08d93410fbbecac8f6a17c1a82880a594c",
-   "apps/mobile/eas.json 96d436ee7f024834c7335e9e9021035a7b48a615f0fda4ec87281c109648577f",
+   "apps/mobile/eas.json ea81c9bf4471559a37c648263752e196e0b7c5b8c55e782fd5a4d9f968631a08",
    "apps/mobile/jest.setup.js 7505db3cbb2ec990f950c191bcdb03f1e1423861aa52b397adb02035f550e270",
    "apps/mobile/metro.config.js 16035cd2ccda5daf12ec2f26f6a593baa50b170fd0b10d1dd0ff7e8ea72c361e",
    "apps/mobile/package.json f9197512e476ab13c7912639909c49926342e68e347dc4d3ceddb9a881ef1ba3",
@@ -1972,9 +1972,9 @@
    "apps/mobile/src/frontend/components/Onboarding/SlangGuideBanner.tsx 1caede589c2c0813e3a51d4bbcf1c52c1c1c71fa07abe782142f07a9832e6a9a",
    "apps/mobile/src/frontend/components/Onboarding/WelcomeBackdrop.tsx 770289bb151f363deb793163729997d7ccc97c3e0ab01f2e37615eb46b18c8c3",
    "apps/mobile/src/frontend/components/Onboarding/WelcomeHighlightsStage.tsx cea9046d67bf53605120f78f9ee1f0b27a095229b49ac79069460930e548e814",
-   "apps/mobile/src/frontend/components/Onboarding/WelcomeOverlay.tsx 080f758ba77b1515751f1dd16eb64ecd3bb049a68e45c85e4d82c48af40413ea",
+   "apps/mobile/src/frontend/components/Onboarding/WelcomeOverlay.tsx b96b829b941dcf54d397a4d3ef054bd317fdd32d1fe56ddf58dd32ba9c702204",
    "apps/mobile/src/frontend/components/Onboarding/__tests__/WelcomeBackdrop.test.tsx 4565b1087743acda99a8cf6ac4e5902c4e688af99d6aeffc774c9a6623e3357c",
-   "apps/mobile/src/frontend/components/Onboarding/__tests__/WelcomeOverlay.test.tsx 4abe7d3d9046c0c9d4fc1cbef50d90ab55e67dc1ea8d78a5479d44047d4b0221",
+   "apps/mobile/src/frontend/components/Onboarding/__tests__/WelcomeOverlay.test.tsx 3b1adae49aadfb86e11f029a944ea984da478094a69ed1555b6de371f62d9c34",
    "apps/mobile/src/frontend/components/Operator/CalloutButton.tsx 10e8118105a9e4b20e837b1ef77e10ab086450f682ed0f9132539f7bd21a1eca",
    "apps/mobile/src/frontend/components/Operator/GameScoreControls.tsx b1bc08b1f92664bb1ba6a70aa57b1dff410dbb8fe98cc77a6b40f8aa1d8d4f53",
    "apps/mobile/src/frontend/components/Operator/OperatorRosterModal.tsx 62b101b43dcd7f67dec9ddc286957a60bc0ec7d428bb2881ac905c25c9e0e3f2",
@@ -2686,7 +2686,7 @@
    "infrastructure/terraform/azure/variables.tf 222c6760976e2fd315e888f093c432278b7950a30e16a6d29d727267d5c10901",
    "infrastructure/terraform/azure/versions.tf c08663049560d0230464c562c62a6a73687b9441bf5b349961288e92ed6936f0",
    "infrastructure/terraform/cloud-init.yml 679b43051113e498f07384c18cec354edc0476668ddca0d7acc9d12582d96f33",
-   "package.json b524865be40e40b9ba05f74f95de417fad5fb8df426acd320cf2b0dc942f3089",
+   "package.json 62d420ecbce3994a1b3842c3f91c3f4bcbaa768f4fdb3c72295dfd2b4df34551",
    "packages/shared-types/admin/adminMfa.ts 6b67c8581ca0a2324c111cd56e4d31d2771d5f4ee2d9610e630efad342302ac9",
    "packages/shared-types/admin/analytics.ts eea060b3e447b6572ea1c6d31594542c720ba48c1bd508b7513500ab164e8898",
    "packages/shared-types/admin/analyticsCatalog.ts 01fdfb40b2c6ced520078e7a53f875c52f14e090b1a20c8ebca7866d02f5dd0f",
@@ -2742,6 +2742,7 @@
    "scripts/__tests__/metro-request-abort.test.mjs d7e4cf96e7fde0833554d6cd75ef24fba6c0972d9d1cc533d74d53f0d85733d6",
    "scripts/__tests__/recovery-capsule.test.mjs 180d57a66dd8b63ce916bac41b754c1796356790845580da9f6b2b84ed55f15d",
    "scripts/__tests__/sql-functions.test.mjs 740a6c466f00b779ad9db32bdfb6b40202aab779edb9d49b61878331958ee2c9",
+   "scripts/__tests__/vendor-update.test.mjs 6c984ecd6aeb93e91c06de4e05f4ad7a72f64c01c44a866a561774034245b47d",
    "scripts/app-data-boundary-baseline.json ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
    "scripts/build-layers.mjs a7a90bc16f1e8e27a2980f04cb68c1151a622d7d84174496d5994cc200292a48",
    "scripts/check-agents.mjs acdae261efd8b566c6d3b2e09d19615098cc0d5fa9d07dddc26cc9d21ce22d82",
@@ -2801,6 +2802,8 @@
    "scripts/sync-front-docs.mjs 5ffb0d5d1d233c3879aedaab89108b497e93880727e6c56e937cc96dd6cfa4b7",
    "scripts/trivia-bank-sql.mjs 6f946e8e0443dd6c5c771514f02893258249b7e7a5a47fe0778acceeb4778921",
    "scripts/vendor-boundary-baseline.json 085e557512c848b946b3a327f60dbd388fd04485a2510417cb8f8be764f06ee4",
+   "scripts/vendor-update-policy.mjs 3b5507fdfad54eea1c0016d532102c81f9db5ab62e0a87f449ba41e04bb116f7",
+   "scripts/vendor-update.mjs 956d95404cad3cc60e25f7d5c35c9b0cdf8044d5448cc6490e6c5a6515e01076",
    "supabase/README.md 4f0b01d49dfd8e66010a2e52af2430a167cfbaf22b934a209421397ae9a3cb2d",
    "supabase/config.toml 043e1bf2c0aedf423d611b9d6d82af1d627c5785056e7c25a4cdc4a5d7e5bfcb",
    "supabase/content/life_copy_rules.json 0cc4582035c5afe9176862b4dca8300f56790374aa8ce505be2c97be5c3977a5",

@@ -10,6 +10,30 @@ An announcement is a notice, not a review or an approval. Do not edit tool-writt
 
 <!-- entries below, newest first -->
 
+## 2026-12-01 · plan `0e59c80337b2` → `7caab755bbc2` · announced by Codex VENDOR-UPDATE-01 final owner-authorized source records
+
+App at announcement: commit `d031e63b06ac1d62ffff0b61e279b1a85ceea53a` + 7 uncommitted file(s), source `7caab755bbc2bd2daa39fe45b40786b9098e07641dde34cb8d00046833623ba3`, app 1.0.0, latest migration `20261130235000_profile_crew_directory.sql`.
+
+- **Source/configuration content fingerprints** — added `scripts/__tests__/vendor-update.test.mjs 6c984ecd6aeb93e91c06de4e05f4ad7a72f64c01c44a866a561774034245b47d`, `scripts/vendor-update-policy.mjs 3b5507fdfad54eea1c0016d532102c81f9db5ab62e0a87f449ba41e04bb116f7`, `scripts/vendor-update.mjs 956d95404cad3cc60e25f7d5c35c9b0cdf8044d5448cc6490e6c5a6515e01076`; removed `scripts/__tests__/vendor-update.test.mjs 40dbe6bdf89bf9096a3252a57755a7dbaf5bc2d558e2220a2cf9f1567c41c7bb`, `scripts/vendor-update-policy.mjs 6cb2ca14b60de363c3a0ac21c20535fd47dc713c2d45d8bd2ecb3c9f1828dca9`, `scripts/vendor-update.mjs b29e6aa32137983b5b80eac12b8097e1ce7102525d9cbe21fa90379813fc4db6`. Notify: `REDUNDANCY_LEAD`, `EXIT_CLOUD`, `EXIT_DATABASE`, `EXIT_SERVICES`, `EXIT_SYNC`, `INFRA_SECURITY`, `RECOVERY`, `RECOVERY_SECURITY`, `RLS_SECURITY`, `SECURITY`, `SESSION_SECURITY`, `SUPPLY_CHAIN_SECURITY`, `THREAT_DETECTION`.
+
+**Review status:** notified; each named agent reviews its part against the exit map and records the result below this line in its next task.
+
+## 2026-12-01 · plan `f76f5cc64c05` → `0e59c80337b2` · announced by Codex VENDOR-UPDATE-01 owner-authorized retained source records
+
+App at announcement: commit `d031e63b06ac1d62ffff0b61e279b1a85ceea53a` + 7 uncommitted file(s), source `0e59c80337b2c329ebcdadf81c84599534448cf01d43c044e0069e9a810d9225`, app 1.0.0, latest migration `20261130235000_profile_crew_directory.sql`.
+
+- **Source/configuration content fingerprints** — added `apps/mobile/eas.json ea81c9bf4471559a37c648263752e196e0b7c5b8c55e782fd5a4d9f968631a08`, `package.json 62d420ecbce3994a1b3842c3f91c3f4bcbaa768f4fdb3c72295dfd2b4df34551`, `scripts/__tests__/vendor-update.test.mjs 40dbe6bdf89bf9096a3252a57755a7dbaf5bc2d558e2220a2cf9f1567c41c7bb`, `scripts/vendor-update-policy.mjs 6cb2ca14b60de363c3a0ac21c20535fd47dc713c2d45d8bd2ecb3c9f1828dca9`, `scripts/vendor-update.mjs b29e6aa32137983b5b80eac12b8097e1ce7102525d9cbe21fa90379813fc4db6`; removed `apps/mobile/eas.json 96d436ee7f024834c7335e9e9021035a7b48a615f0fda4ec87281c109648577f`, `package.json b524865be40e40b9ba05f74f95de417fad5fb8df426acd320cf2b0dc942f3089`. Notify: `REDUNDANCY_LEAD`, `EXIT_CLOUD`, `EXIT_DATABASE`, `EXIT_SERVICES`, `EXIT_SYNC`, `INFRA_SECURITY`, `RECOVERY`, `RECOVERY_SECURITY`, `RLS_SECURITY`, `SECURITY`, `SESSION_SECURITY`, `SUPPLY_CHAIN_SECURITY`, `THREAT_DETECTION`.
+
+**Review status:** notified; each named agent reviews its part against the exit map and records the result below this line in its next task.
+
+## 2026-12-01 · plan `b8b6b8aa7441` → `f76f5cc64c05` · announced by Agent native UX-27 desktop welcome 72e6932c
+
+App at announcement: commit `d031e63b06ac1d62ffff0b61e279b1a85ceea53a` + 2 uncommitted file(s), source `f76f5cc64c0546929bba6183b883f8d52944e1c3460936ddc31e656fe338b556`, app 1.0.0, latest migration `20261130235000_profile_crew_directory.sql`.
+
+- **Source/configuration content fingerprints** — added `apps/mobile/src/frontend/components/Onboarding/WelcomeOverlay.tsx b96b829b941dcf54d397a4d3ef054bd317fdd32d1fe56ddf58dd32ba9c702204`, `apps/mobile/src/frontend/components/Onboarding/__tests__/WelcomeOverlay.test.tsx 3b1adae49aadfb86e11f029a944ea984da478094a69ed1555b6de371f62d9c34`; removed `apps/mobile/src/frontend/components/Onboarding/WelcomeOverlay.tsx 080f758ba77b1515751f1dd16eb64ecd3bb049a68e45c85e4d82c48af40413ea`, `apps/mobile/src/frontend/components/Onboarding/__tests__/WelcomeOverlay.test.tsx 4abe7d3d9046c0c9d4fc1cbef50d90ab55e67dc1ea8d78a5479d44047d4b0221`. Notify: `REDUNDANCY_LEAD`, `EXIT_CLOUD`, `EXIT_DATABASE`, `EXIT_SERVICES`, `EXIT_SYNC`, `INFRA_SECURITY`, `RECOVERY`, `RECOVERY_SECURITY`, `RLS_SECURITY`, `SECURITY`, `SESSION_SECURITY`, `SUPPLY_CHAIN_SECURITY`, `THREAT_DETECTION`.
+
+**Review status:** notified; each named agent reviews its part against the exit map and records the result below this line in its next task.
+
 ## 2026-11-30 · plan `f0f02661ffb1` → `b8b6b8aa7441` · announced by Codex REQUEST-AUDIT-01 owner-authorized retained source records
 
 App at announcement: commit `d516e6e890a8451c307711a5d4760b84ef0aa0d1` + 64 uncommitted file(s), source `b8b6b8aa74418495ef027337799f174fe5dfe6dd83c1d6b8daedf452c0f22e5e`, app 1.0.0, latest migration `20261130235000_profile_crew_directory.sql`.

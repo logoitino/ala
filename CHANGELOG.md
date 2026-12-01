@@ -1,5 +1,15 @@
 <!-- Dated release copy records preserve older financial terminology as history. -->
 
+## 2026-11-30 — Reusable staging vendor update command (VENDOR-UPDATE-01, local)
+
+Added offline `pnpm vendors:update` planning and explicit owner-run staging deployments with source/CLI/config checks, reviewed SQL inventory, payment/Connect function allowlist, preview builds/compatible OTA and private partial receipts. Preview build now explicitly selects the EAS preview environment. Web hosting and vendor account/secret/production changes remain separate. Local verification and hosted limitations are recorded in VENDOR-UPDATE-01.
+
+## 2026-11-30 — Desktop welcome containment (UX-27, local)
+
+- Keep the original moving-photo background and current story while grouping wide-web copy/buttons in a600px left stack instead of window-wide rows.
+- Wide web can scroll its full story/actions in short windows; native/narrow retain the original layout and account/seen/admin behavior.
+- Same brand, colors, copy, two actions and paths; no new source, API, permission, dependency or provider action. Exact local verification and native limits: `docs/agents/UX-27.md`.
+
 ## 2026-11-30 — Conversation acceptance and recovery repairs (REQUEST-AUDIT-01, local)
 
 - Reconciled 24 actionable requests and later platform/scope overrides; retained unfinished hosted, device and GitHub acceptance in the linked ledger.

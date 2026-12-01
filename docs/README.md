@@ -286,6 +286,7 @@ with these files.
 - [UX-16 compact fan navigation](agents/UX-16.md) — bounded bottom dock and Search/Home/Beyond/Local density, preserved touch/font/clearance contracts and actual local verification.
 - [UX-17 existing school/team directory](agents/UX-17.md) — bounded roster browsing, optional pending selection, distinct Local polls and verified admin-first handling.
 - [UX-18 tighter navigation and Activity panels](agents/UX-18.md) — Android owner feedback, compact spacing and decoration with readable text and preserved actions.
+- [UX-27 desktop welcome containment](agents/UX-27.md) —600px story/actions with safe wide-web scroll and original moving-photo/narrow/native behavior.
 - [UX-26 complementary web rails](agents/UX-26.md) — left navigation, right game/community context and desktop space without changing tablet/phone gates.
 - [UX-25 welcome story continuity](agents/UX-25.md) — shared moving-photo landing/Sign in backdrop and measured small-screen account-sheet cap, with unchanged account gates.
 - [UX-24 clear recovery cards](agents/UX-24.md) — shared heading hierarchy and bounded light/dark action labels with unchanged recovery handlers.
@@ -298,3 +299,6 @@ with these files.
 - [UX-19 implementation plan](agents/UX-19-PLAN.md) — eight tasks with tests: heading token, header, frosted bar, Activity, Local, Spotlight, Profile/Home, screenshots and gate.
 
 - [PROFILE-CREW-01](agents/PROFILE-CREW-01.md) — expanded profile photos and bounded searchable Crew directory, local evidence and hosted rollout gaps.
+
+- [Reusable staging vendor updates](engineering/VENDOR_UPDATES.md) — owner Terminal preview/apply, prerequisites and explicit exclusions.
+- [VENDOR-UPDATE-01 evidence](agents/VENDOR-UPDATE-01.md) — source ownership, local tests/review and hosted execution gaps.

@@ -346,6 +346,8 @@ Design produces the screen. The call names the surface. The agent edits that sur
 
 **Owner peek (2026-10-08):** the card behind a sideways swipe on a Highlight (`ReelOwnerPeek`, shell in `ReelPage`) uses Daylight card geometry; join/gift actions follow Kit jade tint (not gold). `HIGHLIGHTS` keeps the swipe gesture math and data; Design owns the card's look.
 
+**UX-27 desktop welcome (owner continuation):** existing ONBOARDING/AUTH presentation through DESIGN;600px left story/action stack and safe wideweb scroll only, original photo art/copy/handlers and native/narrow unchanged. Root outside native Agent/source plus independent VISUAL/ACCESSIBILITY function review recorded in [UX-27](UX-27.md); role/model/reporting pins and formal native/QA acceptance unchanged.
+
 **UX-26 web rail continuity (owner2026-11-30):** navigation left, game/community context right, no empty Local/paused Extras column/drawer. Existing Booster/disclosure moved once into left navigation; desktop1680shell/288rail/760feed, tablet640feed and phone/native/account rules retained. Actualsource/mounted/guest-brand and authenticatedpixel evidence separated in [UX-26](UX-26.md); existing web/HIGHLIGHTS/AUTH owner/model pins remain.
 
 **UX-25 welcome story (owner2026-11-30):** preserve the moving-image landing brand/story through explicit Sign in using the existing shared photo wall; other prompts retain contextual blur. Bound the measured short-screen account sheet without changing account/age/provider/keyboard/dock semantics. ONBOARDING/AUTH/DESIGN/MOTION existing ownership/pins remain; actual source/test/browser/native evidence is in [UX-25](UX-25.md).

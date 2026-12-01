@@ -564,6 +564,20 @@
       ],
       "limitation": "Frozen source/review,50 focused local cases and final full local gate pass. Hosted vote/RLS/Realtime and physical phone color/gesture/queue delivery remain unverified. No new telemetry or background monitor.",
       "next": "POLLS/SUPPORT/AUTH independently review frozen source and exercise approved staging rejection/retry, genuine zero, old poll/account replies and offline delivery."
+    },
+    {
+      "id": "staging-vendor-update",
+      "area": "tooling",
+      "owner": "RELEASE",
+      "status": "partial",
+      "detects": "Invoked Node policy/child tests and offline CLI verify fixed staging targets, refused options, native/build baselines, public preview config, child failure/cancel and noninteractive apply denial. Owner-run private receipts preserve per-step command results.",
+      "evidence": [
+        "scripts/__tests__/vendor-update.test.mjs",
+        "docs/agents/VENDOR-UPDATE-01.md",
+        "docs/engineering/VENDOR_UPDATES.md"
+      ],
+      "limitation": "No actual hosted migration/function/OTA/build executed in implementation turn. CLI command success is not SQL/RLS/Stripe/provider/phone/browser correctness; web host and schema-history readiness remain operator prerequisites. No passive alerts or monitoring.",
+      "next": "RELEASE/INFRASTRUCTURE/SUPPORT with owner review current committed plan, migration history and CLI logins; owner runs selected staging steps and records actual service/device smoke."
     }
   ]
 }

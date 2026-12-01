@@ -10,6 +10,10 @@ surfaces. A shared primitive can update many consumers without each file needing
 
 Current cross-team direction and assignments: [TEAM_STATUS](../agents/TEAM_STATUS.md); actual documentation/coordination claims and checks: [COORD-01](../agents/COORD-01.md#whole-team-refresh--2026-10-15-americadenver). The 107-role briefing is assignment coverage, not execution or human delivery. The [UI checkpoint](design/UI_UX_FIGMA_POLISH.md) separates the original empty Figma draft, later colour file, local source and rendered evidence.
 
+## UX-27 desktop welcome containment (2026-11-30 local)
+
+[UX-27](../agents/UX-27.md) keeps the original moving-photo/brand story while bounding only wide-web copy/actions to a600px left stack. Native/narrow original View/minHeight/padding and current preview copy/actions/seen/admin behavior remain. Safe top/bottom padding,32/48px gutters and a single nonshrinking story in wideweb ScrollView keep short/enlarged-text overflow reachable; the full-window art stays outside the scroller. Existing typography/colors/routes/providers unchanged. Same subtree across wrappers; no new API/data/asset/permission/dependency. Exact boundary tests/actualbefore-after and native limitations in task; formal release acceptance stays separate.
+
 ## UX-26 complementary web rails (2026-11-30, local)
 
 [UX-26](../agents/UX-26.md) keeps destinations on the left and right-side context in the existing game/community summaries. Profile/Drip keep their left flags; the existing Booster link/qualification appears once in the fan or role list. A source-free route/flag predicate also controls shell column and tablet drawer visibility, so Local hub/paused panels reclaim empty space without fetching to decide. Route/account/eligibility/layout changes reset the drawer; existing auth/age/hydration/native gates remain. Shell1680/right288/feed760 are desktop-only improvements; tablet feed640/drawer420 and phone/native remain. Same Daylight/jade/night-brand/photo-story source; actual signed-in responsive pixels remain separate from source/mounted and guest-brand evidence. No new source, role, permission, query, paid feature or fabricated summary.

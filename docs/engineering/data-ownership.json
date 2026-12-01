@@ -3415,6 +3415,15 @@
       "destination": "Existing private .smoke/detection per-run JSON and latest checkpoint; only fixed quality-gate argv receives the folder. Existing Exit ownership/realpath guards remain authoritative; portal argv unchanged.",
       "retention": "Existing historical scan retention and file permissions remain; old failed runs are preserved. --only reports omitted checks and runtimeVerified stays false even when commands pass.",
       "source": "scripts/detection.mjs"
+    },
+    {
+      "id": "staging-vendor-update-receipts",
+      "owner": "RELEASE",
+      "purpose": "Owner-run staging source deployments record actual partial command results without provider/account settings or false runtime success.",
+      "data": "Exact committed source hash, fixed project/channel/profile, selected step statuses, completed build IDs/runtime and public-environment/native input hashes; no customer records, credential values or raw child logs. Policy validators exported only to local CLI/Node tests.",
+      "destination": "Private owner-local Library/Application Support/Tapuai/vendor-updates receipts/baseline; no automatic Support/GitHub/vendor report ingestion.",
+      "retention": "Owner retains local status history/baseline until manually removed; no automatic pruning or forced rollback. Single run lock remains for owner inspection if interrupted.",
+      "source": "scripts/vendor-update-policy.mjs"
     }
   ]
 }
