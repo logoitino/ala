@@ -224,7 +224,7 @@
     },
     "user_feed_prefs": {
       "owner": "HIGHLIGHTS",
-      "purpose": "FEED-01 owner Highlights picks (sports/schools/category lean/personalization toggle). Used only to order that owner's Home feed. Deleted with the account. Never shared for ads or third-party ranking. FEED-PREFS-BOUNDS-01: future writes limited to three flat nonempty labels per field, 160 Unicode characters each; invalid legacy rows preserved pending owner validation."
+      "purpose": "FEED-01 owner Highlights picks (sports/schools/category lean/personalization toggle). Used only to order that owner's Home feed. Deleted with the account. Never shared for ads or third-party ranking. FEED-PREFS-BOUNDS-01: future writes limited to three flat nonempty labels per field, 160 Unicode characters each; invalid legacy rows preserved pending owner validation. PROTOCOL-FLOW-01: captured originating client and actor/render guards prevent stale account responses; failed device prompt marking does not overturn a confirmed save."
     },
     "school_confirmers": {
       "owner": "ATHLETE_VERIFICATION",
@@ -1616,15 +1616,15 @@
     },
     "get_profile_follow_summary": {
       "owner": "CREW",
-      "use": "Current registered actor reads same visible Followers/Following population; each count capped5000 with explicit capped flag, denied count unknown; own relation does not unlock private lists."
+      "use": "Current registered actor reads same visible Followers/Following population; each count capped5000 with explicit capped flag, denied count unknown; own relation does not unlock private lists. Manual client provenance: apps/mobile/src/frontend/lib/profileFollow.ts checked local RPC wrapper, consumed by actor-scoped Profile/Home; parser may show By hand, see PROTOCOL-FLOW-01 actual source trace."
     },
     "set_profile_follow": {
       "owner": "CREW",
-      "use": "Idempotent current-account desired subscription. Basic private profiles may be followed without friendship; self/blocks/closed denied, own removal clears both sources."
+      "use": "Idempotent current-account desired subscription. Basic private profiles may be followed without friendship; self/blocks/closed denied, own removal clears both sources. Manual client provenance: apps/mobile/src/frontend/lib/profileFollow.ts checked local RPC wrapper, consumed by actor-scoped Profile/Home; parser may show By hand, see PROTOCOL-FLOW-01 actual source trace."
     },
     "get_my_crew_feed_reel_ids": {
       "owner": "HIGHLIGHTS",
-      "use": "Current registered actor candidate-only bounded200 visible-entitled reel-ID projection for explicit followed authors; no graph/Auth identities or follower-behavior analytics."
+      "use": "Current registered actor candidate-only bounded200 visible-entitled reel-ID projection for explicit followed authors; no graph/Auth identities or follower-behavior analytics. Manual client provenance: apps/mobile/src/frontend/lib/profileFollow.ts checked local RPC wrapper, consumed by actor-scoped Profile/Home; parser may show By hand, see PROTOCOL-FLOW-01 actual source trace."
     }
   },
   "exceptions": {
@@ -3379,7 +3379,7 @@
     {
       "id": "public-profile-photo-preview",
       "owner": "DESIGN",
-      "purpose": "Enlarge the same photo that the current athlete profile may already display.",
+      "purpose": "Enlarge the same photo that the current authorized account or roster subject (including fan profiles and Crew rows) may already display.",
       "data": "Current profile subject, display name and already authorized avatar URL; no new lookup or signing operation.",
       "destination": "Mounted public profile photo viewer. Owner editing still uses the existing picker.",
       "retention": "Dismissed on subject/source change or close. No copied media, logging or persistent state.",
@@ -3456,6 +3456,15 @@
       "destination": "Private owner-local Library/Application Support/Tapuai/vendor-updates receipts/baseline; no automatic Support/GitHub/vendor report ingestion.",
       "retention": "Owner retains local status history/baseline until manually removed; no automatic pruning or forced rollback. Single run lock remains for owner inspection if interrupted.",
       "source": "scripts/vendor-update-policy.mjs"
+    },
+    {
+      "id": "feed-implicit-account-cache",
+      "owner": "HIGHLIGHTS",
+      "purpose": "Account-isolate existing optional Phase2 device signals; collection remains default off pending Legal/Privacy/Safety approval. Save/hide touches are local intent, not confirmed server receipts.",
+      "data": "Existing completed-view/save touch payloads (athlete, school, sport, timestamp, clip) and hide count/expiry; originating Auth user ID only in storage key, no tokens stored.",
+      "destination": "Existing AsyncStorage feedViewTouches/feedSaveTouches/feedHideAthletes keys suffixed with originating registered user ID; no new analytics or third-party upload. Actual Hide-from-feed store is separate and device-wide.",
+      "retention": "Existing200-entry view/save caps and30-day hide demotion expiry; legacy global keys never adopted or erased. Account clear/export/staff erasure and legacy retention decisions remain pending before activation.",
+      "source": "apps/mobile/src/frontend/lib/feedPrefs.ts"
     }
   ]
 }

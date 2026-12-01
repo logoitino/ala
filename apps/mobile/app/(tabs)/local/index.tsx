@@ -1,4 +1,6 @@
 /**
+ * UX-28 keeps shared Daylight surfaces, centered chrome and measured two-column populated cards on wide web only.
+ * Vote/score/source, hub/filter/search/pause and reveal behavior remain; narrow/native and larger text keep one column.
  * UX-19: shared section heading, readable 14pt search/hub copy and a borderless directory entry.
  * Shared search chrome shows recents on focus before a query starts.
  * Compact Local: sticky Games/Polls/Boosters menus and search; sponsors and their action live in Boosters.
@@ -16,10 +18,12 @@ import { useMemo, useRef, useState, useEffect } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
   type ScrollViewInstance,
 } from 'react-native';
 
@@ -97,6 +101,11 @@ export default function LocalTab() {
   const [sponsorSheetOpen, setSponsorSheetOpen] = useState(false);
   const [highlightedSponsorId, setHighlightedSponsorId] = useState<string | null>(null);
   const [schoolFilter, setSchoolFilter] = useState<string | null>(null);
+  const [panelWidth, setPanelWidth] = useState(0);
+  const { fontScale } = useWindowDimensions();
+  // Measure the actual inner area after rails/gutters, not the browser window or a sheet-width budget.
+  const twoColumns = Platform.OS === 'web' && panelWidth >= 900 && fontScale <= 1.3;
+  const panelCellStyle = twoColumns ? { width: (panelWidth - 12) / 2 } : styles.panelCellFull;
   const lastTypeHaptic = useRef(0);
   const sponsorRailRef = useRef<ScrollViewInstance>(null);
   const sponsorX = useRef<Record<string, number>>({});
@@ -258,7 +267,7 @@ export default function LocalTab() {
 
   return (
     <TabScreen>
-      <View style={styles.page}>
+      <View testID="local-page" style={styles.page}>
         <View style={styles.topChrome}>
           <ScreenHeading
             compact
@@ -288,6 +297,7 @@ export default function LocalTab() {
             contentContainerStyle={styles.content}
             onScroll={onScroll}
           >
+            <View testID="local-panel-area" style={styles.panelArea} onLayout={(event) => setPanelWidth(event.nativeEvent.layout.width)}>
             <AnimatedButton
               accessibilityRole="link"
               accessibilityLabel="Browse schools and teams"
@@ -359,9 +369,9 @@ export default function LocalTab() {
                   accent={FOCAL.jadeInk}
                 />
               ) : (
-                <View style={styles.list}>
+                <View testID="local-game-grid" style={styles.list}>
                   {filteredGames.map((game, index) => (
-                    <ScrollFxItem key={game.id} index={index} variant="tilt">
+                    <ScrollFxItem key={game.id} index={index} variant="tilt" style={[styles.panelCell, panelCellStyle]}>
                       <GameCard
                         game={game}
                         sponsors={sponsorsForGame(game, sponsors)}
@@ -406,15 +416,17 @@ export default function LocalTab() {
                   accent={FOCAL.jadeInk}
                 />
               ) : (
-                visiblePolls.map((poll, index) => (
-                  <ScrollFxItem key={poll.slug} index={index} variant={index % 2 === 0 ? 'slide-left' : 'slide-right'}>
+                <View testID="local-poll-grid" style={styles.list}>
+                {visiblePolls.map((poll, index) => (
+                  <ScrollFxItem key={poll.slug} index={index} variant={index % 2 === 0 ? 'slide-left' : 'slide-right'} style={[styles.panelCell, panelCellStyle]}>
                     <CheerPollCard
                       slug={poll.slug}
                       homeLabel={poll.homeLabel}
                       awayLabel={poll.awayLabel}
                     />
                   </ScrollFxItem>
-                ))
+                ))}
+                </View>
               )}
             </View>
 
@@ -464,6 +476,7 @@ export default function LocalTab() {
               </ScrollFxItem>
               </> : null}
             </View>
+            </View>
           </ScrollFxScrollView>
 
           {searchingLocal ? <SearchResultsOverlay
@@ -487,24 +500,33 @@ export default function LocalTab() {
 }
 
 const styles = StyleSheet.create({
+  // The shared tab shell owns the published/default canvas; don't introduce a Local-only base.
   page: {
     flex: 1,
   },
   topChrome: {
-    paddingHorizontal: 10,
-    paddingTop: 2,
-    gap: 4,
+    width: '100%',
+    maxWidth: 1120,
+    alignSelf: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    gap: 8,
   },
   hubFrame: {
     flex: 1,
+    width: '100%',
+    maxWidth: 1120,
+    alignSelf: 'center',
     position: 'relative',
   },
   content: {
-    paddingHorizontal: 10,
-    paddingTop: 6,
-    paddingBottom: 12,
-    gap: 8,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 24,
   },
+  panelArea: { width: '100%', gap: 12 },
+  panelCell: { minWidth: 0, flexShrink: 0 },
+  panelCellFull: { width: '100%' },
   directoryEntry: {
     minHeight: 44,
     flexDirection: 'row',
@@ -533,7 +555,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   pollStack: {
-    gap: 6,
+    gap: 12,
   },
   pollHead: {
     flexDirection: 'row',
@@ -607,7 +629,10 @@ const styles = StyleSheet.create({
     display: 'none',
   },
   list: {
-    gap: 6,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
+    gap: 12,
   },
   matchesPane: {
     gap: 6,

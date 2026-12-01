@@ -1,6 +1,13 @@
 <!-- Current gift duties preserve owner decisions and original evidence without implying specialist delivery or release. -->
 # Whole-team status and handoff
 
+## Current source routing — 2026-12-01
+
+Start with [COORD-02's current source pickup](COORD-02.md#current-source-pickup--protocol-flow-01--2026-12-01), [STATE](../STATE.md) and the [queue](WORK_QUEUE.md) before each assignment. The authoritative [registry](../../.claude/agents/registry.json) has **116 callable roles / 17 department labels**; it owns models, membership and reporting. The shared router surfaces VENDOR-UPDATE-01, FEED-PREFS-BOUNDS-01, PROFILE-CREW-02, REQUEST-AUDIT-01 and in-progress UX-28, with local evidence, hosted/device/export gaps and existing next owners. Read your own resources in the current data/source maps linked there.
+
+Dated role counts, tests and handoffs below are **preserved historical snapshots**, not current execution totals. Their approved domain constraints remain; newer source/task evidence determines readiness. A role/notice does not prove execution, delivery, review or approval. No model/reporting/registry change is made by this documentation routing. Actual outside-session reconciliation is recorded in [PROTOCOL-FLOW-01](PROTOCOL-FLOW-01.md); independent domain and owner release authority remain.
+
+
 ## Current gift-release handoff — COORD-02 (2026-10-22)
 
 [COORD-02](COORD-02.md) is the current whole-team reading path. The registry now has **116

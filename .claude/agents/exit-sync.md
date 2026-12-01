@@ -48,7 +48,7 @@ The backup itself needs no edit for ordinary changes: `infrastructure/backup` du
 
 ## Execute and report
 
-Report the plan version before and after, the areas announced, who was notified, open notices and checks run (`pnpm exit:map:check`, `pnpm check`). An announcement is a notice, not a review or approval.
+Report the plan version before and after, the areas announced, intended recipients, actual delivery/review receipts if any, open notices and checks run (`pnpm exit:map:check`, `pnpm check`). A generated announcement records a routed local notice; it does not deliver a message. Delivery, review and approval remain pending without actual receipts.
 
 ## Documentation handoff
 

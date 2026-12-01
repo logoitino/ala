@@ -15,6 +15,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useSoftWall } from '@/context/SoftWallContext';
 import { AVATAR_PICKER_LABEL, AVATAR_UPLOADING } from '@/data/media';
 import { mediaUri } from '@/lib/media';
+import { offlineQueue } from '@/services/OfflineQueue';
 import { uploadAvatar } from '@/services/MediaUploadService';
 import { telemetry } from '@/services/TelemetryManager';
 import { FOCAL } from '@/theme/motion';
@@ -78,21 +79,30 @@ export function ProfileAvatarPicker({
 
   const pick = async () => {
     if (!editable || busy || !current()) return;
-    if (isGuest) { requireAuth({ kind: 'signin', resume: () => undefined }); return; }
+    if (isGuest || !user?.id || user.is_anonymous) { requireAuth({ kind: 'signin', resume: () => undefined }); return; }
     setBusyScope(scope);
     try {
+      // Capture before permission/picker awaits; UI lifetime alone cannot bind Storage/profile credentials.
+      const origin = offlineQueue.captureActor(user.id);
+      if (!origin) throw new Error('Your account changed. Reopen this action.');
+      const actor = { userId: origin.userId, isCurrent: () => origin.isCurrent() && current() };
+      if (!actor.isCurrent()) throw new Error('Your account changed. Reopen this action.');
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!current()) return;
+      if (!actor.isCurrent()) return;
       if (!permission.granted) { Alert.alert('Permission needed', 'Allow photo library access to set your profile photo.'); return; }
       const result = await ImagePicker.launchImageLibraryAsync(AVATAR_OPTIONS);
-      if (!current() || result.canceled || !result.assets[0]) return;
+      if (!actor.isCurrent() || result.canceled || !result.assets[0]) return;
       setLocalImage({ scope, uri: result.assets[0].uri });
-      const stored = await uploadAvatar(result.assets[0].uri);
-      if (!current()) return;
+      const stored = await uploadAvatar(result.assets[0].uri, undefined, actor);
+      if (!actor.isCurrent()) { if (current()) setLocalImage(null); return; }
+      // A confirmed save survives an unrelated profile-refresh failure; never invite a duplicate upload.
+      let refreshFailed = false;
+      try { await refreshProfile(); } catch { refreshFailed = true; }
+      if (!actor.isCurrent()) { if (current()) setLocalImage(null); return; }
       telemetry.trackFeature('profile_avatar', 'profile');
       setLocalImage({ scope, uri: stored });
-      await refreshProfile();
-      if (current()) onUploaded?.(stored);
+      onUploaded?.(stored);
+      if (refreshFailed) Alert.alert('Photo saved', 'Your photo was saved, but your profile could not refresh. Reopen your profile to load it.');
     } catch (caught) {
       if (current()) {
         setLocalImage(null);

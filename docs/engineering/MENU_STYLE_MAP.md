@@ -10,6 +10,16 @@ surfaces. A shared primitive can update many consumers without each file needing
 
 Current cross-team direction and assignments: [TEAM_STATUS](../agents/TEAM_STATUS.md); actual documentation/coordination claims and checks: [COORD-01](../agents/COORD-01.md#whole-team-refresh--2026-10-15-americadenver). The 107-role briefing is assignment coverage, not execution or human delivery. The [UI checkpoint](design/UI_UX_FIGMA_POLISH.md) separates the original empty Figma draft, later colour file, local source and rendered evidence.
 
+## App-wide canvas and hierarchy rule — UX-29 (2026-12-01)
+
+Standard tabs/pages/role shells inherit the existing published/default `live.theme.background`; page-local opaque canvas overrides need a stated media/gameplay purpose, not a different tint per tab. Ordinary panel bodies use shared surfaces, while opaque recovery/poll/award/media cards may have documented intentional contrast/meaning. Landing photos/guest/video/night heroes, Spotlight gold, quiz gameplay and admin media/sidebar styles are not flattened. Primary navigation/gates/dock/rail and existing type/actions remain.
+
+The source audit classified101app entries/401tracked source inputs and11direct headings; ordinary explicitjade is consistent, receipts-onlyfallback was corrected. Shared heading defaults/role layouts stay. Desktop title and homeemptycopy use matchingruntimeink overinheritedcanvas (H1/H2), pausedcanvaslayers removed while recoverycard staysopaque. Localcyanoverride removed/Gamewhite restored withUX28size/selection maintained. This is connector/source/mounted coverage, not every modal/state/native/AT visual test. [UX-29](../agents/UX-29.md) binds exact corrections and remaining evidence; no Look publication or auth/data change.
+
+## UX-28 Local/poll presentation (2026-12-01)
+
+[UX-28](../agents/UX-28.md) uses an existingcyanwashforLocal/GameCard and nightpollintroframing withstaticgenericfieldart, tyingtothelandingwithoutnewphotos/palette/statusmeanings. Centered1120outerchrome/frame/16gutters; measuredinner≥900web, normaltext=>twofixedhalfcolumns/noorphanstretch, otherwiseone. ExistingScrollFxwrappers/keys/indicesandallvote/scores/gates/routesremain. PollbodyPolicy/recoveryonDaylight, largerseparatedshares/fullnamechoicesmin80/Selectedcue. Artclippedonlyheader/AT/inputhidden; floatsremainunclipped. Source/mountedcontrast/behaviorandactualauthorized320/390/web/native/ATpixelsarescopedseparately; no featurecomplete/releaseclaimwithoutmissingcriteria.
+
 ## UX-27 desktop welcome containment (2026-11-30 local)
 
 [UX-27](../agents/UX-27.md) keeps the original moving-photo/brand story while bounding only wide-web copy/actions to a600px left stack. Native/narrow original View/minHeight/padding and current preview copy/actions/seen/admin behavior remain. Safe top/bottom padding,32/48px gutters and a single nonshrinking story in wideweb ScrollView keep short/enlarged-text overflow reachable; the full-window art stays outside the scroller. Existing typography/colors/routes/providers unchanged. Same subtree across wrappers; no new API/data/asset/permission/dependency. Exact boundary tests/actualbefore-after and native limitations in task; formal release acceptance stays separate.

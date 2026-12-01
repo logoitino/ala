@@ -136,3 +136,29 @@ handled). Screens are traced through imports, following the exported symbol that
 and the exports in the same file that use it. A widely shared module can still make a screen list
 longer than the real path. Bucket screen lists are broad because every upload goes through one shared helper
 (`MediaUploadService`). A switch group read by key (`live.buttons[id]`) counts as reading every switch in it.
+
+## Current manual lineage and actor checks — PROTOCOL-FLOW-01
+
+The current audit traces typed/checked wrappers as well as literal SDK calls.
+`lib/profileFollow.ts` invokes checked Crew RPC names through a local helper;
+the static map may list those functions as By hand. That is manual reviewed
+provenance, not an absent ownership rule or automatic proof of callers. Follow
+`useProfileFollow`, `AccountProfileView`, `ProfileCrewSheet` and Home to the exact
+actor-bound helper/SQL projection and retain the review source/hash in the task.
+
+Client render ownership matters in addition to database RLS: delayed preferences,
+media and summary replies/writes must retain the initiating account/client and
+must not paint or send another account's intent. Device prompt/cache failures
+cannot overturn server-confirmed writes. A source map pass does not certify
+all function semantics, hosted permissions, current device behavior or complete
+account export/erasure. Existing optional Phase2 signals now use originating
+registered-account keys and serialized guarded writes. Unassigned legacy keys
+are never adopted or erased. Actual Hide-from-feed storage remains device-wide;
+this repair does not partition every device store. Activation remains default off;
+Legal/Privacy/Safety approval, export/clear/erasure and live settings remain open.
+
+The Exit literal inventory can report removed direct SDK sites after actor-bound
+wrappers (record_reel_view and reel_photos in this repair). The schema operations
+remain; Data Map, manual source trace and real-SDK transport tests establish the
+current path. Such a notice does not mean a table/RPC was removed or permissions
+changed. Retain unresolved typed/dynamic sites for domain review.

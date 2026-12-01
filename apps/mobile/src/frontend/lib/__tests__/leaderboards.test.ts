@@ -1,3 +1,4 @@
+/** Existing board parsing and actor-bound once-per-session view attempt behavior. */
 import {
   fetchLeaderboards,
   parseLeaderboards,
@@ -7,6 +8,8 @@ import {
 } from '@/lib/leaderboards';
 
 const mockRpc = jest.fn();
+const actor = { userId: '11111111-1111-4111-8111-111111111111', isAnonymous: false, isCurrent: () => true };
+jest.mock('@/lib/offlineActor', () => ({ assertCurrent: (origin: { isCurrent: () => boolean }) => { if (!origin.isCurrent()) throw new Error('Account changed'); }, createOfflineActorClient: async () => ({ rpc: (...args: unknown[]) => mockRpc(...args) }) }));
 
 jest.mock('@/lib/supabase', () => ({
   isSupabaseConfigured: true,
@@ -104,9 +107,9 @@ describe('viewThresholdMs', () => {
 describe('recordReelView', () => {
   it('sends once per reel per session', async () => {
     mockRpc.mockResolvedValue({ data: 1, error: null });
-    expect(recordReelView(REEL, true)).toBe(true);
-    expect(recordReelView(REEL, true)).toBe(false);
-    expect(recordReelView(REEL_2, true)).toBe(true);
+    expect(recordReelView(REEL, true, actor)).toBe(true);
+    expect(recordReelView(REEL, true, actor)).toBe(false);
+    expect(recordReelView(REEL_2, true, actor)).toBe(true);
     await flush();
     expect(mockRpc).toHaveBeenCalledTimes(2);
     expect(mockRpc).toHaveBeenCalledWith('record_reel_view', { target_reel_id: REEL });
@@ -121,15 +124,15 @@ describe('recordReelView', () => {
 
   it('swallows failures and stops trying once the RPC is known to be missing', async () => {
     mockRpc.mockResolvedValueOnce({ data: null, error: { code: '42883', message: 'function does not exist' } });
-    expect(recordReelView(REEL, true)).toBe(true);
+    expect(recordReelView(REEL, true, actor)).toBe(true);
     await flush();
-    expect(recordReelView(REEL_2, true)).toBe(false);
+    expect(recordReelView(REEL_2, true, actor)).toBe(false);
     expect(mockRpc).toHaveBeenCalledTimes(1);
   });
 
   it('never throws when the request rejects', async () => {
     mockRpc.mockRejectedValueOnce(new Error('offline'));
-    expect(() => recordReelView(REEL, true)).not.toThrow();
+    expect(() => recordReelView(REEL, true, actor)).not.toThrow();
     await flush();
   });
 });

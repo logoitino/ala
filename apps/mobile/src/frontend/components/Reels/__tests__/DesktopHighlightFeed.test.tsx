@@ -1,11 +1,18 @@
-/**
+/** UX-29 verifies runtime-aware desktop title/empty text over the shared canvas; playback and tablet width remain unchanged.
  * Desktop card feed: Lovable-outline center column on Expo web ≥820.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 let mockDesktopMode = 'desktop';
 jest.mock('@/hooks/useAppViewport', () => ({ useWebDesktopMode: () => mockDesktopMode }));
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { FOCAL } from '@/theme/motion';
+import { colors } from '@/constants/theme';
+let mockTheme = { background: FOCAL.backgroundBase as string, text: FOCAL.ink as string };
+function contrast(a: string, b: string) {
+  const lum = (hex: string) => { const values = [1,3,5].map(i => { const v = parseInt(hex.slice(i,i+2),16)/255; return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4; }); return values[0]*0.2126+values[1]*0.7152+values[2]*0.0722; };
+  const values = [lum(a),lum(b)].sort((x,y)=>x-y); return (values[1]+0.05)/(values[0]+0.05);
+}
 import { DesktopHighlightFeed } from '@/components/Reels/DesktopHighlightFeed';
 import type { FeedReasonCode, HighlightClip } from '@/data/highlights';
 
@@ -20,6 +27,7 @@ jest.mock('@/context/AppRuntimeContext', () => ({
     live: {
       tabs: { upload: true, beyond: true },
       copy: { homeEmpty: 'Quiet' },
+      theme: mockTheme,
     },
   }),
 }));
@@ -117,11 +125,37 @@ const baseProps = () => ({
 describe('DesktopHighlightFeed', () => {
   beforeEach(() => {
     mockDesktopMode = 'desktop';
+    mockTheme = { background: FOCAL.backgroundBase, text: FOCAL.ink };
     Object.keys(modalProps).forEach((key) => {
       delete (modalProps as Record<string, unknown>)[key];
     });
   });
 
+  it.each(['daylight', 'dark'])('matches the %s parent canvas and ink for desktop title and empty state', async mode => {
+    if (mode === 'dark') mockTheme = { background: colors.videoSurface, text: colors.onVideo };
+    await render(<View style={{ backgroundColor: mockTheme.background }}><DesktopHighlightFeed {...baseProps()} feed={[]} /></View>);
+    expect(StyleSheet.flatten(screen.getByTestId('desktop-highlight-feed').props.style).backgroundColor).toBeUndefined();
+    const title = screen.getByRole('header', { name: 'Highlights' });
+    const empty = screen.getByRole('header', { name: 'Quiet' });
+    expect(title.props['aria-level']).toBe(1); expect(empty.props['aria-level']).toBe(2);
+    expect(StyleSheet.flatten(title.props.style).color).toBe(mockTheme.text);
+    expect(StyleSheet.flatten(empty.props.style).color).toBe(mockTheme.text);
+    let backdrop = empty.parent;
+    while (backdrop && !StyleSheet.flatten(backdrop.props.style)?.backgroundColor) backdrop = backdrop.parent;
+    expect(StyleSheet.flatten(backdrop?.props.style).backgroundColor).toBe(mockTheme.background);
+    expect(contrast(StyleSheet.flatten(empty.props.style).color, StyleSheet.flatten(backdrop?.props.style).backgroundColor)).toBeGreaterThanOrEqual(4.5);
+    expect(screen.queryByLabelText('Share a clip')).toBeNull();
+    expect(screen.queryByLabelText('Open Beyond the Game')).toBeNull();
+  });
+  it('keeps the exact empty message after filtering and hides it while refreshing', async () => {
+    const props = baseProps();
+    const view = await render(<DesktopHighlightFeed {...props} sportOptions={['Volleyball', 'Rugby']} />);
+    await fireEvent.press(screen.getByTestId('desktop-feed-pill-Rugby'));
+    expect(screen.getByRole('header', { name: 'Quiet' })).toBeTruthy();
+    await view.rerender(<DesktopHighlightFeed {...props} sportOptions={['Volleyball', 'Rugby']} refreshing />);
+    expect(screen.queryByText('Quiet')).toBeNull();
+    expect(screen.getByRole('header', { name: 'Highlights' })).toBeTruthy();
+  });
   it('renders Highlights heading, sport pills, and cards', async () => {
     const tipPlayer = jest.fn();
     const onPlayClip = jest.fn();

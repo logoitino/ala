@@ -1,7 +1,7 @@
 <!-- Current local implementation and observed readiness; hosted activation requires original evidence. -->
 # STATE — read this first
 
-**Last updated:** 2026-12-01 — PROFILE-CREW-02 any-account Crew app/source checkpoint verified after admin-first gate; photo/popup/fan navigation and explicit followed-uploader ranking implemented locally.83 SQL cases, corrected recovery tests and independent review pass; full repository gate and217 portal tests pass. New migration, full own-data export and hosted/device acceptance pending.
+**Last updated:** 2026-12-01 — UX-29 source coherence restores shared canvases/panel bodies and corrects Receipts/desktop empty/paused drift while preserving landing/media/award styling.77focused tests,367mobile suites/3496tests and217portal tests passed; source-copy raceexit1 cleared by separate ensure retry (no fabricatedpnpmexit0). PriorPROTOCOL-FLOW-01/Profile-Crew work preserved; actualall-screen/authenticated/native/AT acceptance stays open. GitHub handoff: fresh combined full gate2026-12-01T17:55:51.003Z passed without failures/skips and private source ensure succeeded; remote fetch unreachable, owner Terminal delivery/equality check pending.
 
 This is the living state of Tapua'i Sports (`ala-sports`). Other docs describe how things *should* work; this file is **where the project is right now**.
 
@@ -176,6 +176,15 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
 ---
 
 ## 4. Recent changes (rolling — newest first)
+
+- **2026-12-01 — UX-29 app-wide visual coherence (local):** source inventory classifies101 app entries and11 shared-heading callers, not every rendered state. Local’s cyan canvas override removed; game panels return to commonwhite, retaining pollnightintro/newsize/grid. Receipts-only heading explicitlyjade like otherordinarycallers; sharedHeading/defaultSpotlight/roles untouched. Desktopfeed inheritscanvas andusesruntimeink for existing title/exacthomeemptycopy with H1/H2 semantics; phoneNightempty unchanged. Pausedsurface inheritsitsparent whileexistingopaque recoverycard/readablecopy/return/admingates remain. Independent source/mountedreview and77focused tests passed; full367mobile suites/3496tests+217portal tests/sourceguards passed, finalsnapshotraceexit1 separatelyretried tosourceCurrenttrue. [UX-29](agents/UX-29.md) binds exact source/check receipts and unverifiednative/authenticated/AT/allstates. No globalLookpublish/newpalette/data/API/permission/role/provider/write/commit byAgent; otherownerworkpreserved.
+
+### 2026-12-01 — Hierarchy and data-flow audit (PROTOCOL-FLOW-01, local audit complete)
+
+All116 role definitions share STATE/COORD-02; current hub/team/department routing now exposes recent Crew/feed/vendor/request/poll work rather than only October snapshots. Active AUTH and onboarding guidance matches the three safe previews/account-required hub boundary; SDK/source architecture and moved Cursor doc paths are corrected. Generated notice wording distinguishes local routing from delivery/review. Preference/view and media publish/cleanup actor repairs independently reviewed;63 and197 focused tests and mobile typecheck pass. Earlier full runs passed3479 mobile tests/217 portal tests but failed changing source currency; fresh combined full gate2026-12-01T17:55:51.003Z now passes all required checks and private source ensure, with runtime acceptance still false. Exact failures/hashes/next owners in [audit](agents/PROTOCOL-FLOW-01.md); hosted/device/full export and actual specialist acknowledgements remain separate. Concurrent [UX-28](agents/UX-28.md)/[UX-29](agents/UX-29.md) presentation is preserved.
+
+
+- **2026-12-01 — UX-28 Local/poll panels (local):** centered Local chrome/content, scoped cyan wash and actual inner-width-measured two-column populated game/poll grids on wide web, with one-column native/unknown/narrow/larger-text fallback and stable keys/order/reveals. Polls get generic-field night intros, readable Daylight policy/recovery and taller jade/violet choices with separated larger percentage lines; game cards change only cyan wash/padding/gap. Existing real scores/zero/unknown/LIVE/vote count/auth/queue/busy/retry/haptics, filters/search/pause/sponsors and routes remain. Independent source/mounted review,5focused suites/64tests and earliermobiletypecheck pass; fullgateexit2 at6TS2554 errors in unrelated avatarActor tests, no whole-greenclaim. Signed-in browser/native/AT pixels remain unverified. [UX-28](agents/UX-28.md) records pre-edit exemption, exact hashes/contrast/gates and preview8102; no new asset/API/data/permission/schema/provider or commit/hosted write by this Agent.
 
 ### 2026-12-01 — Any-account Crew (PROFILE-CREW-02, local)
 

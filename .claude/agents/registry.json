@@ -176,9 +176,9 @@
         "apps/mobile/src/frontend/context/AuthContext.tsx"
       ],
       "tasks": [
-        "Guest browse, sign-in and role flow integration",
+        "Account-required protected hub/profile browsing, three safe guest Highlight previews, sign-in and role-flow integration",
         "Current app roadmap handoff (2026-10-21 UTC): Follow the prepared Google setup guide, then test fresh/returning/canceled/failed callbacks and resumed actions. Development Google is disabled; existing sessions are not new-login evidence. Read APP-TEST-01 and TEAM_STATUS before the next assignment; this is a duty, not evidence of execution.",
-        "Gift-release handoff (2026-10-22, docs/agents/COORD-02.md): Keep guest browse and bank-free account creation; resume a reviewed gift only after account-bound sign-in, preserving recipient and single-flight locks. This is a duty update, not execution, delivery or approval."
+        "Gift-release handoff (2026-10-22, docs/agents/COORD-02.md): Keep Welcome/three-safe-preview guest access and bank-free account creation; resume a reviewed gift only after account-bound sign-in, preserving recipient and single-flight locks. This is a duty update, not execution, delivery or approval."
       ],
       "model": "grok-4.7-medium"
     },
@@ -226,7 +226,7 @@
         "docs/company/FINANCE_OPERATIONS.md"
       ],
       "tasks": [
-        "Monthly routine in BOOKKEEPING.md §6 and FINANCE_OPERATIONS.md: Stripe fees, payouts to bank, receipts, Suspense, then hand to CONTROLLER",
+        "Monthly routine in BOOKKEEPING.md \u00a76 and FINANCE_OPERATIONS.md: Stripe fees, payouts to bank, receipts, Suspense, then hand to CONTROLLER",
         "Keep every recorded entry referenced to a receipt, invoice or Stripe report; void by reversal, never by editing",
         "Gift-release handoff (2026-10-22, docs/agents/COORD-02.md): Reconcile gross gift, separate optional tip and provider fee evidence; missing fees/net settlement remain unknown, with close/reversal and QuickBooks rehearsal still required. This is a duty update, not execution, delivery or approval."
       ],
@@ -301,7 +301,7 @@
       ],
       "tasks": [
         "Own PaymentSheet/native-web differences, quote arithmetic, fees and payment failure handling.",
-        "Gift-release handoff (2026-10-22, docs/agents/COORD-02.md): Preserve Amount → Options → Review, no cut in both flag states, No tip/unchecked fee defaults, recipient and busy locks; verify error/cancel/retry without duplicate credit. This is a duty update, not execution, delivery or approval."
+        "Gift-release handoff (2026-10-22, docs/agents/COORD-02.md): Preserve Amount \u2192 Options \u2192 Review, no cut in both flag states, No tip/unchecked fee defaults, recipient and busy locks; verify error/cancel/retry without duplicate credit. This is a duty update, not execution, delivery or approval."
       ],
       "model": "grok-4.7-medium"
     },
@@ -368,7 +368,7 @@
       ],
       "tasks": [
         "Privacy, commercial disclosures and evidence-backed claims",
-        "Supply privacy/consent/processor/retention and actual-exposure gaps to the standing Growth charter §9 review; exchange Legal/Growth/Engineering findings, track counsel-approved alternatives and mandatory control acceptance without inventing policy.",
+        "Supply privacy/consent/processor/retention and actual-exposure gaps to the standing Growth charter \u00a79 review; exchange Legal/Growth/Engineering findings, track counsel-approved alternatives and mandatory control acceptance without inventing policy.",
         "Current app roadmap handoff (2026-10-21 UTC): Keep account creation, voluntary bank verification, media rights and provider evidence distinct; no new policy approval follows this refresh. Read APP-TEST-01 and TEAM_STATUS before the next assignment; this is a duty, not evidence of execution.",
         "Gift-release handoff (2026-10-22, docs/agents/COORD-02.md): Review actual notices, processor deductions, tax and store claims against source; naming/no-cut tests are not counsel approval or proof of consent and hosted enforcement. This is a duty update, not execution, delivery or approval."
       ],
@@ -686,7 +686,7 @@
       ],
       "tasks": [
         "Technical architecture, typed contracts and specialist integration",
-        "Supply actual versioned client/server/provider/access, supported state, failure/retry and feasible recovery evidence for Growth charter §9; exchange Legal/Growth findings before decision, retaining domain/QA acceptance and existing implementation gates.",
+        "Supply actual versioned client/server/provider/access, supported state, failure/retry and feasible recovery evidence for Growth charter \u00a79; exchange Legal/Growth findings before decision, retaining domain/QA acceptance and existing implementation gates.",
         "Beyond/CHAL participant and admin slices are complete locally; preserve actor/focus/retry/permission boundaries while integrating only separately assigned fan-zone admin work and current release-path evidence.",
         "Current app roadmap handoff (2026-10-21 UTC): Integrate Google, later test-bank and short-media rehearsals against current source; local repairs still need hosted/provider/device acceptance. Read APP-TEST-01 and TEAM_STATUS before the next assignment; this is a duty, not evidence of execution.",
         "Gift-release handoff (2026-10-22, docs/agents/COORD-02.md): Integrate source/admin/app contracts with exact SDK 58 docs; preserve zero-cut allocation, literal-true tip gating, internal identifiers and Support/QA evidence. This is a duty update, not execution, delivery or approval."
@@ -878,7 +878,7 @@
         "docs/agents/ARCHITECTURE_CHANGE_LOG.md"
       ],
       "tasks": [
-        "Own the L0–L9 Tapua'i build-layers map (build-layers.json → BUILD_LAYERS.md) and keep it current with every stack/architecture change",
+        "Own the L0\u2013L9 Tapua'i build-layers map (build-layers.json \u2192 BUILD_LAYERS.md) and keep it current with every stack/architecture change",
         "When the owner prompts a change, break it into routed tasks for every responsible role via pnpm layers:sync --dispatch / --acknowledge and ARCHITECTURE_CHANGE_LOG",
         "Require named roles to update their teams, documents and owned code in the same turn; pair DOCUMENTATION and VP_OPERATIONS for shared docs and roster reconciliation",
         "Enforce currency with pnpm layers:check in pnpm check/CI; an announcement is a notice, not specialist execution or release approval",
@@ -920,8 +920,8 @@
       ],
       "tasks": [
         "Keep the backup version and the redundant database plan in step with every app change: the exit map regenerates automatically (Stop hook, pnpm check, CI) and its plan version follows the code",
-        "Tell the rest of the team: announce each change with pnpm exit:map --acknowledge, routed by area to the agents who must review it (EXIT_CHANGE_LOG)",
-        "Chase open notices at the start of every task and report them to REDUNDANCY_LEAD; an announcement is a notice, not an approval",
+        "Record intended team recipients: announce each change with pnpm exit:map --acknowledge, routed by area to the agents who must review it (EXIT_CHANGE_LOG)",
+        "Chase open notices at the start of every task and report them to REDUNDANCY_LEAD; a local announcement is a routed notice, not delivery/review/approval; retain actual receipts",
         "Gift-release handoff (2026-10-22, docs/agents/COORD-02.md): Keep exact source copies and exit-map notices current for gift changes; retain actual capture/verification status, with no inferred service activation or specialist delivery. This is a duty update, not execution, delivery or approval."
       ],
       "model": "grok-4.7-medium"
@@ -1039,7 +1039,7 @@
       ],
       "tasks": [
         "Approved legal wording and counsel decision tracking",
-        "Coordinate counsel classification of age/guardian/school/payment checks, approved alternatives and consent/notice decisions for Growth charter §9; exchange findings with Growth/Engineering before the one packet, preserving counsel/domain acceptance and owner business decisions. SAFETY-01 option A wording is local only. LEGAL_BRIEFING row AC stays open.",
+        "Coordinate counsel classification of age/guardian/school/payment checks, approved alternatives and consent/notice decisions for Growth charter \u00a79; exchange findings with Growth/Engineering before the one packet, preserving counsel/domain acceptance and owner business decisions. SAFETY-01 option A wording is local only. LEGAL_BRIEFING row AC stays open.",
         "Current app roadmap handoff (2026-10-21 UTC): Review scoped session/user telemetry policy before collection and existing minor/content/payee promises with counsel. Read APP-TEST-01 and TEAM_STATUS before the next assignment; this is a duty, not evidence of execution.",
         "IP-01: Coordinate supplied counsel/ownership/disclosure reviews and verified receipts with DOCUMENTATION; no inferred novelty, inventorship, ownership, privilege or filing. Owner/counsel retain sharing, spend, legal drafting and actual filing/docket authority.",
         "Gift-release handoff (2026-10-22, docs/agents/COORD-02.md): Own final Terms, signed consent/versioning, personal-gift tax line and store/Aura/processing-claim review; coordinate counsel decisions without inferring legal acceptance from copy tests. This is a duty update, not execution, delivery or approval."
@@ -1200,7 +1200,7 @@
       ],
       "tasks": [
         "Own first-open onboarding, birth-month/year age confirmation, athlete claim and pending action resume.",
-        "Maintain browse-first onboarding and MINOR birth-month/year confirmation, unknown-age and known-closed recovery; guest post-auth resumes must not reuse an outgoing actor's retained intent.",
+        "Maintain Welcome/three-safe-preview onboarding with account-required protected routes and MINOR birth-month/year confirmation, unknown-age and known-closed recovery; guest post-auth resumes must not reuse an outgoing actor's retained intent.",
         "Own first-open onboarding, 13+ acknowledgement, athlete claim and pending action resume.",
         "Current app roadmap handoff (2026-10-21 UTC): Verify Google creation with existing age rules and preserved drafts; bank attachment stays optional and later. Read APP-TEST-01 and TEAM_STATUS before the next assignment; this is a duty, not evidence of execution.",
         "Gift-release handoff (2026-10-22, docs/agents/COORD-02.md): Use the gift naming map while keeping sign-up bank-free; resume only the original permitted action, and do not treat draft consent as real-family release permission. This is a duty update, not execution, delivery or approval."
@@ -1266,9 +1266,9 @@
         "docs/engineering/design/PHOTO_STORIES_DESIGN.md"
       ],
       "tasks": [
-        "Own photo story upload and data flow: 1–10 photos, reorder, per-photo descriptions, set_reel_photos client and story photo reads.",
+        "Own photo story upload and data flow: 1\u201310 photos, reorder, per-photo descriptions, set_reel_photos client and story photo reads.",
         "Keep photo stories graceful before the SQL exists and never publish a partially uploaded story.",
-        "Current app roadmap handoff (2026-10-21 UTC): Test1–10JPEG order/descriptions/rights, interrupted publication and claimed physical cleanup after approved SQL; partial stories cannot publish. Read APP-TEST-01 and TEAM_STATUS before the next assignment; this is a duty, not evidence of execution.",
+        "Current app roadmap handoff (2026-10-21 UTC): Test1\u201310JPEG order/descriptions/rights, interrupted publication and claimed physical cleanup after approved SQL; partial stories cannot publish. Read APP-TEST-01 and TEAM_STATUS before the next assignment; this is a duty, not evidence of execution.",
         "Gift-release handoff (2026-10-22, docs/agents/COORD-02.md): Keep rights, recipient, short-media and cleanup guards when linking a personal gift; no settlement or filming permission is inferred from gift wording. This is a duty update, not execution, delivery or approval."
       ],
       "model": "grok-4.7-medium"
@@ -1504,7 +1504,7 @@
       ],
       "tasks": [
         "Own refund/dispute lifecycle design and reversal effects on revenue, entitlements and owed funds.",
-        "Gift-release handoff (2026-10-22, docs/agents/COORD-02.md): Prepare reviewed gift/tip/purchase reversal rules and single-writer idempotency; owner classifies the mixed “Refund donation” label before changing its financial meaning. This is a duty update, not execution, delivery or approval."
+        "Gift-release handoff (2026-10-22, docs/agents/COORD-02.md): Prepare reviewed gift/tip/purchase reversal rules and single-writer idempotency; owner classifies the mixed \u201cRefund donation\u201d label before changing its financial meaning. This is a duty update, not execution, delivery or approval."
       ],
       "model": "grok-4.7-medium"
     },
@@ -1883,7 +1883,7 @@
       ],
       "tasks": [
         "Tax calendar and deadlines (financeTax.ts) and the Taxes tab of the Finance & Books hub",
-        "Year-end tax pack, quarterly estimated-tax figures and the CPA question list (BOOKKEEPING.md §8)",
+        "Year-end tax pack, quarterly estimated-tax figures and the CPA question list (BOOKKEEPING.md \u00a78)",
         "1099-K reconciliation: Stripe gross versus Tapua'i receipts plus pass-through money",
         "Keep provider-handled payee-document/SSN boundaries and CPA-validated tax dates/thresholds; test-mode tax packs do not authorize Tapua'i tax-ID storage, e-filing, registrations or filings.",
         "Gift-release handoff (2026-10-22, docs/agents/COORD-02.md): Review personal gifts, program status, platform tips and purchases with CPA/counsel; source words do not decide deductibility/reporting or authorize tax-ID collection/filing. This is a duty update, not execution, delivery or approval."
@@ -1956,7 +1956,7 @@
       "tasks": [
         "Held-for-families roll-forward and per-athlete balances agree before any payout is approved",
         "Payout queue review in Payouts (MoneyTool) with CUSTODIAL and CONNECT; payouts stay blocked in Wave 0",
-        "Advocate Connect destination charges (STATE §6 item 8) with COMMERCE and payments counsel",
+        "Advocate Connect destination charges (STATE \u00a76 item 8) with COMMERCE and payments counsel",
         "Verify approved infrastructure ceiling and actual billing/cash obligations for the single Growth and Capacity Review packet with FPA/CFO; owner decides spending and test gross is not available company cash.",
         "Current app roadmap handoff (2026-10-21 UTC): Keep payout approval/withdrawal caps gated on authoritative balances and payee context; bank attachment grants no cash authority. Read APP-TEST-01 and TEAM_STATUS before the next assignment; this is a duty, not evidence of execution.",
         "Gift-release handoff (2026-10-22, docs/agents/COORD-02.md): Reconcile held gross gifts, separate voluntary tips, actual provider fees and bank balances before any payout; an app balance is not verified cash or available settlement. This is a duty update, not execution, delivery or approval."

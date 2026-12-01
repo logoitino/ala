@@ -14,7 +14,7 @@ Current state and hand-off: [STATE.md](../STATE.md) (read first). System overvie
 
 | Package | Path | Role |
 | --- | --- | --- |
-| `@tapuai/mobile` | `apps/mobile/` | Expo Router SDK 57 fan app + main Expo `/admin`: selected report design, dashboards and all administration desks |
+| `@tapuai/mobile` | `apps/mobile/` | Expo Router SDK 58 fan app + main Expo `/admin`: selected report design, dashboards and all administration desks |
 | `@tapuai/admin-portal` | `apps/admin-portal/` | Next.js web admin, **read-only oversight** (Home / Trends / Audience / Revenue / Health / Product, plus Analytics and Departments). Analytics is eight dashboards from `get_admin_reports` and `get_company_revenue_summary`. Features/Profile display `app_runtime_config` with no toggle. Every write happens only in Expo `/admin` |
 | `@tapuai/shared-types` | `packages/shared-types/` | Shared TypeScript contracts plus platform-neutral admin report parsers, catalogs, dashboard models and chart scales (`/admin` export) |
 | SQL / Edge | `supabase/` | Migrations, Edge Functions, seed SQL (shared backend) |
@@ -41,11 +41,11 @@ Shared report models live in `packages/shared-types/admin/`; Next server loaders
 server-only and Expo uses its current authenticated SDK. See
 [MAIN_ADMIN_PORTAL.md](design/MAIN_ADMIN_PORTAL.md) and [ADM-02.md](../agents/ADM-02.md).
 
-- **Mobile (Expo):** Highlights ⚡, Activity, Spotlight, Drip, Profile (same `AthleteProfileView` as `/user/[id]`; hamburger on own hub; Local is a pill on Highlights), Donate PaymentSheet (code name Mālo; discloses 90 / 10, optional tip for Tapua'i), Rally goals and preset Say thanks (`components/Rally/`, `components/Thanks/`), custodial money cards (`components/Custodial/`), athlete verification (`components/Verification/`), Soft-Wall auth (browse-first guests), operator console (Features-gated), and the live **Admin** desks under `app/(admin)/admin` (Coverage Soft-Wall + Profile surfaces, Features Soft-Wall board, Look Profile chrome, People Fans filter).
+- **Mobile (Expo):** Highlights ⚡, Activity, Spotlight, Drip, Profile (same `AthleteProfileView` as `/user/[id]`; hamburger on own hub; Local is a pill on Highlights), Gift PaymentSheet (internal Mālo identifiers; current no-cut source and default-off optional extras), Rally goals and preset Say thanks (`components/Rally/`, `components/Thanks/`), custodial money cards (`components/Custodial/`), athlete verification (`components/Verification/`), account-required protected browsing with Welcome/three safe guest previews, operator console (Features-gated), and the live **Admin** desks under `app/(admin)/admin` (Coverage Soft-Wall + Profile surfaces, Features Soft-Wall board, Look Profile chrome, People Fans filter).
 - **Admin portal (Next):** Web app at `pnpm admin` → `http://localhost:3001`. **Analytics** (`/analytics`) is eight dashboards and a measure catalog from the same reads. **Trends** (`/reports`, `get_admin_reports`) and **Revenue** (`/money`, `get_company_revenue_summary` and `get_admin_malo_breakdown`) are the browser desks for behavior, the company ledger, and each donation by surface. **Health** is `/operations` and **Departments** is `/manage`. Product's Features / Profile / Sign-in / People display live status on this read-only plane. Every chart comes from the inline-SVG kit in `apps/admin-portal/components/charts/` (shared scales in `packages/shared-types/admin/chartScale.ts`; Next `lib/chartScale.ts` is a compatibility export) and carries a written summary and a Data table. Expo `/admin/features` and `/admin/look` publish changes into `app_runtime_config.published`. Edit games, Drip SKUs, sports, and catalogs in Expo `/admin`.
 - **Departments and specialists:** Resolve the primary functional owner in [TEAM_HIERARCHY.md](../agents/TEAM_HIERARCHY.md) and [TEAMS.md](../agents/TEAMS.md); dispatch a bounded task from [WORK_QUEUE.md](../agents/WORK_QUEUE.md). The registry in `.claude/agents/registry.json` and `agents:check` keep files, reporting relationships and documentation aligned. Leads integrate shared changes; QA independently gates release.
 - **Shared types:** Import `@tapuai/shared-types` (or `@shared/*`) for cross-app domain types, including `SOFT_WALL_GATES` / `SoftWallOversight`. Mobile keeps the manually maintained `Database` helpers in `apps/mobile/src/frontend/types/database.ts`.
-- **Auth:** Supabase session + `alasports://auth/callback`. Soft wall on Donate / Crew / gear-goal donate only; fan profile via `handle_new_auth_user` + `ensureFanProfile`.
+- **Auth:** Supabase session + `alasports://auth/callback`. GuestAccessBoundary protects hub/profile movement before child mounting; Welcome/three safe previews remain public, and contextual gift/Crew/gear-goal actions resume only after permitted account sign-in; fan profile via `handle_new_auth_user` + `ensureFanProfile`.
 
 ## Data model (ERD pointer)
 
@@ -80,7 +80,7 @@ PLAY-01 keeps source/readiness/focus ownership in the Reels feature. Replacement
 completion is separate from decoder readiness; stale source completions cannot start a
 new card or count a view. Photo stories retain their independent image player.
 
-Expo Video 57.0.5's web implementation discards browser `play()` promises, so callers
+The original Expo Video57.0.5 web defect discarded browser `play()` promises; the currently pinned58.0.11 patch retains that repair because so callers
 cannot catch cancelled or unsupported playback through its public void API. A versioned
 pnpm patch under root `patches/`, registered in `package.json` and `pnpm-lock.yaml`, owns
 those promises and preserves immediate pause intent. Only expected AbortError and
@@ -147,3 +147,11 @@ Design stats show missing values; no fabricated stats, school proof, or fee chan
 SDK58 root Stack `screenLayout` renders `GuestAccessBoundary` before route children, retaining the navigator and global auth/age/welcome overlays. Only the actual `auth/callback` descriptor is exempt; current-session profile readiness and existing age prompts gate member children and web rails. The public preview has no roster, search, upload or reaction hooks.
 
 `lib/supabase.getGuestPreviewClient` lazily creates a sessionless public client. `lib/guestPreview` validates its bounded RPC DTO. `lib/runtime` owns published guest reads and Realtime through `subscribeAppRuntime`, including originating-client cleanup and suppression of post-cleanup events; the context has zero direct SDK calls. Account-bound admin mutations retain their existing clients. Shared policy feeds Expo and Next oversight. [Guest access](GUEST_ACCESS.md) owns the complete contract and remaining acceptance.
+
+## Current profile, Crew and preference boundaries — 2026-12-01
+
+The shared [protocol pickup](../agents/COORD-02.md) routes all116 roles to current STATE/queue and [data-flow audit](../agents/PROTOCOL-FLOW-01.md). ProfileCrewSheet uses checked paged RPC identity rows and separate ephemeral queries, never a raw graph fallback. AccountProfileView reads only the exact public projection; known athlete IDs retain the full sports profile. ProfileAvatarPicker enlarges only the displayed permitted image and keeps own Change photo separate.
+
+Crew summaries/writes combine private account edges with historical athlete edges through server actor/privacy filters. Counts and lists share visible populations, private totals stay unknown and cap5000 is explicit. Eligible already-loaded candidate IDs (at most200) project followed uploaders into a once90 existing Crew ranking bonus. Personalization OFF preserves newest-first; no follower behavior collection or new fan push queue is added. Account-scoped feed preferences must not accept departed response/save lifetimes. New Crew SQL and complete own-data export require the separate recorded owner/backend handoff.
+
+Expo `/admin` is the write plane; Next oversight remains read-only. Client identity/projection and server checked RPCs are separate layers of protection. Public media URL masking does not revoke previously known bytes. Hosted migration/API/Storage/MFA/notification and actual phone/browser access are not certified by these source diagrams or unit tests.

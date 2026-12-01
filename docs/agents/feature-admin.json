@@ -3,6 +3,58 @@
   "version": 1,
   "features": [
     {
+      "id": "UX-29",
+      "title": "App-wide canvas and recovery consistency",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T17:23:26Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Normalize actual source-level drift after app-wide route inventory: Receipts explicitjade, desktop feed inherits existing canvas and uses runtime ink for unchanged title/home-only empty copy, paused surface inherits existing parent with its same opaque recovery card. Local/Game feedback restoration already approved separately. No global theme publication, new palette/API/asset/data/role/permission/route, business or provider behavior; explicit/night/award/gameplay surfaces and source callbacks remain.",
+        "reviewedBy": "Independent outside native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb source/UX/ACCESSIBILITY review"
+      },
+      "source": null, "admin": null, "report": null, "disable": null, "access": null,
+      "app": { "route": "/", "paths": [
+        "apps/mobile/app/(tabs)/receipts.tsx",
+        "apps/mobile/src/frontend/components/Reels/DesktopHighlightFeed.tsx",
+        "apps/mobile/src/frontend/components/RuntimePaused.tsx"
+      ] },
+      "readiness": {
+        "admin": { "date": "2026-12-01T17:24:36Z", "evidence": [{
+          "path": "docs/agents/UX-29.md",
+          "command": "Independent exact three-file preimplementation canvas/text/receipts scope and preserved callback review",
+          "result": "Approved before edits on4859a62 exact source: parentcanvas/inheritedrecovery, runtime-aware desktoptext with darkphone unchanged and receipts-onlyjade. ExistingSharedHeading/defaults/source/gates stay; actual all-screen/AT/native/formal acceptance not established."
+        }] },
+        "app": null
+      }
+    },
+    {
+      "id": "UX-28",
+      "title": "Local panel proportions and playful poll presentation",
+      "owner": "DESIGN/LOCAL",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T16:53:54Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Use measured Local inner width for a two-column web card grid with stable order/native and large-text fallback; scoped cyan wash, night generic-field poll intro and larger separated name/percentage choices. GameCard changes only background/padding/gap. Same live-score/vote totals, status, policy, recovery, auth/gates, sources, routes, haptics and float lifetimes; no new record, permission, role, schema/API/token, provider action, asset or dependency.",
+        "reviewedBy": "Independent outside native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb UX/ACCESSIBILITY/POLLS presentation review"
+      },
+      "source": null, "admin": null, "report": null, "disable": null, "access": null,
+      "app": { "route": "/local", "paths": [
+        "apps/mobile/app/(tabs)/local/index.tsx",
+        "apps/mobile/src/frontend/components/Local/CheerPollCard.tsx",
+        "apps/mobile/src/frontend/components/Local/GameCard.tsx"
+      ] },
+      "readiness": {
+        "admin": { "date": "2026-12-01T16:55:23Z", "evidence": [{
+          "path": "docs/agents/UX-28.md",
+          "command": "Independent exact three-file presentation/background/sizing scope and source-semantics boundary review",
+          "result": "Accepted before code on4859a62 baseline; actual measured2columns/no third/orphan stretch, full policy/Selected/true states, decorative noninterception and unchanged source/vote authority required. Rendered/AT/native/formal release remain separately unverified."
+        }] },
+        "app": null
+      }
+    },
+    {
       "id": "PROFILE-CREW-02",
       "title": "Any-account Crew and explicit following feed ranking",
       "owner": "Outside Codex root, PROFILE/CREW implementation responsibility",

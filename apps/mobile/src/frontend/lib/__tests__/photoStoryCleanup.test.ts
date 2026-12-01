@@ -11,13 +11,16 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   },
 }));
 const mockUser = jest.fn();
+let mockActorCurrent=true;
+jest.mock('@/services/OfflineQueue',()=>({offlineQueue:{captureActor:(expected?:string)=>expected&&expected!==UID?null:{userId:UID,isCurrent:()=>mockActorCurrent}}}));
+jest.mock('@/lib/offlineActor',()=>({assertCurrent:(actor:{userId:string;isCurrent:()=>boolean})=>{if(!actor.userId||!actor.isCurrent())throw new Error('The account changed.');},createOfflineActorClient:async()=>jest.requireMock('@/lib/supabase').supabase}));
 const mockRpc = jest.fn();
 const mockList = jest.fn();
 const mockRemove = jest.fn();
 jest.mock('@/lib/supabase', () => ({
   isSupabaseConfigured: true,
   supabase: {
-    auth: { getUser: (...args: unknown[]) => mockUser(...args) },
+    auth: { getUser: (...args: unknown[]) => mockUser(...args),getSession:async()=>{const {data,error}=await mockUser();return {data:{session:data.user?{user:data.user,access_token:'origin-token'}:null},error};} },
     rpc: (...args: unknown[]) => mockRpc(...args),
     storage: { from: (bucket: string) => ({
       list: (...args: unknown[]) => mockList(bucket, ...args),
@@ -36,7 +39,7 @@ const alternateStorage = () => ({
 });
 
 beforeEach(() => {
-  jest.clearAllMocks(); mockKeys.clear(); mockUser.mockReset(); mockRpc.mockReset(); mockList.mockReset(); mockRemove.mockReset();
+  mockActorCurrent=true; jest.clearAllMocks(); mockKeys.clear(); mockUser.mockReset(); mockRpc.mockReset(); mockList.mockReset(); mockRemove.mockReset();
   mockUser.mockResolvedValue({ data: { user: { id: UID } }, error: null });
   mockRpc.mockImplementation(async (fn: string) => ({
     data: fn.startsWith('begin_') ? { status: 'pending', prefix: PREFIX } : { status: 'discarded' }, error: null,
@@ -83,9 +86,7 @@ it.each(['../other.jpg', 'folder/photo.jpg', '%2e%2e.jpg', 'folder'])('never rem
 });
 
 it('stops stale cleanup before removal when the account changes', async () => {
-  mockList.mockResolvedValueOnce({ data: [{ name: '0-1700000000000.jpg', id: 'photo' }], error: null });
-  mockUser.mockResolvedValueOnce({ data: { user: { id: UID } }, error: null })
-    .mockResolvedValue({ data: { user: { id: '33333333-3333-4333-8333-333333333333' } }, error: null });
+  mockList.mockImplementationOnce(async()=>{mockActorCurrent=false;return {data:[{name:'0-1700000000000.jpg',id:'photo'}],error:null};});
   await expect(cleanupFailedPhotoStory(REEL)).rejects.toThrow(/account/i);
   expect(mockRemove).not.toHaveBeenCalled();
 });
@@ -146,6 +147,7 @@ it('ignores corrupt keys and refuses to queue invalid owner or story identifiers
 
 it('retains intent if the account changes during the finish reply', async () => {
   mockRpc.mockImplementation(async (fn: string) => {
+    if (fn.startsWith('finish_')) {mockActorCurrent=false;}
     if (fn.startsWith('finish_')) mockUser.mockResolvedValue({ data: { user: { id: '33333333-3333-4333-8333-333333333333' } }, error: null });
     return { data: fn.startsWith('begin_') ? { status: 'pending', prefix: PREFIX } : { status: 'discarded' }, error: null };
   });
@@ -193,7 +195,7 @@ it('does not remove an unexpected path from an injected provider', async () => {
 
 it('keeps account checks outside the injected provider and stops when the account changes during listing', async () => {
   const storage = alternateStorage(); storage.list.mockImplementation(async () => {
-    mockUser.mockResolvedValue({ data: { user: { id: '33333333-3333-4333-8333-333333333333' } }, error: null });
+    mockActorCurrent=false;mockUser.mockResolvedValue({ data: { user: { id: '33333333-3333-4333-8333-333333333333' } }, error: null });
     return { data: [{ name: '0-1700000000000.jpg', id: 'photo' }], error: null };
   });
   await expect(cleanupFailedPhotoStory(REEL, UID, storage)).rejects.toThrow(/account/i);

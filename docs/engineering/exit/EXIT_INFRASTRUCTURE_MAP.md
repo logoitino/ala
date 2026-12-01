@@ -11,13 +11,13 @@ Nothing here is provisioned, priced or approved; cloud spend and cutover remain 
 
 | Fact | Current |
 | --- | --- |
-| Exit plan version (what the app uses on Supabase) | `c0e2f4a5c66d` |
-| Last announced plan | `c0e2f4a5c66d` — up to date |
+| Exit plan version (what the app uses on Supabase) | `44350922367e` |
+| Last announced plan | `44350922367e` — up to date |
 | Mobile app version / runtime | 1.0.0 / {"policy":"appVersion"}; Expo SDK ~58.0.14 |
 | Packages | `@tapuai/mobile@1.0.0`, `@tapuai/admin-portal@1.0.0`, `@tapuai/shared-types@1.0.0` |
 | Latest migration | `20261201160120_profile_account_crew.sql` (63 files) |
 | Canonical schema hash | `c1748fbcd33f7b964033762b9a9269b2ce918fc6496ea115b01a629ca4f88adc` (`schema.sql`) |
-| Complete source/configuration content hash | `c0e2f4a5c66d59f7251e13acda35dd42a218e01f32b66ab740608833fda8303d` across 1500 files |
+| Complete source/configuration content hash | `44350922367e900662d8588b640d54ccc4a2aef5a149c2602c21111006279259` across 1506 files |
 | Informational readiness planning note | local-drill, recorded for plan `14b092e40835` (**stale**: the app changed since), app source `99b03be48749814f`, commit `2f26caaf1c23` + uncommitted changes, by Claude Code session (owner-run) |
 
 Live view (commit, branch, uncommitted files, app source hash, open notices, GO / NO-GO): `pnpm exit:status`.
@@ -125,8 +125,8 @@ are the calls whose answers the proofs below cover.
 
 | What the app calls | Count | Items | How the target is proven to answer the same |
 | --- | --- | --- | --- |
-| Database functions the app calls | 215 | `accept_guardian_invite`, `add_user_aura`, `admin_approve_player_consent`, `admin_athlete_sport_usage`, `admin_beyond_cleanup_finish`, `admin_beyond_cleanup_targets`, `admin_beyond_erase_profile`, `admin_beyond_posts`, `admin_beyond_retention`, `admin_beyond_review`, `admin_beyond_set_enabled`, `admin_beyond_status`, `admin_challenge_erase`, `admin_challenge_nudge_senders`, `admin_challenge_post_counts`, `admin_challenge_retention`, `admin_challenge_status`, `admin_confirm_payee_check`, `admin_decide_payout_override`, `admin_decide_verification`, `admin_end_guardian_link`, `admin_get_highlight_sport`, `admin_get_privacy`, `admin_hold_challenge_sender`, `admin_list_age_blocked` … (+190) | every one exists in `schema.sql` (checked here); parity compares body, settings, owner, execute rights |
-| Tables/views the app reads or writes directly | 30 | `app_runtime_config`, `athlete_career_stats`, `athlete_game_logs`, `cheer_polls`, `crew_push_queue`, `custodial_accounts`, `disbursements`, `game_events`, `games`, `players`, `profiles`, `profiles_public`, `reel_hype_votes`, `reel_photos`, `reel_photos_feed`, `reel_reports`, `reels`, `reels_feed`, `saved_reels`, `schools_and_teams`, `shop_products`, `sponsorships`, `spotlight_awards`, `subscriber_requests`, `subscriptions`, `telemetry_logs`, `tips`, `user_feed_prefs`, `verification_requests`, `wishlist_items` | parity: rows and hashes; **access parity**: rows visible to a guest, signed-in users and an admin |
+| Database functions the app calls | 214 | `accept_guardian_invite`, `add_user_aura`, `admin_approve_player_consent`, `admin_athlete_sport_usage`, `admin_beyond_cleanup_finish`, `admin_beyond_cleanup_targets`, `admin_beyond_erase_profile`, `admin_beyond_posts`, `admin_beyond_retention`, `admin_beyond_review`, `admin_beyond_set_enabled`, `admin_beyond_status`, `admin_challenge_erase`, `admin_challenge_nudge_senders`, `admin_challenge_post_counts`, `admin_challenge_retention`, `admin_challenge_status`, `admin_confirm_payee_check`, `admin_decide_payout_override`, `admin_decide_verification`, `admin_end_guardian_link`, `admin_get_highlight_sport`, `admin_get_privacy`, `admin_hold_challenge_sender`, `admin_list_age_blocked` … (+189) | every one exists in `schema.sql` (checked here); parity compares body, settings, owner, execute rights |
+| Tables/views the app reads or writes directly | 28 | `app_runtime_config`, `athlete_career_stats`, `athlete_game_logs`, `cheer_polls`, `crew_push_queue`, `custodial_accounts`, `disbursements`, `game_events`, `games`, `players`, `profiles`, `profiles_public`, `reel_hype_votes`, `reel_photos_feed`, `reel_reports`, `reels`, `reels_feed`, `saved_reels`, `schools_and_teams`, `shop_products`, `sponsorships`, `spotlight_awards`, `subscriber_requests`, `subscriptions`, `telemetry_logs`, `tips`, `verification_requests`, `wishlist_items` | parity: rows and hashes; **access parity**: rows visible to a guest, signed-in users and an admin |
 | Storage buckets the app calls | 4 | `beyond_game`, `fan_zone`, `reel_vault`, `reels` | restore.py re-downloads and hashes every object; parity checks storage.objects policies |
 | Realtime channels the app opens | 1 | `scorer_games` | parity: realtime publication + realtime.messages policies; runbook Realtime smoke test |
 | Server functions the app invokes | 1 | `create-stripe-account` | self-host allowlist (checked here); runbook checkout/Connect smoke test in Stripe test mode |
@@ -159,11 +159,11 @@ Counts come from static statements in `schema.sql` and the source; the live data
 | Realtime features | 3 | `broadcast`, `postgres_changes`, `private channels` |
 | Public client environment names | 17 | `EXPO_PUBLIC_ADMIN_REQUIRE_MFA`, `EXPO_PUBLIC_API_ORIGIN`, `EXPO_PUBLIC_APP_ENV`, `EXPO_PUBLIC_DEMO_FAN_EMAIL`, `EXPO_PUBLIC_DEMO_FAN_PASSWORD`, `EXPO_PUBLIC_FEED_IMPLICIT_SIGNALS`, `EXPO_PUBLIC_LIVE_SCORES_BROADCAST`, `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPPORT_ENVIRONMENT`, `EXPO_PUBLIC_SUPPORT_RELEASE`, `EXPO_PUBLIC_SUPPORT_SENSORS_ENABLED`, `EXPO_PUBLIC_WEB_ORIGIN`, `NEXT_PUBLIC_ADMIN_REQUIRE_MFA`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SUPABASE_URL` |
 | Server environment names | 8 | `ANALYTICS_TEST_RESOLVER`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`, `SUPPORT_ENVIRONMENT`, `SUPPORT_RELEASE_ID` |
-| Direct Supabase calls outside `lib/` | 30 | places an exit B adapter change must touch (may only shrink, `pnpm app:data-boundaries`) |
+| Direct Supabase calls outside `lib/` | 26 | places an exit B adapter change must touch (may only shrink, `pnpm app:data-boundaries`) |
 
 ### SDK callsite coverage
 
-AST callsites: 996; literal targets: 489; explicit owner-review candidates: 207.
+AST callsites: 975; literal targets: 489; explicit owner-review candidates: 215.
 The complete machine inventory (`node scripts/exit-map.mjs --json`) records each detected callsite path, line, column,
 operation and literal target. Dynamic arguments and unresolved client origins require owner review. Syntax inspection
 does not prove runtime/provider coverage; overloads, dynamic SQL and deployed drift require live catalog parity.
@@ -253,9 +253,12 @@ does not prove runtime/provider coverage; overloads, dynamic SQL and deployed dr
 | `apps/mobile/src/frontend/lib/donationThanks.ts:109:33` | `database.rpc` | literal; client unresolved | `EXIT_DATABASE`, `DATABASE_MIGRATIONS`, `RLS_SECURITY` |
 | `apps/mobile/src/frontend/lib/donationThanks.ts:145:29` | `database.rpc` | literal; client unresolved | `EXIT_DATABASE`, `DATABASE_MIGRATIONS`, `RLS_SECURITY` |
 | `apps/mobile/src/frontend/lib/fanZone.ts:195:39` | `database.rpc` | dynamic; client resolved | `EXIT_DATABASE`, `DATABASE_MIGRATIONS`, `RLS_SECURITY` |
+| `apps/mobile/src/frontend/lib/feedPrefs.ts:92:35` | `database.from` | literal; client unresolved | `EXIT_DATABASE`, `DATABASE_MIGRATIONS`, `RLS_SECURITY` |
+| `apps/mobile/src/frontend/lib/feedPrefs.ts:141:33` | `database.from` | literal; client unresolved | `EXIT_DATABASE`, `DATABASE_MIGRATIONS`, `RLS_SECURITY` |
 | `apps/mobile/src/frontend/lib/feedback.ts:104:27` | `database.rpc` | literal; client unresolved | `EXIT_DATABASE`, `DATABASE_MIGRATIONS`, `RLS_SECURITY` |
 | `apps/mobile/src/frontend/lib/finance.ts:124:27` | `database.from` | literal; client unresolved | `EXIT_DATABASE`, `DATABASE_MIGRATIONS`, `RLS_SECURITY` |
 | `apps/mobile/src/frontend/lib/guestGames.ts:75:19` | `realtime.channel` | dynamic; client resolved | `EXIT_SERVICES`, `REALTIME` |
+| `apps/mobile/src/frontend/lib/leaderboards.ts:251:29` | `database.rpc` | literal; client unresolved | `EXIT_DATABASE`, `DATABASE_MIGRATIONS`, `RLS_SECURITY` |
 | `apps/mobile/src/frontend/lib/liveGames.ts:82:19` | `realtime.channel` | dynamic; client resolved | `EXIT_SERVICES`, `REALTIME` |
 | `apps/mobile/src/frontend/lib/liveGames.ts:120:23` | `realtime.channel` | dynamic; client resolved | `EXIT_SERVICES`, `REALTIME` |
 | `apps/mobile/src/frontend/lib/liveGames.ts:165:19` | `realtime.channel` | dynamic; client resolved | `EXIT_SERVICES`, `REALTIME` |
@@ -267,10 +270,7 @@ does not prove runtime/provider coverage; overloads, dynamic SQL and deployed dr
 | `apps/mobile/src/frontend/lib/mediaStorage.ts:37:20` | `storage.getPublicUrl` | not-applicable; client unresolved | `EXIT_SERVICES`, `STORAGE`, `RECOVERY` |
 | `apps/mobile/src/frontend/lib/mediaStorage.ts:41:31` | `storage.from` | dynamic; client unresolved | `EXIT_SERVICES`, `STORAGE`, `RECOVERY` |
 | `apps/mobile/src/frontend/lib/mediaStorage.ts:41:31` | `storage.upload` | not-applicable; client unresolved | `EXIT_SERVICES`, `STORAGE`, `RECOVERY` |
-| `apps/mobile/src/frontend/lib/mediaStorage.ts:45:37` | `storage.createSignedUrl` | not-applicable; client unresolved | `EXIT_SERVICES`, `STORAGE`, `RECOVERY` |
-| `apps/mobile/src/frontend/lib/mediaStorage.ts:45:37` | `storage.from` | dynamic; client unresolved | `EXIT_SERVICES`, `STORAGE`, `RECOVERY` |
-| `apps/mobile/src/frontend/lib/mediaStorage.ts:49:37` | `storage.from` | dynamic; client unresolved | `EXIT_SERVICES`, `STORAGE`, `RECOVERY` |
-Additional 107 candidates are included in the complete machine inventory.
+Additional 115 candidates are included in the complete machine inventory.
 
 ## 8. How the data moves
 
@@ -374,7 +374,7 @@ Bulk/delta synchronization is a proposed operator strategy, not an implemented c
 | --- | --- | --- | --- | --- |
 | `ADMIN` | Engineering | `ENGINEERING` | Expo write control plane and read-only Next oversight; Next Trends (/reports) and lib/reports.ts | [admin.md](../../../.claude/agents/admin.md) |
 | `API` | Engineering | `ENGINEERING` | Own request validation, JWT verification, authorization, typed responses and server error boundaries. | [api.md](../../../.claude/agents/api.md) |
-| `AUTH` | Engineering | `ENGINEERING` | Guest browse, sign-in and role flow integration | [auth.md](../../../.claude/agents/auth.md) |
+| `AUTH` | Engineering | `ENGINEERING` | Account-required protected hub/profile browsing, three safe guest Highlight previews, sign-in and role-flow integration | [auth.md](../../../.claude/agents/auth.md) |
 | `BACKEND` | Database | `CTO` | Database architecture, migrations, RPCs, Storage layout and pairing with Security | [backend.md](../../../.claude/agents/backend.md) |
 | `CFO` | Finance and Accounting | `FACILITATOR` | Run the Finance and Accounting department: CONTROLLER, TAX, TREASURY and FPA report here; owner decisions go up to FACILITATOR | [cfo.md](../../../.claude/agents/cfo.md) |
 | `CI` | IT infrastructure | `OPERATIONS` | Own reproducible local/CI gates, workspace dependency consistency and agent/doc validation. | [ci.md](../../../.claude/agents/ci.md) |

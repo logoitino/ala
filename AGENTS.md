@@ -93,6 +93,14 @@ Definitions do not start background agents or hosted monitors.
 
 ### Specialist dispatch and ownership
 
+**Current protocol pickup:** every assignment reads STATE first, then the current
+[COORD-02 source router](docs/agents/COORD-02.md)
+and WORK_QUEUE, followed by its owned data/privacy/schema/infrastructure and feature-admin
+contract. Routed local notices name intended reviewers; delivery, review and acceptance
+require actual source-bound receipts. [PROTOCOL-FLOW-01](docs/agents/PROTOCOL-FLOW-01.md)
+records the116-role/17-department audit and confirmed data-flow corrections.
+
+
 Use [docs/agents/TEAM_HIERARCHY.md](docs/agents/TEAM_HIERARCHY.md) to find a specialist and
 [docs/agents/WORK_QUEUE.md](docs/agents/WORK_QUEUE.md) for ordered tasks and acceptance criteria.
 `.claude/agents/registry.json` maps callable roles to definitions, reporting leads, paths and

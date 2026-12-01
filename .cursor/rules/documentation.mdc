@@ -26,8 +26,10 @@ files, check result/date, remaining gaps and next owner in the existing task tra
 `VP_OPERATIONS` when roles, protocols or priorities change and retain its reconciliation receipt.
 Root integrates shared status and releases claims after checks. A required correction still
 open means the handoff is not complete. Available role files do not start background workers;
-name the actual outside-session runtime when one performs the function. Current checkpoint:
-`docs/agents/COORD-02.md` (earlier COORD-01 receipts remain history).
+name the actual outside-session runtime when one performs the function. Current source pickup:
+`docs/agents/COORD-02.md` routes every role to current STATE/queue/data/admin contracts;
+PROTOCOL-FLOW-01 records the audit. Earlier COORD-01/02 receipts remain dated history.
+A routed local notice names intended reviewers; actual delivery/review needs a receipt.
 
 ## 1. Comments: every file has a header; JSDoc on hooks, API calls, and complex components
 

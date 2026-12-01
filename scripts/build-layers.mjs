@@ -13,7 +13,7 @@
  *                                                 print + append routed task breakdown for a prompt
  *   node scripts/build-layers.mjs --json          machine snapshot
  *
- * An announcement is a notice, not specialist execution or release approval. No unattended worker.
+ * An announcement is a routed local notice, not message delivery, specialist execution or release approval. No unattended worker.
  */
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -326,7 +326,7 @@ function appendLog({ by, fromVersion, changeText, layerIds, signalChanges }) {
     for (const t of entry.tasks) header.push(`- [ ] ${t}`);
     header.push('');
   }
-  header.push('**Review status:** notified; each named agent updates teams/docs/code as required and records the result below this line in its next task.');
+  header.push('**Review status:** routed local notice recorded; delivery and review pending. Each named agent records actual source-bound execution/results below this line in its next task.');
   header.push('');
 
   let log = exists(LOG)
@@ -417,7 +417,7 @@ if (mode === 'acknowledge' || mode === 'dispatch') {
   const fromVersion = baseline?.planVersion ?? 'none';
   const { roles, tasks } = appendLog({ by, fromVersion, changeText: changeText || 'Full layer map refresh', layerIds, signalChanges });
   writeBaseline();
-  console.log(`layers:${mode} plan ${fromVersion} → ${planVersion}; notified ${roles.length} agents`);
+  console.log(`layers:${mode} plan ${fromVersion} → ${planVersion}; recorded local routed notices for ${roles.length} roles; delivery/review pending`);
   if (mode === 'dispatch') {
     console.log(JSON.stringify({ planVersion, layers: [...layerIds].sort(), roles, tasks }, null, 2));
   }

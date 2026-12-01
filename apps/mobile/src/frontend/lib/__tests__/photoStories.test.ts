@@ -15,12 +15,14 @@ const mockRowQuery = jest.fn();
 const mockCoverQuery = jest.fn();
 const mockCleanup = jest.fn();
 let mockPhotoOwner = 'owner-a';
+jest.mock('@/services/OfflineQueue',()=>({offlineQueue:{captureActor:(expected?:string)=>{const userId=mockPhotoOwner;return expected&&expected!==userId?null:{userId,isCurrent:()=>mockPhotoOwner===userId};}}}));
+jest.mock('@/lib/offlineActor',()=>({assertCurrent:(actor:{userId:string;isCurrent:()=>boolean})=>{if(!actor.userId||!actor.isCurrent())throw new Error('Your account changed.');},createOfflineActorClient:async()=>jest.requireMock('@/lib/supabase').supabase}));
 jest.mock('@/lib/photoStoryCleanup', () => ({ cleanupFailedPhotoStory: (...args: unknown[]) => mockCleanup(...args) }), { virtual: true });
 
 jest.mock('@/lib/supabase', () => ({
   isSupabaseConfigured: true,
   supabase: {
-    auth: { getUser: async () => ({ data: { user: { id: mockPhotoOwner } }, error: null }) },
+    auth: { getUser: async () => ({ data: { user: { id: mockPhotoOwner } }, error: null }),getSession:async()=>({data:{session:{user:{id:mockPhotoOwner},access_token:'origin-token'}},error:null}) },
     rpc: (...args: unknown[]) => mockRpc(...args),
     storage: { from: (bucket: string) => ({ getPublicUrl: (path: string) => ({ data: { publicUrl: `https://cdn.test/${bucket}/${path}` } }) }) },
     from: (relation: string) => ({
@@ -39,6 +41,7 @@ jest.mock('@/lib/supabase', () => ({
   },
 }));
 jest.mock('@/services/MediaUploadService', () => ({
+  createMediaUploadService:()=>({insertReelRow:(...args: unknown[])=>mockInsertReelRow(...args),uploadStoryPhoto:(...args:unknown[])=>mockUploadStoryPhoto(...args)}),
   insertReelRow: (...args: unknown[]) => mockInsertReelRow(...args),
   uploadStoryPhoto: (...args: unknown[]) => mockUploadStoryPhoto(...args),
 }));
@@ -297,7 +300,7 @@ describe('createPhotoStory', () => {
   it('retires all earlier failed uploads before inserting a fresh retry, preserving edited draft values', async () => {
     mockRpc.mockResolvedValue({ data: 2, error: null });
     const reel = await createPhotoStory({ ...input, title: 'Food bank, round two', existingReelId: 'reel-old' });
-    expect(mockCleanup).toHaveBeenCalledWith('reel-old');
+    expect(mockCleanup).toHaveBeenCalledWith('reel-old','owner-a',expect.any(Object),expect.objectContaining({actor:expect.objectContaining({userId:'owner-a'})}));
     expect(mockCleanup.mock.invocationCallOrder[0]).toBeLessThan(mockInsertReelRow.mock.invocationCallOrder[0]);
     expect(mockInsertReelRow).toHaveBeenCalledWith(expect.objectContaining({ title: 'Food bank, round two' }), undefined);
     expect(mockUpdate).not.toHaveBeenCalled();

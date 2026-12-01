@@ -1,3 +1,4 @@
+<!-- Current source architecture and data ownership supersede older SDK, guest and money descriptions without asserting hosted acceptance. -->
 # Tapua'i — System Architecture Overview
 
 **2026-11-20 local APP-REPAIR-01:** Auth resolves queue ownership before asynchronous profile
@@ -41,15 +42,15 @@ read-only Next client. Current execution evidence is in [ADM-02.md](../agents/AD
 
 Tapua'i is a Polynesian-inspired **Fan & Athlete Hub** for high-school game day. Continuity for this product is three loops:
 
-1. **Watch & react** — TikTok-style Highlights ⚡ (Seki plays) tagged to athletes, with Seki 🤙, Aura ⚡, and Flex 💪. Views, leaderboards and school-vs-school boards rank by hype and views, never money.
-2. **Donate** — the GoFundMe replacement for families. Fans **donate** ($5 / $10 / $25 / Custom) through Stripe PaymentSheet in **test mode**, straight from a highlight, a gift link, a gear goal or a **Rally** (a named sports cost with a goal). The donate sheet discloses 90% to the athlete's family account / 10% to Tapua'i, and offers an optional tip for Tapua'i (default No tip). Athletes **say thanks** with preset messages. Guardians hold a minor's money in a custodial account the athlete can see.
-3. **Rank & trade identity** — Dynamic **7-tier Aura Card** profiles (Slate Silver → Celestial Prism). A donation awards **10 Aura points per donated dollar**. Exclusive subscribe awards a flat **+100 Aura**. Borders and the Local Top Aura Boosters rail restyle in real time when a fan crosses a band.
+1. **Watch and discover** — registered accounts browse eligible Highlights and Beyond/Local destinations. Guests retain Welcome and up to three safe Highlight previews; protected movement requires an account before route-child mounting.
+2. **Give** — reviewed gifts through Stripe in test mode. Current local source allocates full gross family liability with zero mandatory platform gift cut. Optional Tip Tapua'i/processing estimates remain default off; this does not prove processor fees, net settlement or payout readiness. Existing client tips credit writer remains the single writer.
+3. **Profile and Crew** — permitted photo preview, searchable Followers/Following across fan and athlete accounts, and explicit followed-uploader feed ranking once per post. Discovery remains; personalization OFF preserves newest-first. Existing Aura/recognition rules stay separate from followed-author ranking and monetary settlement.
 
-**Mission:** make donations and highlights easy for families to promote their kid and hopefully get them recruited — kids encourage good workouts with fans and serve like their favorite player. Read `docs/STATE.md` first (§0 is the hand-off); money words follow `docs/product/VOICE.md`.
+**Mission:** help families share athlete stories, discover sports and support eligible athletes. Current source/task evidence lives in STATE and [the shared protocol pickup](../agents/COORD-02.md); actual hosted, device, privacy/export and counsel gates remain separate.
 
 UI money copy follows [VOICE](../product/VOICE.md) (Gift / Give; program Donation; Tip Tapua'i optional); persistence still uses `tips` / `useTipCheckout` / `malo*`. Whole-app presentation: [LOVABLE_UI_UX_PLAN](design/LOVABLE_UI_UX_PLAN.md) (owner 2026-11-04) — Daylight canvas `#F7F6F2` / jade primary, night for video/live/#1/Vault/admin sidebar, `UI/Kit` controls. Gold = awards; ember = LIVE/danger. Intentional exceptions: Quiz gameplay palette, reaction and Aura/sponsor tier colours. Highlights ⚡ video chrome stays night/obsidian. Fan-bar accents live in `TAB_ACCENTS` (`apps/mobile/src/frontend/theme/motion.ts`).
 
-Roles: `guest`, `fan`, `athlete`, `parent`, `operator`, `booster`, `sponsor`, `admin`. Guests and fans share the five-item fan bar.
+Roles: `guest`, `fan`, `athlete`, `parent`, `operator`, `booster`, `sponsor`, `admin`. Registered accounts use their permitted hub destinations; guests use Welcome/limited safe previews.
 
 ---
 
@@ -57,7 +58,7 @@ Roles: `guest`, `fan`, `athlete`, `parent`, `operator`, `booster`, `sponsor`, `a
 
 | Layer | Spec |
 | --- | --- |
-| Mobile | **Expo (React Native)** Router in `apps/mobile/`, SDK 57, StyleSheet + `apps/mobile/src/frontend/constants/theme.ts` (Daylight default; springs + focal colors in `apps/mobile/src/frontend/theme/motion.ts`) |
+| Mobile | **Expo (React Native)** Router in `apps/mobile/`, SDK 58, StyleSheet + `apps/mobile/src/frontend/constants/theme.ts` (Daylight default; springs + focal colors in `apps/mobile/src/frontend/theme/motion.ts`) |
 | Main admin | **Expo `/admin`** combines Home, Trends, Audience, Revenue, Health, Product, Analytics and Departments with a consolidated Manage desk directory that preserves existing editor routes. Finance & Books and Engineering Support provide their owned operational tools. Product includes Features, Profile, Sign-in and People oversight; configuration drafts still require Publish. See `docs/engineering/design/ADMIN_DATA_CONSOLIDATION.md` and `docs/agents/DETECT-02.md` for scope/evidence. |
 | Reporting client | **Next web** in `apps/admin-portal/` — compatible **read-only oversight** at `pnpm admin` (`http://localhost:3001`). It shares report models with Expo: behavior from `get_admin_reports`, Revenue from `get_company_revenue_summary` and `get_admin_malo_breakdown`, and live configuration from `app_runtime_config`. Every editing workflow stays in Expo `/admin`. |
 | Shared | `@tapuai/shared-types` — Profile / Soft-Wall gates / Profile chrome / Spotlight / common RPC shapes; the `admin` subpath supplies platform-neutral report parsers, measure catalogs, labels and dashboard builders. |
@@ -231,3 +232,9 @@ menu/page APIs, consumer inventory and deliberate visual exceptions are in
 The owner approved account-required browsing on both web and phone. Guests retain the welcome, legal/auth flow and three safe Highlight previews; profiles, search, directory and other sections require an account. Auth restoration and current profile/age checks finish before protected route children or desktop rails mount. Failed setup offers retry/sign out. The callback exemption belongs only to its root route descriptor.
 
 Guest preview and published runtime settings use an isolated sessionless connection. Full data/action paths retain existing privacy, role, age and payment conditions. Admin Features and the read-only Auth report explain the same code-owned policy. [Guest access](GUEST_ACCESS.md) records source, local tests and pending hosted/domain/browser/device acceptance; [Schema](SCHEMA.md#guest-account-access--guest-access-01-local-2026-11-25) describes the prepared migration. Public media URL possession and rate limiting remain separate.
+
+## Current profile/feed data-flow contract — 2026-12-01
+
+[PROTOCOL-FLOW-01](../agents/PROTOCOL-FLOW-01.md) traces account-bound hooks → captured-session lib helpers → checked RPC/privacy projections → private follow tables and masked public DTOs → searchable popup/profile and bounded candidate ranking. `account_follows` complements historical `crew_follows`; no raw app graph read, no follower-activity analytics or implicit friendship/private-Vault access. `reels.uploaded_by` is a profile ID, not an Auth ID. New SQL is unapplied; complete own-data export and current device/hosted readback remain pending.
+
+Feed preferences must follow the same account/render lifetime; a delayed prior-account response cannot rank the next account's feed. Phase2 implicit collection stays default off. Expo admin writes and Next read-only oversight use the shared control/data topology; notification delivery and source-capture readiness have separate actual receipts.

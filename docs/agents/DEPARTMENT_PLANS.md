@@ -1,6 +1,41 @@
 <!-- Current app duties cover every registered department; dated source and runtime evidence remain distinct. -->
 # Department plans — where we are, and what each team will do
 
+## Current source routing — 2026-12-01
+
+Start with [COORD-02's current source pickup](COORD-02.md#current-source-pickup--protocol-flow-01--2026-12-01), [STATE](../STATE.md) and the [queue](WORK_QUEUE.md) before each assignment. The authoritative [registry](../../.claude/agents/registry.json) has **116 callable roles / 17 department labels**; it owns models, membership and reporting. The shared router surfaces VENDOR-UPDATE-01, FEED-PREFS-BOUNDS-01, PROFILE-CREW-02, REQUEST-AUDIT-01 and in-progress UX-28, with local evidence, hosted/device/export gaps and existing next owners. Read your own resources in the current data/source maps linked there.
+
+Dated role counts, tests and handoffs below are **preserved historical snapshots**, not current execution totals. Their approved domain constraints remain; newer source/task evidence determines readiness. A role/notice does not prove execution, delivery, review or approval. No model/reporting/registry change is made by this documentation routing. Actual outside-session reconciliation is recorded in [PROTOCOL-FLOW-01](PROTOCOL-FLOW-01.md); independent domain and owner release authority remain.
+
+
+## Current department follow-ups — 2026-12-01
+
+Membership and existing reporting come from the registry (116 roles, 17 labels); this addendum routes the five current source tasks rather than rewriting the dated department plan below. Counts shown here are membership, not executed agents. All other departments retain their defined duties and independent domain gates.
+
+| Registry department | Existing lead / task owners | Current follow-up and evidence boundary |
+| --- | --- | --- |
+| Office of the CTO (2) | CTO; VP_OPERATIONS → CTO | Route one owner for each current task; reconcile actual evidence/priority and the [request ledger](../engineering/evidence/CONVERSATION_REQUEST_AUDIT_20261130.md). Do not award formal QA/hosted acceptance from local gates. |
+| Engineering (43) | ENGINEERING; PROFILE/CREW, HIGHLIGHTS, LOCAL/POLLS and existing API/shared owners | Maintain any-account Crew/photo/follow ranking, preference bounds and honest search/poll recovery. UX-28 is an in-progress presentation scope, preserving source authority. Root records final source/commit and source-bound tests, not universal UI/performance parity. |
+| Database (3) | BACKEND → CTO; DATABASE_MIGRATIONS/STORAGE → BACKEND | Reviewed ordering/application/actor negatives for new Crew and preference-bound SQL plus existing account/caption prerequisites. Owner/operator applies approved target only; NOT VALID historical rows require explicit review/validation. No local replay implies hosted SQL. |
+| Data Governance (3) | DATA_GOVERNANCE → CTO; DATA_LINEAGE/CODE_HYGIENE → DATA_GOVERNANCE | Reconcile new edge/RPC/candidate-id resources with ownership/privacy/source maps. Complete own-data export/erasure needs a separate explicit path; filtered directory pagination is insufficient. Preserve old rows, retention and deletion-request semantics. |
+| Security (7) | SECURITY → CTO and existing session/RLS/infrastructure specialists | Current registered actors, bilateral blocks/audiences, no public Auth-id graph, source/target/update integrity and hosted negatives. Source review is not installed enforcement; no role grant or universal anti-scraping claim. |
+| Legal and Compliance (4) | LEGAL → CTO; COMPLIANCE → CTO; Privacy through COMPLIANCE | Review actual export/erasure, consent/rights/private list claims and unchanged synthetic test limits. Counsel/owner approval is separate; no legal conclusion or new collection is inferred from follow/ranking. |
+| IT infrastructure (6) | OPERATIONS → CTO; RELEASE/CI/RECOVERY and existing owners | VENDOR-UPDATE-01 clean-source/target/CLI/runtime receipts, bounded partial failures and current private source custody. Owner-run staging application, configured web hosting, native build/device and remote Git delivery remain distinct. No new Exit drill/cloud target. |
+| Engineering support (4) | SUPPORT → ENGINEERING; INCIDENT_TRIAGE/RELIABILITY/TELEMETRY → SUPPORT | Fixed search/poll/Crew/read/write/update recovery, actual reproduction and safe missing-source/runtime gaps. Routed/source signals do not prove hosted delivery or automatic monitoring. |
+| Design (4) | DESIGN → CTO; ACCESSIBILITY/MOTION/DESIGN_TOOLING → DESIGN | Preserve current photo/Crew/search/web-only placement; UX-28 finite Local/poll/game-card contrast/grid/layout review. Actual authenticated pixels, font scaling, native motion/keyboard/AT remain assigned acceptance. |
+| Quality (4) | QA → CTO; TEST_AUTOMATION/VISUAL_QA/DEVICE_QA → QA | Exact final-source regression and independent current actor/browser/phone journeys, including Android Activity scroll and eligible media playback. Local pass counts/source capture do not replace formal QA-last or hosted acceptance. |
+| Finance and Accounting (9) | CONTROLLER → CFO; CFO → FACILITATOR/owner | Preserve independent accounting/tax/settlement/spend review and existing blocked payout/release constraints. These source tasks grant no financial posting, role promotion, vendor spend or release authority. |
+| Finance (13) | COMMERCE → CTO and existing ledger/Connect/payment specialists | Current source fixes do not alter money allocation or payment authority. Retain one tips credit writer, blocked payouts, reviewed test-only provider/Connect/receipt and Finance/counsel gates. |
+| Product (2) | PRODUCT → CTO; RESEARCH → PRODUCT | Use the current request ledger and finite acceptance for guest access, searchable Crew, explicit ranking, preferences/media ownership and Local presentation. Do not treat implementation or source tests as engagement research. |
+| Trust and Safety (4) | TRUST_SAFETY → CTO and existing athlete/minor/moderation owners | Preserve age, bilateral blocks, per-list/member visibility, rights and private media boundaries. Following is not friendship, private/Vault permission, notification enrollment or consent to new collection. |
+| Marketing (3) | MARKETING → CTO; BRAND/GROWTH_ANALYTICS → MARKETING | Use current verified product facts only; no publication, funnel/retention outcome or adoption claim from these source tasks. Optional implicit signals and capacity recommendations retain actual Privacy/counsel/provider evidence. |
+| Partnerships (4) | PARTNERSHIPS → CTO and existing role/school/sponsor owners | Preserve actual roster/claim/privacy and school/marks/sponsor permissions. Mock profiles and local follow support are not verified athlete enrollment, institutional authority or hosted publication. |
+| Brand (1) | VOICE → CTO | Keep current Guest Welcome/three-preview and Gift/Donation/Tip copy accurate; no unrestricted browse promise, settlement claim or inferred consent. Preserve accepted legal versions and dated vocabulary history. |
+
+
+Task evidence and exact unresolved owners remain in the [shared source pickup](COORD-02.md#current-source-pickup--protocol-flow-01--2026-12-01); every assigned executor re-reads current STATE/task/maps and returns original commands/results, source/environment and next owner. This is documentation/operations routing by outside Codex, not execution of the named pinned roles.
+
+
 ## Current gift-release handoff — COORD-02 (2026-10-22)
 
 [COORD-02](COORD-02.md) is the current whole-team reading path. All **115 callable role

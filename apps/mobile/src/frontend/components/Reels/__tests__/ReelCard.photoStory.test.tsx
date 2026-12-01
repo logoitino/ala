@@ -6,7 +6,7 @@
  * a card's first clip was never loaded).
  */
 import { StyleSheet } from 'react-native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { ReelCard } from '@/components/Reels/ReelCard';
 import type { HighlightClip, StoryPhoto } from '@/data/highlights';
@@ -17,6 +17,7 @@ const mockTracker = jest.fn();
 const mockOverlay = jest.fn();
 const mockAuth = jest.fn();
 const mockSaveDescription = jest.fn();
+const mockToggleSave = jest.fn(), mockSaveIntent = jest.fn();
 const mockVideoPlayer = { replaceAsync: mockReplace, play: jest.fn(), pause: jest.fn(), status: 'readyToPlay', playing: false, loop: false, muted: true, duration: 9 };
 const mockVideoEvents: Record<string, (payload: any) => void> = {};
 
@@ -57,7 +58,8 @@ jest.mock('@/context/SoftWallContext', () => ({ useSoftWall: () => ({ requireAut
 jest.mock('@/context/CelebrationContext', () => ({ useOptionalCelebration: () => null }));
 jest.mock('@/hooks/useAthleteSubscription', () => ({ useAthleteSubscription: () => ({ subscribed: null, grant: jest.fn() }) }));
 jest.mock('@/hooks/useTipCheckout', () => ({ useTipCheckout: () => ({ startCheckout: jest.fn(), busy: false }) }));
-jest.mock('@/hooks/useSavedReel', () => ({ useSavedReel: () => ({ saved: false, toggling: false, toggle: jest.fn() }) }));
+jest.mock('@/hooks/useSavedReel', () => ({ useSavedReel: () => ({ saved: false, toggling: false, toggle: () => mockToggleSave() }) }));
+jest.mock('@/lib/feedPrefs', () => ({ rememberFeedSaveTouch: (...args: unknown[]) => mockSaveIntent(...args) }));
 jest.mock('@/hooks/useGameEventBroadcast', () => ({ useGameEventBroadcast: () => ({ lastEvent: null, clear: jest.fn() }) }));
 jest.mock('@/hooks/useReelViewTracker', () => ({ useReelViewTracker: (...args: unknown[]) => mockTracker(...args) }));
 jest.mock('@/lib/accountTags', () => ({ fetchReelAccountTags: async () => [] }));
@@ -69,7 +71,7 @@ jest.mock('@/lib/reelVotes', () => ({
 jest.mock('@/services/TelemetryManager', () => ({
   telemetry: { track: jest.fn(), trackFeature: jest.fn(), trackIssue: jest.fn(), trackVideoStall: jest.fn() },
 }));
-jest.mock('@/services/OfflineQueue', () => ({ offlineQueue: {} }));
+jest.mock('@/services/OfflineQueue', () => ({ offlineQueue: { captureActor: (id: string) => ({ userId: id, isCurrent: () => mockAuth().user?.id === id }) } }));
 jest.mock('@/components/Reels/ReelActionOverlay', () => ({
   ReelActionOverlay: (props: { onOpenMore: () => void }) => {
     const { Pressable } = jest.requireActual('react-native');
@@ -103,9 +105,9 @@ jest.mock('@/components/Reels/PhotoStoryMedia', () => {
 });
 jest.mock('@/components/Filmers/FilmerSheet', () => ({ FilmerSheet: () => null }));
 jest.mock('@/components/Reels/ReelMoreSheet', () => ({
-  ReelMoreSheet: ({ visible, onEditDescription }: { visible: boolean; onEditDescription?: () => void }) => {
+  ReelMoreSheet: ({ visible, onEditDescription, onToggleSave }: { visible: boolean; onEditDescription?: () => void; onToggleSave: () => void }) => {
     const { Pressable } = jest.requireActual('react-native');
-    return visible && onEditDescription ? <Pressable accessibilityLabel="Edit description" onPress={onEditDescription} /> : null;
+    return visible ? <><Pressable accessibilityLabel="Save locally" onPress={onToggleSave} />{onEditDescription ? <Pressable accessibilityLabel="Edit description" onPress={onEditDescription} /> : null}</> : null;
   },
 }));
 jest.mock('@/components/Reels/ReportContentModal', () => ({ ReportContentModal: () => null }));
@@ -137,7 +139,24 @@ beforeEach(() => {
   mockTracker.mockReset();
   mockOverlay.mockReset();
   mockSaveDescription.mockReset();
+  mockToggleSave.mockReset().mockResolvedValue(undefined); mockSaveIntent.mockReset().mockResolvedValue(undefined);
   mockAuth.mockReset().mockReturnValue({ user: { id: 'u1' }, profile: null, isAthlete: false });
+});
+
+describe('Optional local Save intent account lifetime', () => {
+  it('passes only the initiating registered actor to the local intent collector', async () => {
+    await renderCard({ ...base, mediaType: 'photo_story', photoCount: 3 });
+    await fireEvent.press(screen.getByLabelText('Open Highlight actions')); await fireEvent.press(screen.getByLabelText('Save locally'));
+    await waitFor(() => expect(mockSaveIntent).toHaveBeenCalledTimes(1));
+    expect(mockSaveIntent.mock.calls[0][1]).toMatchObject({ userId: 'u1', isAnonymous: false });
+  });
+  it('does not collect an outgoing account intent after the bookmark action finishes late', async () => {
+    let finish!: () => void; mockToggleSave.mockImplementationOnce(() => new Promise<void>(done => { finish = done; }));
+    await renderCard({ ...base, mediaType: 'photo_story', photoCount: 3 });
+    await fireEvent.press(screen.getByLabelText('Open Highlight actions')); await fireEvent.press(screen.getByLabelText('Save locally'));
+    mockAuth.mockReturnValue({ user: { id: 'u2' }, profile: null, isAthlete: false }); await act(async () => finish());
+    expect(mockSaveIntent).not.toHaveBeenCalled();
+  });
 });
 
 describe('Highlight caption editing', () => {

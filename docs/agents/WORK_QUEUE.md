@@ -1,6 +1,20 @@
 <!-- Current priorities and dated task evidence; queue assignments do not authorize hosted operations or release. -->
 # Specialist work queue
 
+## UX-29 — app-wide source coherence (owner2026-12-01)
+
+Ownerclarifiesalltabs/pages/screens sharelook/flow. Sourceinventory101appentries/401sourceinputs/11headings identifies concrete canvas/header/empty drift, notallrenderedstates. Localinherits commoncanvas/Gamewhite retainednewsize/pollnight; Receipts-onlyjade, desktopruntimeink+emptycontrast(H1/H2), pausedinheritedcanvas/opaqueoriginalrecoverycard preserveallactions/data/media/awards/roles. 77focusedtests/mobiletsc and full367mobile suites/3496tests+217portal passed; finalsourcecopy race returnedexit1, thenmanualensure succeeded—no inventedpnpmexit0. Local source review/claims released. Native/AT/privatevisual/renderedall-screens remainseparate; no themePublish/newpalette/provider/schema/data/permission/role orcommit. Owner4859a62/concurrentprotocol preserved.
+
+## UX-28 — Local/poll panels (owner2026-12-01)
+
+LOCAL/DESIGN presentation preserves existing POLLS vote and GameCard score authority: cyanbackground, landing-stylenightgenericfieldintro,larger separatedidentity/percentagechoices and measuredtwo-columnwidewebgrid withstablekeys/order/fallback. [UX-28](UX-28.md) records independent pre-code/source/mounted acceptance and5focused suites/64teststypecheckbeforeconcurrentwork; fullcurrentgateblockedbyunrelatedavatarActortest signatureerrors. No realvotes/account/provider/SQL/authbypass. Standardtask-ownedwebpreview8102 forhuman signed-ininspection; no currentauthorizedLocalpixels/native/ATproof/app-readyclaim. Existingowner4859a62/otherprotocolflowworkpreserved; no commit/push/merge/app publication.
+
+## PROTOCOL-FLOW-01 — hierarchy and data-flow reconciliation (2026-12-01)
+
+**Current:** local protocol and frozen preference/view/media source review complete;63+197 focused tests/typecheck pass. Fresh combined full gate2026-12-01T17:55:51.003Z passes with no failures/skips and private source ensure succeeds; live GitHub fetch unavailable, owner Terminal delivery/equality check pending. Actual delivery/domain/hosted/device/export acceptance is open; exact source hashes and next owners in task.
+
+Owner asks top-down protocol currency and data flows. [PROTOCOL-FLOW-01](PROTOCOL-FLOW-01.md) records116 roles/17 departments, universal COORD-02 reading-path update, corrected active guest/SDK/source descriptions and routed-notice versus actual delivery/review. Root integrates current docs/role instructions; outside Documentation/VP reconciles five team/plan hubs; independent reviewer audits all116 definitions; backend worker repairs current-account feed preferences; avatar worker binds the existing photo upload to its initiating actor. No role/model/reporting change, collector enablement, hosted write or formal acceptance. UX-28 remains a separate concurrent Local presentation assignment; preserve its changes and receipts. Final source/review/check results and operational handoffs stay explicit in the task.
+
 ## PROFILE-CREW-02 — any-account Crew (2026-12-01 local)
 
 Root outside Codex implements the owner's approved any-account follow extension after the actual admin-ready checkpoint. [PROFILE-CREW-02](PROFILE-CREW-02.md) records private account edges alongside legacy athlete follows, searchable Followers/Following, fan profile/photo destinations and bounded followed-uploader ranking. Independent corrected-source review,83 SQL cases, focused app tests, full repository gate and217 portal tests pass; local source claims released; no pinned-role or formal release verdict is implied. DOCUMENTATION outside guest_access_docs owns the two menu/tester updates; root integrates STATE/history/checkpoints/maps. Operator next: review/apply the new staging SQL; owner QA next: current web/Android photo/list/search/follow/recovery/opt-out journey; staff next: complete own-data export/erasure integration. New fan push notifications are outside this task. No hosted provider/account/role/media change.

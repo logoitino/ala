@@ -3,6 +3,8 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type { TopFilmerRow } from '@/lib/filmers';
 import type { SpotlightPeriodKind } from '@/types/database';
 import { isMissingFunction } from '@/lib/dbErrors';
+import { assertCurrent, createOfflineActorClient } from '@/lib/offlineActor';
+import type { FeedSignalActor } from '@/lib/feedPrefs';
 
 /**
  * ROADMAP Mission M1 — leaderboards and friendly competition.
@@ -228,25 +230,28 @@ const viewedThisSession = new Set<string>();
 let viewRpcMissing = false;
 
 /**
- * @purpose Count one view of an uploaded Highlight, at most once per clip per app session.
+ * @purpose Count one view of an uploaded Highlight, at most once per registered actor/clip per app session.
  * @remarks The server also throttles to one counted view per viewer per clip per UTC day and ignores
  * the uploader and the tagged athlete; this client guard just avoids a round trip every time a clip
  * scrolls back into view. Seeded demo clips (non-UUID ids) and signed-out viewers are skipped — the
  * RPC is signed-in only. Fire-and-forget: a failure never reaches the feed, and once the RPC is
  * known to be missing (SQL not applied) it stops trying for the rest of the session.
- * @returns Whether a request was sent.
- * @sideEffects `record_reel_view` RPC.
+ * @returns Whether a fire-and-forget attempt was scheduled; actor expiry may still refuse dispatch.
+ * @sideEffects Actor-bound `record_reel_view` RPC; memory-only deduplication, no new view fields/events.
  */
-export function recordReelView(reelId: string | null | undefined, signedIn: boolean): boolean {
-  if (!signedIn || !reelId || !isAuraUuid(reelId)) return false;
+export function recordReelView(reelId: string | null | undefined, signedIn: boolean, actor?: FeedSignalActor | null): boolean {
+  if (!signedIn || !reelId || !isAuraUuid(reelId) || !actor?.userId || actor.isAnonymous !== false || !actor.isCurrent()) return false;
   if (viewRpcMissing || !isSupabaseConfigured) return false;
-  if (viewedThisSession.has(reelId)) return false;
-  viewedThisSession.add(reelId);
-  void Promise.resolve(supabase.rpc('record_reel_view', { target_reel_id: reelId }))
-    .then(({ error }) => {
-      if (isMissingFunction(error)) viewRpcMissing = true;
-    })
-    .catch(() => undefined);
+  const key = `${actor.userId}:${reelId}`;
+  if (viewedThisSession.has(key)) return false;
+  viewedThisSession.add(key);
+  void (async () => {
+    const client = await createOfflineActorClient(actor);
+    assertCurrent(actor);
+    const { error } = await client.rpc('record_reel_view', { target_reel_id: reelId });
+    assertCurrent(actor);
+    if (isMissingFunction(error)) viewRpcMissing = true;
+  })().catch(() => undefined);
   return true;
 }
 

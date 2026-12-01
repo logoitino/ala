@@ -1,4 +1,5 @@
 /**
+ * One originating registered actor/client owns cleanup across intent, claim, Storage and finalization awaits.
  * Retire an unfinished owner photo story through the Storage API before deleting its hidden row.
  * The server claim prevents late uploads/publication; per-owner local intent survives app restarts.
  * Only owner/story IDs are stored, until the server confirms deletion or publication.
@@ -6,7 +7,10 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { isMissingFunction } from '@/lib/dbErrors';
-import { mediaStorage, type MediaStorageAdapter } from '@/lib/mediaStorage';
+import { createSupabaseMediaStorage, mediaStorage, type MediaStorageAdapter } from '@/lib/mediaStorage';
+import { assertCurrent, createOfflineActorClient, type OfflineActor } from '@/lib/offlineActor';
+import { offlineQueue } from '@/services/OfflineQueue';
+import type { MediaUploadActorContext } from '@/services/MediaUploadService';
 import { untypedRpc } from '@/lib/rpc';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
@@ -41,11 +45,13 @@ async function saveIntent(key: string): Promise<number> {
     return revision;
   });
 }
-async function finishIntent(key: string, revision: number): Promise<void> {
+async function finishIntent(key: string, revision: number, actor?: OfflineActor): Promise<void> {
   await writeKey(key, async () => {
+    if (actor) assertCurrent(actor);
     // A later Close/retry may have renewed intent while the older network request was running.
     if (revisions.get(key) !== revision) return;
     await AsyncStorage.removeItem(key);
+    if (actor) assertCurrent(actor);
     revisions.delete(key);
   });
 }
@@ -66,8 +72,10 @@ export async function queuedPhotoStoryCleanups(ownerId: string): Promise<string[
 
 type CleanupReply = { status?: unknown; prefix?: unknown };
 
-async function cleanupRpc(fn: string, reelId: string): Promise<CleanupReply> {
-  const { data, error } = await untypedRpc<CleanupReply>(fn, { p_reel_id: reelId });
+async function cleanupRpc(fn: string, reelId: string, context: MediaUploadActorContext): Promise<CleanupReply> {
+  assertCurrent(context.actor);
+  const { data, error } = await untypedRpc<CleanupReply>(fn, { p_reel_id: reelId }, context.client);
+  assertCurrent(context.actor);
   if (error) throw new Error(isMissingFunction(error)
     ? 'Removing unfinished photo stories needs the latest app database update. Removal will retry when you reopen Upload.'
     : error.message || 'The unfinished story could not be removed. Try again.');
@@ -75,12 +83,17 @@ async function cleanupRpc(fn: string, reelId: string): Promise<CleanupReply> {
   return data;
 }
 
-async function accountId(expected?: string): Promise<string> {
-  const { data, error } = await supabase.auth.getUser();
-  const id = data.user?.id;
-  if (error || !id) throw new Error('Sign in to remove your unfinished story.');
-  if (expected && id !== expected) throw new Error('The account changed. Open your upload again before removing it.');
-  return id;
+/** Capture only the initiating registered token; known-owner local intent survives a failed authentication read. */
+async function cleanupContext(actor: OfflineActor): Promise<MediaUploadActorContext> {
+  assertCurrent(actor);
+  const {data, error} = await supabase.auth.getSession();
+  assertCurrent(actor);
+  const session = data.session;
+  if (error || !session?.access_token?.trim() || session.user.id !== actor.userId || session.user.is_anonymous
+    || (typeof session.expires_at === 'number' && session.expires_at <= Date.now()/1000)) throw new Error('Sign in to remove your unfinished story.');
+  const client = await createOfflineActorClient(actor);
+  assertCurrent(actor);
+  return {actor, client};
 }
 
 /**
@@ -91,19 +104,30 @@ async function accountId(expected?: string): Promise<string> {
  * @returns discarded only after the server confirms the hidden row is gone; published means no deletion.
  * @throws On missing SQL, account/ownership errors, invalid paths or incomplete deletion. Keep the id to retry.
  */
-export async function cleanupFailedPhotoStory(reelId: string, expectedUserId?: string, storage: MediaStorageAdapter = mediaStorage): Promise<'discarded' | 'published'> {
+export async function cleanupFailedPhotoStory(reelId: string, expectedUserId?: string, storage: MediaStorageAdapter = mediaStorage, originating?: MediaUploadActorContext): Promise<'discarded' | 'published'> {
   const id = reelId.trim().toLowerCase();
   if (!UUID.test(id)) throw new Error('Choose a valid unfinished story.');
   if (!isSupabaseConfigured) throw new Error('Photo-story cleanup is unavailable.');
+  // Capture before the local intent await; a departing actor never borrows the replacement session.
+  const origin = originating?.actor ?? offlineQueue.captureActor(expectedUserId);
   // Save known-owner intent even when authentication is temporarily offline.
   const knownRevision = expectedUserId ? await saveIntent(cleanupKey(id, expectedUserId)) : undefined;
-  const userId = await accountId(expectedUserId);
+  if (!origin) throw new Error('The account changed. Open your upload again before removing it.');
+  const actor = {userId:origin.userId,isCurrent:()=>origin.isCurrent()&&(!expectedUserId||origin.userId===expectedUserId)};
+  assertCurrent(actor);
+  const context = originating ? {actor,client:originating.client} : await cleanupContext(actor);
+  assertCurrent(actor);
+  storage = storage === mediaStorage ? createSupabaseMediaStorage(context.client) : storage;
+  const userId = actor.userId;
   const key = cleanupKey(id, userId);
   const revision = knownRevision ?? await saveIntent(key);
-  const begin = await cleanupRpc('begin_failed_photo_story_cleanup', id);
-  await accountId(userId);
+  assertCurrent(actor);
+  const begin = await cleanupRpc('begin_failed_photo_story_cleanup', id, context);
+  assertCurrent(actor);
   if (begin.status === 'discarded' || begin.status === 'published') {
-    await finishIntent(key, revision);
+    assertCurrent(actor);
+    await finishIntent(key, revision, actor);
+    assertCurrent(actor);
     return begin.status;
   }
   const prefix = `${userId}/stories/${id}/`;
@@ -112,25 +136,29 @@ export async function cleanupFailedPhotoStory(reelId: string, expectedUserId?: s
   }
   // Drain offset zero: removing a page shifts every later file towards the start of the listing.
   for (let batch = 0; batch < MAX_BATCHES; batch += 1) {
-    await accountId(userId);
+    assertCurrent(actor);
     const { data: files, error } = await storage.list('reels', prefix.slice(0, -1), {
       limit: BATCH_SIZE, offset: 0, sortBy: { column: 'name', order: 'asc' },
     });
+    assertCurrent(actor);
     if (error || !Array.isArray(files)) throw new Error('The unfinished photos could not load. Try removing the story again.');
     if (files.some((file) => !file.id || !PHOTO_NAME.test(file.name))) {
       throw new Error('Could not confirm an unfinished photo path. The story was kept for another cleanup attempt.');
     }
     if (files.length) {
-      await accountId(userId);
+      assertCurrent(actor);
       const removed = await storage.remove('reels', files.map((file) => prefix + file.name));
+      assertCurrent(actor);
       if (removed.error) throw new Error('Some unfinished photos could not be removed. Try again; removal remains queued.');
     }
     if (files.length < BATCH_SIZE) {
-      await accountId(userId);
-      const finish = await cleanupRpc('finish_failed_photo_story_cleanup', id);
+      assertCurrent(actor);
+      const finish = await cleanupRpc('finish_failed_photo_story_cleanup', id, context);
       if (finish.status !== 'discarded') throw new Error('Could not confirm the unfinished story was removed. Try again.');
-      await accountId(userId);
-      await finishIntent(key, revision);
+      assertCurrent(actor);
+      assertCurrent(actor);
+      await finishIntent(key, revision, actor);
+      assertCurrent(actor);
       return 'discarded';
     }
   }

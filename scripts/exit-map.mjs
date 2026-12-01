@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /**
+ * Local routing records do not establish actual recipient delivery/review (PROTOCOL-FLOW-01).
  * Exit infrastructure map (REDUNDANCY-02). Keeps the redundant-database / move-off-Supabase plan in step with the app.
  *
  *   node scripts/exit-map.mjs                 regenerate docs/engineering/exit/EXIT_INFRASTRUCTURE_MAP.md
@@ -339,7 +340,7 @@ function writeLogEntry(by) {
     '',
     ...(pending.length ? pending.map((p) => `- **${LABELS[p.key]}** — added ${list(p.added, 30)}; removed ${list(p.removed, 30)}. Notify: ${['REDUNDANCY_LEAD', ...p.notify].map((n) => `\`${n}\``).join(', ')}.`) : ['- Baseline created; no prior plan to compare.']),
     '',
-    '**Review status:** notified; each named agent reviews its part against the exit map and records the result below this line in its next task.',
+    '**Review status:** routed local notice recorded; delivery and review pending. Each named agent records an actual source-bound review result below this line in its next task.',
     '',
   ].join('\n');
   const header = exists(LOG) ? read(LOG) : '';

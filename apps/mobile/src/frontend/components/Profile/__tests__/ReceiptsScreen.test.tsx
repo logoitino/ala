@@ -1,5 +1,7 @@
-/** Receipt totals must describe a successful read, while failed/private states offer their own recovery. */
+/** UX-29 retains explicit brand heading and authoritative receipt recovery; a failed read never becomes a financial zero. */
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { FOCAL } from '@/theme/motion';
+const mockHeading = jest.fn();
 import ReceiptsScreen from '../../../../../app/(tabs)/receipts';
 const mockRefresh = jest.fn(), mockRequireAuth = jest.fn();
 let mockHistory = { receipts: [], summary: { totalTippedCents: 0, athletesSupported: 0, totalAuraEarned: 0 }, loading: false, signedIn: true, error: null as string | null, refresh: mockRefresh };
@@ -8,7 +10,7 @@ jest.mock('@/hooks/useFanTipHistory', () => ({ useFanTipHistory: () => mockHisto
 jest.mock('@/context/AppRuntimeContext', () => ({ useAppRuntime: () => ({ live: { layouts: { receipts: true }, copy: { receiptsKicker: 'Receipts' } } }) }));
 jest.mock('@/context/SoftWallContext', () => ({ useSoftWall: () => ({ requireAuth: mockRequireAuth }) }));
 jest.mock('@/components/TabScreen', () => ({ TabScreen: require('react-native').View }));
-jest.mock('@/components/ScreenHeading', () => ({ ScreenHeading: ({ title }: { title: string }) => { const { Text } = require('react-native'); return <Text>{title}</Text>; } }));
+jest.mock('@/components/ScreenHeading', () => ({ ScreenHeading: (props: { title: string; accent?: string }) => { mockHeading(props); const { Text } = require('react-native'); return <Text>{props.title}</Text>; } }));
 jest.mock('@/components/UI/AnimatedButton', () => ({ AnimatedButton: require('react-native').Pressable }));
 jest.mock('@/components/UI/EmptyState', () => ({ EmptyState: ({ title, lede, actionLabel, onAction }: { title: string; lede: string; actionLabel: string; onAction: () => void }) => {
   const { View, Text, Pressable } = require('react-native');
@@ -16,6 +18,12 @@ jest.mock('@/components/UI/EmptyState', () => ({ EmptyState: ({ title, lede, act
 } }));
 jest.mock('@/components/Profile/ReceiptCard', () => ({ ReceiptCard: () => null }));
 beforeEach(() => { jest.clearAllMocks(); mockHistory = { receipts: [], summary: { totalTippedCents: 0, athletesSupported: 0, totalAuraEarned: 0 }, loading: false, signedIn: true, error: null, refresh: mockRefresh }; });
+it('uses the same explicit brand heading as ordinary fan pages without changing receipts', async () => {
+  await render(<ReceiptsScreen />);
+  expect(mockHeading).toHaveBeenCalledWith(expect.objectContaining({ title: 'Gift History & Receipts', kicker: 'Receipts', accent: FOCAL.jadeInk }));
+  expect(screen.getByLabelText('Gift history totals')).toBeTruthy();
+  expect(screen.getByText('No gift receipts yet')).toBeTruthy();
+});
 it('shows read failure and Retry before any empty history or zero totals', async () => {
   mockHistory.error = 'Could not load your gift receipts.';
   await render(<ReceiptsScreen />);

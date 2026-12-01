@@ -1,4 +1,5 @@
 /**
+ * PROTOCOL-FLOW-01: publication, media and recovery reuse one originating actor client across every await.
  * MULTISPORT-01: optional recorded sport is fixed in the initial row with caption and athlete, before any photos publish.
  * Photo stories data layer (PHOTO_STORIES_DESIGN.md): publish a story of 1–10 photos, read a story's
  * photos for the feed, and probe whether the photo-story SQL exists yet. Screens call this, not Supabase.
@@ -20,9 +21,12 @@ import {
   type StoryPhoto,
 } from '@/data/highlights';
 import { publicMediaUrl } from '@/lib/media';
+import { assertCurrent, createOfflineActorClient } from '@/lib/offlineActor';
+import { offlineQueue } from '@/services/OfflineQueue';
+import { createSupabaseMediaStorage } from '@/lib/mediaStorage';
 import { cleanupFailedPhotoStory } from '@/lib/photoStoryCleanup';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import { insertReelRow, uploadStoryPhoto } from '@/services/MediaUploadService';
+import { createMediaUploadService, type MediaUploadActorContext } from '@/services/MediaUploadService';
 import type { Reel } from '@/types/database';
 import { isMissingFunction, isMissingRelation } from '@/lib/dbErrors';
 
@@ -74,6 +78,22 @@ type PhotoStoryClient = {
   rpc: (fn: 'set_reel_photos', args: { p_reel_id: string; p_photos: unknown[] }) => LooseResult;
 };
 const db = supabase as unknown as PhotoStoryClient;
+
+/** Capture before any story owner/media/cleanup awaits; a later login never adopts this publication. */
+async function captureStoryActor(expectedUserId?: string, guard?: () => boolean): Promise<MediaUploadActorContext> {
+  const origin = offlineQueue.captureActor(expectedUserId);
+  if (!origin) throw new Error('Your account changed. Reopen Upload before sharing.');
+  const actor = {userId: origin.userId, isCurrent: () => origin.isCurrent() && (guard?.() ?? true)};
+  assertCurrent(actor);
+  const {data, error} = await supabase.auth.getSession();
+  assertCurrent(actor);
+  const session = data.session;
+  if (error || !session?.access_token?.trim() || session.user.id !== actor.userId || session.user.is_anonymous
+    || (typeof session.expires_at === 'number' && session.expires_at <= Date.now()/1000)) throw new Error('Your account changed. Reopen Upload before sharing.');
+  const client = await createOfflineActorClient(actor);
+  assertCurrent(actor);
+  return {actor, client};
+}
 
 /** Null errors stay false. The same code-plus-message string is what every probe matches. */
 function errorMatches(error: PostgrestErrorLike, pattern: RegExp): boolean {
@@ -185,9 +205,12 @@ export async function fetchStoryPhotos(reelIds: string[]): Promise<Record<string
 export async function setStoryPhotos(
   reelId: string,
   photos: { imagePath: string; description: string | null; width?: number | null; height?: number | null }[],
+  originating?: MediaUploadActorContext,
 ): Promise<number> {
   if (!isSupabaseConfigured) throw new Error('Supabase is not configured. Add EXPO_PUBLIC keys to .env.local.');
-  const { data, error } = await db.rpc('set_reel_photos', {
+  const context = originating ?? await captureStoryActor();
+  assertCurrent(context.actor);
+  const { data, error } = await (context.client as unknown as PhotoStoryClient).rpc('set_reel_photos', {
     p_reel_id: reelId,
     p_photos: photos.map((photo) => ({
       image_path: photo.imagePath,
@@ -196,11 +219,12 @@ export async function setStoryPhotos(
       height: finiteOrNull(photo.height),
     })),
   });
+  assertCurrent(context.actor);
   if (error) {
     // 55000 = already published. If an earlier attempt committed but its reply was lost, the story is
     // live: confirm from the row and treat it as success instead of trapping the user in retries.
     if (error.code === '55000') {
-      const published = await confirmedPublishedStory(reelId);
+      const published = await confirmedPublishedStory(reelId, context);
       if (published) throw new PhotoStoryAlreadyPublishedError(published);
     }
     throw new Error(isMissingFunction(error) ? 'Photo stories are not available yet.' : error.message || 'Could not save the photos.');
@@ -213,12 +237,16 @@ export async function setStoryPhotos(
 }
 
 /** Read only the owner-visible committed story and its stored position-zero path after a lost reply. */
-async function confirmedPublishedStory(reelId: string): Promise<Reel | null> {
-  const { data, error } = await supabase.from('reels').select('*').eq('id', reelId).maybeSingle();
+async function confirmedPublishedStory(reelId: string, context: MediaUploadActorContext): Promise<Reel | null> {
+  assertCurrent(context.actor);
+  const { data, error } = await context.client.from('reels').select('*').eq('id', reelId).maybeSingle();
+  assertCurrent(context.actor);
   const row = data as Reel & { media_type?: string; photo_count?: number; is_removed?: boolean } | null;
   const count = Number(row?.photo_count ?? 0);
   if (error || !row || row.media_type !== 'photo_story' || row.is_removed || !Number.isInteger(count) || count < 1 || count > PHOTO_STORY_MAX_PHOTOS) return null;
-  const cover = await db.from('reel_photos').select('image_path').eq('reel_id', reelId).eq('position', 0).maybeSingle();
+  assertCurrent(context.actor);
+  const cover = await (context.client as unknown as PhotoStoryClient).from('reel_photos').select('image_path').eq('reel_id', reelId).eq('position', 0).maybeSingle();
+  assertCurrent(context.actor);
   const path = (cover.data as { image_path?: unknown } | null)?.image_path;
   if (cover.error || typeof path !== 'string' || !path.trim()) return null;
   return { ...row, cover_path: path } as Reel;
@@ -308,25 +336,22 @@ export async function createPhotoStory(input: {
   if (!caption) throw new Error('Add a caption.');
   if (!input.playerId) throw new Error('Tag the athlete before sharing.');
   const category = parseReelCategory(input.category);
-  const verifyOwner = async () => {
-    if (input.isSessionCurrent && !input.isSessionCurrent()) throw new Error('Your account changed. Reopen Upload before sharing.');
-    if (input.expectedUserId) {
-      const { data } = await supabase.auth.getUser();
-      if (data.user?.id !== input.expectedUserId || (input.isSessionCurrent && !input.isSessionCurrent())) throw new Error('Your account changed. Reopen Upload before sharing.');
-    }
-  };
-  await verifyOwner();
+  const context = await captureStoryActor(input.expectedUserId, input.isSessionCurrent);
+  const verifyOwner = () => assertCurrent(context.actor);
+  const media = createMediaUploadService(undefined, context);
+  verifyOwner();
 
   const existingId = input.existingReelId?.trim();
   if (existingId) {
     let status: 'discarded' | 'published';
     try {
-      status = input.expectedUserId ? await cleanupFailedPhotoStory(existingId, input.expectedUserId) : await cleanupFailedPhotoStory(existingId);
+      status = await cleanupFailedPhotoStory(existingId, context.actor.userId, createSupabaseMediaStorage(context.client), context);
+      verifyOwner();
     } catch (caught) {
       throw new PhotoStoryPublishError(errorText(caught), existingId);
     }
     if (status === 'published') {
-      const stored = await confirmedPublishedStory(existingId);
+      const stored = await confirmedPublishedStory(existingId, context);
       if (stored) throw new PhotoStoryAlreadyPublishedError(stored);
       throw new PhotoStoryPublishError('The earlier story may already be shared. Check your connection and try again; it was not removed.', existingId);
     }
@@ -335,7 +360,7 @@ export async function createPhotoStory(input: {
   // Every retry retires its old row and all attempt files first. Timestamped leftovers cannot
   // survive on a successfully published replacement; the local draft and rights remain intact.
   let reel: Reel;
-  try { reel = await insertReelRow({
+  try { reel = await media.insertReelRow({
     video_url: '', title: caption, player_id: input.playerId, game_id: input.gameId || null,
     is_exclusive: false, is_vault_only: false, category, attested_at: new Date().toISOString(),
     rights_version: input.rightsVersion, media_type: 'photo_story',
@@ -358,7 +383,7 @@ export async function createPhotoStory(input: {
     const photo = photos[index];
     try {
       await verifyOwner();
-      const result = await uploadStoryPhoto(photo.uri, reel.id, index, input.expectedUserId, input.isSessionCurrent);
+      const result = await media.uploadStoryPhoto(photo.uri, reel.id, index, input.expectedUserId, input.isSessionCurrent);
       uploaded.push({
         imagePath: result.imagePath,
         description: cleanDescription(photo.description),
@@ -374,10 +399,11 @@ export async function createPhotoStory(input: {
   let count: number;
   try {
     await verifyOwner();
-    count = await setStoryPhotos(reel.id, uploaded);
+    count = await setStoryPhotos(reel.id, uploaded, context);
   } catch (caught) {
     if (caught instanceof PhotoStoryAlreadyPublishedError) throw caught;
     throw new PhotoStoryPublishError(`We could not confirm whether your story was shared. Try again and we’ll check before replacing it. (${errorText(caught)})`, reel.id);
   }
+  verifyOwner();
   return { ...reel, media_type: 'photo_story', photo_count: count, cover_path: uploaded[0]?.imagePath ?? null } as Reel;
 }

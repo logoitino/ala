@@ -1,5 +1,6 @@
 /** PROFILE-CREW-02 names the actual followed author rather than crediting a tagged athlete. */
 /**
+ * UX-29 inherits the shared canvas and uses its text ink; the night phone empty message never renders on a light desktop page.
  * Lovable-outline desktop Highlights center column (WEB-DESKTOP-01 Phase 4): scrollable cards,
  * sport / All pills, Cheer + Send a gift. Phone pager stays on native and narrow web.
  * UX-26 gives wide desktop cards more usable space; tablet keeps its existing640px layout.
@@ -19,16 +20,14 @@ import { useRouter } from 'expo-router';
 import { useWebDesktopMode } from '@/hooks/useAppViewport';
 
 import { DesktopHighlightCard } from '@/components/Reels/DesktopHighlightCard';
-import { HomeFeedEmpty } from '@/components/Reels/HomeFeedEmpty';
 import { ReelViewModal } from '@/components/Reels/ReelViewModal';
 import { MaloTipModal } from '@/components/TipSheetModal';
 import { colors, space } from '@/constants/theme';
 import { useAppRuntime } from '@/context/AppRuntimeContext';
-import { useUploadSheet } from '@/context/UploadSheetContext';
 import { whyThisClipLine, type FeedReasonCode, type HighlightClip } from '@/data/highlights';
 import type { ReelHype } from '@/lib/reels';
 import { userProfileHref } from '@/lib/navigation';
-import { FONT, TYPE } from '@/theme/fonts';
+import { FONT, TYPE, figtree } from '@/theme/fonts';
 import type { Player } from '@/types/database';
 
 export type DesktopFeedItem = {
@@ -103,7 +102,6 @@ export function DesktopHighlightFeed({
   const router = useRouter();
   const desktopMode = useWebDesktopMode();
   const { live: runtime } = useAppRuntime();
-  const { openUpload } = useUploadSheet();
   const [sportPick, setSportPick] = useState<string>('All');
 
   const pills = useMemo(() => {
@@ -153,7 +151,7 @@ export function DesktopHighlightFeed({
           />
         }
       >
-        <Text style={styles.heading}>Highlights</Text>
+        <Text accessibilityRole="header" aria-level={1} style={[styles.heading, { color: runtime.theme.text }]}>Highlights</Text>
         <View style={styles.pills} accessibilityLabel="Your picks">
           {pills.map((pill) => {
             const on = sportPick === pill;
@@ -178,13 +176,7 @@ export function DesktopHighlightFeed({
             {refreshing ? (
               <ActivityIndicator color={colors.primary} />
             ) : (
-              <HomeFeedEmpty
-                emptyCopy={emptyCopy}
-                feedFilter="home"
-                runtime={runtime}
-                openUpload={openUpload}
-                router={router}
-              />
+              <Text accessibilityRole="header" aria-level={2} style={[styles.emptyCopy, { color: runtime.theme.text }]}>{emptyCopy}</Text>
             )}
           </View>
         ) : (
@@ -254,7 +246,6 @@ export function DesktopHighlightFeed({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   scroll: {
     flex: 1,
@@ -301,6 +292,7 @@ const styles = StyleSheet.create({
   pillTextOn: {
     color: colors.surface,
   },
+  emptyCopy: { ...TYPE.body, ...figtree('700'), textAlign: 'center' },
   empty: {
     minHeight: 240,
     alignItems: 'center',

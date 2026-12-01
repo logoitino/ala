@@ -1,4 +1,5 @@
 /**
+ * UX-28 retains the common white panel surface with roomier spacing; field, real score/status/venue and sponsor content stay unchanged.
  * UX-19: shadow instead of border (live keeps its ember outline), HOME/AWAY on the team line, venue + boosters on one row.
  * Compact Local discovery scoreboard: the entire card opens the game; a small arrow marks that action.
  * UX-12: readable name/body hierarchy with smaller decorative tiles and the same content-led card.
@@ -143,8 +144,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radii.lg,
     minHeight: 44,
-    padding: 12,
-    gap: 6,
+    padding: 16,
+    gap: 10,
     ...cardShadow,
   },
   /** Live stays on Daylight; only the status pill flips to ember. */

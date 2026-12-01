@@ -1,5 +1,27 @@
 <!-- Dated release copy records preserve older financial terminology as history. -->
 
+## 2026-12-01 — App-wide visual coherence (UX-29, local)
+
+- Restore Local's shared tab canvas and white game panels; retain improved poll/grid sizing and deliberate night poll intros.
+- Align Receipts with ordinary jade headings; leave shared defaults, role styling and Spotlight gold intact.
+- Desktop Highlights uses the shared canvas/matching text for title and unchanged empty copy; dark phone media untouched.
+- Paused screens inherit the parent background instead of painting separate Daylight layers; existing readable recovery cards/actions remain.
+- Source inventory covers app connectors/shared cases, not every rendered modal/device/state. No new palette, provider/data/permissions or theme publication; exact verification in `docs/agents/UX-29.md`.
+
+## 2026-12-01 — Protocol and account data-flow reconciliation (PROTOCOL-FLOW-01, local)
+
+- Align the current shared pickup for116 roles/17 departments, active account boundaries, moved documentation paths and source architecture. Generated notices record routing; actual delivery and specialist acceptance remain separate.
+- Bind preference reads/saves, existing view tracking and media publication/cleanup to the initiating account. Preserve confirmed saves when subsequent device markers or profile refresh fail.
+- Partition existing optional local interest signals by account with guarded serialized writes; keep collection default off and legacy keys unassigned. Existing Hide-from-feed storage remains separate.
+- Exact checks and independent findings are recorded in `docs/agents/PROTOCOL-FLOW-01.md`; hosted, device, complete export/erasure and formal delivery/acceptance remain open.
+
+## 2026-12-01 — Local and poll panel presentation (UX-28, local)
+
+- Balance populated game/poll cards in two measured wide-web columns; keep native, narrower and enlarged-text layouts single-column.
+- Use a cyan Local/game wash and landing-style night poll intro with static generic field artwork. Daylight policy/recovery and jade/violet selection remain readable.
+- Give team choices natural-height80px minimums and separated24px percentages/full names, preserving real totals, Selected cue and all vote/source behavior.
+- No new vote, data, role, permission, API or dependency; local source/contrast/tests and authenticated/native visual limits in `docs/agents/UX-28.md`.
+
 ## 2026-12-01 — Any-account Crew and followed-author feed (local)
 
 - Crew supports fans and athletes: numeric Crew/Following controls open separate searchable Followers/Following lists; fan rows open their own public profile and enlarged permitted photo.

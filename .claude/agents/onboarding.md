@@ -38,7 +38,7 @@ Historical snapshot: donation-everywhere, old tagline and 90/10 wording below ar
 
 [TEAM_STATUS](../../docs/agents/TEAM_STATUS.md) is the current main-checkout briefing; read it with STATE and the queue before an assignment.
 
-**Now:** Maintain browse-first onboarding and MINOR birth-month/year confirmation, unknown-age and known-closed recovery; guest post-auth resumes must not reuse an outgoing actor's retained intent.
+**Now:** Maintain Welcome/three-safe-preview onboarding with account-required protected routes and MINOR birth-month/year confirmation, unknown-age and known-closed recovery; guest post-auth resumes must not reuse an outgoing actor's retained intent.
 
 This is a duty/next-owner update, not a record that this specialist ran. Existing reporting, model and domain-review authority remain. Earlier assignment snapshots and dated receipts below retain history; current source/task evidence determines what remains open.
 

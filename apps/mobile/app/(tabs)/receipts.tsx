@@ -1,4 +1,6 @@
-/** Gift receipts show read failures and Retry before any totals so an unavailable ledger never appears empty. */
+/** UX-29 aligns the ordinary fan heading with jade; receipt data, failure/retry and account authority stay unchanged.
+ * Gift receipts show read failures and Retry before totals so an unavailable ledger never appears empty.
+ */
 import { type Href, useRouter } from 'expo-router';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -11,6 +13,7 @@ import { AnimatedButton } from '@/components/UI/AnimatedButton';
 import { EmptyState } from '@/components/UI/EmptyState';
 import { colors, radii, SCOREBOARD_DIGITS, space } from '@/constants/theme';
 import { TYPE } from '@/theme/fonts';
+import { FOCAL } from '@/theme/motion';
 import { useAppRuntime } from '@/context/AppRuntimeContext';
 import { useSoftWall } from '@/context/SoftWallContext';
 import { useFanTipHistory } from '@/hooks/useFanTipHistory';
@@ -65,6 +68,7 @@ export default function ReceiptsScreen() {
               compact
               kicker={live.copy.receiptsKicker}
               title="Gift History & Receipts"
+              accent={FOCAL.jadeInk}
             />
           </View>
         </View>

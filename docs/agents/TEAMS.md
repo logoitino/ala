@@ -1,6 +1,13 @@
 <!-- Callable responsibility and escalation routing; original task receipts establish actual execution and acceptance. -->
 # Tapua'i department call sheet
 
+## Current source routing — 2026-12-01
+
+Start with [COORD-02's current source pickup](COORD-02.md#current-source-pickup--protocol-flow-01--2026-12-01), [STATE](../STATE.md) and the [queue](WORK_QUEUE.md) before each assignment. The authoritative [registry](../../.claude/agents/registry.json) has **116 callable roles / 17 department labels**; it owns models, membership and reporting. The shared router surfaces VENDOR-UPDATE-01, FEED-PREFS-BOUNDS-01, PROFILE-CREW-02, REQUEST-AUDIT-01 and in-progress UX-28, with local evidence, hosted/device/export gaps and existing next owners. Read your own resources in the current data/source maps linked there.
+
+Dated role counts, tests and handoffs below are **preserved historical snapshots**, not current execution totals. Their approved domain constraints remain; newer source/task evidence determines readiness. A role/notice does not prove execution, delivery, review or approval. No model/reporting/registry change is made by this documentation routing. Actual outside-session reconciliation is recorded in [PROTOCOL-FLOW-01](PROTOCOL-FLOW-01.md); independent domain and owner release authority remain.
+
+
 ## Current gift-release handoff — COORD-02 (2026-10-22)
 
 [COORD-02](COORD-02.md) is the current whole-team reading path. All **115 callable role
@@ -346,6 +353,10 @@ Design produces the screen. The call names the surface. The agent edits that sur
 
 **Owner peek (2026-10-08):** the card behind a sideways swipe on a Highlight (`ReelOwnerPeek`, shell in `ReelPage`) uses Daylight card geometry; join/gift actions follow Kit jade tint (not gold). `HIGHLIGHTS` keeps the swipe gesture math and data; Design owns the card's look.
 
+**UX-29 app-wide coherence (ownerfollow-up):** DESIGN source audit/LOCAL/HIGHLIGHTS/receipts/recovery owners keep one shared canvas language and intentionalmedia/award/gameplay accents; localbase/Gamewhite restore, receiptsjade, desktopemptytext/runtimecanvas andpausedinheritance are bounded presentation fixes. ActualoutsideAgent/independent source/mounted and unverifiednative/authenticated/AT scopes in[UX-29](UX-29.md); unchangedrole/model authority and data/provider/noLookpublish. Future screens use common primitives rather than isolated page colors.
+
+**UX-28 Local/polls (owner2026-12-01):** outside native Agent handles LOCAL presentation throughDESIGN and existingPOLLS boundary: measuredwide2column cards, cyanwash, nightgenericfieldpollintro and largerseparatedpercentagechoices. Realvote/score/policy/recovery/Selected/source/route authority unchanged; exactpre-code/source/mountedreview+64focusedtests and authenticated/native/ATlimits in[UX-28](UX-28.md). No newrole/model/API/data/schema/permission or livevote; formaldepartment/release authority remains.
+
 **UX-27 desktop welcome (owner continuation):** existing ONBOARDING/AUTH presentation through DESIGN;600px left story/action stack and safe wideweb scroll only, original photo art/copy/handlers and native/narrow unchanged. Root outside native Agent/source plus independent VISUAL/ACCESSIBILITY function review recorded in [UX-27](UX-27.md); role/model/reporting pins and formal native/QA acceptance unchanged.
 
 **UX-26 web rail continuity (owner2026-11-30):** navigation left, game/community context right, no empty Local/paused Extras column/drawer. Existing Booster/disclosure moved once into left navigation; desktop1680shell/288rail/760feed, tablet640feed and phone/native/account rules retained. Actualsource/mounted/guest-brand and authenticatedpixel evidence separated in [UX-26](UX-26.md); existing web/HIGHLIGHTS/AUTH owner/model pins remain.
@@ -532,12 +543,12 @@ These are not extra companies. They are the Dev team, split by the part of the a
 
 ---
 
-### AUTH — Soft-Wall / browse-first
+### AUTH — account-required hub / safe guest previews
 
 **Call:** `AUTH`
 **Fan:** `SoftWallModal` · `WelcomeOverlay` · `alasports://auth/callback`
 **Admin:** Expo Coverage Soft-Wall surface · Next `/auth` · Features Mālo / Crew / Wishlist / Operator flags · `/admin/people` (Demo Fan)
-**What it does:** Guests browse Highlights, cards, wishlist. **Donate · Join Crew · gear-goal donate** open the wall (email+password, Demo Fan, Apple, Google, Magic Link) then resume. First-open overlay is not an account wall. Fan row via `handle_new_auth_user` + `ensureFanProfile`.
+**What it does:** Guests retain Welcome and up to three safe Highlight previews. Protected hub/profile movement requires a registered account before child mounting on web and phone. **Give · Join Crew · gear-goal gift** also open contextual sign-in and resume only the original permitted action. Fan row via `handle_new_auth_user` + `ensureFanProfile`.
 
 | Function | Where |
 | --- | --- |
@@ -547,7 +558,7 @@ These are not extra companies. They are the Dev team, split by the part of the a
 | Welcome | `components/Onboarding/WelcomeOverlay.tsx` |
 | Oversight | Next `app/auth/page.tsx` · Coverage `soft_wall.*` |
 
-**Do not:** Wall the whole hub. Turn Operator on from this call (`ADMIN` + Publish). Put secrets in the client.
+**Do not:** Reopen broad guest hub/profile browsing or bypass the three-safe-preview boundary. Turn Operator on from this call (`ADMIN` + Publish). Put secrets in the client.
 
 **Pair:** `BACKEND` for Auth providers / `auth_fan_profile.sql`. `QA` for Demo Fan (`demo@tapuai.app`).
 

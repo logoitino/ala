@@ -1,6 +1,8 @@
 /** Poll selection stays visible without color alone, readable against its real surface, and separate from vote authority. */
-import { fireEvent, render, screen, within } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { Dimensions, StyleSheet } from 'react-native';
+import { colors } from '@/constants/theme';
+const originalDimensions = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
 import { CheerPollCard } from '@/components/Local/CheerPollCard';
 import { COMPLIANCE_POLL } from '@/data/legal';
 
@@ -12,8 +14,10 @@ let mockQueued = false;
 let mockVoteError: string | null = null;
 let mockHomeVotes = 130, mockAwayVotes = 102;
 let mockVoteSide: 'home' | 'away' | null = null;
+let mockHomeLabel = 'Westlake', mockAwayLabel = 'Lone Peak';
+jest.mock('@/components/Effects/SportField', () => ({ SportField: (props: any) => { const { View } = require('react-native'); return <View {...props} testID="poll-field-source" />; } }));
 jest.mock('@/hooks/useCheerPoll', () => ({
-  useCheerPoll: () => ({ poll: { slug: 's', home_label: 'Westlake', away_label: 'Lone Peak', home_votes: mockHomeVotes, away_votes: mockAwayVotes }, myVote: mockVoteSide, vote: mockVote, refresh: mockRefresh, status: mockStatus, error: 'Cheer totals are unavailable. Please retry.', voteBusy: mockBusy, queued: mockQueued, voteError: mockVoteError }),
+  useCheerPoll: () => ({ poll: { slug: 's', home_label: mockHomeLabel, away_label: mockAwayLabel, home_votes: mockHomeVotes, away_votes: mockAwayVotes }, myVote: mockVoteSide, vote: mockVote, refresh: mockRefresh, status: mockStatus, error: 'Cheer totals are unavailable. Please retry.', voteBusy: mockBusy, queued: mockQueued, voteError: mockVoteError }),
 }));
 const mockRequireAuth = jest.fn((intent: { resume: () => void }) => intent.resume());
 jest.mock('@/context/SoftWallContext', () => ({ useSoftWall: () => ({ requireAuth: mockRequireAuth }) }));
@@ -44,8 +48,58 @@ function choiceSurface(text: ReturnType<typeof screen.getByText>) {
 }
 
 describe('CheerPollCard (compact)', () => {
-  beforeEach(() => { mockVoteSide = null; mockVote.mockReset().mockResolvedValue(false); mockRefresh.mockClear(); mockRequireAuth.mockClear(); mockStatus = 'ready'; mockBusy = false; mockQueued = false; mockVoteError = null; mockHomeVotes = 130; mockAwayVotes = 102; });
+  beforeEach(() => { mockHomeLabel = 'Westlake'; mockAwayLabel = 'Lone Peak'; mockVoteSide = null; mockVote.mockReset().mockResolvedValue(false); mockRefresh.mockClear(); mockRequireAuth.mockClear(); mockStatus = 'ready'; mockBusy = false; mockQueued = false; mockVoteError = null; mockHomeVotes = 130; mockAwayVotes = 102; });
 
+  afterEach(async () => { await cleanup(); Dimensions.set(originalDimensions); });
+  it('keeps a decorative night intro and readable complete policy on the Daylight body', async () => {
+    await render(<CheerPollCard />);
+    const decoration = screen.getByTestId('poll-field-decoration', { includeHiddenElements: true });
+    expect(decoration.props.pointerEvents).toBe('none');
+    expect(decoration.props.accessibilityElementsHidden).toBe(true);
+    expect(decoration.props['aria-hidden']).toBe(true);
+    expect(StyleSheet.flatten(decoration.props.style).overflow).toBe('hidden');
+    const field = screen.getByTestId('poll-field-source', { includeHiddenElements: true });
+    expect(field.props.labels).toBe(false); expect(field.props.opacity).toBe(0.1); expect(field.props.color).toBe(colors.onVideo); expect(field.props.sport).toBeUndefined();
+    const header = decoration.parent!;
+    const background = StyleSheet.flatten(header.props.style).backgroundColor;
+    expect(background).toBe(colors.videoSurface);
+    // Maximum line coverage: composite the allowed white field at10% over its actual header background.
+    const composite = '#' + [1, 3, 5].map(i => Math.round(parseInt(background.slice(i, i+2),16)*0.9 + parseInt(field.props.color.slice(i,i+2),16)*0.1).toString(16).padStart(2,'0')).join('');
+    for (const text of ['Live cheer poll', 'Who are you riding with?', '232 cheers', mockHomeLabel, mockAwayLabel]) expect(contrast(StyleSheet.flatten(within(header).getByText(text).props.style).color, composite)).toBeGreaterThanOrEqual(4.5);
+    const live = screen.getByText('LIVE');
+    expect(contrast(StyleSheet.flatten(live.props.style).color, StyleSheet.flatten(live.parent!.props.style).backgroundColor)).toBeGreaterThanOrEqual(4.5);
+    const policy = screen.getByText(COMPLIANCE_POLL);
+    expect(contrast(StyleSheet.flatten(policy.props.style).color, StyleSheet.flatten(policy.parent!.props.style).backgroundColor)).toBeGreaterThanOrEqual(4.5);
+    expect(policy.props.numberOfLines).toBeUndefined();
+  });
+  it.each([[0, 100], [100, 0]])('retains exact %s/%s shares and totals without an unaccepted celebration', async (home, away) => {
+    mockHomeVotes = home; mockAwayVotes = away;
+    await render(<CheerPollCard />);
+    expect(screen.getByLabelText(`Cheer Westlake, ${home}%`)).toBeTruthy();
+    expect(screen.getByLabelText(`Cheer Lone Peak, ${away}%`)).toBeTruthy();
+    expect(screen.getByText('0%')).toBeTruthy(); expect(screen.getByText('100%')).toBeTruthy();
+    expect(screen.getByText('100 cheers')).toBeTruthy();
+    expect(screen.queryByText('+1 Vote ⚡')).toBeNull();
+  });
+  it('gives full long identities their own line above larger shares and stacks enlarged text', async () => {
+    mockHomeLabel = 'North Valley Timberwolves High School'; mockAwayLabel = 'South Ridge Falcons Community School';
+    Dimensions.set({ window: { width: 390, height: 844, scale: 1, fontScale: 2 }, screen: { width: 390, height: 844, scale: 1, fontScale: 2 } });
+    await render(<CheerPollCard />);
+    for (const [name, pct] of [[mockHomeLabel, '56%'], [mockAwayLabel, '44%']]) {
+      const choice = screen.getByLabelText(`Cheer ${name}, ${pct}`);
+      const label = within(choice).getByText(name);
+      const surface = choiceSurface(label);
+      expect(surface).toEqual(expect.objectContaining({ minHeight: 80, flexDirection: 'column' }));
+      expect(label.props.numberOfLines).toBeUndefined();
+      const share = within(choice).getByText(pct);
+      expect(StyleSheet.flatten(share.props.style).fontSize).toBeGreaterThanOrEqual(24);
+      expect(StyleSheet.flatten(share.props.style).textAlign).toBe('center');
+      let wrap = choice.parent;
+      while (wrap && !StyleSheet.flatten(wrap.props.style)?.flexBasis) wrap = wrap.parent;
+      expect(StyleSheet.flatten(wrap?.props.style).flexBasis).toBe('100%');
+    }
+    expect(mockVote).not.toHaveBeenCalled();
+  });
   it.each(['home', 'away'] as const)('shows a visible selection cue for the %s team without changing shares or voting again', async side => {
     mockVoteSide = side;
     await render(<CheerPollCard homeLabel="Westlake" awayLabel="Lone Peak" />);

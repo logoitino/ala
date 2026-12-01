@@ -6,7 +6,7 @@
  * GPS / camera data out of public photos (PHOTO_STORIES_DESIGN.md "Privacy and safety"). Process-wide helper, so it
  * lives in services/ (PascalCase) rather than lib/.
  * Avatar uploads write through `mediaValueToStore` (SCALE-02 switch in lib/media, off for now).
- * Storage transport is bound by `createMediaUploadService`; authentication, rights and row writes stay here.
+ * Storage transport is bound by `createMediaUploadService`; one captured registered actor/client owns each media operation and row write. Injected adapters remain explicit.
  * Optional sport annotations are inserted atomically and read back; a requested tag is never dropped for old source.
  * @sideEffects Reads device media; writes through the media storage adapter; inserts `reels` rows.
  */
@@ -23,7 +23,9 @@ import {
   HIGHLIGHT_TOO_LONG } from '@/data/media';
 import { parseReelCategory, type HighlightMediaType, type ReelCategory } from '@/data/highlights';
 import { mediaValueToStore } from '@/lib/media';
-import { mediaStorage, type MediaStorageAdapter } from '@/lib/mediaStorage';
+import { createSupabaseMediaStorage, mediaStorage, type MediaStorageAdapter } from '@/lib/mediaStorage';
+import { assertCurrent, createOfflineActorClient, type OfflineActor, type OfflineActorClient } from '@/lib/offlineActor';
+import { offlineQueue } from '@/services/OfflineQueue';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { isMissingColumn } from '@/lib/dbErrors';
 import type { Database, Reel } from '@/types/database';
@@ -91,18 +93,31 @@ function errorMessage(caught: unknown, fallback: string): string {
   return caught instanceof Error && caught.message.trim() ? caught.message : fallback;
 }
 
-async function sessionUserId(): Promise<string> {
-  if (!isSupabaseConfigured) return 'guest';
-  const { data } = await supabase.auth.getUser();
-  return data.user?.id ?? 'guest';
-}
+type UploadOwner = { expectedUserId?: string; isSessionCurrent?: () => boolean };
+export type MediaUploadActorContext = { actor: OfflineActor; client: OfflineActorClient };
+type UploadContext = MediaUploadActorContext & { storage: MediaStorageAdapter };
 
-/** Revalidate captured ownership after media work; a draft started by A must never use B's active session. */
-async function confirmUploadOwner(expected?: string, guard?: () => boolean): Promise<string> {
-  if (guard && !guard()) throw new Error('Your account changed. Reopen Upload before sharing.');
-  const owner = await sessionUserId();
-  if ((expected && owner !== expected) || (guard && !guard())) throw new Error('Your account changed. Reopen Upload before sharing.');
-  return owner;
+/** Capture one registered actor/client before media awaits; every subsequent request keeps this originating token. */
+async function captureUploadContext(storage: MediaStorageAdapter, owner: UploadOwner = {}, captured?: OfflineActor, bound?: MediaUploadActorContext): Promise<UploadContext> {
+  if (!isSupabaseConfigured) throw new Error('Supabase is not configured. Add EXPO_PUBLIC keys to .env.local.');
+  const origin = bound?.actor ?? captured ?? offlineQueue.captureActor(owner.expectedUserId);
+  if (!origin) throw new Error('Your account changed. Reopen Upload before sharing.');
+  const actor: OfflineActor = { userId: origin.userId, isCurrent: () => origin.isCurrent()
+    && (!owner.expectedUserId || owner.expectedUserId === origin.userId) && (owner.isSessionCurrent?.() ?? true) };
+  assertCurrent(actor);
+  if (captured && captured.userId !== actor.userId) throw new Error('Your account changed. Reopen Upload before sharing.');
+  if (bound) return { actor, client: bound.client, storage: storage === mediaStorage ? createSupabaseMediaStorage(bound.client) : storage };
+  const { data, error } = await supabase.auth.getSession();
+  assertCurrent(actor);
+  const session = data.session;
+  if (!session) throw new Error('Sign in before uploading.');
+  if (error || !session.access_token?.trim() || session.user.id !== actor.userId || session.user.is_anonymous
+    || (typeof session.expires_at === 'number' && session.expires_at <= Date.now() / 1000)) {
+    throw new Error('Your account changed. Reopen Upload before sharing.');
+  }
+  const client = await createOfflineActorClient(actor);
+  assertCurrent(actor);
+  return { actor, client, storage: storage === mediaStorage ? createSupabaseMediaStorage(client) : storage };
 }
 
 /**
@@ -196,15 +211,16 @@ async function uploadToBucket(
   // Story photos pass false: each path is new (timestamped), so an existing object means something is wrong
   // and must not be silently replaced. Videos and avatars keep their existing upsert behaviour.
   upsert = true,
-  actor?: { expectedUserId?: string; isSessionCurrent?: () => boolean },
+  actor?: OfflineActor,
 ): Promise<{ bucket: string; publicUrl: string }> {
   let lastError = 'Upload failed.';
   for (const bucket of buckets) {
-    if (actor) await confirmUploadOwner(actor.expectedUserId, actor.isSessionCurrent);
+    if (actor) assertCurrent(actor);
     const { error } = await storage.upload(bucket, path, body, {
       contentType,
       upsert,
     });
+    if (actor) assertCurrent(actor);
     if (!error) {
       const publicUrl = storage.publicUrl(bucket, path);
       if (publicUrl) return { bucket, publicUrl };
@@ -248,7 +264,12 @@ export class HighlightSportConfirmationError extends Error {
  * @throws When `media_type` is rejected: dropping it would publish a broken *video* row with an empty URL.
  * @sideEffects `reels` INSERT.
  */
-export async function insertReelRow(baseRow: ReelInsertRow, actor?: { expectedUserId?: string; isSessionCurrent?: () => boolean }): Promise<Reel> {
+export async function insertReelRow(baseRow: ReelInsertRow, owner?: UploadOwner): Promise<Reel> {
+  return insertReelWithContext(baseRow, await captureUploadContext(mediaStorage, owner));
+}
+
+/** Reuse the initiating media client's actor through legacy-column retries and sport readback. */
+async function insertReelWithContext(baseRow: ReelInsertRow, context: UploadContext): Promise<Reel> {
   type InsertRow = Database['public']['Tables']['reels']['Insert'] & { media_type?: HighlightMediaType; safety_label?: 'none' | 'coach_level'; sport?: string | null };
   let row: InsertRow = { ...baseRow };
   if (!row.media_type) delete row.media_type;
@@ -256,12 +277,13 @@ export async function insertReelRow(baseRow: ReelInsertRow, actor?: { expectedUs
   else row.sport = row.sport.trim();
   let lastError: { message: string } | null = null;
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    if (actor) await confirmUploadOwner(actor.expectedUserId, actor.isSessionCurrent);
-    const withCategory = await supabase
+    assertCurrent(context.actor);
+    const withCategory = await context.client
       .from('reels')
       .insert(row as Database['public']['Tables']['reels']['Insert'])
       .select('*')
       .single();
+    assertCurrent(context.actor);
     if (!withCategory.error && withCategory.data) {
       if (row.sport && (withCategory.data as Reel).sport !== row.sport) {
         throw new HighlightSportConfirmationError(withCategory.data as Reel);
@@ -330,7 +352,7 @@ async function uploadHighlightWithStorage(storage: MediaStorageAdapter, {
   compressed = false,
   onProgress,
   onStatus,
-}: UploadHighlightInput): Promise<Reel> {
+}: UploadHighlightInput, bound?: MediaUploadActorContext): Promise<Reel> {
   if (!isSupabaseConfigured) {
     throw new Error('Supabase is not configured. Add EXPO_PUBLIC keys to .env.local.');
   }
@@ -346,24 +368,24 @@ async function uploadHighlightWithStorage(storage: MediaStorageAdapter, {
   if (!uri) throw new Error('Pick or record a clip before uploading.');
   const taggedPlayerId = playerId?.trim() || null;
   if (isExclusive && !taggedPlayerId) throw new Error('Tag an athlete before one-time Exclusive.');
-  const capturedOwner = await confirmUploadOwner(expectedUserId, isSessionCurrent);
+  const context = await captureUploadContext(storage, { expectedUserId, isSessionCurrent }, undefined, bound);
+  storage = context.storage;
+  const owner = context.actor.userId;
 
   let localUri = uri;
   if (!compressed) {
     onStatus?.(HIGHLIGHT_OPTIMIZING);
     onProgress?.(0.04);
+    assertCurrent(context.actor);
     localUri = await compressHighlight(uri, (ratio) => onProgress?.(0.04 + ratio * 0.28));
   }
 
   onStatus?.("Uploading to Tapua'i…");
   onProgress?.(0.36);
 
-  const owner = await confirmUploadOwner(capturedOwner, isSessionCurrent);
-  if (isExclusive && owner === 'guest') {
-    throw new Error('Sign in before uploading a Vault clip.');
-  }
+  assertCurrent(context.actor);
   const body = await bytesFromUri(localUri);
-  await confirmUploadOwner(capturedOwner, isSessionCurrent);
+  assertCurrent(context.actor);
   if (body.byteLength > HIGHLIGHT_MAX_BYTES) throw new Error(HIGHLIGHT_TOO_BIG);
   onProgress?.(0.48);
 
@@ -372,7 +394,9 @@ async function uploadHighlightWithStorage(storage: MediaStorageAdapter, {
   if (isExclusive) {
     vaultPath = `${owner}/${Date.now()}.mp4`;
     // Private upload success comes from Storage; private files have no public URL and never fall back to a public bucket.
+    assertCurrent(context.actor);
     const { error } = await storage.upload(REEL_VAULT_BUCKET, vaultPath, body, { contentType: 'video/mp4', upsert: true });
+    assertCurrent(context.actor);
     if (error) throw new Error(storageUploadErrorMessage(REEL_VAULT_BUCKET, error.message));
     videoUrl = `${REEL_VAULT_PREFIX}${vaultPath}`;
   } else {
@@ -384,17 +408,17 @@ async function uploadHighlightWithStorage(storage: MediaStorageAdapter, {
       body,
       'video/mp4',
       true,
-      { expectedUserId: capturedOwner, isSessionCurrent },
+      context.actor,
     );
     videoUrl = uploaded.publicUrl;
   }
 
   onProgress?.(0.82);
   onStatus?.('Saving reel…');
-  await confirmUploadOwner(capturedOwner, isSessionCurrent);
+  assertCurrent(context.actor);
 
   const nextCategory = parseReelCategory(category);
-  const reel = await insertReelRow({
+  const reel = await insertReelWithContext({
     video_url: videoUrl,
     title: caption,
     player_id: taggedPlayerId,
@@ -406,12 +430,14 @@ async function uploadHighlightWithStorage(storage: MediaStorageAdapter, {
     ...(sport?.trim() ? { sport: sport.trim() } : {}),
     attested_at: new Date().toISOString(),
     rights_version: RIGHTS_VERSION,
-  }, { expectedUserId: capturedOwner, isSessionCurrent });
+  }, context);
 
   onProgress?.(1);
   onStatus?.('Seki play uploaded.');
+  assertCurrent(context.actor);
   if (!vaultPath) return reel;
   const signed = await storage.sign(REEL_VAULT_BUCKET, vaultPath, 60 * 60);
+  assertCurrent(context.actor);
   if (signed.error || !signed.data) return reel;
   return { ...reel, video_url: signed.data };
 }
@@ -630,6 +656,7 @@ async function uploadStoryPhotoWithStorage(
   position: number,
   expectedUserId?: string,
   isSessionCurrent?: () => boolean,
+  bound?: MediaUploadActorContext,
 ): Promise<{ imagePath: string; imageUrl: string; width?: number; height?: number }> {
   if (!isSupabaseConfigured) {
     throw new Error('Supabase is not configured. Add EXPO_PUBLIC keys to .env.local.');
@@ -637,14 +664,14 @@ async function uploadStoryPhotoWithStorage(
   if (!uri) throw new Error('Pick a photo first.');
   if (!reelId.trim()) throw new Error('This story has no id yet. Try again.');
   if (!Number.isInteger(position) || position < 0 || position > 9) throw new Error('A story holds up to 10 photos.');
-  const { data } = await supabase.auth.getUser();
-  const userId = data.user?.id;
-  if (!userId) throw new Error('Sign in to share photos.');
-  if ((expectedUserId && expectedUserId !== userId) || (isSessionCurrent && !isSessionCurrent())) throw new Error('Your account changed. Reopen Upload before sharing.');
+  const context = await captureUploadContext(storage, { expectedUserId, isSessionCurrent }, undefined, bound);
+  storage = context.storage;
+  const userId = context.actor.userId;
 
   const localUri = await compressStoryPhoto(uri);
+  assertCurrent(context.actor);
   const raw = new Uint8Array(await bytesFromUri(localUri));
-  await confirmUploadOwner(userId, isSessionCurrent);
+  assertCurrent(context.actor);
   const parsed = parseJpeg(raw);
   if (!parsed) {
     // PNG / HEIC / broken files can carry metadata we cannot remove here, so they are refused, not uploaded as-is.
@@ -652,7 +679,7 @@ async function uploadStoryPhotoWithStorage(
   }
   const cleaned = buildCleanJpeg(raw, parsed);
   const imagePath = `${userId}/stories/${reelId}/${position}-${Date.now()}.jpg`;
-  const { publicUrl } = await uploadToBucket(storage, [REELS_BUCKET], imagePath, cleaned.buffer, 'image/jpeg', false, { expectedUserId: userId, isSessionCurrent });
+  const { publicUrl } = await uploadToBucket(storage, [REELS_BUCKET], imagePath, cleaned.buffer, 'image/jpeg', false, context.actor);
   const quarterTurn = (parsed.orientation ?? 1) >= 5;
   return {
     imagePath,
@@ -665,48 +692,48 @@ async function uploadStoryPhotoWithStorage(
 /**
  * @purpose Upload a 1:1 cropped profile photo to `avatars/{user_id}/{timestamp}.jpg` and stamp `profiles.avatar_url`.
  * @param uri Local ImagePicker image URI.
+ * @param actor Registered origin captured before the picker; missing/stale actors never adopt a later login.
  * @returns The value written to the signed-in profile: the public HTTPS URL today, or an `sb:avatars/...` reference
  *   once `MEDIA_WRITE_REFERENCES` is on (SCALE-02). Display it through `mediaUri` from lib/media.
  * @sideEffects Storage `avatars` upload; `profiles` UPDATE on `user_id = auth.uid()`.
  */
-async function uploadAvatarWithStorage(storage: MediaStorageAdapter, uri: string, onProgress?: CompressProgress): Promise<string> {
-  if (!isSupabaseConfigured) {
-    throw new Error('Supabase is not configured. Add EXPO_PUBLIC keys to .env.local.');
-  }
+async function uploadAvatarWithStorage(storage: MediaStorageAdapter, uri: string, onProgress?: CompressProgress, actor?: OfflineActor): Promise<string> {
   if (!uri) throw new Error('Pick a photo first.');
-
-  const { data } = await supabase.auth.getUser();
-  const userId = data.user?.id;
-  if (!userId) throw new Error('Sign in to set a profile photo.');
-
+  if (!actor) throw new Error('Sign in to set a profile photo.');
+  const context = await captureUploadContext(storage, {}, actor);
+  const userId = context.actor.userId;
   onProgress?.(0.15);
+  assertCurrent(context.actor);
   const body = await bytesFromUri(uri);
+  assertCurrent(context.actor);
   onProgress?.(0.4);
-
+  assertCurrent(context.actor);
   const path = `${userId}/${Date.now()}.jpg`;
-  const { bucket, publicUrl } = await uploadToBucket(storage, [AVATARS_BUCKET], path, body, imageContentType(uri));
+  const { bucket, publicUrl } = await uploadToBucket(context.storage, [AVATARS_BUCKET], path, body, imageContentType(uri), true, context.actor);
+  assertCurrent(context.actor);
   const stored = mediaValueToStore(bucket, path, publicUrl);
   onProgress?.(0.8);
-
-  const { error } = await supabase.from('profiles').update({ avatar_url: stored }).eq('user_id', userId);
+  assertCurrent(context.actor);
+  const { data: saved, error } = await context.client.from('profiles').update({ avatar_url: stored }).eq('user_id', userId).select('user_id, avatar_url').maybeSingle();
+  assertCurrent(context.actor);
   if (error) {
-    throw new Error(
-      error.message.includes('avatar_url')
-        ? 'profiles.avatar_url is missing. Run supabase/legacy/media_upload.sql in the SQL editor.'
-        : error.message,
-    );
+    throw new Error(error.message.includes('avatar_url')
+      ? 'profiles.avatar_url is missing. Run supabase/legacy/media_upload.sql in the SQL editor.' : error.message);
   }
-
+  if (!saved || saved.user_id !== userId || saved.avatar_url !== stored) throw new Error('Could not confirm your profile photo was saved. Reopen your profile before trying again.');
   onProgress?.(1);
+  assertCurrent(context.actor);
   return stored;
 }
 
 /** Bind only storage transport; all existing media validation, ownership and row-writing rules are shared. */
-export function createMediaUploadService(storage: MediaStorageAdapter = mediaStorage) {
+export function createMediaUploadService(storage: MediaStorageAdapter = mediaStorage, bound?: MediaUploadActorContext) {
   return {
-    uploadHighlight: (input: UploadHighlightInput) => uploadHighlightWithStorage(storage, input),
-    uploadStoryPhoto: (uri: string, reelId: string, position: number, expectedUserId?: string, isSessionCurrent?: () => boolean) => uploadStoryPhotoWithStorage(storage, uri, reelId, position, expectedUserId, isSessionCurrent),
-    uploadAvatar: (uri: string, onProgress?: CompressProgress) => uploadAvatarWithStorage(storage, uri, onProgress),
+    /** Reuse the same originating client when a story's insert and photos form one operation. */
+    insertReelRow: async (row: ReelInsertRow, owner?: UploadOwner) => insertReelWithContext(row, await captureUploadContext(storage, owner, undefined, bound)),
+    uploadHighlight: (input: UploadHighlightInput) => uploadHighlightWithStorage(storage, input, bound),
+    uploadStoryPhoto: (uri: string, reelId: string, position: number, expectedUserId?: string, isSessionCurrent?: () => boolean) => uploadStoryPhotoWithStorage(storage, uri, reelId, position, expectedUserId, isSessionCurrent, bound),
+    uploadAvatar: (uri: string, onProgress?: CompressProgress, actor?: OfflineActor) => uploadAvatarWithStorage(storage, uri, onProgress, actor),
   };
 }
 

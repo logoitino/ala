@@ -1,6 +1,5 @@
-/** Compact Local cheer cards retain their legal notice, full team names and existing vote authority.
- * UX-12: names wrap, scaled text can stack choices, and smaller decorative dots free room for copy.
- * UX-17 uses distinct jade/violet inks with neutral framing; selected choices have a visible cue independent of color.
+/** UX-28 gives polls landing-style night intros, neutral field art and roomy separated identity/share choices.
+ * Full team names, policy, selected cue and existing vote/status authority remain; no new motion or game claims.
  * @sideEffects Existing useCheerPoll votes, usage telemetry and haptic feedback.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -10,6 +9,7 @@ import * as Haptics from 'expo-haptics';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 import { AnimatedPressable } from '@/components/UI/AnimatedPressable';
+import { SportField } from '@/components/Effects/SportField';
 import { cardShadow, colors, radii, SCOREBOARD_DIGITS } from '@/constants/theme';
 import { COMPLIANCE_POLL } from '@/data/legal';
 import { useSoftWall } from '@/context/SoftWallContext';
@@ -112,6 +112,10 @@ export function CheerPollCard({
 
   return (
     <View style={styles.card} accessibilityRole="summary" accessibilityLabel="Cheer poll">
+      <View style={styles.header}>
+        <View testID="poll-field-decoration" pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden style={styles.headerArt}>
+          <SportField color={colors.onVideo} opacity={0.1} labels={false} />
+        </View>
       <View style={styles.top}>
         <Text style={styles.kicker}>{status === 'ready' ? 'Live cheer poll' : 'Cheer poll'}</Text>
         {status === 'ready' ? <View style={styles.livePill}>
@@ -126,6 +130,8 @@ export function CheerPollCard({
         {'  vs  '}
         <Text style={styles.awayName}>{poll.away_label}</Text>
       </Text>
+      </View>
+      <View style={styles.body}>
       <Text style={styles.policy}>{COMPLIANCE_POLL}</Text>
 
       <View accessibilityLiveRegion="polite">
@@ -174,6 +180,7 @@ export function CheerPollCard({
           onPress={(event) => handleVote('away', event)}
         />
       </View>
+      </View>
     </View>
   );
 }
@@ -221,6 +228,7 @@ function TeamVoteButton({
           selected && (side === 'home' ? styles.homeChosen : styles.awayChosen),
         ]}
       >
+        <View style={styles.teamIdentity}>
         <View style={[styles.teamDot, side === 'home' ? styles.teamDotHome : styles.teamDotAway, selected && styles.teamDotChosen]} />
         <View style={styles.teamCopy}>
           <Text style={[styles.teamBtnLabel, side === 'home' ? styles.homeLabelOn : styles.awayLabelOn]}>
@@ -230,6 +238,7 @@ function TeamVoteButton({
             <Ionicons name="checkmark-circle" size={14} color={side === 'home' ? FOCAL.jadeInk : FOCAL.violetInk} accessible={false} />
             <Text style={[styles.selectionLabel, side === 'home' ? styles.homeLabelOn : styles.awayLabelOn]}>Selected</Text>
           </View> : null}
+        </View>
         </View>
         <Text style={[side === 'home' ? styles.homePct : styles.awayPct, leading && styles.pctLeading]}>{pct === null ? '—' : `${pct}%`}</Text>
       </AnimatedPressable>
@@ -279,11 +288,13 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 12,
-    gap: 8,
+    padding: 0,
     overflow: 'visible',
     ...cardShadow,
   },
+  header: { backgroundColor: colors.videoSurface, padding: 16, gap: 8, borderTopLeftRadius: radii.lg, borderTopRightRadius: radii.lg, overflow: 'hidden' },
+  headerArt: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
+  body: { backgroundColor: colors.surface, padding: 16, gap: 12, borderBottomLeftRadius: radii.lg, borderBottomRightRadius: radii.lg },
   top: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -292,7 +303,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   kicker: {
-    color: FOCAL.jadeInk,
+    color: FOCAL.islandCyan,
     ...TYPE.caption,
     ...figtree('800'),
     letterSpacing: 0.7,
@@ -322,22 +333,22 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   title: {
-    color: colors.text,
+    color: colors.onVideo,
     ...TYPE.title,
     ...DISPLAY_TEXT,
     letterSpacing: -0.2,
   },
   matchup: {
-    color: colors.textMuted,
+    color: colors.onVideoMuted,
     ...TYPE.body,
     ...figtree('600'),
   },
   homeName: {
-    color: FOCAL.jadeInk,
+    color: colors.onVideo,
     ...figtree('900'),
   },
   awayName: {
-    color: FOCAL.violetInk,
+    color: colors.onVideo,
     ...figtree('900'),
   },
   // Required policy stays fully visible at the same readable size as the matchup copy.
@@ -375,49 +386,54 @@ const styles = StyleSheet.create({
   homePct: {
     ...SCOREBOARD_DIGITS,
     color: FOCAL.jadeInk,
-    fontSize: 15,
+    fontSize: 24,
+    lineHeight: 32,
+    textAlign: 'center',
   },
   awayPct: {
     ...SCOREBOARD_DIGITS,
     color: FOCAL.violetInk,
-    fontSize: 15,
+    fontSize: 24,
+    lineHeight: 32,
+    textAlign: 'center',
   },
   pctLeading: {
-    fontSize: 17,
+    fontSize: 26,
   },
   voteCount: {
     marginLeft: 'auto',
-    color: colors.textMuted,
+    color: colors.onVideoMuted,
     ...TYPE.caption,
     ...figtree('800'),
   },
   actions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 12,
     overflow: 'visible',
   },
-  // 140pt minimum stacks the choices on a 320pt phone; wider phones keep the compact pair.
+  // A real width basis wraps choices before identity text is squeezed; enlarged text gets its own row.
   actionFull: { flexBasis: '100%' },
   actionFlex: {
     flexGrow: 1,
-    flexBasis: 140,
+    flexBasis: 150,
     minWidth: 140,
     overflow: 'visible',
   },
   teamBtn: {
-    minHeight: 48,
-    flexDirection: 'row',
+    minHeight: 80,
+    flexDirection: 'column',
     borderRadius: radii.md,
     borderWidth: 2,
     borderColor: colors.border,
     backgroundColor: colors.background,
-    alignItems: 'center',
+    alignItems: 'stretch',
     justifyContent: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 8,
-    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    gap: 8,
   },
+  teamIdentity: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   teamDot: {
     width: 12,
     height: 12,

@@ -14,16 +14,21 @@ const mockGetUser = jest.fn();
 const mockSignedUrl = jest.fn();
 const mockProfileUpdate = jest.fn();
 const mockStorageFrom = jest.fn();
+let mockActorId = 'user-1';
+jest.mock('@/services/OfflineQueue', () => ({offlineQueue:{captureActor: () => {const userId=mockActorId;return {userId,isCurrent:()=>mockActorId===userId};}}}));
+jest.mock('@/lib/offlineActor', () => ({assertCurrent: (actor: {userId:string;isCurrent:()=>boolean}) => {if(!actor.userId||!actor.isCurrent())throw new Error('Your account changed.');},
+ createOfflineActorClient: async () => jest.requireMock('@/lib/supabase').supabase}));
+beforeEach(()=>{mockActorId='user-1';mockGetUser.mockResolvedValue({data:{user:{id:'user-1'}}});});
 
 jest.mock('@/lib/supabase', () => ({
   isSupabaseConfigured: true,
   supabase: {
-    auth: { getUser: () => mockGetUser() },
+    auth: { getUser: () => mockGetUser(), getSession: async () => {const {data}=await mockGetUser();return {data:{session:data.user?{user:data.user,access_token:'origin-token'}:null},error:null};} },
     storage: { from: (bucket: string) => {
       mockStorageFrom(bucket);
       return { upload: (...args: unknown[]) => mockUpload(...args), getPublicUrl: (...args: unknown[]) => mockGetPublicUrl(...args), createSignedUrl: (...args: unknown[]) => mockSignedUrl(...args) };
     } },
-    from: () => ({ insert: (row: unknown) => ({ select: () => ({ single: () => mockInsert(row) }) }), update: (row: unknown) => ({ eq: (column: string, id: string) => mockProfileUpdate(row, column, id) }) }),
+    from: () => ({ insert: (row: unknown) => ({ select: () => ({ single: () => mockInsert(row) }) }), update: (row: unknown) => ({ eq: (column: string, id: string) => ({select:()=>({maybeSingle:()=>mockProfileUpdate(row,column,id)})}) }) }),
   },
 }));
 
@@ -115,7 +120,7 @@ describe('replaceable upload storage', () => {
     jest.spyOn(Date, 'now').mockReturnValue(1700000000000);
     mockGetUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
     mockInsert.mockImplementation(async (row: unknown) => ({ data: { id: 'r1', ...(row as object) }, error: null }));
-    mockProfileUpdate.mockResolvedValue({ error: null });
+    mockProfileUpdate.mockImplementation(async(row: object,_column: string,id: string)=>({data:{user_id:id,...row},error:null}));
     global.fetch = jest.fn(async () => ({ arrayBuffer: async () => dirtyJpeg().buffer })) as unknown as typeof fetch;
   });
   afterEach(() => { global.fetch = realFetch as unknown as typeof fetch; jest.restoreAllMocks(); });
@@ -152,7 +157,7 @@ describe('replaceable upload storage', () => {
     const work = service(adapter).uploadHighlight({ uri: 'file:///clip.mp4', title: 'Owner A', durationMs: 1000,
       compressed: true, expectedUserId: 'user-1', sport: 'Volleyball' });
     while (!resolve) await Promise.resolve();
-    mockGetUser.mockResolvedValue({ data: { user: { id: 'user-2' } } });
+    mockActorId='user-2'; mockGetUser.mockResolvedValue({ data: { user: { id: 'user-2' } } });
     resolve({ arrayBuffer: async () => dirtyJpeg().buffer });
     await expect(work).rejects.toThrow(/account changed/i);
     expect(adapter.upload).not.toHaveBeenCalled(); expect(mockInsert).not.toHaveBeenCalled();
@@ -165,7 +170,7 @@ describe('replaceable upload storage', () => {
     const work = service(adapter).uploadHighlight({ uri: 'file:///clip.mp4', title: 'Owner A', durationMs: 1000,
       compressed: true, expectedUserId: 'user-1' });
     while (!resolve) await Promise.resolve();
-    mockGetUser.mockResolvedValue({ data: { user: { id: 'user-2' } } });
+    mockActorId='user-2'; mockGetUser.mockResolvedValue({ data: { user: { id: 'user-2' } } });
     resolve({ data: null, error: null });
     await expect(work).rejects.toThrow(/account changed/i);
     expect(mockInsert).not.toHaveBeenCalled();
@@ -177,7 +182,7 @@ describe('replaceable upload storage', () => {
     adapter.upload.mockImplementation(() => new Promise(done => { resolve = done; }));
     const work = service(adapter).uploadHighlight({ uri: 'file:///clip.mp4', title: 'Owner A', durationMs: 1000, compressed: true, expectedUserId: 'user-1' });
     while (!resolve) await Promise.resolve();
-    mockGetUser.mockResolvedValue({ data: { user: { id: 'user-2' } } });
+    mockActorId='user-2'; mockGetUser.mockResolvedValue({ data: { user: { id: 'user-2' } } });
     resolve({ data: null, error: { message: 'Bucket not found' } });
     await expect(work).rejects.toThrow(/account changed/i);
     expect(adapter.upload).toHaveBeenCalledTimes(1); expect(mockInsert).not.toHaveBeenCalled();
@@ -228,7 +233,7 @@ describe('replaceable upload storage', () => {
 
   it('keeps avatar MIME, overwrite and profile ownership and leaves reference writes off', async () => {
     const adapter = storage();
-    const result = await service(adapter).uploadAvatar('file:///avatar.png');
+    const result = await service(adapter).uploadAvatar('file:///avatar.png', undefined, {userId:'user-1',isCurrent:()=>mockActorId==='user-1'});
     expect(adapter.upload).toHaveBeenCalledWith('avatars', 'user-1/1700000000000.jpg', expect.any(ArrayBuffer), { contentType: 'image/png', upsert: true });
     expect(result).toBe('https://media.example/avatars/user-1/1700000000000.jpg');
     expect(mockProfileUpdate).toHaveBeenCalledWith({ avatar_url: result }, 'user_id', 'user-1');
@@ -412,9 +417,9 @@ describe('insertReelRow', () => {
   });
 
   it('does not retry a legacy-column insert under a different account', async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: 'owner-a' } } });
+    mockActorId='owner-a'; mockGetUser.mockResolvedValue({ data: { user: { id: 'owner-a' } } });
     mockInsert.mockImplementationOnce(async () => {
-      mockGetUser.mockResolvedValue({ data: { user: { id: 'owner-b' } } });
+      mockActorId='owner-b'; mockGetUser.mockResolvedValue({ data: { user: { id: 'owner-b' } } });
       return { data: null, error: { message: "Could not find the 'category' column of 'reels'" } };
     });
     await expect(insertReelRow(base, { expectedUserId: 'owner-a' })).rejects.toThrow(/account changed/i);

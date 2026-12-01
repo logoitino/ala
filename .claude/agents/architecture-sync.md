@@ -49,7 +49,7 @@ owned code.
 1. **Owner prompt:** `CALL: ARCHITECTURE_SYNC` with what changed (new service, layer move, video host, auth path, money route, exit piece, etc.).
 2. **Classify + edit:** Update `build-layers.json` (and any layer-owned paths you directly maintain) in the same turn. Infer layers with `pnpm layers:sync --dispatch --change "<prompt>" --by "<session>"` after the JSON edit, or acknowledge a full refresh.
 3. **Regenerate:** `pnpm layers:sync` writes `BUILD_LAYERS.md`.
-4. **Announce:** `pnpm layers:sync --acknowledge --by "<session>"` (or `--dispatch` which also acknowledges) writes the change log with a checkbox task list for every notified role.
+4. **Announce:** `pnpm layers:sync --acknowledge --by "<session>"` (or `--dispatch` which also acknowledges) writes the change log with a checkbox task list for every role named in the local routed notice.
 5. **Fan-out:** Always include `DOCUMENTATION`, `VP_OPERATIONS`, `ENGINEERING`, `INFRASTRUCTURE` and `CTO`, plus every role listed on the touched layers. Each role must:
    - Review the notice against current tip
    - Update owned **code** if the layer contract moved
@@ -72,6 +72,6 @@ This protocol is continuous with respect to **changes**, not a background daemon
 
 ## Execute and report
 
-Report plan version before/after, layers touched, who was notified, open notices, and checks run
+Report plan version before/after, layers touched, intended recipients and actual delivery/review receipts, if any, open notices, and checks run
 (`pnpm layers:check`, `pnpm agents:check`). An announcement is a notice, not approval or
 hosted readiness.

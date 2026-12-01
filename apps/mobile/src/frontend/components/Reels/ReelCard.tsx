@@ -9,6 +9,7 @@
  * is created for them; their view counts after 3 s on screen with a photo loaded (VIEW_PLAY_MS). Everything else
  * is shared.
  * The editor is bound to the visible clip and its exact uploader, separate from athlete Vault permissions.
+ * Optional Phase2 local save/hide intent is bound to a registered account; collection stays counsel-gated OFF.
  * @sideEffects Votes, saves, reports, caption edits and view counts via hooks / lib; haptics.
  */
 
@@ -129,7 +130,7 @@ function ReelCardImpl({
 }: ReelCardProps) {
   const insets = useSafeAreaInsets();
   const { live } = useAppRuntime();
-  const { user, profile, isAthlete, isSessionCurrent } = useAuth();
+  const { user, profile, isAthlete, isGuest, isSessionCurrent } = useAuth();
   const { requireAuth } = useSoftWall();
   const celebration = useOptionalCelebration();
   const tabFocused = useIsFocused();
@@ -477,13 +478,16 @@ function ReelCardImpl({
   const confirmReport = useCallback(async (reason: Exclude<ReportReasonId, 'unspecified'>) => {
     if (reporting) return;
     const actor = offlineQueue.captureActor(user?.id ?? null);
+    const signalActor = actor && !isGuest && !user?.is_anonymous && (isSessionCurrent?.() ?? true)
+      ? { userId: actor.userId, isAnonymous: false, isCurrent: () => actor.isCurrent() && (isSessionCurrent?.() ?? true) } : null;
     setReporting(true);
     try {
       if (reason !== 'coach_level') {
         await hideReelLocally(clip.id);
         onHide?.(clip.id);
         const { rememberFeedHideAthlete } = await import('@/lib/feedPrefs');
-        await rememberFeedHideAthlete(clip.playerId ?? player?.id);
+        // Optional local hide intent is account-bound; it does not assert a server report succeeded.
+        await rememberFeedHideAthlete(clip.playerId ?? player?.id, signalActor).catch(() => {});
       }
       telemetry.trackIssue('report', surface);
       celebration?.showToast(reason === 'coach_level' ? 'Sent to reviewers. This Highlight stays up.' : 'Highlight hidden 🚩');
@@ -499,7 +503,7 @@ function ReelCardImpl({
     } finally {
       setReporting(false);
     }
-  }, [celebration, clip.id, clip.playerId, onHide, player?.id, reporting, surface, user?.id]);
+  }, [celebration, clip.id, clip.playerId, onHide, player?.id, reporting, surface, user?.id, user?.is_anonymous, isGuest, isSessionCurrent]);
 
   const unlockVault = useCallback(() => {
     if (unlocking) return;
@@ -823,18 +827,22 @@ function ReelCardImpl({
         }}
         onToggleSave={() => {
           telemetry.trackFeature('save', surface);
+          const actor = offlineQueue.captureActor(user?.id ?? null);
+          const signalActor = actor && !isGuest && !user?.is_anonymous && (isSessionCurrent?.() ?? true)
+            ? { userId: actor.userId, isAnonymous: false, isCurrent: () => actor.isCurrent() && (isSessionCurrent?.() ?? true) } : null;
           void (async () => {
             const next = !saved;
             await toggleSave();
-            if (next && user?.id) {
+            if (next && signalActor?.isCurrent()) {
               const { rememberFeedSaveTouch } = await import('@/lib/feedPrefs');
+              // Local Save intent only: the existing bookmark API may resolve after rejection or offline queueing.
               await rememberFeedSaveTouch({
                 clipId: clip.id,
                 athleteId: clip.playerId ?? player?.id,
                 school: schoolName || clip.school,
                 sport: clip.sport,
                 atMs: Date.now(),
-              });
+              }, signalActor).catch(() => {});
             }
           })();
         }}

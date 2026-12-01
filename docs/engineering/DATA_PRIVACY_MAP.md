@@ -251,3 +251,32 @@ a staff request, not immediate erasure. Complete personal-data export integratio
 for account edges is pending with PRIVACY_ENGINEERING and existing staff support;
 privacy-filtered Crew pages are not a complete export. No new retention analytics
 or push delivery is claimed. Owner staging migration/re-query remain pending.
+
+## PROTOCOL-FLOW-01 — account lifetime and operational limits (2026-12-01)
+
+Database-own-account RLS did not prevent a late feed-preference result from
+rendering under a new account. The hook/helper repair binds reads and saves to a
+captured current actor, isolates rendered preferences, implicit projection and
+prompt state, and ignores departed/serial-stale replies. A failed device prompt
+marker must not discard a server-confirmed opt-out. No new collector is activated.
+
+Media upload review extends the same initiating-actor transport rule through
+picker, encoding, Storage fallback and profile/reel writes; UI masking alone
+cannot bind an HTTP request. Exact source/test acceptance is in the audit; hosted
+Storage/RLS/device encoding and public URL revocation remain separate. Authorized
+fan/athlete/roster and Crew-row photo previews reuse the masked already-displayed
+URI; previously known public URLs are not revoked by UI masking.
+
+Existing optional Phase2 completed-view/save/hide-intent records now use
+`tapuai.feedViewTouches.<userId>`, `tapuai.feedSaveTouches.<userId>` and
+`tapuai.feedHideAthletes.<userId>` only for a captured current registered account.
+Per-key writes serialize and recheck lifetime; missing/anonymous/departed actors
+neither read nor dispatch writes. View/save histories retain the existing200-entry
+caps; hide demotions retain the existing30-day expiry. Unassigned device-global
+legacy keys are never read, migrated, attributed or deleted. Actual Hide-from-feed
+storage remains device-wide and separate. The existing server view RPC also binds
+to its initiating actor; scheduling is not proof of a counted server view.
+Source collection remains default off. Actual Legal/Privacy/Safety activation,
+legacy retention, clear/export/erasure and running-environment settings remain open.
+Complete own-data export and staff erasure integration remain open; an account
+request is not immediate physical deletion or a complete graph export.

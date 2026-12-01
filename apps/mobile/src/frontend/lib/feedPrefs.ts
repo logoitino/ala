@@ -2,7 +2,9 @@
  * FEED-01 Highlights interest picks: load/save `user_feed_prefs` for the signed-in owner only.
  * Used only to order Home. Never shared for ads. Missing migration reads as "not switched on".
  * New saved labels are bounded to160 Unicode code points; oversized legacy names are omitted, never truncated.
- * Phase 2 AsyncStorage collectors write only when `feedImplicitSignalsEnabled()` is true.
+ * Hook callers supply the originating actor's ephemeral client for both SELECT and UPSERT.
+ * Phase 2 AsyncStorage collectors use current registered account keys only when the counsel flag is on.
+ * Unassigned legacy device keys are neither read, attributed nor deleted; local save/hide records are intent signals.
  * @sideEffects Supabase SELECT/UPSERT on `user_feed_prefs`; AsyncStorage first-run prompt marker;
  *   optional Phase 2 view/save/hide maps; in-process prefs broadcast so Home and Profile stay in sync.
  */
@@ -16,6 +18,7 @@ import {
 } from '@/data/highlights';
 import { isMissingRelation } from '@/lib/dbErrors';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import type { OfflineActor, OfflineActorClient } from '@/lib/offlineActor';
 
 const PROMPT_KEY = 'tapuai.feedPicksPrompted';
 const VIEW_TOUCHES_KEY = 'tapuai.feedViewTouches';
@@ -77,7 +80,7 @@ export function parseFeedPrefs(raw: unknown): UserFeedPrefs {
  * @returns Prefs, or empty defaults when missing / migration not applied / guest.
  * @sideEffects SELECT `user_feed_prefs`.
  */
-export async function fetchFeedPrefs(userId: string | null | undefined): Promise<{
+export async function fetchFeedPrefs(userId: string | null | undefined, client: OfflineActorClient = supabase): Promise<{
   prefs: UserFeedPrefs;
   available: boolean;
   error: string | null;
@@ -86,7 +89,7 @@ export async function fetchFeedPrefs(userId: string | null | undefined): Promise
     return { prefs: EMPTY_PREFS, available: false, error: null };
   }
   try {
-    const { data, error } = await supabase.from('user_feed_prefs').select('*').eq('user_id', userId).maybeSingle();
+    const { data, error } = await client.from('user_feed_prefs').select('*').eq('user_id', userId).maybeSingle();
     if (error) {
       if (isMissingRelation(error)) {
         return { prefs: EMPTY_PREFS, available: false, error: null };
@@ -111,6 +114,7 @@ export async function fetchFeedPrefs(userId: string | null | undefined): Promise
 export async function saveFeedPrefs(
   userId: string,
   next: UserFeedPrefs,
+  client: OfflineActorClient = supabase,
 ): Promise<{ prefs: UserFeedPrefs; error: string | null }> {
   if (!isSupabaseConfigured) return { prefs: next, error: 'Supabase is not configured.' };
   // Reject the whole save so invalid catalog data cannot silently erase an existing choice.
@@ -134,7 +138,7 @@ export async function saveFeedPrefs(
     personalization_on: next.personalizationOn !== false,
     updated_at: new Date().toISOString(),
   };
-  const { data, error } = await supabase
+  const { data, error } = await client
     .from('user_feed_prefs')
     .upsert(payload, { onConflict: 'user_id' })
     .select('*')
@@ -166,102 +170,86 @@ export type StoredFeedTouch = {
   clipId?: string;
 };
 
+/** Memory-only registered actor evidence; no token or actor field is written into signal payloads. */
+export type FeedSignalActor = OfflineActor & { readonly isAnonymous: boolean };
+const signalWrites = new Map<string, Promise<void>>();
+function signalCurrent(actor?: FeedSignalActor | null): actor is FeedSignalActor {
+  return Boolean(feedImplicitSignalsEnabled() && actor?.userId && actor.isAnonymous === false && actor.isCurrent());
+}
+function signalKey(base: string, actor: FeedSignalActor) { return `${base}.${actor.userId}`; }
+
+/** Serial read-modify-write per account/key; a departed actor cannot dispatch another local write. */
+async function modifySignals(base: string, actor: FeedSignalActor | null | undefined, modify: (raw: string | null) => string) {
+  if (!signalCurrent(actor)) return;
+  const key = signalKey(base, actor), previous = signalWrites.get(key) ?? Promise.resolve();
+  const pending = previous.catch(() => {}).then(async () => {
+    if (!signalCurrent(actor)) return;
+    const raw = await AsyncStorage.getItem(key);
+    if (!signalCurrent(actor)) return;
+    const next = modify(raw);
+    if (!signalCurrent(actor)) return;
+    await AsyncStorage.setItem(key, next);
+    // The dispatched write can finish in its original key after departure, but never feeds the new account.
+    if (!signalCurrent(actor)) return;
+  });
+  signalWrites.set(key, pending);
+  try { await pending; }
+  finally { if (signalWrites.get(key) === pending) signalWrites.delete(key); }
+}
+async function readSignals(base: string, actor?: FeedSignalActor | null): Promise<string | null> {
+  if (!signalCurrent(actor)) return null;
+  const key = signalKey(base, actor);
+  await signalWrites.get(key)?.catch(() => {});
+  if (!signalCurrent(actor)) return null;
+  const raw = await AsyncStorage.getItem(key);
+  return signalCurrent(actor) ? raw : null;
+}
+function touchList(raw: string | null): StoredFeedTouch[] {
+  try { const value: unknown = raw ? JSON.parse(raw) : []; return Array.isArray(value) ? value : []; }
+  catch { return []; }
+}
+
+/** @purpose Store a completed-view touch in the current account only, gated OFF pending counsel approval. */
+export async function rememberFeedViewTouch(touch: StoredFeedTouch, actor?: FeedSignalActor | null): Promise<void> {
+  await modifySignals(VIEW_TOUCHES_KEY, actor, raw => JSON.stringify([touch, ...touchList(raw).filter(row => row.clipId !== touch.clipId)].slice(0, 200)));
+}
+/** @purpose Read only this current registered account's completed-view touches. */
+export async function readFeedViewTouches(actor?: FeedSignalActor | null): Promise<StoredFeedTouch[]> {
+  return touchList(await readSignals(VIEW_TOUCHES_KEY, actor));
+}
+/** @purpose Store explicit local Save intent; this is not proof a server bookmark succeeded. */
+export async function rememberFeedSaveTouch(touch: StoredFeedTouch, actor?: FeedSignalActor | null): Promise<void> {
+  await modifySignals(SAVE_TOUCHES_KEY, actor, raw => JSON.stringify([touch, ...touchList(raw).filter(row => row.clipId !== touch.clipId)].slice(0, 200)));
+}
+/** @purpose Read only this current registered account's local Save intents. */
+export async function readFeedSaveTouches(actor?: FeedSignalActor | null): Promise<StoredFeedTouch[]> {
+  return touchList(await readSignals(SAVE_TOUCHES_KEY, actor));
+}
 /**
- * @purpose Append a completed-view touch for Phase 2 (on-device only; never uploaded as a ranking table).
- * No-ops while `EXPO_PUBLIC_FEED_IMPLICIT_SIGNALS` is off — counsel gate before any collection.
+ * @purpose Count current-account local hide intent for Phase2 demotion (2+ hides, existing30-day expiry).
+ * The counsel flag remains OFF by default; actual Hide-from-feed storage and server reports are unchanged.
  */
-export async function rememberFeedViewTouch(touch: StoredFeedTouch): Promise<void> {
-  if (!feedImplicitSignalsEnabled()) return;
-  const raw = await AsyncStorage.getItem(VIEW_TOUCHES_KEY);
-  let list: StoredFeedTouch[] = [];
-  try {
-    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
-    if (Array.isArray(parsed)) list = parsed as StoredFeedTouch[];
-  } catch {
-    list = [];
-  }
-  const next = [touch, ...list.filter((row) => row.clipId !== touch.clipId)].slice(0, 200);
-  await AsyncStorage.setItem(VIEW_TOUCHES_KEY, JSON.stringify(next));
-}
-
-/** @purpose Read on-device view touches for Phase 2 ranking. */
-export async function readFeedViewTouches(): Promise<StoredFeedTouch[]> {
-  const raw = await AsyncStorage.getItem(VIEW_TOUCHES_KEY);
-  try {
-    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
-    return Array.isArray(parsed) ? (parsed as StoredFeedTouch[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-/**
- * @purpose Record a Save for Phase 2 (strongest implicit signal). On-device only; never uploaded for ads.
- * No-ops while the Phase 2 counsel flag is off — collection stays gated with ranking.
- */
-export async function rememberFeedSaveTouch(touch: StoredFeedTouch): Promise<void> {
-  if (!feedImplicitSignalsEnabled()) return;
-  const raw = await AsyncStorage.getItem(SAVE_TOUCHES_KEY);
-  let list: StoredFeedTouch[] = [];
-  try {
-    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
-    if (Array.isArray(parsed)) list = parsed as StoredFeedTouch[];
-  } catch {
-    list = [];
-  }
-  const next = [touch, ...list.filter((row) => row.clipId !== touch.clipId)].slice(0, 200);
-  await AsyncStorage.setItem(SAVE_TOUCHES_KEY, JSON.stringify(next));
-}
-
-/** @purpose Read on-device save touches for Phase 2 ranking. */
-export async function readFeedSaveTouches(): Promise<StoredFeedTouch[]> {
-  const raw = await AsyncStorage.getItem(SAVE_TOUCHES_KEY);
-  try {
-    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
-    return Array.isArray(parsed) ? (parsed as StoredFeedTouch[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-/**
- * @purpose Count a local hide against an athlete for Phase 2 demotion (2+ hides → −50 for 30 days).
- * No-ops while the Phase 2 counsel flag is off. Hide-from-feed itself stays on `tapuai.hiddenReels`.
- */
-export async function rememberFeedHideAthlete(athleteId: string | null | undefined): Promise<void> {
-  if (!feedImplicitSignalsEnabled()) return;
+export async function rememberFeedHideAthlete(athleteId: string | null | undefined, actor?: FeedSignalActor | null): Promise<void> {
   const id = athleteId?.trim();
   if (!id) return;
-  const raw = await AsyncStorage.getItem(HIDE_ATHLETES_KEY);
-  let map: Record<string, { count: number; untilMs: number }> = {};
-  try {
-    const parsed = raw ? (JSON.parse(raw) as unknown) : {};
-    if (parsed && typeof parsed === 'object') map = parsed as typeof map;
-  } catch {
-    map = {};
-  }
-  const now = Date.now();
-  const current = map[id];
-  const count = (current?.count ?? 0) + 1;
-  map[id] = {
-    count,
-    untilMs: count >= 2 ? now + 30 * 24 * 3_600_000 : current?.untilMs ?? 0,
-  };
-  await AsyncStorage.setItem(HIDE_ATHLETES_KEY, JSON.stringify(map));
+  await modifySignals(HIDE_ATHLETES_KEY, actor, raw => {
+    let map: Record<string, { count: number; untilMs: number }> = {};
+    try { const value: unknown = raw ? JSON.parse(raw) : {}; if (value && typeof value === 'object' && !Array.isArray(value)) map = value as typeof map; }
+    catch { /* Corrupt local data starts empty for this same account. */ }
+    const current = map[id], count = (current?.count ?? 0) + 1;
+    map[id] = { count, untilMs: count >= 2 ? Date.now() + 30 * 24 * 3_600_000 : current?.untilMs ?? 0 };
+    return JSON.stringify(map);
+  });
 }
-
-/** @purpose Athlete demotion map for Phase 2 (id → untilMs). */
-export async function readFeedHideDemotions(): Promise<Map<string, number>> {
-  const raw = await AsyncStorage.getItem(HIDE_ATHLETES_KEY);
-  const out = new Map<string, number>();
+/** @purpose Current-account athlete demotions whose existing expiry has not elapsed. */
+export async function readFeedHideDemotions(actor?: FeedSignalActor | null): Promise<Map<string, number>> {
+  const raw = await readSignals(HIDE_ATHLETES_KEY, actor), out = new Map<string, number>();
   try {
-    const parsed = raw ? (JSON.parse(raw) as Record<string, { untilMs?: number }>) : {};
-    for (const [id, row] of Object.entries(parsed ?? {})) {
+    const value: unknown = raw ? JSON.parse(raw) : {};
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
+    for (const [id, row] of Object.entries(value as Record<string, { untilMs?: number }>))
       if (typeof row?.untilMs === 'number' && row.untilMs > Date.now()) out.set(id, row.untilMs);
-    }
-  } catch {
-    return out;
-  }
+  } catch { /* Corrupt local demotions are not ranking evidence. */ }
   return out;
 }
 

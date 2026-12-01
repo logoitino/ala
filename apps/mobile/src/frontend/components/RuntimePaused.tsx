@@ -1,4 +1,6 @@
-/** Web fans get a concise recovery message; operator guidance and native copy remain intact. Paused surfaces keep recovery actions scrollable at large text sizes; caller owns safe-area/dock clearance. */
+/** UX-29 inherits the parent canvas while the existing opaque recovery card keeps its readable ink.
+ * Fan/operator copy, admin gating and return actions stay unchanged; caller owns safe-area/dock clearance.
+ */
 import { type Href, useRouter } from 'expo-router';
 import { Platform, ScrollView, StyleSheet } from 'react-native';
 
@@ -52,10 +54,9 @@ export function RuntimePaused({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: FOCAL.backgroundBase },
+  root: { flex: 1 },
   wrap: {
     flexGrow: 1,
-    backgroundColor: FOCAL.backgroundBase,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,

@@ -286,6 +286,8 @@ with these files.
 - [UX-16 compact fan navigation](agents/UX-16.md) — bounded bottom dock and Search/Home/Beyond/Local density, preserved touch/font/clearance contracts and actual local verification.
 - [UX-17 existing school/team directory](agents/UX-17.md) — bounded roster browsing, optional pending selection, distinct Local polls and verified admin-first handling.
 - [UX-18 tighter navigation and Activity panels](agents/UX-18.md) — Android owner feedback, compact spacing and decoration with readable text and preserved actions.
+- [UX-29 app-wide visual coherence](agents/UX-29.md) — consistent shared canvas, ordinary heading/empty/paused fixes and preserved intentional media/award styling.
+- [UX-28 Local and poll presentation](agents/UX-28.md) — measured card columns, cyan wash/night poll intros and roomy choices with unchanged voting/source rules.
 - [UX-27 desktop welcome containment](agents/UX-27.md) —600px story/actions with safe wide-web scroll and original moving-photo/narrow/native behavior.
 - [UX-26 complementary web rails](agents/UX-26.md) — left navigation, right game/community context and desktop space without changing tablet/phone gates.
 - [UX-25 welcome story continuity](agents/UX-25.md) — shared moving-photo landing/Sign in backdrop and measured small-screen account-sheet cap, with unchanged account gates.
@@ -305,3 +307,5 @@ with these files.
 - [Reusable staging vendor updates](engineering/VENDOR_UPDATES.md) — owner Terminal preview/apply, prerequisites and explicit exclusions.
 - [FEED-PREFS-BOUNDS-01](agents/FEED-PREFS-BOUNDS-01.md) — client/database label limits, legacy preservation and owner validation handoff.
 - [VENDOR-UPDATE-01 evidence](agents/VENDOR-UPDATE-01.md) — source ownership, local tests/review and hosted execution gaps.
+
+- [Protocol and data-flow audit](agents/PROTOCOL-FLOW-01.md).
