@@ -1,6 +1,10 @@
 <!-- Current priorities and dated task evidence; queue assignments do not authorize hosted operations or release. -->
 # Specialist work queue
 
+## UX-39 — Booster popup and cards (owner2026-12-01)
+
+Three reviewedLocalmodules: finiteSponsorshipformscroll/fixedCancel, AuraBoostercurrentIDpeek/fixedClose/currentprofilelinkandgeneralHighlights, distinctpalesponsortierfaces/fullnames. Preservecheckout/actor/price/Aura/draft andoffset/rank/privacy contracts. Linked-worktreeSkia exactlazyrequest repair passes6testsandactualchunkHTTP200; no broadenedfilesystemroot.18focusedtests/typecheck/twofrozenreviews andfull385mobile suites3648tests+217portal passedexit0at22:25:45Z. ActualwidescrollrangeandfixedCancelverifiedbyDOM; narrow/wheel/native/ATseparate. [UX-39](UX-39.md), no newquery/nameIDguess/payment/deploy.
+
 ## UX-38 / INTEGRATE-UI-01 — local combined source (owner2026-12-01)
 
 Current source snapshot plus fetchedmain combined in isolatedbranch, preserving originalcheckout and all UX/Profile/upload work. Caption-editor integration lifecycle fixed/reviewed/13tested; no schema/provider/permission changes. Continue bounded sharedCardShine cancellation/liveReducedMotion and readableUploadLimitChips; exactscope/receipts [UX-38](UX-38.md), custody/finalverification [INTEGRATE-UI-01](INTEGRATE-UI-01.md). Finalfull383mobile suites3634tests+217portal passedexit0 at21:58:58Z; frozenreview/localcommit in taskdocs. No push/sharedmain/deploy/native/ATclaim.

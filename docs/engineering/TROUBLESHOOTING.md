@@ -5,6 +5,18 @@ Pair with [docs/ONBOARDING.md](../ONBOARDING.md). Prefer running [`apps/mobile/s
 
 ---
 
+## 0e. Linked-worktree Skia lazy entry returns a resolution overlay
+
+On2026-12-01 the actual installed Skiawebindex existed, but its linked-worktree lazy URL lost
+leading parent segments in browser normalization. MainHTML200 was insufficient: the separate
+asyncentry returned404 andthebrowser showedthe resolutionoverlay. `metro.config.js` now maps
+only that exact observedwebrequest tooneprecomputedcanonical installedfile within alreadywatched
+linkednode_modules roots. Realfile/canonical equality rechecked; no generic suffix/path/root
+translation, newwatched directory or server-root expansion. Nonmatching/nonweb/unlinked
+resolution remains unchanged. Sixpositive/negativefixtures runwith `pnpm metro:test`.
+Actualentry451901bytes/HTTP200 andcurrentappnoredbox verified; see [UX-39](../agents/UX-39.md).
+This is a linked-worktree/web/exact-request repair, not a dev-flag or all-static-export guarantee.
+
 ## 0d. Long-running Metro preview exits134 with a JavaScript heap limit
 
 On 2026-12-01 the owned8102 preview reached its approximately4GiB V8 heap after repeated

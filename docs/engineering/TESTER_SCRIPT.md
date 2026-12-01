@@ -1,6 +1,12 @@
 <!-- Test procedures distinguish historical wave checks from current source, provider and device acceptance. -->
 # Tester script — Phase 3 internal wave
 
+## Booster popup / card follow-up — UX-39 (2026-12-01)
+
+On the matching integrated source atlocalhost8103, Local → Become a Team Sponsor. Do not press Complete Sponsorship or Upload logo for this layout check. At320×568,568×320,390×844 andwide, scroll the form to lowerfields and confirmCancel stays visible; use actualwheel/touchpad/keyboard and OSreduced-motion settings. Resize an alreadytyped draft and verify values/tierremain. Source/syntheticviewporttests andactualwideDOMrange/Cancelpass; failed/closednarrowcaptures do not count. BridgePageUpunsupported andoneelement-scrollattempt didnotmove; physical delivery remains open.
+
+TopAuraBoosters → current realnamepeek: Close reachable, View profile uses the exact account destination; BrowseHighlights opens sharedfeednotownposts. Rankings may change without replacing the selectedperson. Demo rows never getguessedprofilelinks; missing/privateprofile destination retainsits normalrefusal. Sponsorbusinesscardskeep actualschool/tier/select-scroll action, no inventedHighlightID. Retainnative/AT/providerlimits andsourceboundreceipt [UX-39](../agents/UX-39.md).
+
 ## Efficient APP-TEST loop — no Exit (2026-11-12)
 
 Use this order on staging `tucioqipfejqqqtuakdi`. Wave 0 costs **$0** (Demo Fan, `4242`, Free

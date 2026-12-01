@@ -85,4 +85,37 @@ config.resolver.extraNodeModules = {
 };
 config.resolver.disableHierarchicalLookup = true;
 
+/**
+ * Linked-worktree web lazy imports lose leading parent URL segments in the browser.
+ * Translate only the observed installed Skia entry, never a caller-derived path or a broader serving root.
+ */
+const skiaRoot = resolvePackageRoot('@shopify/react-native-skia');
+let linkedSkiaEntry = null;
+if (linked.length > 0 && skiaRoot) {
+  try {
+    const entry = fs.realpathSync(path.join(skiaRoot, 'lib/module/web/index.js'));
+    const roots = linked.map((dir) => fs.realpathSync(dir));
+    const allowed = roots.some((dir) => entry.startsWith(dir + path.sep));
+    const relative = path.relative(path.dirname(workspaceRoot), entry);
+    if (allowed && !relative.startsWith('..') && !path.isAbsolute(relative) && !entry.startsWith(workspaceRoot + path.sep)) {
+      linkedSkiaEntry = { file: entry, request: './' + relative.slice(0, -3).split(path.sep).join('/') };
+    }
+  } catch {
+    // Missing or outside-root entries retain Metro's ordinary refusal; never widen resolution.
+  }
+}
+if (linkedSkiaEntry) {
+  const priorResolve = config.resolver.resolveRequest;
+  config.resolver.resolveRequest = (context, moduleName, platform) => {
+    let request = moduleName;
+    if (platform === 'web' && moduleName === linkedSkiaEntry.request) {
+      try {
+        // Recheck the canonical file so replacing an installed link cannot escape the original allowlist.
+        if (fs.realpathSync(linkedSkiaEntry.file) === linkedSkiaEntry.file && fs.statSync(linkedSkiaEntry.file).isFile()) request = linkedSkiaEntry.file;
+      } catch { /* An unavailable entry follows the original resolver and remains an error. */ }
+    }
+    return priorResolve ? priorResolve(context, request, platform) : context.resolveRequest(context, request, platform);
+  };
+}
+
 module.exports = config;

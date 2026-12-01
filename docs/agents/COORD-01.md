@@ -1,6 +1,10 @@
 <!-- Actual documentation/team-coordination execution record, separate from callable role definitions. -->
 # COORD-01 — Documentation and team coordination
 
+## UX-39 — Booster popup/cards and linked preview repair (2026-12-01)
+
+RootoutsideNativeAgent Engineering/DESIGN/LOCAL implementation; independentoutsideNativeAgentc020b689 precode/source/twofrozenreviews andwide-still review. ExactSkia lazyentrymappedonlyunderexistingwatchedcanonicalfile;6tests/actualHTTP200module pass. Sponsorshiponeboundedscroll/fixedCancel andunchangedcheckout/draft; AuraIDpeek/tokenroutes anddistincttiercardfaces.18focus/typecheck/full385mobile3648+217portal passliteralexit0at22:25:45Z; validwideDOMscroll0→220/Cancel44visible andindependentstillaccept. Native/narrow/wheel/keyboard/ATlimitsunrun/excludedcapturesexplicitin [UX-39](UX-39.md). DOCsyncSTATE/history/index/queue/TEAMS/styles/tester/registry/IP/Exit; no role/model/price/reward/data/permissions/provider/sharedpush/deploy changes.
+
 ## UX-38 / INTEGRATE-UI-01 — current source continuation (2026-12-01)
 
 Root outside native Agent consolidates the exact current source snapshot with fetchedmain on an isolated local branch; independent outside native Agent audits incoming Upload Studio and caption lifetime, then the bounded shared foil/chip presentation. Original checkout/index untouched and no sharedmain push/deploy. Current scope/failed historical gate/final verification: [INTEGRATE-UI-01](INTEGRATE-UI-01.md), [UX-38](UX-38.md). Model pins/formal native/AT/hosted acceptance unchanged.

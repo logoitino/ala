@@ -8,6 +8,8 @@ import { SponsorRailCard } from '../SponsorRailCard';
 import { colors } from '@/constants/theme';
 import { SPONSOR_TIERS } from '@/data/sponsorships';
 const mockPay=jest.fn(),mockWall=jest.fn();
+jest.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0})}));
+jest.mock('@/hooks/useReduceMotion',()=>({useReduceMotion:()=>true}));
 jest.mock('@/hooks/useSheetFrame',()=>({useSheetFrame:()=>({dock:{},card:{}})}));
 jest.mock('@/context/AppRuntimeContext',()=>({useAppRuntime:()=>({live:{catalog:{sponsorTiers:[]}}})}));
 jest.mock('@/context/SoftWallContext',()=>({useSoftWall:()=>({requireAuth:mockWall})}));

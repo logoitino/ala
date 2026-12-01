@@ -1,4 +1,5 @@
 /**
+ * UX-39 separates actual tier faces, readable badges and search-highlight framing without inventing profile/Highlight identity links.
  * Compact sponsor card on Local Boosters: logo or initials, full business/school names and tier badge.
  * UX-12 keeps names readable while reducing logo/padding bulk; content determines height.
  * Reports its x offset so the hub can scroll a searched booster into view
@@ -37,7 +38,8 @@ export function SponsorRailCard({
         onPress={onPress}
         contentStyle={[
           styles.sponsorCard,
-          sponsor.tier === 'gold' || sponsor.tier === 'platinum' ? styles.sponsorCardGold : undefined,
+          { backgroundColor: sponsor.tier === 'gold' ? FOCAL.mistGold : sponsor.tier === 'platinum' ? FOCAL.mistViolet : FOCAL.mistSlate,
+            borderColor: pack.accent },
           highlighted ? styles.sponsorCardOn : undefined,
         ]}
       >
@@ -57,7 +59,7 @@ export function SponsorRailCard({
           </Text>
         ) : null}
         <View style={[styles.tierBadge, { borderColor: pack.accent }]}>
-          <Text style={[styles.tierBadgeLabel, { color: pack.accent }]}>{pack.badge}</Text>
+          <Text style={[styles.tierBadgeLabel, { color: colors.text }]}>{pack.badge}</Text>
         </View>
       </AnimatedButton>
     </View>
@@ -66,25 +68,21 @@ export function SponsorRailCard({
 
 const styles = StyleSheet.create({
   sponsorCard: {
-    width: 144,
+    width: 168,
     minHeight: 44,
     backgroundColor: FOCAL.mistJade,
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 10,
-    gap: 6,
+    padding: 12,
+    gap: 8,
     ...cardShadow,
-  },
-  sponsorCardGold: {
-    backgroundColor: FOCAL.mistGold,
-    borderColor: FOCAL.electricGold,
   },
   sponsorCardOn: {
     borderWidth: 2,
-    borderColor: FOCAL.electricGold,
-    shadowColor: FOCAL.electricGold,
-    shadowOpacity: 0.4,
+    borderColor: colors.primary,
+    shadowColor: colors.primary,
+    shadowOpacity: 0.2,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 0 },
     elevation: 6,

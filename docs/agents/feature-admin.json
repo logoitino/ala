@@ -3,6 +3,13 @@
   "version": 1,
   "features": [
     {
+      "id":"UX-39","title":"Booster cards, popup scrolling and profile navigation","owner":"LOCAL","status":"admin-ready","plannedAt":"2026-12-01T22:13:29Z",
+      "exemption":{"kind":"presentation-only","reason":"Bound existing Sponsorship and Aura Booster popups to one shrinkable scroll body with fixed dismiss controls; refine existing tier/card/button padding and colors, select current Booster by ID and route only a real current board profile ID to its existing public destination. No data/query, financial action/math, permission, provider, dependency or publication changes.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb exact three-module pre-code review22:14:18Z"},
+      "source":null,"admin":null,"report":null,"disable":null,"access":null,
+      "app":{"route":"/local","paths":["apps/mobile/src/frontend/components/Local/SponsorshipModal.tsx","apps/mobile/src/frontend/components/Local/TopAuraBoosters.tsx","apps/mobile/src/frontend/components/Local/SponsorRailCard.tsx"]},
+      "readiness":{"admin":{"date":"2026-12-01T22:14:18Z","evidence":[{"path":"docs/agents/UX-39.md","command":"Independent source and presentation/navigation pre-code review","result":"Accepted finite scroll geometry and unchanged checkout/actor/draft contracts, tier roles, real-profile ID routing and selection lifetime. No all-screen/native/AT/financial or hosted acceptance."}]},"app":null}
+    },
+    {
       "id":"UX-38","title":"Cohesive foil effects and upload colors","owner":"DESIGN","status":"admin-ready","plannedAt":"2026-12-01T21:50:36Z",
       "exemption":{"kind":"presentation-only","reason":"Existing CardShine foil geometry and caller colors/timing retained, with live reduced-motion cancellation and input/AT-hidden decoration; existing upload-limit facts gain bounded wrapping and three existing pale faces with readable ink. No new data, action, status, provider, dependency or publication.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb pre-code21:51:44Z"},
       "source":null,"admin":null,"report":null,"disable":null,"access":null,

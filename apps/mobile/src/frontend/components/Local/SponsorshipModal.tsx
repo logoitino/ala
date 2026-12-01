@@ -1,4 +1,5 @@
-/** UX-32 keeps Silver text readable on the selected tint; tiers, prices, accents and payment followups stay unchanged.
+/** UX-39 bounds the one form scroll body and keeps Cancel fixed; resizing/motion never resets the sponsor draft or payment authority.
+ * UX-32 keeps Silver text readable on the selected tint; tiers, prices, accents and payment followups stay unchanged.
  * Paid followups stay bound to the initiating account. Fan menu uses shared Daylight chrome.
  */
 import { assertCurrent } from '@/lib/offlineActor';
@@ -6,6 +7,8 @@ import type { PaymentActor } from '@/lib/payments';
 import { MenuBackdrop } from '@/components/UI/MenuChrome';
 import { SheetHandle } from '@/components/UI/SheetHandle';
 import { useEffect, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SheetRise } from '@/components/UI/SheetRise';
 import {
   Alert,
   Image,
@@ -17,11 +20,11 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 import { AnimatedButton } from '@/components/UI/AnimatedButton';
 import { HapticPressable as Pressable } from '@/components/UI/HapticPressable';
@@ -39,7 +42,7 @@ import {
 import { useTipCheckout } from '@/hooks/useTipCheckout';
 import type { RecordSponsorshipInput } from '@/hooks/useSponsorships';
 import { uploadSponsorLogo } from '@/lib/sponsorships';
-import { SPRING_SHEET } from '@/theme/motion';
+import { FOCAL } from '@/theme/motion';
 import type { SponsorshipTierId } from '@/types/database';
 import { TYPE, figtree } from '@/theme/fonts';
 
@@ -81,6 +84,10 @@ export function SponsorshipModal({
   onSponsored,
 }: SponsorshipModalProps) {
   const frame = useSheetFrame();
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const dockBottom = typeof frame.dock.paddingBottom === 'number' ? frame.dock.paddingBottom : insets.bottom;
+  const sheetMaxHeight = Math.max(0, height - insets.top - dockBottom - 16);
   const { live } = useAppRuntime();
   const { requireAuth } = useSoftWall();
   const { startCheckout, busy } = useTipCheckout();
@@ -89,8 +96,6 @@ export function SponsorshipModal({
   const [businessName, setBusinessName] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
   const [schoolTeam, setSchoolTeam] = useState('');
-  const sheetY = useSharedValue(28);
-  const sheetOpacity = useSharedValue(0);
 
   useEffect(() => {
     if (!visible) return;
@@ -98,16 +103,7 @@ export function SponsorshipModal({
     setBusinessName('');
     setLogoUrl('');
     setSchoolTeam('');
-    sheetY.value = 28;
-    sheetOpacity.value = 0;
-    sheetY.value = withSpring(0, SPRING_SHEET);
-    sheetOpacity.value = withTiming(1, { duration: 220 });
-  }, [visible, sheetOpacity, sheetY]);
-
-  const sheetEntrance = useAnimatedStyle(() => ({
-    opacity: sheetOpacity.value,
-    transform: [{ translateY: sheetY.value }],
-  }));
+  }, [visible]);
 
   const tier = tiers.find((item) => item.id === tierId) ?? tiers[0];
 
@@ -187,29 +183,25 @@ export function SponsorshipModal({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.backdropWrap}
       >
-        <Pressable haptic="none" disabled={busy} style={styles.backdrop} onPress={dismiss}>
+        <Pressable accessibilityLabel="Dismiss sponsorship" haptic="none" disabled={busy} style={styles.backdrop} onPress={dismiss}>
           <BlurView intensity={48} tint="dark" pointerEvents="none" style={styles.blur} />
-          <View pointerEvents="box-none" style={frame.dock}>
-          <Pressable haptic="none" style={[styles.sheet, frame.card]} onPress={() => undefined}>
+        </Pressable>
+        <View pointerEvents="box-none" style={frame.dock}>
+          <SheetRise active={visible} style={[styles.sheet, frame.card, { maxHeight: sheetMaxHeight }]}>
           <MenuBackdrop accent="jade" />
-          <SheetHandle onDismiss={dismiss} />
-            <Animated.View style={[styles.sheetInner, sheetEntrance]}>
-            <View style={styles.handle} />
+          <SheetHandle onDismiss={busy ? undefined : dismiss} />
+            <ScrollView testID="sponsor-form-scroll" style={styles.formScroll}
+              keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={Platform.OS === 'web'} contentContainerStyle={styles.form}>
             <Text style={styles.kicker}>Local boosters</Text>
             <Text style={styles.title}>Become a Team Sponsor</Text>
             <Text style={styles.blurb}>
               Back a high school program. This charge is one time through Stripe PaymentSheet; the rail lists you as {formatSponsorDollars(tier.dollars)}.
             </Text>
 
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={styles.form}
-            >
               {tiers.map((option) => {
                 const selected = option.id === tierId;
-                // Silver keeps its tier accent for framing, but needs the shared text ink over its selected tint.
-                const textInk = option.id === 'silver' ? colors.text : option.accent;
+                // Tier accents frame the choice; shared ink stays readable on every pale face.
+                const textInk = colors.text;
                 return (
                   <AnimatedButton
                     key={option.id}
@@ -219,8 +211,9 @@ export function SponsorshipModal({
                     onPress={() => selectTier(option)}
                     contentStyle={[
                       styles.tierCard,
+                      { backgroundColor: option.id === 'gold' ? FOCAL.mistGold : option.id === 'platinum' ? FOCAL.mistViolet : FOCAL.mistSlate },
                       selected && styles.tierCardOn,
-                      selected && { borderColor: option.accent, backgroundColor: `${option.accent}22` },
+                      selected && { borderColor: option.accent },
                     ]}
                   >
                     {selected ? (
@@ -333,7 +326,6 @@ export function SponsorshipModal({
                 )}
               </AnimatedButton>
             </ScrollView>
-            </Animated.View>
 
             <Pressable
               accessibilityRole="button"
@@ -344,9 +336,8 @@ export function SponsorshipModal({
             >
               <Text style={styles.closeLabel}>{busy ? 'Finish payment to close' : 'Cancel'}</Text>
             </Pressable>
-          </Pressable>
+          </SheetRise>
           </View>
-        </Pressable>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -355,6 +346,7 @@ export function SponsorshipModal({
 const styles = StyleSheet.create({
   backdropWrap: {
     flex: 1,
+    justifyContent: 'flex-end',
     width: '100%',
     height: '100%',
     ...Platform.select({
@@ -366,31 +358,20 @@ const styles = StyleSheet.create({
     }),
   },
   backdrop: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: colors.border,
+    ...StyleSheet.absoluteFill,
+    backgroundColor: colors.videoScrimSoft,
   },
   blur: {
     ...StyleSheet.absoluteFill,
   },
   sheet: {
-    maxHeight: '92%',
+    flexShrink: 1, minHeight: 0,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
     gap: 10,
   },
-  sheetInner: {
-    gap: 10,
-  },
-  handle: {
-    alignSelf: 'center',
-    width: 42,
-    height: 4,
-    borderRadius: 999,
-    backgroundColor: colors.border,
-    marginBottom: 4,
-  },
+  formScroll: { flexGrow: 0, flexShrink: 1, minHeight: 0 },
   kicker: {
     color: colors.primary,
     ...TYPE.caption,
@@ -427,7 +408,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   tierHead: {
-    flexDirection: 'row',
+    flexDirection: 'row', flexWrap: 'wrap',
     alignItems: 'center',
     gap: 8,
   },
@@ -445,12 +426,13 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   tierName: {
-    flex: 1,
+    flexGrow: 1, flexShrink: 1, flexBasis: 140, minWidth: 0,
     color: colors.text,
     ...TYPE.body,
     ...figtree('800'),
   },
   badge: {
+    maxWidth: '100%', backgroundColor: colors.surface,
     borderWidth: 1,
     borderRadius: 999,
     paddingHorizontal: 8,
@@ -490,7 +472,7 @@ const styles = StyleSheet.create({
     ...figtree('600'),
   },
   logoRow: {
-    flexDirection: 'row',
+    flexDirection: 'row', flexWrap: 'wrap',
     gap: 10,
     alignItems: 'flex-start',
   },
@@ -515,7 +497,7 @@ const styles = StyleSheet.create({
     ...figtree('800'),
   },
   logoFields: {
-    flex: 1,
+    flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 0,
     gap: 8,
   },
   uploadBtn: {
@@ -587,7 +569,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   close: {
+    flexShrink: 0,
     minHeight: 44,
+    borderWidth: 1, borderColor: colors.border, borderRadius: MENU_METRICS.controlRadius,
+    backgroundColor: FOCAL.mistSlate, paddingHorizontal: 12, paddingVertical: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },

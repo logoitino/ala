@@ -1,23 +1,28 @@
 /**
+ * UX-39 keeps peeks tied to the selected current profile, bounds their scroll area and preserves tier identity while adding only known destinations.
  * Compact Local Boosters rail: ranked fans as short sponsor-style cards (avatar, name, pts, one badge).
  * UX-12 balances readable names with smaller avatars; profile peek scrolls before its fixed Close.
  * Data from `hooks/useAuraBoosters`; tiers and colours from `lib/aura.ts`.
  */
 
-import { useEffect, useState } from 'react';
-import { Modal, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useOptionalAuth } from '@/context/AuthContext';
+import { DEV_PERSONAS } from '@/data/devPersonas';
+import { SheetRise } from '@/components/UI/SheetRise';
+import { Modal, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { AnimatedButton } from '@/components/UI/AnimatedButton';
 import { AnimatedPressable } from '@/components/UI/AnimatedPressable';
 import { HapticPressable as Pressable } from '@/components/UI/HapticPressable';
 import { cardShadow, colors, radii } from '@/constants/theme';
 import { useSheetFrame } from '@/hooks/useSheetFrame';
-import { FOCAL, SPRING_CARD } from '@/theme/motion';
+import { FOCAL } from '@/theme/motion';
 import { figtree, TYPE } from '@/theme/fonts';
 import { useAuraBoosters } from '@/hooks/useAuraBoosters';
-import { type AuraBooster } from '@/lib/aura';
+import { isAuraUuid, type AuraBooster } from '@/lib/aura';
 
 type TopAuraBoostersProps = {
   hideTitle?: boolean;
@@ -106,24 +111,20 @@ function BoosterPeek({
   booster,
   rank,
   onClose,
+  onProfile,
+  onHighlights,
 }: {
   booster: AuraBooster | null;
   rank: number;
   onClose: () => void;
+  onProfile?: () => void;
+  onHighlights?: () => void;
 }) {
   const frame = useSheetFrame();
-  const intro = useSharedValue(0.9);
-
-  useEffect(() => {
-    if (!booster) return;
-    intro.value = 0.9;
-    intro.value = withSpring(1, SPRING_CARD);
-  }, [booster, intro]);
-
-  const cardStyle = useAnimatedStyle(() => ({
-    opacity: 0.5 + intro.value * 0.5,
-    transform: [{ scale: intro.value }],
-  }));
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const dockBottom = typeof frame.dock.paddingBottom === 'number' ? frame.dock.paddingBottom : insets.bottom;
+  const maxHeight = Math.max(0, height - insets.top - dockBottom - 24);
 
   if (!booster) return null;
   const tier = booster.current_tier;
@@ -137,17 +138,14 @@ function BoosterPeek({
           onPress={onClose}
           style={styles.backdrop}
         />
-        <Animated.View
-          accessibilityRole="summary"
-          accessibilityLabel={`${booster.full_name} booster profile`}
+        <SheetRise
           style={[
             frame.card,
             styles.peek,
-            { borderColor: tier.color, backgroundColor: colors.surface, ...auraShadow(tier.color, tier.glow, true) },
-            cardStyle,
+            { maxHeight, borderColor: tier.color, backgroundColor: colors.surface, ...auraShadow(tier.color, tier.glow, true) },
           ]}
         >
-          <ScrollView style={styles.peekScroll} contentContainerStyle={styles.peekContent}>
+          <ScrollView testID="booster-peek-scroll" showsVerticalScrollIndicator={Platform.OS === 'web'} style={styles.peekScroll} contentContainerStyle={styles.peekContent}>
             <Text style={styles.peekKicker}>Booster profile</Text>
             <View style={[styles.peekAvatar, { borderColor: tier.color, backgroundColor: tier.face }]}>
               <Text style={[styles.peekInitials, { color: tier.ink }]}>{initialsFor(booster.full_name)}</Text>
@@ -159,14 +157,23 @@ function BoosterPeek({
                 #{rank} · {tier.title}
               </Text>
             </View>
-            <Text style={[styles.peekPoints, { color: tier.ink }]}>
+            <Text style={[styles.peekPoints, { color: colors.text }]}>
               {booster.aura_points.toLocaleString()} Aura pts
             </Text>
+            {onProfile ? <AnimatedButton accessibilityLabel={`View profile · ${booster.full_name}`} onPress={onProfile} contentStyle={styles.peekLink}>
+              <Text style={styles.peekLinkLabel}>View profile</Text>
+            </AnimatedButton> : null}
+            {onHighlights ? <>
+              <AnimatedButton accessibilityLabel="Browse all Highlights" onPress={onHighlights} contentStyle={styles.peekLink}>
+                <Text style={styles.peekLinkLabel}>Browse Highlights</Text>
+              </AnimatedButton>
+              <Text style={styles.peekBrowseNote}>Explore the shared feed, not this person’s posts.</Text>
+            </> : null}
           </ScrollView>
           <AnimatedButton accessibilityLabel="Close booster profile" onPress={onClose} contentStyle={styles.peekClose}>
             <Text style={styles.peekCloseLabel}>Close</Text>
           </AnimatedButton>
-        </Animated.View>
+        </SheetRise>
       </View>
     </Modal>
   );
@@ -180,8 +187,33 @@ function BoosterPeek({
  */
 export function TopAuraBoosters({ hideTitle = false }: TopAuraBoostersProps) {
   const { boosters } = useAuraBoosters();
-  const [peekIndex, setPeekIndex] = useState<number | null>(null);
-  const peeked = peekIndex === null ? null : (boosters[peekIndex] ?? null);
+  const router = useRouter();
+  const account = useOptionalAuth();
+  const owner = useRef({ user: account?.user?.id, guard: account?.isSessionCurrent });
+  if (owner.current.user !== account?.user?.id || owner.current.guard !== account?.isSessionCurrent) owner.current = { user: account?.user?.id, guard: account?.isSessionCurrent };
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const ownerScope = owner.current;
+  const rowsRef = useRef(boosters); rowsRef.current = boosters;
+  const [selection, setSelection] = useState<{ id: string; owner: typeof owner.current } | null>(null);
+  const invalid = useRef(new WeakSet<object>());
+  const index = selection ? boosters.findIndex(row => row.id === selection.id) : -1;
+  if (selection && (index < 0 || selection.owner !== owner.current || (account && !account.isSessionCurrent?.()))) invalid.current.add(selection);
+  const currentSelection = selection && !invalid.current.has(selection) ? selection : null;
+  const currentRef = useRef(currentSelection); currentRef.current = currentSelection;
+  const peeked = currentSelection && index >= 0 ? boosters[index] : null;
+  const canBrowse = Boolean(account?.user && !account.user.is_anonymous && account.isSessionCurrent?.());
+  const canRoute = Boolean(canBrowse && peeked && isAuraUuid(peeked.id) && !DEV_PERSONAS.some(row => row.id === peeked.id));
+  const close = () => {
+    if (!alive.current || !currentSelection || currentRef.current !== currentSelection) return;
+    currentRef.current = null; setSelection(null);
+  };
+  const navigate = (profile: boolean) => {
+    if (!alive.current || !currentSelection || currentRef.current !== currentSelection || owner.current !== currentSelection.owner || !currentSelection.owner.guard?.()) return;
+    if (profile && !canRoute) return;
+    close();
+    router.push(profile ? { pathname: '/user/[id]', params: { id: currentSelection.id, kind: 'profile' } } : '/');
+  };
 
   return (
     <View style={[styles.section, hideTitle && styles.sectionFlush]}>
@@ -197,11 +229,15 @@ export function TopAuraBoosters({ hideTitle = false }: TopAuraBoostersProps) {
             key={booster.id}
             booster={booster}
             rank={index + 1}
-            onPress={() => setPeekIndex(index)}
+            onPress={() => {
+              if (!alive.current || owner.current !== ownerScope || (account && !ownerScope.guard?.()) || !rowsRef.current.some(row => row.id === booster.id)) return;
+              const next = { id: booster.id, owner: ownerScope };
+              currentRef.current = next; setSelection(next);
+            }}
           />
         ))}
       </ScrollView>
-      <BoosterPeek booster={peeked} rank={(peekIndex ?? 0) + 1} onClose={() => setPeekIndex(null)} />
+      <BoosterPeek booster={peeked} rank={index + 1} onClose={close} onProfile={canRoute ? () => navigate(true) : undefined} onHighlights={canBrowse ? () => navigate(false) : undefined} />
     </View>
   );
 }
@@ -227,16 +263,16 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   card: {
-    width: 156,
+    width: 176,
     borderRadius: radii.lg,
     borderWidth: 1.5,
     minHeight: 44,
-    padding: 10,
-    gap: 6,
+    padding: 12,
+    gap: 8,
     ...cardShadow,
   },
   cardTop: {
-    flexDirection: 'row',
+    flexDirection: 'row', flexWrap: 'wrap',
     alignItems: 'center',
     gap: 8,
   },
@@ -257,7 +293,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   meta: {
-    flex: 1,
+    flexGrow: 1, flexShrink: 1, flexBasis: 90,
     minWidth: 0,
     gap: 1,
   },
@@ -312,7 +348,6 @@ const styles = StyleSheet.create({
   },
   modalRoot: {
     flex: 1,
-    minHeight: '100%',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -326,11 +361,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     overflow: 'hidden',
     zIndex: 2,
-    maxWidth: 320,
-    maxHeight: '85%',
+    maxWidth: 440,
+    flexShrink: 1, minHeight: 0,
     width: '100%',
   },
-  peekScroll: { width: '100%', flexGrow: 0, flexShrink: 1 },
+  peekScroll: { width: '100%', flexGrow: 0, flexShrink: 1, minHeight: 0 },
   peekContent: { alignItems: 'center', gap: 6, paddingBottom: 2 },
   peekKicker: {
     color: colors.primary,
@@ -384,7 +419,11 @@ const styles = StyleSheet.create({
     ...TYPE.section,
     ...figtree('700'),
   },
+  peekLink: { minHeight: 44, alignSelf: 'stretch', borderRadius: radii.md, padding: 10, backgroundColor: FOCAL.mistJade, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  peekLinkLabel: { ...TYPE.button, ...figtree('700'), color: colors.primary, textAlign: 'center' },
+  peekBrowseNote: { ...TYPE.caption, ...figtree('400'), color: colors.textMuted, textAlign: 'center' },
   peekClose: {
+    flexShrink: 0,
     marginTop: 4,
     alignSelf: 'stretch',
     minHeight: 44,

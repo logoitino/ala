@@ -1,5 +1,12 @@
 <!-- Dated release copy records preserve older financial terminology as history. -->
 
+## 2026-12-01 — Booster popup/cards and preview repair (UX-39, local)
+
+- Bound the sponsorship popup to one scrolling body with Cancel fixed; preserve draft, tier, price, Aura and payment/actor callbacks.
+- Give sponsor cards distinct pale tier faces, clearer padding/badges and separate search highlighting.
+- Keep Aura Booster peeks tied to the selected ID through rank refresh; add only real current profile destinations and a clearly general Highlights link.
+- Repair the exact linked-worktree Skia lazy-entry request without widening Metro serving roots.385mobile suites3648tests plus217portal/fullgate passed; actualwidebody scrollrange andfixedCancelverified, physical/narrow/native/ATchecks separate. `docs/agents/UX-39.md` records exact source, screenshots excluded and limits.
+
 ## 2026-12-01 — Integrated source and restrained shared effects (local)
 
 - Combine current UI/profile-upload work with fetched main in a separate local integration branch; preserve both histories and the original checkout.

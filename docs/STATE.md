@@ -1,7 +1,7 @@
 <!-- Current local implementation and observed readiness; hosted activation requires original evidence. -->
 # STATE — read this first
 
-**Last updated:** 2026-12-01 — INTEGRATE-UI-01 combines fetched maina479d0b with current source snapshot829ebf4 on a separate local branch. Preserves Upload Studio and newer account/privacy/UI work; caption menu/editor lifetime reviewed and13tests pass. UX-38 improves live foil cleanup and readable limit colors;86focus tests/typecheck and final383mobile suites3634tests+217portal/fullgateexit0 at21:58:58Z. Final frozenreview/localcommit recorded in task docs. Original835checkout/index unchanged; no sharedmain push/deploy/hosted writes.
+**Last updated:** 2026-12-01 — UX-39 Booster cards/popups verified locally: distinct readable tier faces/padding, one bounded Sponsorship scroll body/fixedCancel, ID-bound Aura peek/currentprofile and generalHighlights links. Exactlinked-worktreeSkia lazy-entry repair actualHTTP200.18focusedtests/typecheck/twofrozenreviews andfull385mobile suites3648tests+217portal passedexit0at22:25:45Z. Widebody scrollTop0→220/Cancel44visible; narrow/wheel/native/AT separate. Originalcheckout preserved,no sharedpush/deploy/payment.
 
 This is the living state of Tapua'i Sports (`ala-sports`). Other docs describe how things *should* work; this file is **where the project is right now**.
 
@@ -177,6 +177,10 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
 ---
 
 ## 4. Recent changes (rolling — newest first)
+
+- **2026-12-01 — UX-39 Booster polish:** Sponsorship uses a numericviewport cap, single scrollbody includingheading/form andfixedCancel; siblingbackdrop avoidsnestedPressable responder competition, resize/motion preserve draft. Tierfaces/buttons/nameswrap improved, unchangedcheckout/actor/price/Aura. TopAuraBoosterpeek usesIDselection/currentrank and boundedbody/fixedClose, realcurrentprofileUUID links excludeDEVpersonas; sharedHighlights action explicitlygeneral. SponsorRailCard actualtierfacesseparated, readablebadges anddistinctsearchhighlight; existingoffset/action retained. Selectedadmin-ready67gatebeforeedit, independentprecodeaccepted22:14:18Z; 18focusedtests/typecheck/twofrozenreviews andfull385mobile suites3648tests+217portal passedliteralexit0at22:25:45Z. Actualwidebody410×810/content1030scrollTop0→220 andCancel44visible; narrow/wheel/native/ATlimitsretained. [UX-39](agents/UX-39.md), no guessedbusiness/HighlightIDs/newdata/provider/permissions/payment/deploy.
+
+- **2026-12-01 — UX-39 linked-worktree preview repair:** screenshot/HTTP404 reproduce normalized Skia lazy entry pointing at non-existent integration-local ala/node_modules path; installedfile exists in alreadywatched sibling dependencies. Exact canonical-file web mapping added to Metro resolver, no serverRoot/watch expansion/non-web/static-export change. Actualchunk/page/regressionspending; Booster scroll/card/navigation review continues. [UX-39](agents/UX-39.md).
 
 - **2026-12-01 — UX-38 on integrated source:** existing foil CardShine keeps caller tier/school/award colors and normal geometry/timing, now cancels and hides decorative motion for live reduced/unknown preference and unmount, explicitly input/AT-hidden. Upload-limit facts gain pale jade/slate/cyan faces with common readable ink and bounded wrapping; exact45s/8MB/10photos text/spoken rules/actions unchanged. Selected admin-ready and independentprecode accepted21:51:44Z; verificationpending, native/OS/AT separate. [UX-38](agents/UX-38.md). No new API/data/provider/dependency/publication.
 
