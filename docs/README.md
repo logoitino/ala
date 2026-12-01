@@ -298,6 +298,8 @@ with these files.
 - [UX-19 compact, consistent fan tabs](agents/UX-19.md) — one heading style, compact panels and a frosted navigation bar across the five fan tabs; text stays 14/12.
 - [UX-19 implementation plan](agents/UX-19-PLAN.md) — eight tasks with tests: heading token, header, frosted bar, Activity, Local, Spotlight, Profile/Home, screenshots and gate.
 
+- [Any-account Crew plan](engineering/design/PROFILE_ACCOUNT_CREW_PLAN.md) — source/admin, profile navigation and ranking verification steps.
+- [PROFILE-CREW-02](agents/PROFILE-CREW-02.md) — any-account Crew, explicit following ranking, local and hosted acceptance.
 - [PROFILE-CREW-01](agents/PROFILE-CREW-01.md) — expanded profile photos and bounded searchable Crew directory, local evidence and hosted rollout gaps.
 
 - [Reusable staging vendor updates](engineering/VENDOR_UPDATES.md) — owner Terminal preview/apply, prerequisites and explicit exclusions.

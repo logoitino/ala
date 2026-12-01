@@ -119,12 +119,14 @@ const fanControls: CoverageControl[] = [
 ];
 
 /**
+ * PROFILE-CREW-02 keeps any-account follow and feed ranking under existing privacy/Support ownership.
  * @purpose Production map: every fan-visible control has an admin desk, an optional runtime flag, and a telemetry id.
  */
 export const COVERAGE_CONTROLS: CoverageControl[] = [
   { id: 'profile.photo.preview', label: 'View profile photo', hint: 'Enlarge only the already visible, privacy-filtered photo on own or visitor profile; Change photo is separate. No runtime switch or telemetry.', surface: 'profile', fanHref: '/profile', adminHref: '/admin/athletes' },
   { id: 'profile.photo.change', label: 'Change my profile photo', hint: 'Existing owner-only avatar picker/upload; current account/subject guards. No new upload path or usage metric.', surface: 'profile', fanHref: '/profile', adminHref: '/admin/people' },
-  ...(['open', 'followers', 'following', 'search', 'more', 'retry', 'close'] as const).map(action => ({ id: `profile.crew.${action}`, label: `Crew list · ${action}`, hint: 'Read-only bounded account-to-athlete membership, subject crew/friends-list privacy and bilateral blocks; unavailable is not empty. No name/query logging or follow telemetry.', surface: 'profile' as const, fanHref: '/profile', adminHref: '/admin/people' as const, flag: 'profile.showCrew' as const })),
+  ...(['open', 'followers', 'following', 'search', 'more', 'retry', 'close'] as const).map(action => ({ id: `profile.crew.${action}`, label: `Crew list · ${action}`, hint: 'Bounded any-account Followers/Following with preserved athlete follows, subject crew/friends-list privacy and bilateral blocks; unavailable is not empty. No name/query logging or follow telemetry.', surface: 'profile' as const, fanHref: '/profile', adminHref: '/admin/people' as const, flag: 'profile.showCrew' as const })),
+  ...(['follow', 'unfollow'] as const).map(action => ({ id: `profile.crew.${action}`, label: `Crew · ${action}`, hint: 'Explicit current-account subscription; never friendship or private access. Preserve legacy athlete edges, idempotent writes, owner removal and safe Retry. No follow telemetry.', surface: 'profile' as const, fanHref: '/profile', adminHref: '/admin/people' as const, flag: 'profile.showCrew' as const })),
   { id: 'highlights.caption.edit', label: 'Edit Highlight description', hint: 'Uploader-only, exact current caption; flagged and removed clips cannot be edited. SQL grant is the stop boundary; no usage metric.', surface: 'home', fanHref: '/', adminHref: '/admin/moderation' },
   { id: 'beyond.caption.edit', label: 'Edit Beyond description', hint: 'Owner-only, exact revision, changed post returns to the existing pending review queue. Existing Beyond server switch; no usage metric.', surface: 'beyond', fanHref: '/beyond', adminHref: '/admin/highlights' },
   { id: 'directory.local.open', label: 'Schools and teams', hint: 'Existing public school catalog/roster; no account directory or imported rows. Local runtime entry; no tap telemetry.', surface: 'local', fanHref: '/local/directory', adminHref: '/admin/athletes', flag: 'tabs.local' },

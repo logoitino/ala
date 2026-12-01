@@ -16,6 +16,24 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      account_follows: {
+        Row: {
+          created_at: string
+          follower_profile_id: string
+          target_profile_id: string
+        }
+        Insert: {
+          created_at?: string
+          follower_profile_id: string
+          target_profile_id: string
+        }
+        Update: {
+          created_at?: string
+          follower_profile_id?: string
+          target_profile_id?: string
+        }
+        Relationships: []
+      }
       app_feedback: {
         Row: {
           admin_note: string
@@ -6185,6 +6203,12 @@ export type Database = {
           status: string
         }[]
       }
+      get_my_crew_feed_reel_ids: {
+        Args: {
+          reel_ids: string[]
+        }
+        Returns: string[]
+      }
       get_my_donation_thanks: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -6258,6 +6282,12 @@ export type Database = {
           search_query?: string
           page_offset?: number
           page_size?: number
+        }
+        Returns: Json
+      }
+      get_profile_follow_summary: {
+        Args: {
+          target_profile_id: string
         }
         Returns: Json
       }
@@ -8382,6 +8412,13 @@ export type Database = {
           is_locked: boolean
         }
         Returns: boolean
+      }
+      set_profile_follow: {
+        Args: {
+          target_profile_id: string
+          desired: boolean
+        }
+        Returns: Json
       }
       set_reel_flash_unlock: {
         Args: {

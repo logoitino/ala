@@ -12,6 +12,7 @@
  * components (for example a Rally thank-you) jump to a specific clip in the Highlights tab.
  * Story names only the existing caller-visible authored text and social links in that same Highlights pane.
  * MULTISPORT-01: temporary sport chips select independent credentials/stats and recorded media; primary field art stays fixed.
+ * PROFILE-CREW-02 carries the actual public/own profile ID into account Crew controls.
  * R4-03 split (behaviour unchanged): the hero count row lives in `ProfileStatRow.tsx`, the Aura card sheet in `AuraCardFlipModal.tsx`.
  * @sideEffects Reads athlete, crew, school badge, leaderboard and reel data through hooks / lib.
  */
@@ -137,6 +138,7 @@ type AthleteProfileViewProps = {
   /** True only on the visitor route; a photo preview also needs a privacy-filtered source. */
   viewerProfile?: boolean;
   previewAvatar?: boolean;
+  subjectProfileId?: string;
   onAvatarUploaded?: (url: string) => void;
   /** Hide the nested stack title — back chevron on public `/user/[id]`. */
   onBack?: () => void;
@@ -208,6 +210,7 @@ export function AthleteProfileView({
   canEditAvatar = false,
   viewerProfile = false,
   previewAvatar = false,
+  subjectProfileId,
   onAvatarUploaded,
   onBack,
   headerRight,
@@ -467,7 +470,7 @@ export function AthleteProfileView({
             flexCount={flexPeak}
             showCrew={live.profile.showCrew}
             community={!athleteIdentity}
-            subjectProfileId={!viewerProfile ? profile?.id : undefined}
+            subjectProfileId={subjectProfileId ?? (!viewerProfile ? profile?.id : undefined)}
             name={name}
             onOpenAthlete={onOpenAthlete}
           />

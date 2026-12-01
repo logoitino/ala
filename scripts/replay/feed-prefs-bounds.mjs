@@ -13,7 +13,8 @@ const { pgcrypto } = await import(pathToFileURL(path.join(dist, 'contrib/pgcrypt
 const db = new PGlite({ extensions: { pgcrypto } });
 const migration = fs.readFileSync('supabase/migrations/20261201145909_feed_prefs_label_bounds.sql', 'utf8');
 const schema = fs.readFileSync('apps/mobile/src/backend/db/schema.sql', 'utf8');
-const oldSchema = schema.endsWith(migration) && migration.trim() ? schema.slice(0, -migration.length) : schema;
+// Later append-only migrations must not invalidate the legacy-row baseline.
+const oldSchema = migration.trim() ? schema.replace(migration, '') : schema;
 const owner = '10000000-0000-4000-8000-000000000001';
 const other = '10000000-0000-4000-8000-000000000002';
 let passed = 0;
@@ -30,7 +31,7 @@ try {
  await db.query('insert into auth.users(id,email) values($1,$3),($2,$4)',[owner,other,'bounds-owner@example.invalid','bounds-other@example.invalid']);
  await put(['x'.repeat(161)]);
  if (!baseline) {
-  assert.ok(migration.trim() && schema.endsWith(migration),'canonical schema must end with exact new migration');
+  assert.ok(migration.trim() && schema.includes(migration),'canonical schema must include exact bounds migration');
   await db.exec(migration); await db.exec(migration);
   await check('migration preserves invalid historical choices without automatic rewrites',async () => {
    assert.deepEqual((await db.query('select sports from public.user_feed_prefs where user_id=$1',[owner])).rows[0].sports,['x'.repeat(161)]);

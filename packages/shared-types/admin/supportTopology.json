@@ -1032,6 +1032,32 @@
   ],
   "sources": [
     {
+      "name": "account_follows",
+      "kind": "table",
+      "owner": "CREW",
+      "purpose": "PROFILE-CREW-02 private explicit account-to-profile subscriptions; legacy claimed-athlete follows remain crew_follows. Retained until explicit unfollow or physical profile deletion. Server actors/privacy/blocks checked by RPCs; no raw app access or analytics. Personal-data export integration pending; existing staff process owns request/erasure, request submission is not immediate deletion.",
+      "writers": [],
+      "readers": [],
+      "sqlWriters": [
+        "set_profile_follow"
+      ],
+      "sqlReaders": [
+        "get_my_crew_feed_reel_ids",
+        "get_profile_follow_summary",
+        "profile_crew_private.visible_rows"
+      ],
+      "removers": [
+        "set_profile_follow",
+        "toggle_crew_follow"
+      ],
+      "triggers": [],
+      "screens": [
+        "/",
+        "/profile",
+        "/user/[id]"
+      ]
+    },
+    {
       "name": "app_feedback",
       "kind": "table",
       "owner": "SUPPORT",
@@ -1941,18 +1967,22 @@
         "apps/mobile/src/frontend/lib/crew.ts"
       ],
       "sqlWriters": [
+        "set_profile_follow",
         "toggle_crew_follow"
       ],
       "sqlReaders": [
         "get_admin_reports",
         "get_crew_graph",
-        "get_profile_crew_directory",
+        "get_my_crew_feed_reel_ids",
+        "get_profile_follow_summary",
+        "profile_crew_private.visible_rows",
         "quiz_fact_viewer_ok",
         "set_reel_flash_unlock"
       ],
       "removers": [
         "apps/mobile/src/frontend/lib/crew.ts",
         "block_user",
+        "set_profile_follow",
         "toggle_crew_follow"
       ],
       "triggers": [],
@@ -3660,6 +3690,7 @@
         "minor_has_consent",
         "payee_for_player",
         "prepare_tip_payment_context",
+        "profile_crew_private.visible_rows",
         "publish_spotlight_award",
         "quiz_fact_audience_ok",
         "quiz_fact_month_bucket",
@@ -3870,9 +3901,11 @@
         "get_donations_to_thank",
         "get_leaderboards",
         "get_my_account_tags",
+        "get_my_crew_feed_reel_ids",
         "get_my_verification",
         "get_pending_player_tags",
         "get_profile_crew_directory",
+        "get_profile_follow_summary",
         "get_received_malo",
         "get_reel_account_tags",
         "get_spotlight_standings",
@@ -3903,6 +3936,9 @@
         "preview_guardian_invite",
         "privacy_settings_json",
         "profile_age_band",
+        "profile_crew_private.member_visible",
+        "profile_crew_private.subject_visible",
+        "profile_crew_private.visible_rows",
         "profile_item_visible",
         "publish_spotlight_award",
         "quiz_admin_fact_queue",
@@ -3936,6 +3972,7 @@
         "set_my_birth_month",
         "set_my_privacy",
         "set_player_vault_locked",
+        "set_profile_follow",
         "set_reel_flash_unlock",
         "set_reel_photos",
         "start_school_check",
@@ -3945,6 +3982,7 @@
         "tag_party",
         "tag_reel_accounts",
         "thank_donation",
+        "toggle_crew_follow",
         "toggle_reel_vault_status",
         "verified_player_of",
         "visible_avatar_url",
@@ -6979,8 +7017,8 @@
       ],
       "sqlWriters": [],
       "sqlReaders": [
-        "get_profile_crew_directory",
-        "get_public_profiles"
+        "get_public_profiles",
+        "profile_crew_private.visible_rows"
       ],
       "removers": [],
       "triggers": [],
@@ -7083,6 +7121,7 @@
       "sqlWriters": [],
       "sqlReaders": [
         "beyond_legacy_posts",
+        "get_my_crew_feed_reel_ids",
         "guest_highlights_preview"
       ],
       "removers": [],
@@ -7166,8 +7205,12 @@
       "callers": [
         "sql:RLS policy",
         "sql:check constraint",
+        "sql:get_my_crew_feed_reel_ids",
         "sql:get_profile_crew_directory",
-        "sql:get_public_profiles"
+        "sql:get_profile_follow_summary",
+        "sql:get_public_profiles",
+        "sql:set_profile_follow",
+        "sql:toggle_crew_follow"
       ],
       "manual": "Registered, non-anonymous, age-eligible account predicate; additional restrictive read condition preserves existing RLS. Auth user flags are server-managed, never user_metadata.",
       "writes": [],
@@ -10482,6 +10525,21 @@
       ]
     },
     {
+      "name": "get_my_crew_feed_reel_ids",
+      "owner": "HIGHLIGHTS",
+      "callers": [
+        "apps/mobile/src/frontend/lib/profileFollow.ts"
+      ],
+      "manual": "Current registered actor candidate-only bounded200 visible-entitled reel-ID projection for explicit followed authors; no graph/Auth identities or follower-behavior analytics.",
+      "writes": [],
+      "reads": [
+        "account_follows",
+        "crew_follows",
+        "profiles",
+        "reels_feed"
+      ]
+    },
+    {
       "name": "get_my_donation_thanks",
       "owner": "DONATION_THANKS",
       "callers": [
@@ -10612,20 +10670,34 @@
       "callers": [
         "apps/mobile/src/frontend/lib/crewDirectory.ts"
       ],
-      "manual": "PROFILE-CREW-01 read-only authenticated bounded Followers/Following on existing account-to-athlete edges; subject direction-specific Crew/Followers and Friends-list/Following audience, bilateral blocks and member privacy before search/pages; only public name/photo/profile/player IDs. No auth IDs/email, raw edge fallback, write or query logging.",
+      "manual": "PROFILE-CREW-01 read-only authenticated bounded Followers/Following on existing account-to-athlete edges; subject direction-specific Crew/Followers and Friends-list/Following audience, bilateral blocks and member privacy before search/pages; only public name/photo/profile/player IDs. No auth IDs/email, raw edge fallback, write or query logging. PROFILE-CREW-02 adds private any-account edges, preserves legacy athlete sources and deduplicates later claims; same privacy/search/page contract.",
       "writes": [],
       "reads": [
-        "crew_follows",
         "players",
-        "profiles",
-        "profiles_public"
+        "profiles"
+      ]
+    },
+    {
+      "name": "get_profile_follow_summary",
+      "owner": "CREW",
+      "callers": [
+        "apps/mobile/src/frontend/lib/profileFollow.ts",
+        "sql:set_profile_follow"
+      ],
+      "manual": "Current registered actor reads same visible Followers/Following population; each count capped5000 with explicit capped flag, denied count unknown; own relation does not unlock private lists.",
+      "writes": [],
+      "reads": [
+        "account_follows",
+        "crew_follows",
+        "profiles"
       ]
     },
     {
       "name": "get_public_profiles",
       "owner": "PROFILE",
       "callers": [
-        "apps/mobile/src/frontend/lib/privacy.ts"
+        "apps/mobile/src/frontend/lib/privacy.ts",
+        "apps/mobile/src/frontend/lib/profileFollow.ts"
       ],
       "manual": null,
       "writes": [],
@@ -11222,6 +11294,8 @@
         "sql:get_profile_crew_directory",
         "sql:guardian_invite_for_code",
         "sql:list_my_friends",
+        "sql:profile_crew_private.member_visible",
+        "sql:profile_crew_private.subject_visible",
         "sql:quiz_fact_audience_ok",
         "sql:quiz_fact_month_bucket",
         "sql:quiz_group_page_dto",
@@ -11660,9 +11734,11 @@
         "sql:fun_media_access",
         "sql:fun_snapshot",
         "sql:get_athlete_sports",
+        "sql:get_my_crew_feed_reel_ids",
         "sql:get_my_privacy",
         "sql:get_my_supervision",
         "sql:get_profile_crew_directory",
+        "sql:get_profile_follow_summary",
         "sql:guard_reel_caption_edit",
         "sql:guard_reel_recorded_sport",
         "sql:guardian_decide_approval",
@@ -11676,6 +11752,8 @@
         "sql:log_supervision_event",
         "sql:notification_actor",
         "sql:preview_guardian_invite",
+        "sql:profile_crew_private.member_visible",
+        "sql:profile_crew_private.subject_visible",
         "sql:quiz_actor",
         "sql:quiz_fact_actor",
         "sql:quiz_fact_counts",
@@ -11697,8 +11775,10 @@
         "sql:set_my_birth_month",
         "sql:set_my_privacy",
         "sql:set_own_coach_label",
+        "sql:set_profile_follow",
         "sql:sign_guardian_consent",
         "sql:tag_party",
+        "sql:toggle_crew_follow",
         "sql:unblock_user",
         "sql:view",
         "sql:viewer_relationship"
@@ -11945,7 +12025,7 @@
       "owner": "PROFILE",
       "callers": [
         "sql:beyond_legacy_posts",
-        "sql:get_profile_crew_directory",
+        "sql:profile_crew_private.visible_rows",
         "sql:search_local_entities"
       ],
       "manual": null,
@@ -12087,6 +12167,40 @@
       ]
     },
     {
+      "name": "profile_crew_private.member_visible",
+      "owner": "CREW",
+      "callers": [],
+      "manual": "Private invoker stricter per-list member visibility applying bilateral blocks, private accounts and hidden identity eligibility.",
+      "writes": [],
+      "reads": [
+        "profiles"
+      ]
+    },
+    {
+      "name": "profile_crew_private.subject_visible",
+      "owner": "CREW",
+      "callers": [],
+      "manual": "Private invoker basic public-profile subscription eligibility; no friendship/private field grant, blocks/closed/hidden/ambiguous accounts denied.",
+      "writes": [],
+      "reads": [
+        "profiles"
+      ]
+    },
+    {
+      "name": "profile_crew_private.visible_rows",
+      "owner": "CREW",
+      "callers": [],
+      "manual": "Private invoker privacy-filtered indexed union of preserved athlete and account edges; cross-source dedup before literal search/count/page.",
+      "writes": [],
+      "reads": [
+        "account_follows",
+        "crew_follows",
+        "players",
+        "profiles",
+        "profiles_public"
+      ]
+    },
+    {
       "name": "profile_item_visible",
       "owner": "PROFILE",
       "callers": [
@@ -12098,6 +12212,7 @@
         "sql:get_aura_board",
         "sql:get_leaderboards",
         "sql:get_profile_crew_directory",
+        "sql:get_profile_follow_summary",
         "sql:get_top_filmers",
         "sql:list_my_friends",
         "sql:visible_avatar_url"
@@ -15709,6 +15824,21 @@
       ]
     },
     {
+      "name": "set_profile_follow",
+      "owner": "CREW",
+      "callers": [
+        "apps/mobile/src/frontend/lib/profileFollow.ts"
+      ],
+      "manual": "Idempotent current-account desired subscription. Basic private profiles may be followed without friendship; self/blocks/closed denied, own removal clears both sources.",
+      "writes": [
+        "account_follows",
+        "crew_follows"
+      ],
+      "reads": [
+        "profiles"
+      ]
+    },
+    {
       "name": "set_reel_flash_unlock",
       "owner": "HIGHLIGHTS",
       "callers": [
@@ -16091,7 +16221,8 @@
         "crew_follows"
       ],
       "reads": [
-        "players"
+        "players",
+        "profiles"
       ]
     },
     {
@@ -16220,6 +16351,8 @@
         "sql:get_profile_crew_directory",
         "sql:get_top_filmers",
         "sql:player_hidden_from_viewer",
+        "sql:profile_crew_private.member_visible",
+        "sql:profile_crew_private.subject_visible",
         "sql:profile_item_visible",
         "sql:search_taggable_accounts",
         "sql:view"
@@ -16973,6 +17106,7 @@
       "key": "showCrew",
       "path": "profile.showCrew",
       "readers": [
+        "apps/mobile/src/frontend/components/Profile/AccountProfileView.tsx",
         "apps/mobile/src/frontend/components/Profile/AthleteProfileView.tsx"
       ]
     },

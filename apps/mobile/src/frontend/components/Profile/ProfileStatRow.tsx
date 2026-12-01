@@ -1,4 +1,4 @@
-/** PROFILE-CREW-01 opens read-only member lists from counts; community Crew never uses a favorite athlete graph. Guest Join resumes only its mounted athlete, and unknown Crew loads offer Retry. UX-13 readable shared type preserves every action and required notice.
+/** PROFILE-CREW-02 uses actual account summaries for known profiles, retaining legacy graphs only for unclaimed roster subjects. PROFILE-CREW-01 opens read-only member lists from counts; community Crew never uses a favorite athlete graph. Guest Join resumes only its mounted athlete, and unknown Crew loads offer Retry. UX-13 readable shared type preserves every action and required notice.
  * The count row under the athlete hero: Seki, Riding, Crew and Squad, with the Join control at the end of the row
  * and the pulsing Teammates badge for a mutual follow (split out of AthleteProfileView.tsx for R4-03; behaviour unchanged).
  * The parent passes peak Seki / Flex; Crew and Squad come from `useCrew`, and Join goes through the soft wall.
@@ -26,6 +26,7 @@ import {
   TEAMMATES_BADGE,
 } from '@/data/crew';
 import { useCrew } from '@/hooks/useCrew';
+import { ProfileAccountCrewControls } from '@/components/Profile/ProfileAccountCrewControls';
 import { ProfileCrewSheet } from '@/components/Profile/ProfileCrewSheet';
 import type { CrewDirection } from '@/lib/crewDirectory';
 import { formatCompactCount } from '@/lib/hype';
@@ -63,7 +64,7 @@ export function ProfileStatRow({
   const { profile, user, isGuest, isSessionCurrent } = useAuth();
   const { live } = useAppRuntime();
   const { requireAuth } = useSoftWall();
-  const crew = useCrew(community ? undefined : player.id);
+  const crew = useCrew(community || subjectProfileId ? undefined : player.id);
   const subject = community ? { profileId: subjectProfileId } : { athleteId: player.id };
   const identity = `${user?.id ?? 'guest'}/${community ? 'profile' : 'athlete'}:${community ? subjectProfileId ?? '' : player.id}`;
   const lifetime = useRef({ identity, guard: isSessionCurrent, showCrew });
@@ -120,7 +121,7 @@ export function ProfileStatRow({
       {/* Compact: one line of counts; the Crew join control sits at the end instead of opening a gap in every column. */}
       <ProfileCount value={sekiCount} label="Seki" color={FOCAL.cyanInk} accessibilityLabel={`${formatCompactCount(sekiCount)} Seki`} />
       <ProfileCount value={flexCount} label="Riding" color={FOCAL.goldInk} accessibilityLabel={`${formatCompactCount(flexCount)} riding with ${player.name}`} />
-      {showCrew ? (
+      {showCrew && subjectProfileId ? <ProfileAccountCrewControls profileId={subjectProfileId} name={name ?? player.name} /> : showCrew ? (
         <>
           <ProfileCount
             value={community ? undefined : crew.loading || crew.error ? null : crew.crew_count}

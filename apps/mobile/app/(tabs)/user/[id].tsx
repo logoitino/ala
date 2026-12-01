@@ -1,4 +1,4 @@
-/** Public profiles commit subject/session-bound reads and preview only the privacy-filtered photo. Sport chips use privacy-filtered participation,
+/** PROFILE-CREW-02 routes exact account IDs separately from roster athletes. Public profiles commit subject/session-bound reads and preview only the privacy-filtered photo. Sport chips use privacy-filtered participation,
  * recorded Highlight tags and independent Stats while the manually chosen primary field remains stable.
  * Pending reads keep matching Highlight captions confirmed before the profile can render them. */
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -7,6 +7,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { HapticPressable as Pressable } from '@/components/UI/HapticPressable';
 
 import { ScrollFxParallax, ScrollFxScrollView } from '@/components/Effects/ScrollFx';
+import { AccountProfileView } from '@/components/Profile/AccountProfileView';
 import { AthleteProfileView } from '@/components/Profile/AthleteProfileView';
 import { TabScreen } from '@/components/TabScreen';
 import { colors, radii } from '@/constants/theme';
@@ -68,7 +69,14 @@ function mergeUploadedReel(
  * @purpose Public athlete sheet from any name tap — same `AthleteProfileView` as the Profile tab (back instead of hamburger).
  * @sideEffects Loads player + reels + career stats + claimed avatar; Stripe PaymentSheet for Mālo / exclusive; `add_user_aura` +100. Ignores non-UUID ids (Spotlight used to pass `spotlight-{award.id}`).
  */
-export default function UserAthleteProfileScreen() {
+export default function UserProfileScreen() {
+  const { id, kind } = useLocalSearchParams<{ id: string; kind?: string | string[] }>();
+  const mode = Array.isArray(kind) ? kind[0] : kind;
+  if (mode === 'profile') return <AccountProfileView profileId={Array.isArray(id) ? id[0] ?? '' : id ?? ''} />;
+  return <UserAthleteProfileScreen />;
+}
+
+function UserAthleteProfileScreen() {
   const router = useRouter();
   const { id, entry } = useLocalSearchParams<{ id: string; entry?: string | string[] }>();
   const fromQr = (Array.isArray(entry) ? entry[0] : entry) === 'qr';
@@ -334,6 +342,7 @@ export default function UserAthleteProfileScreen() {
           schoolClaimed={schoolClaimed}
           avatarUrl={avatarUrl}
           viewerProfile
+          subjectProfileId={publicProfile && publicProfile.player_id === playerId ? publicProfile.id : undefined}
           previewAvatar={Boolean(avatarUrl && publicProfile?.player_id === playerId
             && publicProfile?.verification_status !== undefined && publicProfile?.avatar_url?.trim() === avatarUrl)}
           onBack={() => router.back()}

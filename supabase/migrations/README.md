@@ -268,3 +268,20 @@ alter table public.user_feed_prefs validate constraint user_feed_prefs_schools_l
 
 Local synthetic replay: `node scripts/replay/feed-prefs-bounds.mjs <pglite dist>`.
 Hosted policy re-query, legacy counts and validation have not been performed here.
+
+## Any-account Crew — PROFILE-CREW-02 (local, not applied)
+
+`20261201160120_profile_account_crew.sql` follows PROFILE-CREW-01 and adds
+private account follow edges alongside existing athlete follows. It preserves
+historical rows and merges later-claimed account identities without duplicates.
+Current registered-actor RPCs provide per-tab privacy-filtered capped counts,
+searchable lists, explicit follow/unfollow and visible-entitled candidate reel
+projection. Following is a public subscription, not friendship or private access.
+
+Review/apply through the owner's staging updater SQL inventory. No app role
+gets raw account-edge reads/writes, no new notifications or graph analytics.
+Unfollow removes the current actor's real relationship sources; physical profile
+and Auth deletion cascade new edges. Complete personal-data export integration
+and actual staff request erasure remain separate pending verification.
+Local replay: `node scripts/replay/profile-account-crew.mjs <pglite dist>`.
+No migration was applied by the Agent.

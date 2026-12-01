@@ -1,5 +1,11 @@
 <!-- Dated release copy records preserve older financial terminology as history. -->
 
+## 2026-12-01 — Any-account Crew and followed-author feed (local)
+
+- Crew supports fans and athletes: numeric Crew/Following controls open separate searchable Followers/Following lists; fan rows open their own public profile and enlarged permitted photo.
+- Confirmed explicit follows boost eligible posts from followed uploaders with the existing Crew weight once. Discovery remains available; personalization OFF stays newest-first. Session changes discard old requests, and expired requests offer Retry.
+- Existing photo viewer, athlete follows, per-list privacy, bilateral blocks and guest restrictions remain. New SQL `20261201160120_profile_account_crew.sql` is prepared locally, not applied; complete own-data export and current hosted/device acceptance remain pending.
+
 ## 2026-12-01 — Highlights preference label bounds (local)
 
 Oversized sport/school picks now return a recoverable save error rather than silently becoming invalid feed choices. New SQL bounds future writes without rewriting historical choices; owner-reviewed staging apply/validation remains pending.

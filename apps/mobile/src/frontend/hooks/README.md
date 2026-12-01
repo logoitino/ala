@@ -1,3 +1,4 @@
+<!-- Actor-scoped Crew orchestration uses checked lib RPC contracts and confirmed state only. -->
 # Hooks
 
 Feature-facing state and lifecycle orchestration.
@@ -21,3 +22,7 @@ and shrink `scripts/app-data-boundary-baseline.json` if you cleared a route debt
 
 Return errors explicitly (failed ≠ empty). Clean up channels/timers. Tests cover load / fail /
 cleanup / unapplied-SQL fallback.
+
+## Profile Crew
+
+`useProfileFollow.ts` scopes summary reads and idempotent writes to the registered account and subject. Departed replies are discarded; current expired reads/writes settle safe Retry states. It uses `lib/profileFollow.ts`, publishes only confirmed relationships and invalidates mounted same-account consumers. No raw edge reads or follower activity collection.

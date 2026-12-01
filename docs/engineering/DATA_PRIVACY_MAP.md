@@ -234,3 +234,20 @@ Existing retention/export/deletion and legal/CPA gaps above remain; no new reten
 SQL execution, hosted grants/providers and real-family operation are unverified. Guardian consent
 is draft, so the prepared walkthrough uses synthetic internal fixtures. Payouts stay blocked.
 See [payee plan §10](design/PAYEE_VERIFICATION_PLAN.md#10-google-account-to-stripe-test-bank-preparation--2026-10-21-in-progress).
+
+### Any-account Crew (PROFILE-CREW-02, local/unapplied)
+
+Private `account_follows` profile-ID relationships complement existing athlete
+`crew_follows`; no raw graph is granted to app roles. Registered-actor RPCs apply
+blocking and existing list/item privacy before search, counts and pages. Counts
+are capped5000 and marked as a floor; denied counts remain unknown. Explicit
+following boosts only already-visible/entitled candidate posts from followed
+authors; no follower-behavior collection or ad targeting. Following does not
+create friendship or grant private profile/Vault access.
+
+Relationships remain until explicit unfollow or physical profile deletion
+(cascading profile/Auth deletion locally tested). App account deletion submits
+a staff request, not immediate erasure. Complete personal-data export integration
+for account edges is pending with PRIVACY_ENGINEERING and existing staff support;
+privacy-filtered Crew pages are not a complete export. No new retention analytics
+or push delivery is claimed. Owner staging migration/re-query remain pending.

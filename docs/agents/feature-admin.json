@@ -3,6 +3,100 @@
   "version": 1,
   "features": [
     {
+      "id": "PROFILE-CREW-02",
+      "title": "Any-account Crew and explicit following feed ranking",
+      "owner": "Outside Codex root, PROFILE/CREW implementation responsibility",
+      "status": "app-ready",
+      "plannedAt": "2026-12-01T16:01:29.420Z",
+      "exemption": null,
+      "source": {
+        "description": "Private account-follow edges plus preserved legacy athlete follows, authenticated bounded summary/list/write/candidate-feed RPCs; only privacy-visible identities, no public Auth-ID or follower-behavior analytics.",
+        "paths": [
+          "apps/mobile/src/backend/db/schema.sql",
+          "docs/agents/PROFILE-CREW-02.md"
+        ]
+      },
+      "admin": {
+        "route": "/admin/people",
+        "actions": [
+          "Existing People privacy/blocking review and Features Profile pause; Support fixed-code retry/read/write ownership. No automatic graph reset or new account grants."
+        ],
+        "paths": [
+          "apps/mobile/src/frontend/lib/adminCoverage.ts",
+          "packages/shared-types/admin/expoDeskDirectory.ts"
+        ]
+      },
+      "report": {
+        "route": "/admin/support",
+        "metrics": [
+          "Reuse fixed-source failure routing and user feedback; no graph-wide audience totals or new behavior collection. Next Control map oversight uses same descriptors."
+        ],
+        "paths": [
+          "apps/mobile/src/frontend/lib/adminCoverage.ts",
+          "packages/shared-types/admin/expoDeskDirectory.ts",
+          "docs/agents/PROFILE-CREW-02.md"
+        ]
+      },
+      "disable": {
+        "strategy": "Existing Profile/runtime pause removes app controls; owner may revoke new RPC writes on emergency. Preserve relationships. Missing deployment yields explicit retry/unavailable, not invented counts. Personalization OFF disables feed bonuses.",
+        "paths": [
+          "docs/agents/PROFILE-CREW-02.md",
+          "apps/mobile/src/backend/db/schema.sql"
+        ]
+      },
+      "access": {
+        "roles": [
+          "Registered signed-in accounts subject to existing profile audiences and bilateral blocking"
+        ],
+        "deniedBehavior": "Guests/anonymous/closed/wrong actors cannot follow or enumerate graphs. Private lists stay private; self follows forbidden, explicit own removal allowed; no follow gives friendship/private access.",
+        "paths": [
+          "apps/mobile/src/backend/db/schema.sql",
+          "docs/agents/PROFILE-CREW-02.md"
+        ]
+      },
+      "app": {
+        "route": "/profile",
+        "paths": [
+          "apps/mobile/src/frontend/components/Profile/ProfileStatRow.tsx",
+          "apps/mobile/src/frontend/components/Profile/ProfileCrewSheet.tsx",
+          "apps/mobile/src/frontend/lib/profileFollow.ts",
+          "apps/mobile/app/(tabs)/index.tsx",
+          "apps/mobile/src/frontend/hooks/useProfileFollow.ts",
+          "apps/mobile/src/frontend/components/Profile/ProfileAccountCrewControls.tsx",
+          "apps/mobile/src/frontend/components/Profile/AccountProfileView.tsx",
+          "apps/mobile/app/(tabs)/user/[id].tsx",
+          "apps/mobile/src/frontend/data/highlights.ts"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T16:14:36.859Z",
+          "evidence": [
+            {
+              "path": "docs/agents/PROFILE-CREW-02.md",
+              "command": "node scripts/replay/profile-account-crew.mjs ../ala-pglite-0.5.9/package/dist; mobile jest profileFollow.test.ts; mobile typecheck; data-map generation; independent seven-file source review and root matching hash",
+              "result": "25 synthetic PostgreSQL cases and7 RPC client tests pass; mobile TypeScript and zero data-map rules pass. Independent operational review found no remaining concrete source issue after null-count/private-subscription/nullable-name corrections. Existing Expo/Next descriptors synchronized; owner apply, full personal-data export and device acceptance remain explicit."
+            }
+          ]
+        },
+        "app": {
+          "date": "2026-12-01T16:29:34.948Z",
+          "evidence": [
+            {
+              "path": "docs/agents/PROFILE-CREW-02.md",
+              "command": "Focused mobile ProfileStatRow/ProfileCrewSheet/ProfileAccountCrewControls/ranking tests; hook/AccountProfileView/Home/crewActor recovery tests; mobile typecheck; five PostgreSQL replay scripts; independent 19-file app review with root matching hashes",
+              "result": "26 initial profile/ranking and33 corrected hook/profile/Home/legacy recovery tests pass; prior photo/desktop regression suite passes; TypeScript and83 synthetic SQL cases pass. Final independent source/test hashes match with no remaining findings; frozen backend hashes unchanged. Any-account follow, numeric tabs/search/navigation, masked photo, actor expiry, old-reply discard, confirmed invalidation and personalization opt-out verified locally. Hosted SQL, actual current device/browser journeys and full own-data export remain pending; Full repository gate and217 separate portal tests passed2026-12-01T16:32:37.942Z; runtime/provider/device acceptance remains unverified."
+            },
+            {
+              "path": "docs/agents/PROFILE-CREW-02.md",
+              "command": "Mobile jest crewActor.test.ts; independent final fallback source/test review and root matching19-file fingerprint",
+              "result": "Observed final regression RED then all5 Crew actor cases PASS. Single confirmed-write invalidation now precedes potentially failed count refresh, after actor guard. Independent corrected review has no findings; root matches19-file hash 8290d827cceb0a9cd17cc2f06a0bc205281f401c1ceb9a229251d3433fa5353e. Final corrected-source full repository gate and217 portal tests passed2026-12-01T16:38:09.675Z; no runtime or hosted release claim."
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "VENDOR-UPDATE-01",
       "title": "Owner-run staging vendor update command",
       "owner": "Outside Codex root, RELEASE/INFRASTRUCTURE tooling responsibility",

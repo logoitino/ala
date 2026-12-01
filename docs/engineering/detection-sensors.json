@@ -592,6 +592,21 @@
       ],
       "limitation": "Owner-applied migration and hosted legacy-row review remain unverified; no runtime monitor or new collection.",
       "next": "BACKEND/RLS_SECURITY and owner review legacy counts, apply and validate in staging; SUPPORT retains actual failures."
+    },
+    {
+      "id": "account-crew-following",
+      "area": "app",
+      "owner": "CREW",
+      "status": "partial",
+      "detects": "Local bounded RPC contract tests and synthetic account/legacy graph replay detect wrong actors, private-count fabrication, blocks, duplicate identities, missing deployment and incorrect uploader/feed entitlement.",
+      "evidence": [
+        "apps/mobile/src/frontend/lib/profileFollow.ts",
+        "apps/mobile/src/frontend/lib/__tests__/profileFollow.test.ts",
+        "scripts/replay/profile-account-crew.mjs",
+        "docs/agents/PROFILE-CREW-02.md"
+      ],
+      "limitation": "No runtime follow analytics, new push pipeline or hosted/device verification; full personal-data export integration remains pending.",
+      "next": "CREW with SUPPORT retains fixed read/write failures and owner applies reviewed SQL; PRIVACY_ENGINEERING reviews staff export/erasure before release."
     }
   ]
 }

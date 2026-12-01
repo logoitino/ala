@@ -1,6 +1,10 @@
 <!-- Current priorities and dated task evidence; queue assignments do not authorize hosted operations or release. -->
 # Specialist work queue
 
+## PROFILE-CREW-02 — any-account Crew (2026-12-01 local)
+
+Root outside Codex implements the owner's approved any-account follow extension after the actual admin-ready checkpoint. [PROFILE-CREW-02](PROFILE-CREW-02.md) records private account edges alongside legacy athlete follows, searchable Followers/Following, fan profile/photo destinations and bounded followed-uploader ranking. Independent corrected-source review,83 SQL cases, focused app tests, full repository gate and217 portal tests pass; local source claims released; no pinned-role or formal release verdict is implied. DOCUMENTATION outside guest_access_docs owns the two menu/tester updates; root integrates STATE/history/checkpoints/maps. Operator next: review/apply the new staging SQL; owner QA next: current web/Android photo/list/search/follow/recovery/opt-out journey; staff next: complete own-data export/erasure integration. New fan push notifications are outside this task. No hosted provider/account/role/media change.
+
 ## UX-27 — desktop welcome containment (owner continuation)
 
 DESIGN/ONBOARDING/AUTH presentation keeps one existing story/action subtree, bounds only wide-web text/buttons to600px and gives short/enlarged-text windows safe scrolling. Full art/motion, current copy/seen/admin/provider/Watch/signin and native/narrow remain. Independent one-file scope/source review and42 focused tests/typecheck accepted; browser actual1728 story600x354/actions600x48/fullart and820x400 doubled CSS text reachable top/end/focus observed. Explicitautoflexbasis corrects the initial0px story; earlierfailedimageexcluded. Fullcurrentgate356mobile suites/3380tests+217portal passed and independent sampled web/source handoff accepted; local source/docs claims released. Native/AT/physicalkey/provider/release remain separate. [UX-27](UX-27.md). Priorowner d031e63 andall earlier work preserved; no newAPI/data/asset/role/dependency/hosted action/commit bythisAgent.

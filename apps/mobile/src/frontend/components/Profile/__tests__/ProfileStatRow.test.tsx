@@ -64,8 +64,8 @@ describe('ProfileStatRow (compact)', () => {
   it('uses the fan account for Crew instead of a favorite athlete', async () => {
     mockUser = 'A';
     await render(<ProfileStatRow player={player} sekiCount={0} flexCount={0} showCrew community subjectProfileId="fan-profile" />);
-    await fireEvent.press(screen.getByRole('button', { name: 'View your Crew' }));
-    expect(screen.getByText('Crew sheet following fan-profile')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'View Mele’s followers' }));
+    expect(screen.getByText('Crew sheet followers fan-profile')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Join Crew ⚡' })).toBeNull();
   });
 });

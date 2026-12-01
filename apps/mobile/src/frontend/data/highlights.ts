@@ -1,3 +1,4 @@
+/** PROFILE-CREW-02 extends explicit Crew ranking to followed authors without collecting follower behavior. */
 /**
  * Highlights ⚡ shared vocabulary: nav/tab labels, the three categories (Game Day / Train Like Me /
  * Serve Like Me), the `HighlightClip` shape every feed and grid renders (videos and photo stories —
@@ -181,6 +182,8 @@ export function isPhotoStory(clip: Pick<HighlightClip, 'mediaType'>): boolean {
 
 export type HomeFeedContext = {
   crewIds: Set<string>;
+  /** PROFILE-CREW-02: already-visible candidate posts from explicitly followed account authors. */
+  crewReelIds?: Set<string>;
   school?: string;
   /** Phase 1 explicit picks. When omitted or personalization off, pick bonuses are skipped. */
   prefs?: UserFeedPrefs | null;
@@ -223,7 +226,7 @@ export type FeedSignalTouch = {
   atMs: number;
 };
 
-export type FeedReasonCode = 'crew' | 'sport' | 'school' | 'category' | 'fresh' | 'serve';
+export type FeedReasonCode = 'crew' | 'crew_author' | 'sport' | 'school' | 'category' | 'fresh' | 'serve';
 
 export type RankedFeedItem<T> = {
   item: T;
@@ -294,7 +297,7 @@ function newestFirst<T extends { clip: HighlightClip }>(clips: readonly T[]): T[
  */
 export function whyThisClipLine(
   reasons: readonly FeedReasonCode[],
-  detail?: { athleteName?: string; sport?: string | null; school?: string | null },
+  detail?: { authorName?: string | null; athleteName?: string; sport?: string | null; school?: string | null },
 ): string | null {
   if (!reasons.length) return null;
   const parts: string[] = [];
@@ -303,6 +306,9 @@ export function whyThisClipLine(
     if (code === 'crew') {
       const who = detail?.athleteName?.trim();
       parts.push(who ? `Because you follow ${who}` : 'Because you follow this athlete');
+    } else if (code === 'crew_author') {
+      const who = detail?.authorName?.trim();
+      parts.push(who ? `Because you follow ${who}` : 'Because you follow this account');
     } else if (code === 'sport') {
       const sport = detail?.sport?.trim();
       parts.push(sport ? `You picked ${sport}` : 'You picked this sport');
@@ -338,9 +344,11 @@ export function scoreHomeFeedItem<
   const reasons: FeedReasonCode[] = [];
   let score = 0;
 
-  if (playerId && context.crewIds.has(playerId)) {
-    score += 90;
-    reasons.push('crew');
+  const followsAthlete = Boolean(playerId && context.crewIds.has(playerId));
+  const inCrew = followsAthlete || Boolean(context.crewReelIds?.has(clip.id));
+  if (inCrew) {
+    score += 90; // Preserve the existing Crew weight, once when athlete and author both match.
+    reasons.push(followsAthlete ? 'crew' : 'crew_author');
   }
 
   const viewerSchool = (context.school ?? '').trim();
@@ -402,7 +410,7 @@ export function scoreHomeFeedItem<
     }
     const demoteUntil = playerId ? demotedAthletes.get(playerId) : undefined;
     if (demoteUntil && demoteUntil > nowMs) score -= HIDE_DEMOTE;
-    if (completedClipIds.has(clip.id) && !(playerId && context.crewIds.has(playerId))) {
+    if (completedClipIds.has(clip.id) && !inCrew) {
       const viewedAt = views.find((touch) => touch.athleteId === playerId)?.atMs;
       // Apply seen penalty when the clip id is marked completed within the window.
       if (!viewedAt || nowMs - viewedAt < SEEN_PENALTY_MS) score -= SEEN_PENALTY;
@@ -569,7 +577,7 @@ export function measureHomeFeedTop<T extends { clip: HighlightClip; player?: { i
   const first5 = ranked.slice(0, Math.min(5, ranked.length));
   const crewInFirst5 = first5.filter((row) => {
     const id = row.player?.id ?? row.clip.playerId ?? '';
-    return id && context.crewIds.has(id);
+    return Boolean((id && context.crewIds.has(id)) || context.crewReelIds?.has(row.clip.id));
   }).length;
   return {
     sampleSize: ranked.length,

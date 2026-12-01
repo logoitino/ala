@@ -7,6 +7,7 @@ import {
   feedImplicitSignalsEnabled,
   pinFeedOrder,
   rankHomeFeed,
+  scoreHomeFeedItem,
   whyThisClipLine,
   type HighlightClip,
   type HomeFeedContext,
@@ -257,4 +258,24 @@ describe('FEED-01 Phase 3 diversity (flag gated)', () => {
       'c',
     ]);
   });
+});
+
+describe('PROFILE-CREW-02 explicit followed-author ranking',()=>{
+ const now=Date.parse('2026-12-01T12:00:00Z');
+ const older=row('fan-post',{athlete:'tagged-athlete',createdAt:new Date(now-10*3_600_000).toISOString()});
+ const newer=row('discovery',{createdAt:new Date(now-3_600_000).toISOString()});
+ const context={crewIds:new Set<string>(),crewReelIds:new Set(['fan-post']),nowMs:now} as HomeFeedContext;
+ it('boosts a followed author without claiming the tagged athlete was followed',()=>{
+  expect(rankHomeFeed([newer,older],context).map(item=>item.clip.id)).toEqual(['fan-post','discovery']);
+  expect(scoreHomeFeedItem(older,context).reasons).toContain('crew_author');
+ });
+ it('applies the existing bonus once when both author and athlete are followed',()=>{
+  const baseline=scoreHomeFeedItem(older,{crewIds:new Set(),nowMs:now}).score;
+  expect(scoreHomeFeedItem(older,context).score-baseline).toBe(90);
+  expect(scoreHomeFeedItem(older,{...context,crewIds:new Set(['tagged-athlete'])}).score-baseline).toBe(90);
+ });
+ it('keeps newest-first with personalization off and gives honest author copy',()=>{
+  expect(rankHomeFeed([older,newer],{...context,prefs:{sports:[],schools:[],categoryPref:'all',personalizationOn:false}}).map(item=>item.clip.id)).toEqual(['discovery','fan-post']);
+  expect(whyThisClipLine(['crew_author'] as never,{athleteName:'Tagged athlete'})).toBe('Because you follow this account');
+ });
 });

@@ -1,7 +1,7 @@
 <!-- Current local implementation and observed readiness; hosted activation requires original evidence. -->
 # STATE — read this first
 
-**Last updated:** 2026-12-01 — FEED-PREFS-BOUNDS-01 closes the local unbounded-label backlog with client validation and an append-only SQL migration preserving legacy choices. 18 new SQL checks,40 existing SQL regressions,25 focused app tests, independent review and full repository gate/217 portal tests pass. Hosted apply/validation, mocks and device acceptance remain pending.
+**Last updated:** 2026-12-01 — PROFILE-CREW-02 any-account Crew app/source checkpoint verified after admin-first gate; photo/popup/fan navigation and explicit followed-uploader ranking implemented locally.83 SQL cases, corrected recovery tests and independent review pass; full repository gate and217 portal tests pass. New migration, full own-data export and hosted/device acceptance pending.
 
 This is the living state of Tapua'i Sports (`ala-sports`). Other docs describe how things *should* work; this file is **where the project is right now**.
 
@@ -176,6 +176,10 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
 ---
 
 ## 4. Recent changes (rolling — newest first)
+
+### 2026-12-01 — Any-account Crew (PROFILE-CREW-02, local)
+
+Owner approved following any Ala account, including fans. New private account edges complement historical athlete follows; same searchable Followers/Following popup, visible capped counts, idempotent current-account follows, explicit removal and followed-author candidate feed ranking. Basic private-profile subscriptions do not grant friendship/private fields/lists/Vault access. Actual admin gate preceded app integration; independent corrected source review,83 SQL cases, focused recovery/ranking tests, full repository gate and217 portal tests pass. Checkpoint order, export and hosted gaps are recorded in [task](agents/PROFILE-CREW-02.md). Existing larger photo viewer is preserved; Crew stays off web sidebar.
 
 ### 2026-12-01 — Highlights preference label bounds (local)
 

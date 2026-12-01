@@ -1,6 +1,10 @@
 <!-- Actual documentation/team-coordination execution record, separate from callable role definitions. -->
 # COORD-01 — Documentation and team coordination
 
+## PROFILE-CREW-02 — any-account profile Crew (2026-12-01 local)
+
+Actual root outside Codex owns app/algorithm and shared integration; profile_crew_backend owns only the new canonical SQL append and replay; guest_access_review performs independent read-only operational/app source review. DOCUMENTATION assignment to guest_access_docs completed MENU_STYLE_MAP and TESTER_SCRIPT with386 local-document destinations and scoped whitespace pass. No role/model/reporting change is made: these outside executions do not constitute pinned specialist or formal CTO/QA acceptance. Root preserves the actual admin-before-app checkpoint, privacy/export/hosted gaps and source-bound final proof in [PROFILE-CREW-02](PROFILE-CREW-02.md), then releases local implementation claims after repository gates. Operator/owner QA/staff export owners retain the remaining handoff.
+
 ## UX-27 — contained desktop welcome (2026-11-30 local)
 
 Root outside native Agent implements one existing ONBOARDING/AUTH layout file throughDESIGN, preservesowner d031e63/currentguest-previewcopy andall earlierpasses. Independent outsideVISUAL/ACCESSIBILITY scope/source review accepted;42focused/typecheck pass;actual1728 and820x400 CSStext/focus/scroll evidence in[UX-27](UX-27.md), native/AT/providers/phase/release separate. Auto flex basis fixes initially observed0px container; no newdata/API/asset/role/money/sourcequery. DOCUMENTATION syncsSTATE/history/queue/TEAMS/style/design/tester/registry; originalmodel/ownerreportingunchanged, no formalpinnedCTO/QA releaseclaim. Fullgate356mobile suites/3380tests+217portal passed00:39:55Z; exact source/test hashes unchanged and independent sampled web/source handoff accepted. Local claims released after synchronization; no native/formal releaseclaim, commit/push/merge/hostedoperation bythisAgent.

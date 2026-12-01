@@ -29,10 +29,22 @@ jest.mock('@/lib/supabase', () => ({ isSupabaseConfigured: true, supabase: { rpc
 const mockPush = jest.fn();
 let mockWelcome: string | undefined;
 const mockSquad = jest.fn<Promise<string[]>, [string | undefined]>(async () => []);
-const mockRankContexts: Array<{ crewIds: Set<string> }> = [];
+const mockCrewCandidates = jest.fn<Promise<string[]>, [string[], unknown]>(async () => []);
+let mockCrewListener: ((id: string) => void) | null = null;
+jest.mock('@/lib/profileFollow', () => ({
+  fetchCrewFeedReelIds: (...args: [string[], unknown]) => mockCrewCandidates(...args),
+  subscribeProfileFollowChanges: (listener: (id: string) => void) => { mockCrewListener = listener; return () => { if (mockCrewListener === listener) mockCrewListener = null; }; },
+}));
+jest.mock('@/services/OfflineQueue', () => ({ offlineQueue: { captureActor: (id?: string) => {
+  const actorId = id ?? mockAuth.user?.id;
+  return actorId ? { userId: actorId, isCurrent: () => mockAuth.user?.id === actorId } : null;
+} } }));
+jest.mock('@/lib/offlineActor', () => ({ createOfflineActorClient: async (actor: {userId: string}) => ({actor: actor.userId}) }));
+
+const mockRankContexts: Array<{ crewIds: Set<string>; crewReelIds: Set<string> }> = [];
 jest.mock('@/data/highlights', () => {
   const actual = jest.requireActual('@/data/highlights');
-  return { ...actual, rankHomeFeed: (...args: unknown[]) => { mockRankContexts.push(args[1] as { crewIds: Set<string> }); return actual.rankHomeFeed(...args); }, rankHomeFeedWithReasons: (...args: unknown[]) => { mockRankContexts.push(args[1] as { crewIds: Set<string> }); return actual.rankHomeFeedWithReasons(...args); } };
+  return { ...actual, rankHomeFeed: (...args: unknown[]) => { mockRankContexts.push(args[1] as { crewIds: Set<string>; crewReelIds: Set<string> }); return actual.rankHomeFeed(...args); }, rankHomeFeedWithReasons: (...args: unknown[]) => { mockRankContexts.push(args[1] as { crewIds: Set<string>; crewReelIds: Set<string> }); return actual.rankHomeFeedWithReasons(...args); } };
 });
 
 // A spotlight award the individual tests reshape before rendering.
@@ -243,7 +255,7 @@ beforeEach(() => {
   mockReels.loading = false;
   mockReels.error = null;
   mockAuth = { user: { id: 'member' }, profile: null, loading: false, isGuest: false };
-  mockRealDiscovery = false; mockSquad.mockReset().mockResolvedValue([]); mockRankContexts.length = 0;
+  mockRealDiscovery = false; mockSquad.mockReset().mockResolvedValue([]); mockRankContexts.length = 0; mockCrewCandidates.mockReset().mockResolvedValue([]); mockCrewListener = null; mockFeedPrefs.prefs.personalizationOn = false;
   (mockRuntime.live.tabs as Record<string, boolean>).beyond = false;
   mockSpotlight.award = null;
   mockSpotlight.visible = false;
@@ -487,4 +499,38 @@ it('ignores an outgoing pull-refresh Crew result after the account changes', asy
   await act(async () => { finish(['outgoing-refresh']); });
   expect(mockRankContexts.at(-1)?.crewIds.has('outgoing-refresh')).toBe(false);
   pagerRender.mockRestore();
+});
+
+const crewPostId = '10000000-0000-4000-8000-000000000001';
+function enableCrewFixture() {
+  mockFeedPrefs.prefs.personalizationOn = true;
+  mockReels.reels = [{ id: crewPostId, title: 'Followed fan video', video_url: 'https://example.test/fan.mp4' }];
+}
+it('refreshes only this actor after a confirmed follow and clears the author signal on opt-out', async () => {
+  enableCrewFixture(); mockCrewCandidates.mockResolvedValue([crewPostId]);
+  const view = await mountTab();
+  await waitFor(() => expect(mockRankContexts.at(-1)?.crewReelIds.has(crewPostId)).toBe(true));
+  expect(mockCrewCandidates).toHaveBeenCalledWith([crewPostId], {actor: 'member'});
+  const reads = mockCrewCandidates.mock.calls.length;
+  await act(async () => mockCrewListener?.('another-account'));
+  expect(mockCrewCandidates).toHaveBeenCalledTimes(reads);
+  mockCrewCandidates.mockResolvedValue([]);
+  await act(async () => mockCrewListener?.('member'));
+  await waitFor(() => expect(mockCrewCandidates).toHaveBeenCalledTimes(reads + 1));
+  expect(mockRankContexts.at(-1)?.crewReelIds.size).toBe(0);
+  mockFeedPrefs.prefs = {...mockFeedPrefs.prefs, personalizationOn: false};
+  await view.rerender(<HighlightsTab />);
+  expect(mockRankContexts.at(-1)?.crewReelIds.size).toBe(0);
+  expect(mockCrewCandidates).toHaveBeenCalledTimes(reads + 1);
+});
+it('discards a late author reply when the account changes', async () => {
+  enableCrewFixture(); let resolve!: (ids: string[]) => void;
+  mockCrewCandidates.mockImplementationOnce(() => new Promise(done => {resolve = done;}));
+  const view = await mountTab(); await waitFor(() => expect(mockCrewCandidates).toHaveBeenCalledTimes(1));
+  mockAuth = {...mockAuth, user: {id: 'new-account'}};
+  await view.rerender(<HighlightsTab />);
+  await waitFor(() => expect(mockCrewCandidates).toHaveBeenCalledTimes(2));
+  await act(async () => resolve([crewPostId]));
+  expect(mockRankContexts.at(-1)?.crewReelIds.size).toBe(0);
+  expect(mockCrewCandidates.mock.calls[1][1]).toEqual({actor: 'new-account'});
 });

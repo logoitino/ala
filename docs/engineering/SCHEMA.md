@@ -2200,3 +2200,18 @@ A current registered, age-eligible account with a resolved viewer profile is req
 Search trims/lowercases at most 64 literal characters (`%`/`_` are not wildcards). Server page size clamps to 1–50; offsets outside 0–5,000 return unavailable. Stable filtered ordering and one extra eligible row determine `has_more`, which is false when a next-page offset would exceed 5,000. Existing aggregate graph counts remain separate from this caller-visible directory. Local execute grants target authenticated/service roles and deny anon/PUBLIC; those written grants do not establish hosted application. No edge RLS, graph writes, Storage or provider changes are introduced.
 
 Migration [20261130235000_profile_crew_directory.sql](../../supabase/migrations/20261130235000_profile_crew_directory.sql) is appended to canonical schema but **unapplied**; the registered-account browsing migration is a prerequisite. Authorized owner/operator application and hosted actor checks remain separate. Root reports 18 actual full-schema PGlite cases passed, including reapplication; no hosted/browser/native acceptance follows. See the [migration record](../../supabase/migrations/README.md#privacy-filtered-profile-crew-directory--profile-crew-01) and [PROFILE-CREW-01](../agents/PROFILE-CREW-01.md) for current integration evidence and remaining checks.
+
+## Any-account Crew (PROFILE-CREW-02, unapplied)
+
+`account_follows` stores private follower/target profile IDs and creation time,
+with no app raw-table grants and cascading physical profile deletion. Existing
+athlete edges/notifications stay in `crew_follows`. `set_profile_follow` is an
+idempotent registered-actor writer; `get_profile_follow_summary` returns visible
+counts (capped5000), cap flags and the actor's own following state.
+`get_profile_crew_directory` retains privacy-filtered literal search/stable pages
+while merging real account/athlete edges without duplicate identities.
+`get_my_crew_feed_reel_ids` projects only bounded candidate reel IDs whose followed
+author and entitlement-masked media are visible. Private invoker helpers live
+in `profile_crew_private` (`subject_visible`, `member_visible`, `visible_rows`);
+API roles cannot execute them directly. New SQL is not hosted-applied; complete
+own-data export integration and formal/device acceptance remain pending.

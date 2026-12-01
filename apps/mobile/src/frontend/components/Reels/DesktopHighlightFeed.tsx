@@ -1,3 +1,4 @@
+/** PROFILE-CREW-02 names the actual followed author rather than crediting a tagged athlete. */
 /**
  * Lovable-outline desktop Highlights center column (WEB-DESKTOP-01 Phase 4): scrollable cards,
  * sport / All pills, Cheer + Send a gift. Phone pager stays on native and narrow web.
@@ -193,6 +194,7 @@ export function DesktopHighlightFeed({
                 ? null
                 : whyThisClipLine(feedReasons.get(item.clip.id) ?? [], {
                     athleteName: item.player?.name ?? item.clip.athleteName,
+                    authorName: item.clip.filmedBy,
                     sport: item.clip.sport,
                     school: item.player?.school_name ?? item.clip.school,
                   });

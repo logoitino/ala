@@ -1,4 +1,4 @@
-/** Searchable Crew lists use server-filtered identities and account/subject/tab-scoped reads, never raw graph joins. */
+/** Any-account Crew profile navigation and searchable lists use server-filtered identities and account/subject/tab-scoped reads, never raw graph joins. */
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,10 +14,10 @@ import { offlineQueue } from '@/services/OfflineQueue';
 import { TYPE, figtree } from '@/theme/fonts';
 import { FOCAL } from '@/theme/motion';
 
-type Props = { visible: boolean; subject: CrewSubject; name: string; initialDirection: CrewDirection; community?: boolean; onClose: () => void; onOpenAthlete?: (id: string) => void };
+type Props = { visible: boolean; subject: CrewSubject; name: string; initialDirection: CrewDirection; community?: boolean; onClose: () => void; onOpenAthlete?: (id: string) => void; onOpenProfile?: (id: string) => void };
 
 /** @purpose Responsive Followers/Following browser. Reads only while open; searches are ephemeral and each tab retains its own query. */
-export function ProfileCrewSheet({ visible, subject, name, initialDirection, community = false, onClose, onOpenAthlete }: Props) {
+export function ProfileCrewSheet({ visible, subject, name, initialDirection, community = false, onClose, onOpenAthlete, onOpenProfile }: Props) {
   const { user, isGuest, isSessionCurrent } = useAuth();
   const window = useWindowDimensions(), insets = useSafeAreaInsets();
   const mounted = useRef(true);
@@ -115,11 +115,11 @@ export function ProfileCrewSheet({ visible, subject, name, initialDirection, com
             keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" initialNumToRender={12}
             renderItem={({ item }) => <View style={styles.member}>
               <ProfileAvatarPicker uri={item.avatarUrl} previewName={item.name} size={44}><Text style={styles.initials}>{item.name.trim().slice(0, 2).toUpperCase()}</Text></ProfileAvatarPicker>
-              {item.playerId && onOpenAthlete ? <Pressable accessibilityRole="button" accessibilityLabel={`View ${item.name}’s profile`} style={styles.identity}
-                onPress={() => { if (current()) { onClose(); onOpenAthlete(item.playerId!); } }}><Text style={styles.memberName}>{item.name}</Text>{item.username ? <Text style={styles.hint}>@{item.username}</Text> : null}</Pressable>
+              {((item.profileId && onOpenProfile) || (item.playerId && onOpenAthlete)) ? <Pressable accessibilityRole="button" accessibilityLabel={`View ${item.name}’s profile`} style={styles.identity}
+                onPress={() => { if (current()) { onClose(); if (item.profileId && onOpenProfile) onOpenProfile(item.profileId); else if (item.playerId && onOpenAthlete) onOpenAthlete(item.playerId); } }}><Text style={styles.memberName}>{item.name}</Text>{item.username ? <Text style={styles.hint}>@{item.username}</Text> : null}</Pressable>
                 : <View style={styles.identity}><Text style={styles.memberName}>{item.name}</Text>{item.username ? <Text style={styles.hint}>@{item.username}</Text> : null}</View>}
             </View>}
-            ListEmptyComponent={!shown.error ? <View style={styles.empty}><Text style={styles.message}>{message}</Text>{community && scope.direction === 'followers' ? <Text style={styles.hint}>Open Following to see the athletes in your Crew.</Text> : null}</View> : undefined}
+            ListEmptyComponent={!shown.error ? <View style={styles.empty}><Text style={styles.message}>{message}</Text>{community && scope.direction === 'followers' ? <Text style={styles.hint}>Follow accounts to build your Crew.</Text> : null}</View> : undefined}
             ListFooterComponent={shown.hasMore ? <Pressable accessibilityRole="button" accessibilityLabel="Load more Crew members" disabled={shown.busy} accessibilityState={{ disabled: shown.busy, busy: shown.busy }}
               onPress={() => void read(shown.offset + CREW_PAGE_SIZE, true)} style={styles.more}><Text style={styles.tabLabelOn}>{shown.busy ? 'Loading…' : 'Load more'}</Text></Pressable> : undefined} />}
       </View>

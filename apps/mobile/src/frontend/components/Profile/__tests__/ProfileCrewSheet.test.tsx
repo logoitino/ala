@@ -101,3 +101,11 @@ it('uses desktop space for the web browser without widening phone panels', async
     expect(StyleSheet.flatten(panel!.props.style).maxWidth).toBe(640);
   } finally { Object.defineProperty(Platform, 'OS', { configurable: true, value: previous }); }
 });
+
+it('opens a fan account profile from its visible row without an athlete ID',async()=>{
+ const navigate=jest.fn(),close=jest.fn();
+ mockFetch.mockResolvedValue({status:'ready',rows:[{profileId:'fan-profile',playerId:null,name:'Fan viewer',username:'fan',avatarUrl:null}],hasMore:false});
+ await render(<ProfileCrewSheet visible subject={{profileId:'subject-profile'}} name="Me" initialDirection="following" onClose={close} onOpenProfile={navigate}/>);
+ await waitFor(()=>expect(screen.getByText('Fan viewer')).toBeTruthy());
+ await fireEvent.press(screen.getByRole('button',{name:'View Fan viewer’s profile'}));expect(navigate).toHaveBeenCalledWith('fan-profile');expect(close).toHaveBeenCalled();
+});
