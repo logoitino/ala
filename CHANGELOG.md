@@ -1,5 +1,11 @@
 <!-- Dated release copy records preserve older financial terminology as history. -->
 
+## 2026-12-01 — Filmer only in Profile Highlights (UX-40, local)
+
+- Keep the exact existing own/public athlete Filmer cards only in the Highlights section, not below Vault, Manage or Stats.
+- Preserve stats/hooks and the owner's existing Post a highlight action; no Vault billing or permission changes.
+- Record the owner requirement that Vault privileges require a subscription even for owners. Existing one-time per-athlete passes are not recurring/account-wide subscriptions; their preservation and new model need confirmation before authoritative access changes. `docs/agents/UX-40.md` separates placement evidence from billing work.
+
 ## 2026-12-01 — Booster popup/cards and preview repair (UX-39, local)
 
 - Bound the sponsorship popup to one scrolling body with Cancel fixed; preserve draft, tier, price, Aura and payment/actor callbacks.

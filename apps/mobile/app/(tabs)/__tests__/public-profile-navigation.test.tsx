@@ -1,5 +1,6 @@
 /** Public profile navigation keeps the active route identity and only opts into preview for its filtered photo. */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import type { ReactElement, ReactNode } from 'react';
 import UserAthleteProfileScreen from '../user/[id]';
 import type { Player, ProfilePublic, ReelWithPlayer } from '@/types/database';
 import { saveReelDescription } from '@/lib/postCaptions';
@@ -17,6 +18,8 @@ const mockProfileReels = jest.fn<Promise<ReelWithPlayer[]>, []>();
 const mockCaptionRpc = jest.fn();
 let mockSessionGuard = () => true;
 const mockRenderedNames: string[] = [];
+const mockPublicFooter = jest.fn();
+const mockPublicFilmerRender = jest.fn((_props: unknown) => null);
 const mockRequireAuth = jest.fn(), mockStartCheckout = jest.fn();
 let mockProfileActions: { onBacked: (count: number) => void; onDropMalo: () => void };
 jest.mock('@/lib/athleteSports', () => ({ fetchAthleteSports: async (id: string) => mockSports.get(id) ?? null }));
@@ -78,14 +81,15 @@ jest.mock('@/components/Effects/ScrollFx', () => ({
   ScrollFxScrollView: ({ children }: { children: React.ReactNode }) => children,
 }));
 jest.mock('@/components/TabScreen', () => ({ TabScreen: ({ children }: { children: React.ReactNode }) => children }));
-jest.mock('@/components/Filmers/FilmerCard', () => ({ FilmerCard: () => null }));
+jest.mock('@/components/Filmers/FilmerCard', () => ({ FilmerCard: (props: unknown) => mockPublicFilmerRender(props) }));
 jest.mock('@/components/Profile/AthleteProfileView', () => ({ AthleteProfileView: (props: {
   name: string; player: Player; onBacked: (count: number) => void; onDropMalo: () => void; schoolVisible?: boolean; teamName?: string; bio?: string; stats: ReturnType<typeof emptyAthleteStats>;
   primarySport?: string; displaySport?: string | null; sportEntries?: AthleteSportsSnapshot['sports']; onDisplaySportChange?: (sport: string | null) => void;
-  previewAvatar?: boolean; clips?: { id: string; tag: string }[];
+  previewAvatar?: boolean; clips?: { id: string; tag: string }[]; highlightsFooter?: ReactNode;
 }) => {
   const { Text, Pressable } = jest.requireActual('react-native');
   mockRenderedNames.push(props.name);
+  mockPublicFooter(props.highlightsFooter);
   mockProfileActions = props;
   return <>
     <Text accessibilityRole="header">{props.name}</Text>
@@ -111,6 +115,15 @@ function deferredPlayer() {
   return { promise, resolve };
 }
 beforeEach(() => { jest.clearAllMocks(); mockProfileReels.mockReset().mockResolvedValue([]); mockRouteId = firstId; mockVerificationAvatar = null; mockPlayers.clear(); mockProfiles.clear(); mockSports.clear(); mockRenderedNames.length = 0; mockSessionGuard = () => true; });
+
+it('passes the unchanged public Filmer card only through the Highlights slot without an owner upload action', async () => {
+  mockPlayers.set(firstId, Promise.resolve({ data: player(firstId, 'Fixture Athlete'), error: null }));
+  await render(<UserAthleteProfileScreen />); await act(async () => {});
+  const footer = mockPublicFooter.mock.calls.at(-1)?.[0] as ReactElement<{ stats: unknown; own?: boolean; onFilm?: unknown }>;
+  expect(footer).toBeTruthy(); expect(footer.props.stats).toBeNull();
+  expect(footer.props.own).toBeUndefined(); expect(footer.props.onFilm).toBeUndefined();
+  expect(mockPublicFilmerRender).not.toHaveBeenCalled();
+});
 
 it('brings a newer confirmed caption into a delayed initial profile read', async () => {
   mockPlayers.set(firstId, Promise.resolve({ data: player(firstId, 'Ana First'), error: null }));

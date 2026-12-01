@@ -3,6 +3,13 @@
   "version": 1,
   "features": [
     {
+      "id":"UX-40","title":"Filmer panel only in Profile Highlights","owner":"PROFILE","status":"admin-ready","plannedAt":"2026-12-01T22:42:21Z",
+      "exemption":{"kind":"presentation-only","reason":"Move the exact existing own/public athlete Filmer cards into a Highlights-only footer slot. Keep stats/hooks/upload action and all Profile/Vault permissions, data, billing and prices unchanged; Vault subscription model is a separate owner decision.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb pre-code22:42:44Z"},
+      "source":null,"admin":null,"report":null,"disable":null,"access":null,
+      "app":{"route":"/profile","paths":["apps/mobile/src/frontend/components/Profile/AthleteProfileView.tsx","apps/mobile/app/(tabs)/profile.tsx","apps/mobile/app/(tabs)/user/[id].tsx"]},
+      "readiness":{"admin":{"date":"2026-12-01T22:42:44Z","evidence":[{"path":"docs/agents/UX-40.md","command":"Independent exact Profile placement pre-code review","result":"Accepted same Filmer cards through one Highlights-only slot, no duplication or changes to stats/upload/privacy/Vault/billing. Native/AT and new subscription authority remain separate."}]},"app":null}
+    },
+    {
       "id":"UX-39","title":"Booster cards, popup scrolling and profile navigation","owner":"LOCAL","status":"admin-ready","plannedAt":"2026-12-01T22:13:29Z",
       "exemption":{"kind":"presentation-only","reason":"Bound existing Sponsorship and Aura Booster popups to one shrinkable scroll body with fixed dismiss controls; refine existing tier/card/button padding and colors, select current Booster by ID and route only a real current board profile ID to its existing public destination. No data/query, financial action/math, permission, provider, dependency or publication changes.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb exact three-module pre-code review22:14:18Z"},
       "source":null,"admin":null,"report":null,"disable":null,"access":null,

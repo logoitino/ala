@@ -10,6 +10,10 @@ surfaces. A shared primitive can update many consumers without each file needing
 
 Current cross-team direction and assignments: [TEAM_STATUS](../agents/TEAM_STATUS.md); actual documentation/coordination claims and checks: [COORD-01](../agents/COORD-01.md#whole-team-refresh--2026-10-15-americadenver). The 107-role briefing is assignment coverage, not execution or human delivery. The [UI checkpoint](design/UI_UX_FIGMA_POLISH.md) separates the original empty Figma draft, later colour file, local source and rendered evidence.
 
+## Highlights-only Filmer — UX-40
+
+Own and public athlete profiles pass the exact existing Filmer card to one footer in Highlights. Vault/Manage/Stats no longer render that card; stats and the owner's upload action are unchanged.66focusedtests/typecheck and independent review pass; current own-profile web DOM checks all three available sections. Full gate and native/AT evidence remain separate. Subscription-only Vault access including owners is a separate product/billing decision, not a side effect of this placement: [UX-40](../agents/UX-40.md).
+
 ## Booster cards and popup scrolling — UX-39
 
 Sponsorship now uses one bounded natural-height body including title/context/form, a numeric viewport budget and fixed handle/Cancel; backdrop is a sibling not a parent Pressable. Resizing/live reduced motion does not reset the draft; shared SheetRise supplies28pt/180ms entrance and settles unknown/reduced states. Exactcheckout/busy/actor/tier prices/Aura remain. Actualwidebody410×810/content1030 scrollTop0→220, fixed44Cancel fit; narrow/wheel/native/AT remains unverified. Aura peek uses currentID/rank, token-bound callbacks, realprofileUUID link excludingdemo and clearlygeneralHighlights. Tier rails separate slate/gold/violet faces, preserve brand/tier/offset values and no guessedbusinesslink. Frozen source, synthetic checks/fullgate andexcludedcaptures: [UX-39](../agents/UX-39.md).

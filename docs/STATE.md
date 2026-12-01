@@ -1,7 +1,7 @@
 <!-- Current local implementation and observed readiness; hosted activation requires original evidence. -->
 # STATE — read this first
 
-**Last updated:** 2026-12-01 — UX-39 Booster cards/popups verified locally: distinct readable tier faces/padding, one bounded Sponsorship scroll body/fixedCancel, ID-bound Aura peek/currentprofile and generalHighlights links. Exactlinked-worktreeSkia lazy-entry repair actualHTTP200.18focusedtests/typecheck/twofrozenreviews andfull385mobile suites3648tests+217portal passedexit0at22:25:45Z. Widebody scrollTop0→220/Cancel44visible; narrow/wheel/native/AT separate. Originalcheckout preserved,no sharedpush/deploy/payment.
+**Last updated:** 2026-12-01 — UX-40 Filmer card appears only in ProfileHighlights on own/public athlete routes; same stats/ownerupload action, no Vaultaccess/billing change.66focusedtests/typecheck/independentreviews andfinal385mobile suites3655tests+217portal/fullgateexit0at22:53:35Z. OwnwebDOMHighlights→Vault/Manage→Highlights verified;native/ATseparate. Ownerwants subscription for Vaultincludingowners; currentone-timepasses requireexplicitmodeldecision beforepaid-authorityimplementation. Originalcheckout preserved,no sharedpush/deploy.
 
 This is the living state of Tapua'i Sports (`ala-sports`). Other docs describe how things *should* work; this file is **where the project is right now**.
 
@@ -177,6 +177,8 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
 ---
 
 ## 4. Recent changes (rolling — newest first)
+
+- **2026-12-01 — UX-40 Filmer placement:** existing own/public athlete Filmer cards move into a Highlights-only footer of AthleteProfileView, not below the whole tab content. Same stats/hooks/owner upload action; Vault/Manage/Stats omit this content, no billing or permission change. Owner wants Vault subscription for everyone including owners; current one-time athlete passes are not recurring/account-wide, so the model and preservation of existing purchases require an explicit decision before paid authority changes. Pre-code/selected68-feature gate before edits;66focus/typecheck/independent frozen review andfinal385mobile3655+217portal/fullgatepassedexit0at22:53:35Z. OwnwebDOMplacementverified. No billing/access change untilmodeldecision. [UX-40](agents/UX-40.md).
 
 - **2026-12-01 — UX-39 Booster polish:** Sponsorship uses a numericviewport cap, single scrollbody includingheading/form andfixedCancel; siblingbackdrop avoidsnestedPressable responder competition, resize/motion preserve draft. Tierfaces/buttons/nameswrap improved, unchangedcheckout/actor/price/Aura. TopAuraBoosterpeek usesIDselection/currentrank and boundedbody/fixedClose, realcurrentprofileUUID links excludeDEVpersonas; sharedHighlights action explicitlygeneral. SponsorRailCard actualtierfacesseparated, readablebadges anddistinctsearchhighlight; existingoffset/action retained. Selectedadmin-ready67gatebeforeedit, independentprecodeaccepted22:14:18Z; 18focusedtests/typecheck/twofrozenreviews andfull385mobile suites3648tests+217portal passedliteralexit0at22:25:45Z. Actualwidebody410×810/content1030scrollTop0→220 andCancel44visible; narrow/wheel/native/ATlimitsretained. [UX-39](agents/UX-39.md), no guessedbusiness/HighlightIDs/newdata/provider/permissions/payment/deploy.
 

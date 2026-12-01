@@ -1,6 +1,10 @@
 <!-- Test procedures distinguish historical wave checks from current source, provider and device acceptance. -->
 # Tester script — Phase 3 internal wave
 
+## Profile Filmer placement — UX-40 (2026-12-01)
+
+On own Profile, confirm the existing Film a teammate’s play/Filmer credit panel appears once in Highlights, not Vault or Manage, and returns when selecting Highlights. Public athlete profiles retain the same credit card only in Highlights, with no new upload action. Stats and both story orders are covered by mounted tests; current own web DOM confirms the available tabs. This does not change Vault access, payment or subscription grants. Model and authoritative paid-access implementation remain separate in [UX-40](../agents/UX-40.md).
+
 ## Booster popup / card follow-up — UX-39 (2026-12-01)
 
 On the matching integrated source atlocalhost8103, Local → Become a Team Sponsor. Do not press Complete Sponsorship or Upload logo for this layout check. At320×568,568×320,390×844 andwide, scroll the form to lowerfields and confirmCancel stays visible; use actualwheel/touchpad/keyboard and OSreduced-motion settings. Resize an alreadytyped draft and verify values/tierremain. Source/syntheticviewporttests andactualwideDOMrange/Cancelpass; failed/closednarrowcaptures do not count. BridgePageUpunsupported andoneelement-scrollattempt didnotmove; physical delivery remains open.

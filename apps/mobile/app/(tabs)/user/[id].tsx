@@ -1,6 +1,7 @@
 /** PROFILE-CREW-02 routes exact account IDs separately from roster athletes. Public profiles commit subject/session-bound reads and preview only the privacy-filtered photo. Sport chips use privacy-filtered participation,
  * recorded Highlight tags and independent Stats while the manually chosen primary field remains stable.
- * Pending reads keep matching Highlight captions confirmed before the profile can render them. */
+ * Pending reads keep matching Highlight captions confirmed before the profile can render them.
+ * UX-40 retains public Filmer credit only in the Highlights footer, with no new upload action or access. */
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
@@ -354,9 +355,9 @@ function UserAthleteProfileScreen() {
             setPlayer((current) => (current?.id === player.id ? { ...current, backer_count: nextCount } : current));
           }}
           onUnlockVault={unlockExclusive}
+          highlightsFooter={<FilmerCard stats={filmerStats} />}
         />
         </ScrollFxParallax>
-        <FilmerCard stats={filmerStats} />
       </ScrollFxScrollView>
     </TabScreen>
   );

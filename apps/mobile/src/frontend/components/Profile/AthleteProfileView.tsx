@@ -153,6 +153,8 @@ type AthleteProfileViewProps = {
   leading?: ReactNode;
   actions?: ReactNode;
   trailing?: ReactNode;
+  /** Existing caller-supplied Filmer content belongs only to the Highlights section. */
+  highlightsFooter?: ReactNode;
   onOpenAthlete?: (playerId: string) => void;
   onHypeChange?: (reelId: string, hype: ReelHype) => void;
   onBacked?: (nextCount: number) => void;
@@ -164,6 +166,7 @@ type AthleteProfileViewProps = {
 
 /**
  * @purpose One athlete sheet for the Profile tab and `/user/[id]`: hero, Crew, compact Donate/Share and direct Highlights / Stats / Goals / Vault / Manage sections.
+ * UX-40 mounts caller-supplied Filmer content only under Highlights, never below Vault/Manage/Stats.
  * @param onBack Public sheet back control (stack header is hidden so chrome matches the hub).
  * @param headerRight Own-hub account menu, rendered on the compact hero identity row (not a separate nav bar).
  * @param onDropMalo Donate — hidden on your own claimed row. One-time Exclusive stays on the Vault tab and a locked Highlight.
@@ -223,6 +226,7 @@ export function AthleteProfileView({
   leading,
   actions,
   trailing,
+  highlightsFooter,
   onOpenAthlete,
   onHypeChange,
   onBacked,
@@ -550,7 +554,7 @@ export function AthleteProfileView({
           ) : null}
 
           {!highlightsFirst ? highlightSection : null}
-
+          {highlightsFooter}
         </View>
       ) : null}
 

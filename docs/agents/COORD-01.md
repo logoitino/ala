@@ -1,6 +1,10 @@
 <!-- Actual documentation/team-coordination execution record, separate from callable role definitions. -->
 # COORD-01 — Documentation and team coordination
 
+## UX-40 — Filmer only in Highlights; Vault model decision (2026-12-01)
+
+Root outside native Agent performs Profile presentation; independent outside native Agent c020b689 audits placement and separately reviews current billing/access architecture. Same Filmer cards pass through one Highlights-only slot on own/public athlete routes, hooks/stats/owner upload action unchanged. New owner direction: subscription required for all Vault privileges including owners. Existing source has one-time per-athlete passes, not account-wide recurring billing; authoritative access rollout and existing purchases must be preserved under an explicit model decision. No paid entitlement or hosted billing change in the placement repair. Exact scope/checks: [UX-40](UX-40.md).66focused/typecheck/independentreviews andfinal385mobile3655+217portal/fullgatepassedexit0at22:53:35Z; ownwebDOMplacementconfirmed,native/ATseparate. Placementclaimsreleased; Vault modeldecisionstillopen.
+
 ## UX-39 — Booster popup/cards and linked preview repair (2026-12-01)
 
 RootoutsideNativeAgent Engineering/DESIGN/LOCAL implementation; independentoutsideNativeAgentc020b689 precode/source/twofrozenreviews andwide-still review. ExactSkia lazyentrymappedonlyunderexistingwatchedcanonicalfile;6tests/actualHTTP200module pass. Sponsorshiponeboundedscroll/fixedCancel andunchangedcheckout/draft; AuraIDpeek/tokenroutes anddistincttiercardfaces.18focus/typecheck/full385mobile3648+217portal passliteralexit0at22:25:45Z; validwideDOMscroll0→220/Cancel44visible andindependentstillaccept. Native/narrow/wheel/keyboard/ATlimitsunrun/excludedcapturesexplicitin [UX-39](UX-39.md). DOCsyncSTATE/history/index/queue/TEAMS/styles/tester/registry/IP/Exit; no role/model/price/reward/data/permissions/provider/sharedpush/deploy changes.

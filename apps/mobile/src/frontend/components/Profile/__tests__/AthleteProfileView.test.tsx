@@ -1,10 +1,11 @@
 /**
+ * UX-40 verifies a caller footer only under Highlights with no access or content-authority changes.
  * Profile hero integration keeps the viewer's sport, position and class on their linked roster identity.
  * Matching display names are not enough to lend another public athlete the viewer's credentials.
  * Story uses only supplied subject text/links; a visitor sees actual Highlights before that optional content.
  */
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { FONT } from '@/theme/fonts';
 import * as WebBrowser from 'expo-web-browser';
 
@@ -80,6 +81,29 @@ const stats: AthleteStatsBundle = {
     mvpBadges: 0, columns: { scoring: 'Points', volume: 'Yards' } },
   logs: [], topThree: [],
 };
+
+/** Caller content is conditional on the active section, not below the complete Profile view. */
+describe('UX-40 Highlights-only Filmer footer', () => {
+  beforeEach(() => {
+    mockStatsFirst = false;
+    mockProfile = { id: 'owner', user_id: 'owner-user', full_name: 'Alex Lee', role: 'athlete', is_verified: false, player_id: player.id };
+  });
+  it.each(['Vault 🔒', 'Manage', 'Stats 📊'])('hides the same footer in %s and restores it once in Highlights', async section => {
+    await render(<AthleteProfileView player={player} name={player.name} role="athlete" clips={[]} stats={stats}
+      auraPoints={0} highlightsFooter={<Text>Fixture Filmer panel</Text>} />);
+    expect(screen.getAllByText('Fixture Filmer panel')).toHaveLength(1);
+    await fireEvent.press(screen.getByRole('tab', { name: section }));
+    expect(screen.queryByText('Fixture Filmer panel')).toBeNull();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Highlights ⚡' }));
+    expect(screen.getAllByText('Fixture Filmer panel')).toHaveLength(1);
+  });
+  it.each([false, true])('keeps one footer after either Highlights/Story order, visitor=%s', async visitor => {
+    await render(<AthleteProfileView player={player} name={player.name} role="athlete" viewerProfile={visitor}
+      clips={[{ id: 'clip', athleteName: player.name, school: '', tag: 'Fixture play', videoUrl: 'fixture.mp4' }]}
+      stats={stats} aboutBio="Fixture Story" auraPoints={0} highlightsFooter={<Text>Fixture Filmer panel</Text>} />);
+    expect(screen.getAllByText('Fixture Filmer panel')).toHaveLength(1);
+  });
+});
 
 /** A temporary sport chip selects recorded media and independent credentials without changing the primary hero. */
 describe('multi-sport profile display', () => {

@@ -288,6 +288,7 @@ with these files.
 - [UX-16 compact fan navigation](agents/UX-16.md) — bounded bottom dock and Search/Home/Beyond/Local density, preserved touch/font/clearance contracts and actual local verification.
 - [UX-17 existing school/team directory](agents/UX-17.md) — bounded roster browsing, optional pending selection, distinct Local polls and verified admin-first handling.
 - [UX-18 tighter navigation and Activity panels](agents/UX-18.md) — Android owner feedback, compact spacing and decoration with readable text and preserved actions.
+- [UX-40 Highlights-only Filmer panel](agents/UX-40.md) — the existing own/public athlete cards follow the Highlights section; new Vault subscription authority requires a separate model decision.
 - [UX-39 Booster popup and cards](agents/UX-39.md) — bounded form/peek scrolling, readable sponsor tiers, current-profile navigation and scoped linked-worktree Skia repair.
 - [Local source integration](agents/INTEGRATE-UI-01.md) — current contributions, fetched main, custody and exact merged-source verification; no shared-branch publication.
 - [UX-38 foil effects and upload colors](agents/UX-38.md) — live decorative motion cancellation and bounded, readable limit facts on the integrated source.

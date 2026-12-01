@@ -1,5 +1,6 @@
 /** Own profile menu preserves account actions and gives every signed-in role a root private-quiz history route. */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import type { ReactElement, ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { Player, ReelWithPlayer } from '@/types/database';
 import Profile from '../profile';
@@ -11,6 +12,9 @@ let mockPlayerId: string | null = null;
 let mockRosterPlayers: Player[] = [];
 const mockFetchProfileReels = jest.fn();
 const mockClipReadProps = jest.fn();
+const mockFooterProps = jest.fn();
+const mockFilmerRender = jest.fn((_props: unknown) => null);
+const mockOpenUpload = jest.fn();
 let mockUploadListener: ((reel: ReelWithPlayer) => void) | null = null;
 const mockSubscribeUploaded = jest.fn((listener: (reel: ReelWithPlayer) => void) => { mockUploadListener = listener; return () => { if (mockUploadListener === listener) mockUploadListener = null; }; });
 let mockSessionGuard = () => true;
@@ -20,18 +24,18 @@ jest.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: { id: mockOw
 jest.mock('@/lib/athleteSports', () => ({ fetchAthleteSports: async () => null }));
 jest.mock('@/context/AppRuntimeContext', () => ({ useAppRuntime: () => ({ live: jest.requireActual('@/lib/runtime').DEFAULT_APP_RUNTIME }) }));
 jest.mock('@/context/SoftWallContext', () => ({ useSoftWall: () => ({ requireAuth: jest.fn() }) }));
-jest.mock('@/context/UploadSheetContext', () => ({ useOptionalUploadSheet: () => ({ subscribeUploaded: mockSubscribeUploaded }) }));
+jest.mock('@/context/UploadSheetContext', () => ({ useOptionalUploadSheet: () => ({ subscribeUploaded: mockSubscribeUploaded, openUpload: mockOpenUpload }) }));
 jest.mock('@/components/Effects/ScrollFx', () => ({ ScrollFxParallax: ({ children }: { children: React.ReactNode }) => children, ScrollFxScrollView: ({ children }: { children: React.ReactNode }) => children }));
 jest.mock('@/components/TabScreen', () => ({ TabScreen: ({ children }: { children: React.ReactNode }) => children }));
-jest.mock('@/components/Profile/AthleteProfileView', () => ({ AthleteProfileView: ({ headerRight, clips, clipRead }: { headerRight: React.ReactNode; clips: { id: string }[]; clipRead?: { loading: boolean; error: string | null; retry: () => void } }) => {
-  const { Text, Pressable } = require('react-native'); mockClipReadProps(clipRead); return <>{headerRight}<Text>{`Clips: ${clips.map(clip => clip.id).join(',')}`}</Text>{clipRead?.error ? <><Text>{clipRead.error}</Text><Pressable accessibilityRole="button" accessibilityLabel="Retry profile Highlights" onPress={clipRead.retry} /></> : null}</>;
+jest.mock('@/components/Profile/AthleteProfileView', () => ({ AthleteProfileView: ({ headerRight, clips, clipRead, highlightsFooter }: { headerRight: React.ReactNode; clips: { id: string }[]; highlightsFooter?: ReactNode; clipRead?: { loading: boolean; error: string | null; retry: () => void } }) => {
+  const { Text, Pressable } = require('react-native'); mockClipReadProps(clipRead); mockFooterProps(highlightsFooter); return <>{headerRight}<Text>{`Clips: ${clips.map(clip => clip.id).join(',')}`}</Text>{clipRead?.error ? <><Text>{clipRead.error}</Text><Pressable accessibilityRole="button" accessibilityLabel="Retry profile Highlights" onPress={clipRead.retry} /></> : null}</>;
 } }));
 // Menu animation/modal and unrelated editors are independent of the route's actual menu construction.
 jest.mock('@/components/Profile/ProfileMenuSheet', () => ({ ProfileMenuSheet: ({ visible, items }: { visible: boolean; items: { id: string; label: string; onPress: () => void }[] }) => {
   const { Pressable, Text, View } = require('react-native');
   return visible ? <View>{items.map(item => <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={item.label} onPress={item.onPress}><Text>{item.label}</Text></Pressable>)}</View> : null;
 } }));
-jest.mock('@/components/Filmers/FilmerCard', () => ({ FilmerCard: () => null }));
+jest.mock('@/components/Filmers/FilmerCard', () => ({ FilmerCard: (props: unknown) => mockFilmerRender(props) }));
 jest.mock('@/components/Profile/EditProfileModal', () => ({ EditProfileModal: () => null }));
 jest.mock('@/components/Profile/PayoutSetupCard', () => ({ PayoutSetupCard: () => null }));
 jest.mock('@/components/Profile/RoleSwitcherModal', () => ({ RoleSwitcherModal: () => null }));
@@ -70,6 +74,14 @@ jest.mock('@/lib/aura', () => ({ handleFromName: () => 'owner', resolveAuraPoint
 jest.mock('@/lib/reels', () => ({ fetchReelsForPlayer: (...args: unknown[]) => mockFetchProfileReels(...args), fetchReelsForProfile: (...args: unknown[]) => mockFetchProfileReels(...args), sortClipsNewestFirst: (rows: unknown[]) => rows,
   playerFromReel: jest.requireActual('@/lib/reels').playerFromReel, reelToClip: jest.requireActual('@/lib/reels').reelToClip }));
 beforeEach(() => { mockClipReadProps.mockClear(); mockUploadListener = null; mockSubscribeUploaded.mockClear(); mockFetchProfileReels.mockReset(); mockFetchProfileReels.mockResolvedValue([]); mockOwner = 'auth'; mockHydratedOwner = undefined; mockPlayerId = null; mockRosterPlayers = []; mockSessionGuard = () => true; mockFetchProfileReels.mockReset().mockResolvedValue([]); });
+it('passes the unchanged own Filmer card to Highlights rather than mounting it outside the shared view', async () => {
+  mockGuest = false; mockRole = 'fan'; mockFooterProps.mockClear(); mockFilmerRender.mockClear();
+  await render(<Profile />, { wrapper: ({ children }) => <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, bottom: 0, right: 0 } }}>{children}</SafeAreaProvider> });
+  const footer = mockFooterProps.mock.calls.at(-1)?.[0] as ReactElement<{ stats: unknown; own: boolean; onFilm: unknown }>;
+  expect(footer).toBeTruthy(); expect(footer.props).toMatchObject({ stats: null, own: true, onFilm: mockOpenUpload });
+  expect(mockFilmerRender).not.toHaveBeenCalled();
+});
+
 it.each(['fan', 'athlete', 'parent', 'operator', 'booster', 'sponsor', 'admin'])('%s keeps private history accessible even without an active weekly invitation', async role => {
   mockRole = role; mockGuest = false; mockPush.mockClear();
   await render(<Profile />, { wrapper: ({ children }) => <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, bottom: 0, right: 0 } }}>{children}</SafeAreaProvider> });

@@ -1,6 +1,10 @@
 <!-- Current priorities and dated task evidence; queue assignments do not authorize hosted operations or release. -->
 # Specialist work queue
 
+## UX-40 — Highlights-only Filmer and Vault policy (owner2026-12-01)
+
+Remove the repeated Filmer card from Vault/Manage/Stats by passing the same card through Highlights-only footer on own/public athlete routes. Existing stats/hooks/owner upload callback unchanged. Paid Vault rule including owners requires separate one-time-per-athlete versus recurring-account model decision; do not relabel or revoke existing purchases or implement client-only authority. Source/mounted/fullverification in [UX-40](UX-40.md):66focus/typecheck/frozenreviews, ownwebDOM and385mobile3655+217portal/fullgateexit0at22:53:35Z. Placementcomplete; billingmodeldecisionopen, no new billing/hosted action.
+
 ## UX-39 — Booster popup and cards (owner2026-12-01)
 
 Three reviewedLocalmodules: finiteSponsorshipformscroll/fixedCancel, AuraBoostercurrentIDpeek/fixedClose/currentprofilelinkandgeneralHighlights, distinctpalesponsortierfaces/fullnames. Preservecheckout/actor/price/Aura/draft andoffset/rank/privacy contracts. Linked-worktreeSkia exactlazyrequest repair passes6testsandactualchunkHTTP200; no broadenedfilesystemroot.18focusedtests/typecheck/twofrozenreviews andfull385mobile suites3648tests+217portal passedexit0at22:25:45Z. ActualwidescrollrangeandfixedCancelverifiedbyDOM; narrow/wheel/native/ATseparate. [UX-39](UX-39.md), no newquery/nameIDguess/payment/deploy.

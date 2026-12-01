@@ -16,6 +16,22 @@ An announcement is a notice, not a review or an approval. Do not edit tool-writt
 
 <!-- entries below, newest first -->
 
+## 2026-12-01 · plan `679640afcd96` → `e2e9d57eba14` · announced by Agent native UX40 final placement verification 72e6932c
+
+App at announcement: commit `dc1782b7a77eeb61be45851ca63942cc4e4711c0` + 6 uncommitted file(s), source `e2e9d57eba14dc86f1fe8fa7a821bd616ecb616e9c47e115fc686463bdd78f61`, app 1.0.0, latest migration `20261201160120_profile_account_crew.sql`.
+
+- **Source/configuration content fingerprints** — added `apps/mobile/src/frontend/components/Profile/__tests__/AthleteProfileView.test.tsx 9d12bd08087015d2bbc9f54d91a755237c2986a326428f4b475b5c4661337733`; removed `apps/mobile/src/frontend/components/Profile/__tests__/AthleteProfileView.test.tsx e1414bc9a14bb7536e9e71746e36f256492f0d82e3332f78642929fff1f00c3e`. Notify: `REDUNDANCY_LEAD`, `EXIT_CLOUD`, `EXIT_DATABASE`, `EXIT_SERVICES`, `EXIT_SYNC`, `INFRA_SECURITY`, `RECOVERY`, `RECOVERY_SECURITY`, `RLS_SECURITY`, `SECURITY`, `SESSION_SECURITY`, `SUPPLY_CHAIN_SECURITY`, `THREAT_DETECTION`.
+
+**Review status:** routed local notice recorded; delivery and review pending. Each named agent records an actual source-bound review result below this line in its next task.
+
+## 2026-12-01 · plan `c7a9a147e11f` → `679640afcd96` · announced by Agent native UX40 Highlights-only Filmer source freeze 72e6932c
+
+App at announcement: commit `dc1782b7a77eeb61be45851ca63942cc4e4711c0` + 6 uncommitted file(s), source `679640afcd969cc5870c4ae5b1d75188be398ad8a1ac021ecfb78cdca0b97c89`, app 1.0.0, latest migration `20261201160120_profile_account_crew.sql`.
+
+- **Source/configuration content fingerprints** — added `apps/mobile/app/(tabs)/__tests__/profile-quiz-history.test.tsx a3a8a485dfcff8dc87fb113199b543fcf11ba92455dc69819c14c00b27a1abef`, `apps/mobile/app/(tabs)/__tests__/public-profile-navigation.test.tsx 53b5d6f287872997f5bd094ef7fe2abe093244ca775f45499044d0a2045ec054`, `apps/mobile/app/(tabs)/profile.tsx 290ae22be178e768913a156b783c02e299b850b5e14ccda48672449cb3f70d62`, `apps/mobile/app/(tabs)/user/[id].tsx 0b46e8afcc1b648db1b63ee21c588e23d4c69764aacac701bad6f6bcdd6085a7`, `apps/mobile/src/frontend/components/Profile/AthleteProfileView.tsx 66e19bf4cdde55fcfcdbee308e1247effea7c50f50a35d5acbb19fb239884dc0`, `apps/mobile/src/frontend/components/Profile/__tests__/AthleteProfileView.test.tsx e1414bc9a14bb7536e9e71746e36f256492f0d82e3332f78642929fff1f00c3e`; removed `apps/mobile/app/(tabs)/__tests__/profile-quiz-history.test.tsx e9a173d56a5db7ff7006b68296ff273968b1a32bf9aea895c997a38a8645c80f`, `apps/mobile/app/(tabs)/__tests__/public-profile-navigation.test.tsx 7c5b62432e71ce9b972fdaa8f7cfda3f7f5f14ec5fd5141014b929257a32caf3`, `apps/mobile/app/(tabs)/profile.tsx 06cbcef5c9bebeb4b62026315749d0046999399cb0662e767df01647b076797c`, `apps/mobile/app/(tabs)/user/[id].tsx 422fa8ec16a161d24e2c5e3ffc3e52ceb8619ed6c5c7d1b2c630f064cc66c778`, `apps/mobile/src/frontend/components/Profile/AthleteProfileView.tsx aab753f749b9978894aa454922b772af29a4d3f046dabc077f5c0427aa04c216`, `apps/mobile/src/frontend/components/Profile/__tests__/AthleteProfileView.test.tsx cdbc25e5c1269fc97e3a3eeb7db2a9dcbb9acad1959824574f3ae7a7f64ae24d`. Notify: `REDUNDANCY_LEAD`, `EXIT_CLOUD`, `EXIT_DATABASE`, `EXIT_SERVICES`, `EXIT_SYNC`, `INFRA_SECURITY`, `RECOVERY`, `RECOVERY_SECURITY`, `RLS_SECURITY`, `SECURITY`, `SESSION_SECURITY`, `SUPPLY_CHAIN_SECURITY`, `THREAT_DETECTION`.
+
+**Review status:** routed local notice recorded; delivery and review pending. Each named agent records an actual source-bound review result below this line in its next task.
+
 ## 2026-12-01 · plan `40123a83af13` → `c7a9a147e11f` · announced by Agent native UX39 Booster popup source freeze 72e6932c
 
 App at announcement: commit `2ec9153dffa44639c8ab23570fb0d7576f15da27` + 9 uncommitted file(s), source `c7a9a147e11fccb17ee12d1c5ea1acfbd28d4d1c8271f7e66b546927fa521b4d`, app 1.0.0, latest migration `20261201160120_profile_account_crew.sql`.

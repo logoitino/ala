@@ -1,4 +1,5 @@
-/** Vault changes wait for the initiating account’s confirmed server flag before updating this profile. */
+/** Vault changes wait for the initiating account’s confirmed server flag before updating this profile.
+ * UX-40 places the existing Filmer invitation within Highlights only; no change to its stats or upload action. */
 /** Own profile shares the public sports layout and binds clips/sport reads to the current account and linked athlete.
  * Primary artwork is manually chosen; temporary chips never write it. Matching caption receipts survive a pending clip read. Own uploads use the canonical profile identity and refresh after publication. */
 import { offlineQueue } from '@/services/OfflineQueue';
@@ -567,9 +568,9 @@ export default function MyHubTab() {
               ),
             );
           }}
+          highlightsFooter={<FilmerCard stats={filmerStats} own onFilm={uploadSheet ? uploadSheet.openUpload : undefined} />}
         />
         </ScrollFxParallax>
-        <FilmerCard stats={filmerStats} own onFilm={uploadSheet ? uploadSheet.openUpload : undefined} />
       </ScrollFxScrollView>
       <ProfileMenuSheet
         visible={menuOpen}
