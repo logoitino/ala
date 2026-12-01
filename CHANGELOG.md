@@ -1,5 +1,9 @@
 <!-- Dated release copy records preserve older financial terminology as history. -->
 
+## 2026-12-01 — Highlights preference label bounds (local)
+
+Oversized sport/school picks now return a recoverable save error rather than silently becoming invalid feed choices. New SQL bounds future writes without rewriting historical choices; owner-reviewed staging apply/validation remains pending.
+
 ## 2026-11-30 — Reusable staging vendor update command (VENDOR-UPDATE-01, local)
 
 Added offline `pnpm vendors:update` planning and explicit owner-run staging deployments with source/CLI/config checks, reviewed SQL inventory, payment/Connect function allowlist, preview builds/compatible OTA and private partial receipts. Preview build now explicitly selects the EAS preview environment. Web hosting and vendor account/secret/production changes remain separate. Local verification and hosted limitations are recorded in VENDOR-UPDATE-01.

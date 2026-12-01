@@ -6801,7 +6801,7 @@
       "name": "user_feed_prefs",
       "kind": "table",
       "owner": "HIGHLIGHTS",
-      "purpose": "FEED-01 owner Highlights picks (sports/schools/category lean/personalization toggle). Used only to order that owner's Home feed. Deleted with the account. Never shared for ads or third-party ranking.",
+      "purpose": "FEED-01 owner Highlights picks (sports/schools/category lean/personalization toggle). Used only to order that owner's Home feed. Deleted with the account. Never shared for ads or third-party ranking. FEED-PREFS-BOUNDS-01: future writes limited to three flat nonempty labels per field, 160 Unicode characters each; invalid legacy rows preserved pending owner validation.",
       "writers": [
         "apps/mobile/src/frontend/lib/feedPrefs.ts"
       ],
@@ -9581,6 +9581,14 @@
         "fan_zone_campaigns",
         "fan_zone_entries"
       ]
+    },
+    {
+      "name": "feed_prefs_private.labels_bounded",
+      "owner": "HIGHLIGHTS",
+      "callers": [],
+      "manual": "Pure invoker CHECK helper for sport/school arrays; no table reads or public RPC. Authenticated/service-role execution evaluates bounded new writes; anon denied. Historical invalid rows remain for explicit owner review.",
+      "writes": [],
+      "reads": []
     },
     {
       "name": "filmer_stats",

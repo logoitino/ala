@@ -1,6 +1,7 @@
 /**
  * FEED-01 Highlights interest picks: load/save `user_feed_prefs` for the signed-in owner only.
  * Used only to order Home. Never shared for ads. Missing migration reads as "not switched on".
+ * New saved labels are bounded to160 Unicode code points; oversized legacy names are omitted, never truncated.
  * Phase 2 AsyncStorage collectors write only when `feedImplicitSignalsEnabled()` is true.
  * @sideEffects Supabase SELECT/UPSERT on `user_feed_prefs`; AsyncStorage first-run prompt marker;
  *   optional Phase 2 view/save/hide maps; in-process prefs broadcast so Home and Profile stay in sync.
@@ -28,13 +29,24 @@ const EMPTY_PREFS: UserFeedPrefs = {
   personalizationOn: true,
 };
 
+const LABEL_MAX_CHARACTERS = 160;
+
+// Count Unicode code points like PostgreSQL char_length, stopping before allocating a large array.
+function labelTooLong(value: string): boolean {
+  let characters = 0;
+  for (const _character of value) {
+    if (++characters > LABEL_MAX_CHARACTERS) return true;
+  }
+  return false;
+}
+
 function asStringList(value: unknown, max: number): string[] {
   if (!Array.isArray(value)) return [];
   const out: string[] = [];
   for (const row of value) {
     if (typeof row !== 'string') continue;
     const trimmed = row.trim();
-    if (!trimmed || out.includes(trimmed)) continue;
+    if (!trimmed || labelTooLong(trimmed) || out.includes(trimmed)) continue;
     out.push(trimmed);
     if (out.length >= max) break;
   }
@@ -101,6 +113,12 @@ export async function saveFeedPrefs(
   next: UserFeedPrefs,
 ): Promise<{ prefs: UserFeedPrefs; error: string | null }> {
   if (!isSupabaseConfigured) return { prefs: next, error: 'Supabase is not configured.' };
+  // Reject the whole save so invalid catalog data cannot silently erase an existing choice.
+  if ([next.sports, next.schools].some(labels =>
+    Array.isArray(labels) && labels.some(label => typeof label === 'string' && labelTooLong(label.trim())),
+  )) {
+    return { prefs: next, error: 'Choose sport and school names with 160 characters or fewer.' };
+  }
   const categoryPref: UserFeedPrefs['categoryPref'] =
     next.categoryPref === 'all' ||
     next.categoryPref === 'game_play' ||

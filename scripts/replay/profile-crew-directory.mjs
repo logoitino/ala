@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Local full-schema Crew directory replay: real privacy, blocking and API grants, using only synthetic PGlite data. */
+/** Local full-schema Crew directory replay: exact migration inclusion, real privacy, blocking and API grants, using only synthetic PGlite data. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,7 +43,7 @@ try {
   });
   const migration = fs.readFileSync(migrationPath, 'utf8');
   await check('canonical SQL includes exact migration and migration reapplication is idempotent', async () => {
-    assert.ok(schema.endsWith(migration));
+    assert.ok(schema.includes(migration));
     await db.exec(migration); await db.exec(migration);
   });
   await check('the whole canonical schema re-applies over the new RPC', async () => {

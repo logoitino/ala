@@ -301,4 +301,5 @@ with these files.
 - [PROFILE-CREW-01](agents/PROFILE-CREW-01.md) — expanded profile photos and bounded searchable Crew directory, local evidence and hosted rollout gaps.
 
 - [Reusable staging vendor updates](engineering/VENDOR_UPDATES.md) — owner Terminal preview/apply, prerequisites and explicit exclusions.
+- [FEED-PREFS-BOUNDS-01](agents/FEED-PREFS-BOUNDS-01.md) — client/database label limits, legacy preservation and owner validation handoff.
 - [VENDOR-UPDATE-01 evidence](agents/VENDOR-UPDATE-01.md) — source ownership, local tests/review and hosted execution gaps.

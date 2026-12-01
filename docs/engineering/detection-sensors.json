@@ -578,6 +578,20 @@
       ],
       "limitation": "No actual hosted migration/function/OTA/build executed in implementation turn. CLI command success is not SQL/RLS/Stripe/provider/phone/browser correctness; web host and schema-history readiness remain operator prerequisites. No passive alerts or monitoring.",
       "next": "RELEASE/INFRASTRUCTURE/SUPPORT with owner review current committed plan, migration history and CLI logins; owner runs selected staging steps and records actual service/device smoke."
+    },
+    {
+      "id": "feed-preference-label-bounds",
+      "area": "data",
+      "owner": "HIGHLIGHTS",
+      "status": "partial",
+      "detects": "Local client tests and synthetic PostgreSQL replay reject oversized sport/school labels, malformed arrays and unauthorized writes; legacy preservation and explicit validation tested.",
+      "evidence": [
+        "apps/mobile/src/frontend/lib/__tests__/feedPrefs.bounds.test.ts",
+        "scripts/replay/feed-prefs-bounds.mjs",
+        "docs/agents/FEED-PREFS-BOUNDS-01.md"
+      ],
+      "limitation": "Owner-applied migration and hosted legacy-row review remain unverified; no runtime monitor or new collection.",
+      "next": "BACKEND/RLS_SECURITY and owner review legacy counts, apply and validate in staging; SUPPORT retains actual failures."
     }
   ]
 }

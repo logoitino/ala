@@ -11,7 +11,7 @@ Owned by `DATA_GOVERNANCE` (lead) with `DATA_LINEAGE` (this map) and `CODE_HYGIE
 | Views | 3 |
 | Storage buckets | 6 |
 | Feature switches read by the fan app | 42 of 42 |
-| Database functions | 620 (261 used by hand, 64 trigger functions) |
+| Database functions | 621 (262 used by hand, 64 trigger functions) |
 | Tables reached by at least one screen or server route | 126 of 129 |
 | Code files that read or write the database | 89 |
 | Exported symbols nothing imports | 49 (0 proposed for archive, 49 kept on purpose) |
@@ -37,7 +37,7 @@ Owned by `DATA_GOVERNANCE` (lead) with `DATA_LINEAGE` (this map) and `CODE_HYGIE
 | `DONATION_THANKS` | `donation_thanks` | 3 |
 | `DRIP` | `shop_orders`, `shop_products` | 0 |
 | `FILMER_REWARDS` | `filmer_props`, `filmer_rewards` | 4 |
-| `HIGHLIGHTS` | `beyond_admin_events`, `beyond_media`, `beyond_posts`, `beyond_reports`, `beyond_settings`, `beyond_submission_quota`, `challenge_athlete_settings`, `challenge_badges`, `challenge_mutes`, `challenge_nudges`, `challenge_response_quota`, `challenge_responses`, `reel_hype_votes`, `reels`, `safety_label_events`, `saved_reels`, `user_feed_prefs`, `reels_feed` | 62 |
+| `HIGHLIGHTS` | `beyond_admin_events`, `beyond_media`, `beyond_posts`, `beyond_reports`, `beyond_settings`, `beyond_submission_quota`, `challenge_athlete_settings`, `challenge_badges`, `challenge_mutes`, `challenge_nudges`, `challenge_response_quota`, `challenge_responses`, `reel_hype_votes`, `reels`, `safety_label_events`, `saved_reels`, `user_feed_prefs`, `reels_feed` | 63 |
 | `INCIDENT_TRIAGE` | `support_reviews` | 1 |
 | `LEDGER` | `company_revenue_logs`, `stripe_webhook_events`, `tips` | 7 |
 | `LOCAL` | `games` | 3 |
@@ -1187,7 +1187,7 @@ Writers and readers are app / portal / Edge Function files that call the table d
 
 ### `user_feed_prefs`
 
-**Owner:** `HIGHLIGHTS` · FEED-01 owner Highlights picks (sports/schools/category lean/personalization toggle). Used only to order that owner's Home feed. Deleted with the account. Never shared for ads or third-party ranking.
+**Owner:** `HIGHLIGHTS` · FEED-01 owner Highlights picks (sports/schools/category lean/personalization toggle). Used only to order that owner's Home feed. Deleted with the account. Never shared for ads or third-party ranking. FEED-PREFS-BOUNDS-01: future writes limited to three flat nonempty labels per field, 160 Unicode characters each; invalid legacy rows preserved pending owner validation.
 
 - Written by: `@/lib/feedPrefs.ts`; database functions: —
 - Read by: `@/lib/feedPrefs.ts`; database functions: —
@@ -1467,6 +1467,7 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `enforce_registered_api_account` | `AUTH` | By hand: PostgREST pre-request guard rejects authenticated-role anonymous sessions by signed claim and server-managed auth user flags. Hosted hook installation and denial verification are separate prerequisites. | — | — |
 | `expire_operator_checkins` | `BACKEND` | `sql:admin_list_operator_checkins`, `sql:admin_purge_operator_checkins`, `sql:operator_checkins_minimize` | — | — |
 | `fan_zone_private.upload_allowed` | `RLS_SECURITY` | By hand: Private-schema Storage INSERT policy helper; schema usage denied to API roles, only policy-bound execute; owner editable reserved path/window and no existing object. | — | `fan_zone_campaigns`, `fan_zone_entries` |
+| `feed_prefs_private.labels_bounded` | `HIGHLIGHTS` | By hand: Pure invoker CHECK helper for sport/school arrays; no table reads or public RPC. Authenticated/service-role execution evaluates bounded new writes; anon denied. Historical invalid rows remain for explicit owner review. | — | — |
 | `filmer_stats` | `FILMER_REWARDS` | `@/lib/filmers.ts` | — | `filmer_props`, `filmer_rewards`, `profiles` +1 more |
 | `finish_failed_photo_story_cleanup` | `PHOTO_STORIES` | By hand: Deletes only the owner claimed hidden row once its exact Storage prefix has no objects. | — | `profiles` |
 | `first_name_of` | `PROFILE` | `sql:accept_guardian_invite`, `sql:challenge_friends`, `sql:challenge_inbox` +14 more | — | `profiles` |

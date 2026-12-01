@@ -1,7 +1,7 @@
 <!-- Current local implementation and observed readiness; hosted activation requires original evidence. -->
 # STATE — read this first
 
-**Last updated:** 2026-11-30 — VENDOR-UPDATE-01 implements reusable owner-run staging preview/apply with explicit SQL review, payment/Connect allowlist and finished-build OTA baseline. 12 local policy/child/source tests, final full repository gate and217 portal tests pass; no hosted action. Concurrent UX-27 work preserved; staging/admin/mock/native/AT acceptance remains explicit.
+**Last updated:** 2026-12-01 — FEED-PREFS-BOUNDS-01 closes the local unbounded-label backlog with client validation and an append-only SQL migration preserving legacy choices. 18 new SQL checks,40 existing SQL regressions,25 focused app tests, independent review and full repository gate/217 portal tests pass. Hosted apply/validation, mocks and device acceptance remain pending.
 
 This is the living state of Tapua'i Sports (`ala-sports`). Other docs describe how things *should* work; this file is **where the project is right now**.
 
@@ -176,6 +176,10 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
 ---
 
 ## 4. Recent changes (rolling — newest first)
+
+### 2026-12-01 — Highlights preference label bounds (local)
+
+FEED-PREFS-BOUNDS-01 rejects new oversized labels (160 Unicode code points) and malformed database arrays while preserving three-pick limits, opt-out and owner access. Original applied migration is untouched; new NOT VALID constraints preserve historical rows for explicit owner review. Client legacy reads omit oversized names without truncation. Baseline PostgreSQL accepted a161-character label; client tests failed3/4 before repair. Jev local startup failed (`dotenv` missing), no score/external request. Final scan `2026-12-01T15:10:52.253Z` passes the full repository gate and217 portal tests;18 new/40 existing SQL cases and25 focused app tests pass. Final review fingerprint and actual source notices are recorded in [task](agents/FEED-PREFS-BOUNDS-01.md); no hosted deployment.
 
 - **VENDOR-UPDATE-01 (2026-11-30, local):** new `corepack pnpm vendors:update` previews offline; explicit owner `--apply` targets staging schema, two payment/Connect functions and Expo preview. Dirty/hidden/ignored source, unknown SQL inventory, unsupported JWT config, public build overrides, wrong/unfinished baseline and failed child processes stop deployment. Finished preview build required before compatible OTA; new native/config inputs require another build. Preview EAS profile explicitly selects preview environment. Default excludes unconfigured web hosting, Stripe/OAuth/secrets/config and ad-hoc admin changes; owner-reviewed migrations may include Auth/RLS/grants. Private partial receipts/one-run lock and source capture preserve actual results, no automatic rollback/hosted success. Independent final five-file review,12Node cases and frozen full repository gate/217portal cases pass; no hosted mutation. [Task](agents/VENDOR-UPDATE-01.md).
 

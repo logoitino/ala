@@ -1,8 +1,9 @@
 {
- "planVersion": "7caab755bbc2",
+ "planVersion": "ce22bff9b83c",
  "inventory": {
   "schemas": [
-   "fan_zone_private"
+   "fan_zone_private",
+   "feed_prefs_private"
   ],
   "tables": [
    "public.app_feedback",
@@ -139,6 +140,7 @@
   ],
   "functions": [
    "fan_zone_private.upload_allowed",
+   "feed_prefs_private.labels_bounded",
    "public.accept_guardian_invite",
    "public.account_browsing_allowed",
    "public.account_tag_label",
@@ -1053,7 +1055,8 @@
    "20261114010000_user_feed_prefs.sql",
    "20261124010000_post_caption_edits.sql",
    "20261125180000_guest_account_access.sql",
-   "20261130235000_profile_crew_directory.sql"
+   "20261130235000_profile_crew_directory.sql",
+   "20261201145909_feed_prefs_label_bounds.sql"
   ],
   "edgeFunctions": [
    "create-payment-intent",
@@ -1459,7 +1462,7 @@
    ".dockerignore f1b019dabc767e59cf0af392af423c7bbdb714787e97017aff521d5f74315125",
    ".github/CODEOWNERS a80c2075d710564202383814aa2842412f03a60e97b7c2ef355020825eb6bd35",
    ".github/pull_request_template.md 97bc1b0241b01bbcbc356d600a05eeebb4615967220ba7832456164c25826f82",
-   ".github/workflows/ci-checks.yml a1064106080cb55bcdbe5782fe0e6667bbe185f6114e118715c8731d34305f48",
+   ".github/workflows/ci-checks.yml e4240286f3e13fb0ee1dd82c980fe4759c243865d25d98bcd27d6f9801a26840",
    ".github/workflows/exit-release.yml 8548e36cdc3e436c0d7fac7f79f74ddbf65d4c0cf99c02792333dee74da3efd4",
    ".github/workflows/prune-exit-artifacts.yml 24a2849320ea854e10ea45911c0eb2c36b3df4131553d56fe343877142671b84",
    ".npmrc 1cf445caa9452da6f460c72e8777c9d5452caa4d02f0f6a17717bce818a0a3bc",
@@ -1710,7 +1713,7 @@
    "apps/mobile/src/backend/db/connectAccountContext.replay.mjs 1757aec7830468eec917d207518f95d3880a9055730dc7810cb6ee8ee0ee3bfa",
    "apps/mobile/src/backend/db/failedPhotoStoryCleanup.replay.py edb77e6bcdfdeb58af63e4c52eb8636e4f3ad835e05ee637e6aa6396e8ed4dd7",
    "apps/mobile/src/backend/db/notifications.replay.mjs 9f04f4a1e24e6360331e3183c56026fe6dd492e22ab75faee971fe5714ca4dcc",
-   "apps/mobile/src/backend/db/schema.sql bc323fa89d9bc234d3fd5955064e5c72391055706dd0eadb241429969fdd905d",
+   "apps/mobile/src/backend/db/schema.sql 5aa985a90882ee41b068b3fb57cd32fe5ad0945c90d475e008d0244e3136d991",
    "apps/mobile/src/backend/services/__fixtures__/fanZoneMp4Fixture.ts 337d454a4a404dbaa1c9abc3dfdcf7dec05462c34d7361149ff170ea1026550a",
    "apps/mobile/src/backend/services/__tests__/fanZoneMp4.test.ts d966212a5b0f134315f3b6ffdc6af7fd8503adc33d49d24f97fab449e1587ec5",
    "apps/mobile/src/backend/services/fanZoneMedia.ts 73df19ed56e9f0b5e2eb11a5a66310cf7e86d91e41e7105a5d5bcc35dfc8ad39",
@@ -2380,6 +2383,7 @@
    "apps/mobile/src/frontend/lib/__tests__/fanZone.test.ts 76943f54bb355eb0172fb23a0592fe9671592a82d553c38aaba64e4aa8fbbcae",
    "apps/mobile/src/frontend/lib/__tests__/fanZoneCoverage.test.ts d116079774e48bc4725af1bbe9e73b29ec158832921c004e10f000eeee7abae5",
    "apps/mobile/src/frontend/lib/__tests__/fanZoneMedia.test.ts b940eb098e5444070666898761d66bbdfd6c8c2dafab32c4571ebe1b420aa10a",
+   "apps/mobile/src/frontend/lib/__tests__/feedPrefs.bounds.test.ts 337a2bd8123e0f1d1066507d758edc4c7a39be42a09236d4e94ed53fdd018ff4",
    "apps/mobile/src/frontend/lib/__tests__/feedPrefs.collectors.test.ts d48a3b426598d1fd07e8a6fd060937e24cbab7b9efb17e1c5eb0d56381f95157",
    "apps/mobile/src/frontend/lib/__tests__/feedbackRead.test.ts 1f9a5b0b47d8b6154a3ecc369ece8ea15d2d94348f63924e4ca0103e7e78ff02",
    "apps/mobile/src/frontend/lib/__tests__/filmers.test.ts 99f11a4e8c1bac4c8ba5ebcc06f49943f37f7156bb7cdc87789993db0c3b8e4d",
@@ -2489,7 +2493,7 @@
    "apps/mobile/src/frontend/lib/fanZone.ts 68a254759b2fd9dfc3aabb18e5dead3e1f144d4ac3971c3542c41a9c1f38de7f",
    "apps/mobile/src/frontend/lib/fanZoneMedia.ts 66743a6cf8be73f7d6e21b416e66114f675c90458c9c646e91252f7d81f2675e",
    "apps/mobile/src/frontend/lib/favorites.ts a1ba0c3bcb6912764e4ef24f7eac09b4297fa76c5f076c1c84ac83953d4a60a4",
-   "apps/mobile/src/frontend/lib/feedPrefs.ts 9cb79f069a2c330c66fcef6d7eb762431522eea0a8cf62792324d08802921b35",
+   "apps/mobile/src/frontend/lib/feedPrefs.ts 0fcbb51fe7ff7f0e47b1b60accb9428dc77aabb2d51c58301cf65acab85bf276",
    "apps/mobile/src/frontend/lib/feedback.ts 9e78ead8bc48948e81abd890dda4642d4593c65d02170735a1d151a4db62621f",
    "apps/mobile/src/frontend/lib/filmers.ts 0287aa8f2baaa554d5b012a8128485b62b279cb25f57302b7e6133afe2868b38",
    "apps/mobile/src/frontend/lib/finance.ts 5dfe5a9ee464cde58a5b472e1813c2c8801adf4b6f95775fc5e64ac891861ca2",
@@ -2707,7 +2711,7 @@
    "packages/shared-types/admin/operations.ts 086a153b5082dc65feb4e3ea80f57499990648f31b3cc274d1777f133a37c838",
    "packages/shared-types/admin/reports.ts f1799ed390eb98ddfe956627308f8f908c6464d0b04c83593a795da3d7323b94",
    "packages/shared-types/admin/revenueModel.ts 5d309211171969bf86dafd6ff8913ee730eccdb6f7ba4ea2e4395673199772fc",
-   "packages/shared-types/admin/supportTopology.json 2de9d2a18a06e96a8658c1f63dd8da8dd2f17b0abb40da1c461e410300b20820",
+   "packages/shared-types/admin/supportTopology.json ea82c42ff2d7df03febac53735cf046281ca359548759e2b479893e80c26f7c7",
    "packages/shared-types/admin/teamFlow.ts 8a6d50e6aa34a7b4abd678abd8be91f92dc19e48f473853dafe6f17f3278d5f8",
    "packages/shared-types/admin/unappliedControls.ts 09b9bae792defa50bf7969e64496ddcaaa48731d4cc3b259d74105e2d0154f4a",
    "packages/shared-types/backendConnection.ts 890d4399e0769f669a9d327a6ddd6a8c0c6bafc981ef3ecd1acffb466f40554a",
@@ -2777,6 +2781,7 @@
    "scripts/replay/coach-level-replay.mjs fc45b64c1b61762d04320d5d8e124e7e3400235a52f6d5ae5041b3b36daed4e3",
    "scripts/replay/data01-closures-replay.mjs f6d039874351b963897af7e86c5abe289ed81576b9c4a0d04a3a7e55e396362e",
    "scripts/replay/fan-zone-replay.mjs c541b5966f060fd0b19a673373bd9d028fa1ca58ba52c9fcee6ae8c44463656b",
+   "scripts/replay/feed-prefs-bounds.mjs bc1bc8c72fb6e59d2a95a605df518438bef56fc1ea0ed6f685156d978b399be8",
    "scripts/replay/fresh-questions-replay.mjs 07292ecc2d02b9bdf1bc0346f3dee3c11d9b5e59d231aa3ed0d2e61ce7f63bcf",
    "scripts/replay/game-venues-replay.mjs 3735287d4c4d4fb6547179890300ccd341e91a43b89e9e519b0b82ffa16769bb",
    "scripts/replay/guest-access-replay.mjs 0bdb9219fe8c84a603c7878413ca632328b3f04fd6cf01a388334fd3c41b6521",
@@ -2784,7 +2789,7 @@
    "scripts/replay/notification-payment-replay.mjs 7051bdae6bf4b18d269098ef7e2ab8e54ab7061c8ce379f4293b50972af607ef",
    "scripts/replay/orphan-tables-replay.mjs e7630c01bddf317b72830e7c488b4d367e009c94fb5bd9a6d716e628686467c5",
    "scripts/replay/post-caption-edits-replay.mjs 3dadf5398143c167284d208f07ad9102724c4070670db9dd8633357ff9cf7203",
-   "scripts/replay/profile-crew-directory.mjs 1f2ab767649dcf4e7e9dc8fbb92963a11d9c5743c62e1a98bc8e56c75e6ee833",
+   "scripts/replay/profile-crew-directory.mjs 96b9fc9d00c2e777e0a7706c66cbbbe7ef86e38485938f027401c92f2e5d2152",
    "scripts/replay/profile-update-replay.mjs 07eaa8046babe50c1de00e3cea18d11ec6f4ff900405054fd5ee1acefaf28e4c",
    "scripts/replay/public-bucket-listing-replay.mjs 700203e3df9005869c0341945dfe27818332cab4b37dbf1ccef000dbfba95ce6",
    "scripts/replay/schema-replay.mjs ed4cab6939730dd4e5c5c7928d10ee3a01480a8fbcf07cadc7178ac467be6135",
@@ -2941,7 +2946,8 @@
    "supabase/migrations/20261124010000_post_caption_edits.sql 84d20e715c647de354d08b12fe02789c51f826c5190aa2c4d4450d2c78defc38",
    "supabase/migrations/20261125180000_guest_account_access.sql 153c1a02d495792fa7c34f5cf0f936f6f6addd48c193ba4f8a8decfef10393b4",
    "supabase/migrations/20261130235000_profile_crew_directory.sql 6596d0bcafabfc8e87b6f076810a6bb21a7448db5dfd259ea2035f9f85ce41fd",
-   "supabase/migrations/README.md 2fae2f764e0e388c773eaa9726c2ab1357991d19a27bf88e06d8e78c694a4015",
+   "supabase/migrations/20261201145909_feed_prefs_label_bounds.sql 2b1f16ce56ef168fbbc7a874796cece2572d6df8121ebaf18b44495d24b3e3a6",
+   "supabase/migrations/README.md 99ef3a05406c0818278637efb3d0679c629e3b5383f2aa99ee4ba752cb9cc80a",
    "supabase/seed.sql 8342178c74f29f088db60f37fc81a25ec751c87ce633f96622d05c281af31de2"
   ],
   "sdkCallsites": [
@@ -3458,14 +3464,14 @@
    "{\"path\":\"apps/mobile/src/frontend/lib/fanZone.ts\",\"line\":185,\"column\":29,\"kind\":\"storage.from\",\"target\":\"fan_zone\",\"schema\":null,\"schemaResolution\":\"not-applicable\",\"clientResolution\":\"resolved\",\"targetResolution\":\"literal\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_SERVICES\",\"STORAGE\",\"RECOVERY\"]}",
    "{\"path\":\"apps/mobile/src/frontend/lib/fanZone.ts\",\"line\":185,\"column\":29,\"kind\":\"storage.upload\",\"target\":null,\"schema\":null,\"schemaResolution\":\"not-applicable\",\"clientResolution\":\"resolved\",\"targetResolution\":\"not-applicable\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_SERVICES\",\"STORAGE\",\"RECOVERY\"]}",
    "{\"path\":\"apps/mobile/src/frontend/lib/fanZone.ts\",\"line\":195,\"column\":39,\"kind\":\"database.rpc\",\"target\":null,\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"dynamic\",\"methodResolution\":\"literal\",\"reviewRequired\":true,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
-   "{\"path\":\"apps/mobile/src/frontend/lib/feedPrefs.ts\",\"line\":77,\"column\":35,\"kind\":\"database.eq\",\"target\":null,\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"not-applicable\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
-   "{\"path\":\"apps/mobile/src/frontend/lib/feedPrefs.ts\",\"line\":77,\"column\":35,\"kind\":\"database.from\",\"target\":\"user_feed_prefs\",\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"literal\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
-   "{\"path\":\"apps/mobile/src/frontend/lib/feedPrefs.ts\",\"line\":77,\"column\":35,\"kind\":\"database.maybeSingle\",\"target\":null,\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"not-applicable\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
-   "{\"path\":\"apps/mobile/src/frontend/lib/feedPrefs.ts\",\"line\":77,\"column\":35,\"kind\":\"database.select\",\"target\":null,\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"not-applicable\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
-   "{\"path\":\"apps/mobile/src/frontend/lib/feedPrefs.ts\",\"line\":119,\"column\":33,\"kind\":\"database.from\",\"target\":\"user_feed_prefs\",\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"literal\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
-   "{\"path\":\"apps/mobile/src/frontend/lib/feedPrefs.ts\",\"line\":119,\"column\":33,\"kind\":\"database.maybeSingle\",\"target\":null,\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"not-applicable\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
-   "{\"path\":\"apps/mobile/src/frontend/lib/feedPrefs.ts\",\"line\":119,\"column\":33,\"kind\":\"database.select\",\"target\":null,\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"not-applicable\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
-   "{\"path\":\"apps/mobile/src/frontend/lib/feedPrefs.ts\",\"line\":119,\"column\":33,\"kind\":\"database.upsert\",\"target\":null,\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"not-applicable\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
+   "{\"path\":\"apps/mobile/src/frontend/lib/feedPrefs.ts\",\"line\":89,\"column\":35,\"kind\":\"database.eq\",\"target\":null,\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"not-applicable\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
+   "{\"path\":\"apps/mobile/src/frontend/lib/feedPrefs.ts\",\"line\":89,\"column\":35,\"kind\":\"database.from\",\"target\":\"user_feed_prefs\",\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"literal\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
+   "{\"path\":\"apps/mobile/src/frontend/lib/feedPrefs.ts\",\"line\":89,\"column\":35,\"kind\":\"database.maybeSingle\",\"target\":null,\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"not-applicable\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
+   "{\"path\":\"apps/mobile/src/frontend/lib/feedPrefs.ts\",\"line\":89,\"column\":35,\"kind\":\"database.select\",\"target\":null,\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"not-applicable\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
+   "{\"path\":\"apps/mobile/src/frontend/lib/feedPrefs.ts\",\"line\":137,\"column\":33,\"kind\":\"database.from\",\"target\":\"user_feed_prefs\",\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"literal\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
+   "{\"path\":\"apps/mobile/src/frontend/lib/feedPrefs.ts\",\"line\":137,\"column\":33,\"kind\":\"database.maybeSingle\",\"target\":null,\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"not-applicable\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
+   "{\"path\":\"apps/mobile/src/frontend/lib/feedPrefs.ts\",\"line\":137,\"column\":33,\"kind\":\"database.select\",\"target\":null,\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"not-applicable\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
+   "{\"path\":\"apps/mobile/src/frontend/lib/feedPrefs.ts\",\"line\":137,\"column\":33,\"kind\":\"database.upsert\",\"target\":null,\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"not-applicable\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
    "{\"path\":\"apps/mobile/src/frontend/lib/feedback.ts\",\"line\":104,\"column\":27,\"kind\":\"database.rpc\",\"target\":\"submit_app_feedback\",\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"unresolved\",\"targetResolution\":\"literal\",\"methodResolution\":\"literal\",\"reviewRequired\":true,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
    "{\"path\":\"apps/mobile/src/frontend/lib/feedback.ts\",\"line\":121,\"column\":33,\"kind\":\"database.rpc\",\"target\":\"get_app_feedback\",\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"literal\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",
    "{\"path\":\"apps/mobile/src/frontend/lib/feedback.ts\",\"line\":140,\"column\":33,\"kind\":\"database.rpc\",\"target\":\"triage_app_feedback\",\"schema\":\"public\",\"schemaResolution\":\"default\",\"clientResolution\":\"resolved\",\"targetResolution\":\"literal\",\"methodResolution\":\"literal\",\"reviewRequired\":false,\"reviewers\":[\"EXIT_DATABASE\",\"DATABASE_MIGRATIONS\",\"RLS_SECURITY\"]}",

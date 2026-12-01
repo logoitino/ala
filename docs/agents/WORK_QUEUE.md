@@ -31,6 +31,8 @@ Seven existing presentation modules now have readable guest/gate contrast, quiet
 
 ## FEED-01 — retrospective check record (CHECK-01 live trial, 2026-11-14)
 
+**2026-12-01 local follow-up:** item(a) local repair is verified (18 new SQL/40 existing SQL checks,25 focused app tests, full gate and217 portal tests) in [FEED-PREFS-BOUNDS-01](FEED-PREFS-BOUNDS-01.md): client limits and a new append-only migration, with historical rows preserved for owner validation. Original retrospective text below is retained. Items(c/d) are already corrected in DATA_PRIVACY_MAP and migrations README saved apply records; the old migration header stays historical. Items(b/e/f), hosted apply/validation and formal verdicts remain open.
+
 This is the first check record filed under [CHECK-01](CHECK-01.md). It covers FEED-01 after it landed (#47 `989d74e`; picks menus #49; counsel note #48).
 It was filed after the fact, so each missing verdict is listed as open drift.
 The checks below are source review at `076bf0a`. Nobody re-read the hosted catalog for this record.

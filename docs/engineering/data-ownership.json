@@ -224,7 +224,7 @@
     },
     "user_feed_prefs": {
       "owner": "HIGHLIGHTS",
-      "purpose": "FEED-01 owner Highlights picks (sports/schools/category lean/personalization toggle). Used only to order that owner's Home feed. Deleted with the account. Never shared for ads or third-party ranking."
+      "purpose": "FEED-01 owner Highlights picks (sports/schools/category lean/personalization toggle). Used only to order that owner's Home feed. Deleted with the account. Never shared for ads or third-party ranking. FEED-PREFS-BOUNDS-01: future writes limited to three flat nonempty labels per field, 160 Unicode characters each; invalid legacy rows preserved pending owner validation."
     },
     "school_confirmers": {
       "owner": "ATHLETE_VERIFICATION",
@@ -1593,6 +1593,10 @@
     "get_profile_crew_directory": {
       "owner": "CREW",
       "use": "PROFILE-CREW-01 read-only authenticated bounded Followers/Following on existing account-to-athlete edges; subject direction-specific Crew/Followers and Friends-list/Following audience, bilateral blocks and member privacy before search/pages; only public name/photo/profile/player IDs. No auth IDs/email, raw edge fallback, write or query logging."
+    },
+    "feed_prefs_private.labels_bounded": {
+      "owner": "HIGHLIGHTS",
+      "use": "Pure invoker CHECK helper for sport/school arrays; no table reads or public RPC. Authenticated/service-role execution evaluates bounded new writes; anon denied. Historical invalid rows remain for explicit owner review."
     }
   },
   "exceptions": {
