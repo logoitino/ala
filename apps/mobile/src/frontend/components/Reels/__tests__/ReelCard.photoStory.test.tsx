@@ -309,3 +309,18 @@ describe('ReelCard photo-story branch', () => {
     } finally { platform.OS = originalOS; }
   });
 });
+
+/** Optional callback presence controls the real Gift action, including after a memoized rerender. */
+it('keeps Gift absent without a resolved viewer action and restores only the supplied callback', async () => {
+  const onTip = jest.fn();
+  const clip = { ...base, videoUrl: 'https://x/test.mp4' };
+  const player = { id: 'p1', name: 'Sione' } as import('@/types/database').Player;
+  const view = await render(<ReelCard clip={clip} player={player} active height={800} tipping={false} />);
+  expect(mockOverlay.mock.calls.at(-1)?.[0].canTip).toBe(false);
+  await view.rerender(<ReelCard clip={clip} player={player} active height={800} tipping={false} onTip={onTip} />);
+  expect(mockOverlay.mock.calls.at(-1)?.[0].canTip).toBe(true);
+  await act(async () => mockOverlay.mock.calls.at(-1)?.[0].onTip());
+  expect(onTip).toHaveBeenCalledTimes(1);
+  await view.rerender(<ReelCard clip={clip} player={player} active height={800} tipping={false} />);
+  expect(mockOverlay.mock.calls.at(-1)?.[0].canTip).toBe(false);
+});

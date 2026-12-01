@@ -3,6 +3,82 @@
   "version": 1,
   "features": [
     {
+      "id":"UX-37", "title":"App and web visual continuation", "owner":"DESIGN", "status":"admin-ready", "plannedAt":"2026-12-01T21:08:13Z",
+      "exemption":{"kind":"presentation-only","reason":"Fan-heading decorative mist within the existing field, contained earned-tier Profile Aura panel, readable bounded Schools hierarchy/pressed feedback, live reduced-motion cleanup for existing SheetRise, and a separately reviewed selected web-link mist fill for contrast. Preserve all runtime canvas/copy, role layouts, data/actions/permissions/tier/identity/progress/search/paging/payment and child lifetimes; no new dependency, provider, or publication.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb DESIGN/MOTION/Schools source review21:08:58Z and selected-link extension21:17:01Z"},
+      "source":null,"admin":null,"report":null,"disable":null,"access":null,
+      "app":{"route":"/profile","paths":["apps/mobile/src/frontend/components/ScreenHeading.tsx","apps/mobile/src/frontend/components/Profile/ProfileHeroAvatar.tsx","apps/mobile/src/frontend/components/Local/SchoolDirectory.tsx","apps/mobile/src/frontend/components/UI/SheetRise.tsx","apps/mobile/src/frontend/components/Common/DesktopLeftRail.tsx"]},
+      "readiness":{"admin":{"date":"2026-12-01T21:08:58Z","evidence":[{"path":"docs/agents/UX-37.md","command":"Independent four-module visual/motion and unchanged source-authority pre-code review","result":"Accepted bounded presentation scope; shared fan headings/popup consumers and explicit Profile/Schools coverage. No all-screen native/AT/release or data/financial approval."}]},"app":null}
+    },
+    {
+      "id":"UX-36", "title":"Profile Crew Squad and Riding clarity", "owner":"PROFILE", "status":"admin-ready", "plannedAt":"2026-12-01T20:44:13Z",
+      "exemption":{"kind":"presentation-only","reason":"Preserve Riding as Flex reactions per owner clarification; use Crew incoming and existing Squad outgoing social labels in profile counts/member tabs/search. Compact bounded wrapping metrics and paired social panels with separate neutral recovery. Keep all values, internal directions, hooks, privacy/paging/actor/toggle/self/disabled semantics; no new data, permissions, dependency or hosted write.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb PROFILE/CREW/VOICE source review"},
+      "source":null,"admin":null,"report":null,"disable":null,"access":null,
+      "app":{"route":"/profile","paths":["apps/mobile/src/frontend/components/Profile/ProfileStatRow.tsx","apps/mobile/src/frontend/components/Profile/ProfileAccountCrewControls.tsx","apps/mobile/src/frontend/components/Profile/ProfileCrewSheet.tsx"]},
+      "readiness":{"admin":{"date":"2026-12-01T20:44:13Z","evidence":[{"path":"docs/agents/UX-36.md","command":"Shared profile count meaning, owner clarification and presentation-only review","result":"Crew incoming/Squad outgoing; Riding remains Flex. All graph directions/values/privacy and toggles unchanged; compact layout/copy only, no native/AT/hosted certification."}]},"app":null}
+    },
+    {
+      "id":"UX-35", "title":"Aura Flex Seki reaction glow clearance", "owner":"DESIGN", "status":"admin-ready", "plannedAt":"2026-12-01T20:11:44Z",
+      "exemption":{"kind":"presentation-only","reason":"Give the existing selected reaction halos breathing room inside their bounded scroll viewport:72pt minimum rail,8pt horizontal and12pt vertical padding; preserve halo rings,56/44pt hit boxes, max42percent, rail order/sides and all vote/count/reward/disabled/gesture/burst/payment behavior. No global overflow override, new data, permission, provider or dependency.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb HIGHLIGHTS/AURA/MOTION source review20:12:54Z"},
+      "source":null,"admin":null,"report":null,"disable":null,"access":null,
+      "app":{"route":"/","paths":["apps/mobile/src/frontend/components/Reels/ReelActionOverlay.tsx"]},
+      "readiness":{"admin":{"date":"2026-12-01T20:12:54Z","evidence":[{"path":"docs/agents/UX-35.md","command":"Independent reaction-halo viewport and unchanged action pre-code review","result":"Accepted on835c59d exact source hash:58pt selected rings can be clipped by56pt viewport.72pt/gutters repair only, measured burst anchors and unchanged callbacks required; no native motion maximum/pixel certification."}]},"app":null}
+    },
+    {
+      "id":"UX-34", "title":"Shared profile photo viewer polish", "owner":"DESIGN", "status":"admin-ready", "plannedAt":"2026-12-01T19:47:14Z",
+      "exemption":{"kind":"presentation-only","reason":"Polish the existing eligible profile-photo preview with one shared night gallery frame, bounded uncut image, quiet decorative halos, entrance and two bounded pulses, live Reduce Motion cancellation, reachable Close/full name and existing owner Change action. Preserve Picker account/photo eligibility, displayed URI, errors, upload actor, modal/dismiss/edit handoff; no new photo access, fields, permissions, provider, dependency or release.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb UX/MOTION/PRIVACY-source review19:48:24Z"},
+      "source":null,"admin":null,"report":null,"disable":null,"access":null,
+      "app":{"route":"/profile","paths":["apps/mobile/src/frontend/components/Profile/ProfileAvatarPicker.tsx","apps/mobile/src/frontend/components/Profile/ProfilePhotoViewer.tsx"]},
+      "readiness":{"admin":{"date":"2026-12-01T19:48:24Z","evidence":[{"path":"docs/agents/UX-34.md","command":"Independent shared photo viewer presentation and unchanged preview-eligibility review","result":"Approved Picker extraction before implementation on835c59d; compact/large Hero, Account and Crew share eligible source. No privacy gate, actor, upload/edit handoff changes or native/AT certification."}]},"app":null}
+    },
+    {
+      "id":"UX-33", "title":"Open UI acceptance and giving viewport constraints", "owner":"DESIGN/CHECKOUT", "status":"admin-ready", "plannedAt":"2026-12-01T19:05:04Z",
+      "exemption":{"kind":"presentation-only","reason":"Actual available web/accessibility checks plus source-confirmed giving popup height and Pay label constraints. A reproduced568x320 zero-height Review body requires an approved short/large-text single-scroll fallback: stable outer host and same checkout instance preserve Review/draft/paid/busy/recipient refs across mode changes. Keep normal/inline fixed navigation, all copy/steps/locks/pay/dismiss callbacks; no new data, role, permissions, assets, provider operation or release.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb giving/source preflight and observed-short-fit expansion19:24:57Z"},
+      "source":null,"admin":null,"report":null,"disable":null,"access":null,
+      "app":{"route":"/","paths":["apps/mobile/src/frontend/components/TipSheetModal.tsx","apps/mobile/src/frontend/components/TipCheckout.tsx"]},
+      "readiness":{"admin":{"date":"2026-12-01T19:07:24Z","evidence":[{"path":"docs/agents/UX-33.md","command":"Independent exact two-file giving presentation constraints and no-transaction boundary review","result":"Approved before edits on835c59d source hashes, actualdockheight budget onlypopup and bounded unchanged Pay copy. No auth bypass, native/device/provider/financial release or all-state visual acceptance."}]},"app":null}
+    },
+    {
+      "id":"UX-32", "title":"Named-surface visual coherence loop", "owner":"DESIGN", "status":"admin-ready", "plannedAt":"2026-12-01T18:49:09Z",
+      "exemption":{"kind":"presentation-only","reason":"Source-reviewed Highlight Cheer contrast, dormant Profile badge decoration, interrupted Quiz button visuals, Silver sponsor text and Booster Verify target. Preserve all media/gameplay/tier roles, counts/callbacks/auth/timers/quotes/payment/verification authority; giving geometry is reviewed and deferred. No new data, permission, role, asset, API, dependency or hosted mutation. Source/mounted coverage is not all-screen/device certification.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb UX/MOTION/contrast/source review"},
+      "source":null,"admin":null,"report":null,"disable":null,"access":null,
+      "app":{"route":"/","paths":["apps/mobile/src/frontend/components/Reels/DesktopHighlightCard.tsx","apps/mobile/src/frontend/components/Profile/ProfileStatRow.tsx","apps/mobile/src/frontend/components/SportQuiz/QuizButton.tsx","apps/mobile/src/frontend/components/Local/SponsorshipModal.tsx","apps/mobile/app/(booster)/booster/index.tsx"]},
+      "readiness":{"admin":{"date":"2026-12-01T18:49:25Z","evidence":[{"path":"docs/agents/UX-32.md","command":"Independent exact five-file preimplementation presentation and named-surface coverage review","result":"Accepted on835c59d scoped hashes before app edits; no TipCheckout/TipSheetModal geometry, transaction, votes or changed verification behavior. Runtime/AT/native/formal financial QA remains separate."}]},"app":null}
+    },
+    {
+      "id": "UX-31", "title": "Shared shape, colour and live motion coherence", "owner": "DESIGN", "status": "admin-ready", "plannedAt": "2026-12-01T18:24:33Z",
+      "exemption": { "kind": "presentation-only", "reason": "Use existing live motion preference for primary button and sheet handle feedback, preserving normal tuning/callbacks/thresholds; align default Picks radius with shared20 and white Save ink with existing darkjade. No new data, role, permissions, assets, API, dependency, provider or business rules. Intentional media/award/tier styling remains; no global theme publication or every-screen visual certification.", "reviewedBy": "Independent outside native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb source/UX/MOTION review" },
+      "source": null, "admin": null, "report": null, "disable": null, "access": null,
+      "app": { "route": "/profile", "paths": ["apps/mobile/src/frontend/components/UI/AnimatedButton.tsx", "apps/mobile/src/frontend/components/UI/SheetHandle.tsx", "apps/mobile/src/frontend/components/Reels/FeedPicksSheet.tsx"] },
+      "readiness": { "admin": { "date": "2026-12-01T18:24:33Z", "evidence": [{ "path": "docs/agents/UX-31.md", "command": "Independent three-file preimplementation shape/color/live-motion and unchanged action review", "result": "Accepted on835c59d baseline before app edits, including known Save contrast and20pt radius. Source/mounted verification does not grant native/AT/OSmotion/full visual or release acceptance." }] }, "app": null }
+    },
+    {
+      "id": "UX-30",
+      "title": "Iterative popup and menu coherence",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T17:59:45Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Bounded in-session review/fix/verify of shared press feedback and progress labels, full school labels in Picks and Profile menu viewport/list budget. Existing motion preference input only; preserve normal motion tuning, handlers/haptics/disabled meaning, stage/privacy/rights/vote/account/quote data, exact draft/save and deferred dismissal flow. No unattended automation, new assets/dependency/schema/permission/role/API or hosted operation. Native/full state acceptance stays separate.",
+        "reviewedBy": "Independent outside native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb source/UX/ACCESSIBILITY review"
+      },
+      "source": null, "admin": null, "report": null, "disable": null, "access": null,
+      "app": { "route": "/profile", "paths": [
+        "apps/mobile/src/frontend/components/UI/AnimatedPressable.tsx",
+        "apps/mobile/src/frontend/components/UI/MenuChrome.tsx",
+        "apps/mobile/src/frontend/components/Reels/FeedPicksSheet.tsx",
+        "apps/mobile/src/frontend/components/Profile/ProfileMenuSheet.tsx"
+      ] },
+      "readiness": {
+        "admin": { "date": "2026-12-01T18:03:28Z", "evidence": [{
+          "path": "docs/agents/UX-30.md",
+          "command": "Independent exact four-file shared/consumer presentation scope and two-pass stop criterion review",
+          "result": "Accepted before code on4859a62 scoped hashes; Profile actualdock cap/listfloor removal, Picks full labels, motion/cancel/lateredge and stage-width semantics preserved. No runtime/native/AT/payment-rights or all-screen visual approval."
+        }] },
+        "app": null
+      }
+    },
+    {
       "id": "UX-29",
       "title": "App-wide canvas and recovery consistency",
       "owner": "DESIGN",

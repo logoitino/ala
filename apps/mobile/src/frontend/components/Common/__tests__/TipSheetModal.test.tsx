@@ -1,4 +1,6 @@
-/** Popup exits remain locked during Stripe; reopening starts a fresh gift draft. */
+/** Popup exits remain locked during Stripe; reopening starts a fresh gift draft.
+ * UX-31 supplies cancellation in the existing animation stub; no payment/held/recipient assertions are changed.
+ */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { MaloTipModal } from '@/components/TipSheetModal';
 import type { Player } from '@/data/players';
@@ -23,7 +25,7 @@ jest.mock('@/components/UI/HapticPressable', () => ({ HapticPressable: (props: {
 } }));
 jest.mock('react-native-reanimated', () => {
   const { View, Text } = jest.requireActual('react-native');
-  return { __esModule: true, default: { View, Text }, useSharedValue: (value: number) => ({ value }), useAnimatedStyle: () => ({}), withSpring: (value: number) => value, withTiming: (value: number, _config: unknown, done?: (finished: boolean) => void) => { if (mockDeferClose && done) mockFinishClose = done; else done?.(true); return value; }, runOnJS: (fn: unknown) => fn, interpolateColor: () => 'white', withSequence: () => 1, Easing: { out: () => undefined, in: () => undefined, cubic: () => undefined } };
+  return { __esModule: true, default: { View, Text }, cancelAnimation: jest.fn(), useSharedValue: (value: number) => ({ value }), useAnimatedStyle: () => ({}), withSpring: (value: number) => value, withTiming: (value: number, _config: unknown, done?: (finished: boolean) => void) => { if (mockDeferClose && done) mockFinishClose = done; else done?.(true); return value; }, runOnJS: (fn: unknown) => fn, interpolateColor: () => 'white', withSequence: () => 1, Easing: { out: () => undefined, in: () => undefined, cubic: () => undefined } };
 });
 const player = { id: 'p1', name: 'Ana', backer_count: 1 } as Player;
 describe('gift popup session', () => {

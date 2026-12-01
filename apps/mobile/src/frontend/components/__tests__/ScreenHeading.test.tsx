@@ -1,4 +1,4 @@
-/** UX-19: fan page headers save height by sharing the title row with the kicker badge; role headings keep their layout. */
+/** UX-37 fan decoration stays hidden/local; page headers retain their compact title row and role-owned hierarchy. */
 import { render, screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
@@ -17,6 +17,14 @@ const rowHolding = (text: string) => {
   return row ? within(row).queryByText(text) !== null : false;
 };
 const underlineWidth = () => StyleSheet.flatten(screen.getByTestId('screen-heading-underline', { includeHiddenElements: true }).props.style).width;
+
+it('keeps the fan wash hidden and isolated without adding it to role headings', async()=>{
+ mockPath='/activity';const view=await render(<ScreenHeading title="Activity" kicker="Friday" accent="#0B6E4F"/>);
+ expect(screen.queryByTestId('screen-heading-wash')).toBeNull();
+ expect(screen.getByTestId('screen-heading-wash',{includeHiddenElements:true})).toBeTruthy();
+ await view.unmount();mockPath='/parent';await render(<ScreenHeading title="Family" kicker="Parent HQ"/>);
+ expect(screen.queryByTestId('screen-heading-wash',{includeHiddenElements:true})).toBeNull();
+});
 
 it('puts the fan kicker badge on the title row', async () => {
   mockPath = '/activity';

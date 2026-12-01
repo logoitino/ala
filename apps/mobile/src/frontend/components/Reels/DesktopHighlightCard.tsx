@@ -1,4 +1,5 @@
 /**
+ * UX-32 keeps Cheer text/count readable on its mist surface without changing reactions or gift/play behavior.
  * Lovable-outline desktop Highlight card (WEB-DESKTOP-01 Phase 4): poster, title, Why this clip,
  * Cheer (Seki) and Send a gift. Real clips only — no SAMPLE placeholders in the live app.
  * UX-13 aligns existing readable type and wrapping without changing any action or notice.
@@ -338,7 +339,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: 12,
     borderRadius: 10,
-    backgroundColor: colors.primaryMuted,
+    backgroundColor: FOCAL.mistJade,
   },
   actionBtnOn: {
     backgroundColor: FOCAL.mistJade,

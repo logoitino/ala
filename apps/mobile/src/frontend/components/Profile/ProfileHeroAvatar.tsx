@@ -1,4 +1,5 @@
 /** PROFILE-CREW-01 previews own and visitor photos; owner Change photo stays inside the viewer.
+ * UX-37 contains the compact Aura information in its actual earned tier face, with a distinct track and unchanged meter/actions.
  * Profile identity hero shared by own and public sheets, with a compact sideline-style identity row.
  * Athlete details are optional; community profiles must never inherit a favorite player's credentials.
  * School crests remain server-confirmed and avatar editing stays controlled by the parent sheet.
@@ -160,12 +161,12 @@ export function ProfileHeroAvatar({
             ))}
           </View>
         ) : null}
-        <View style={styles.compactAuraRow}>
+        <View testID="profile-aura-panel" style={[styles.compactAuraRow, styles.compactAuraPanel, { backgroundColor: tier.face, borderColor: `${tier.color}55` }]}>
           <View style={styles.compactAura} accessible accessibilityRole="progressbar" accessibilityLabel="Aura progress"
             accessibilityValue={{ min: 0, max: 100, now: progressPct,
               text: `${Math.round(auraPoints)} Aura, ${auraBadgeLabel(tier)}. ${progress.next ? `${progressPct}% to ${progress.next.title}` : 'Max Aura band'}` }}>
             <Text style={[styles.tier, styles.compactAuraLabel, { color: tier.ink }]}><Text style={SCOREBOARD_DIGITS}>{Math.round(auraPoints)}</Text> Aura · {tier.title}</Text>
-            <View style={[styles.progressTrack, styles.compactProgressTrack, { backgroundColor: tier.face }]}>
+            <View style={[styles.progressTrack, styles.compactProgressTrack, { backgroundColor: colors.surface }]}>
               <View style={[styles.progressFill, { width: `${progressPct}%`, backgroundColor: tier.color }]} />
             </View>
             <Text style={[styles.progressHint, styles.compactLeft, { color: tier.ink }]}>{progressLine}</Text>
@@ -309,6 +310,7 @@ const styles = StyleSheet.create({
   compactDetails: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   compactDetail: { maxWidth: '100%', flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 5, backgroundColor: FOCAL.mistJade },
   compactDetailValue: { color: colors.text, ...TYPE.caption, ...figtree('800'), flexShrink: 1 },
+  compactAuraPanel: { width: '100%', maxWidth: 760, borderWidth: 1, borderRadius: 14, padding: 10 },
   compactAuraRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   compactAura: { flexGrow: 1, flexShrink: 1, flexBasis: 120, gap: 5 },
   compactAuraLabel: { textAlign: 'left', ...figtree('900') },

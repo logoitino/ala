@@ -1,6 +1,6 @@
 /** Vault changes wait for the initiating account’s confirmed server flag before updating this profile. */
 /** Own profile shares the public sports layout and binds clips/sport reads to the current account and linked athlete.
- * Primary artwork is manually chosen; temporary chips never write it. Matching caption receipts survive a pending clip read. */
+ * Primary artwork is manually chosen; temporary chips never write it. Matching caption receipts survive a pending clip read. Own uploads use the canonical profile identity and refresh after publication. */
 import { offlineQueue } from '@/services/OfflineQueue';
 import type { OfflineActor } from '@/lib/offlineActor';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -36,7 +36,7 @@ import { useRoster } from '@/hooks/useRoster';
 import { readMaloDroppedCount, useTipCheckout } from '@/hooks/useTipCheckout';
 import { useSurfaceUsage } from '@/hooks/useSurfaceUsage';
 import { beginExclusiveUnlock } from '@/lib/exclusiveCheckout';
-import { fetchReelsForPlayer, playerFromReel, reelToClip, sortClipsNewestFirst } from '@/lib/reels';
+import { fetchReelsForProfile, playerFromReel, reelToClip, sortClipsNewestFirst } from '@/lib/reels';
 import { applyReelCaptionChange, subscribeReelCaptionChanges, trackReelCaptionRead } from '@/lib/postCaptions';
 import { formatCapabilityLine } from '@/lib/roles';
 import { handleFromName, resolveAuraPoints, subscribePlayerAura } from '@/lib/aura';
@@ -68,16 +68,22 @@ export default function MyHubTab() {
   const { profile, role, roles, isAthlete, isAdmin, activeRole, isGuest, signOut, user, isSessionCurrent } = useAuth();
   const { stats: filmerStats } = useFilmerStats(isGuest ? null : profile?.id);
   const uploadSheet = useOptionalUploadSheet();
+  const subscribeUploaded = uploadSheet?.subscribeUploaded;
+  // A hydrated profile from an outgoing account cannot supply uploader or athlete ownership.
+  const ownProfileId = !isGuest && user?.id && profile?.user_id === user.id ? profile.id : undefined;
+  const currentProfileId = useRef(ownProfileId); currentProfileId.current = ownProfileId;
   const { live } = useAppRuntime();
   const { requireAuth } = useSoftWall();
   const { players, applyBackerCount, applyVaultLocked } = useRoster();
   const { startCheckout, busy } = useTipCheckout();
   const { onScroll, trackFeature } = useSurfaceUsage('profile');
   const [tips, setTips] = useState<TipLedgerEntry[]>([]);
+  const [clipReadState, setClipReadState] = useState<{ profileId: string; guard: typeof isSessionCurrent; loading: boolean; error: string | null } | null>(null);
+  const retryClips = useRef<(() => void) | null>(null);
   const [taggedRows, setTaggedRows] = useState<ReelWithPlayer[]>([]);
   useEffect(() => subscribeReelCaptionChanges(change =>
     setTaggedRows(rows => applyReelCaptionChange(rows, change))), []);
-  const [taggedOwner, setTaggedOwner] = useState<{ account: string | null | undefined; playerId: string; guard: typeof isSessionCurrent } | null>(null);
+  const [taggedOwner, setTaggedOwner] = useState<{ account: string | null | undefined; playerId: string; profileId: string; guard: typeof isSessionCurrent } | null>(null);
   const [auraById, setAuraById] = useState<Record<string, number>>({});
   const [tipsDropped, setTipsDropped] = useState(0);
   const [pollVotes, setPollVotes] = useState(0);
@@ -154,43 +160,56 @@ export default function MyHubTab() {
       void countStoredCheerVotes().then(setPollVotes);
       void readAthleteOnboarding().then((onboard) => setLocalOnboardTeam(onboard?.team ?? null));
       let clipRead: ReturnType<typeof trackReelCaptionRead> | undefined;
-      if (
-        !athlete.id ||
-        athlete.id.startsWith('demo-') ||
-        athlete.id.startsWith('dev-') ||
-        athlete.id.startsWith(FAN_SELF_PREFIX)
-      ) {
-        setTaggedRows([]);
-      } else {
+      let request = 0;
+      const linkedPlayerId = athlete.id && !athlete.id.startsWith('demo-') && !athlete.id.startsWith('dev-')
+        && !athlete.id.startsWith(FAN_SELF_PREFIX) ? athlete.id : undefined;
+      const refreshClips = () => {
+        const version = ++request;
+        clipRead?.close();
+        if (!ownProfileId) { setTaggedRows([]); setTaggedOwner(null); setClipReadState(null); return; }
+        setClipReadState({ profileId: ownProfileId, guard: isSessionCurrent, loading: true, error: null });
         const read = trackReelCaptionRead();
         clipRead = read;
-        void fetchReelsForPlayer(athlete.id).then((rows) => {
-          if (valid()) {
+        void fetchReelsForProfile(ownProfileId, linkedPlayerId, { userId: user!.id, isCurrent: () => valid() && version === request }).then((rows) => {
+          if (valid() && version === request) {
+            setClipReadState({ profileId: ownProfileId, guard: isSessionCurrent, loading: false, error: null });
             setTaggedRows(read.reconcile(rows));
-            setTaggedOwner({ account: user?.id ?? profile?.user_id, playerId: athlete.id, guard: isSessionCurrent });
+            setTaggedOwner({ account: user?.id, profileId: ownProfileId, playerId: athlete.id, guard: isSessionCurrent });
           }
         }, () => {
-          if (valid()) { setTaggedRows([]); setTaggedOwner(null); }
+          if (valid() && version === request) {
+            setTaggedRows([]); setTaggedOwner(null);
+            setClipReadState({ profileId: ownProfileId, guard: isSessionCurrent, loading: false, error: 'Could not load your Highlights. Try again.' });
+          }
         }).finally(read.close);
-      }
+      };
+      retryClips.current = refreshClips;
+      refreshClips();
+      // Read through the privacy-aware view again: a raw publication receipt is not a feed entitlement.
+      const unsubscribeUpload = subscribeUploaded?.((reel) => {
+        if (valid() && ownProfileId && (reel.uploaded_by === ownProfileId
+          || (linkedPlayerId && reel.player_id === linkedPlayerId))) refreshClips();
+      });
       return () => {
         cancelled = true;
+        if (retryClips.current === refreshClips) retryClips.current = null;
         clipRead?.close();
+        unsubscribeUpload?.();
         unsubscribeAura();
       };
-    }, [athlete.id, isSessionCurrent, profile?.user_id, user?.id]),
+    }, [athlete.id, isSessionCurrent, ownProfileId, profile?.user_id, subscribeUploaded, user?.id]),
   );
 
   const taggedReels = useMemo(
     () =>
       sortClipsNewestFirst(
         markExclusiveClips(
-          (taggedOwner?.account === (user?.id ?? profile?.user_id) && taggedOwner?.playerId === athlete.id
+          (taggedOwner?.account === (user?.id ?? profile?.user_id) && taggedOwner?.playerId === athlete.id && taggedOwner?.profileId === ownProfileId
             && taggedOwner.guard === isSessionCurrent && (!isSessionCurrent || isSessionCurrent()) ? taggedRows : [])
             .map((reel) => reelToClip(reel, playerFromReel(reel, [athlete]))),
         ),
       ),
-    [athlete, isSessionCurrent, profile?.user_id, taggedOwner, taggedRows, user?.id],
+    [athlete, isSessionCurrent, ownProfileId, profile?.user_id, taggedOwner, taggedRows, user?.id],
   );
 
   const malosReceived = useMemo(() => {
@@ -443,6 +462,9 @@ export default function MyHubTab() {
           key={`${profile?.id ?? 'guest'}:${athlete.id}`}
           player={athlete}
           clips={taggedReels}
+          clipRead={clipReadState && ownProfileId && clipReadState.profileId === ownProfileId && clipReadState.guard === isSessionCurrent
+            && (!isSessionCurrent || isSessionCurrent())
+            ? { loading: clipReadState.loading, error: clipReadState.error, retry: () => { if (currentProfileId.current === ownProfileId && (!isSessionCurrent || isSessionCurrent())) retryClips.current?.(); } } : undefined}
           stats={stats}
           statsLoading={statsLoading}
           primarySport={primarySport}

@@ -11,13 +11,13 @@ Nothing here is provisioned, priced or approved; cloud spend and cutover remain 
 
 | Fact | Current |
 | --- | --- |
-| Exit plan version (what the app uses on Supabase) | `44350922367e` |
-| Last announced plan | `44350922367e` — up to date |
+| Exit plan version (what the app uses on Supabase) | `3e43dc57334c` |
+| Last announced plan | `3e43dc57334c` — up to date |
 | Mobile app version / runtime | 1.0.0 / {"policy":"appVersion"}; Expo SDK ~58.0.14 |
 | Packages | `@tapuai/mobile@1.0.0`, `@tapuai/admin-portal@1.0.0`, `@tapuai/shared-types@1.0.0` |
 | Latest migration | `20261201160120_profile_account_crew.sql` (63 files) |
 | Canonical schema hash | `c1748fbcd33f7b964033762b9a9269b2ce918fc6496ea115b01a629ca4f88adc` (`schema.sql`) |
-| Complete source/configuration content hash | `44350922367e900662d8588b640d54ccc4a2aef5a149c2602c21111006279259` across 1506 files |
+| Complete source/configuration content hash | `3e43dc57334cf1e9565ac4f0813b1549505d008569bcfd03cdf06983ab0322c5` across 1520 files |
 | Informational readiness planning note | local-drill, recorded for plan `14b092e40835` (**stale**: the app changed since), app source `99b03be48749814f`, commit `2f26caaf1c23` + uncommitted changes, by Claude Code session (owner-run) |
 
 Live view (commit, branch, uncommitted files, app source hash, open notices, GO / NO-GO): `pnpm exit:status`.
@@ -163,7 +163,7 @@ Counts come from static statements in `schema.sql` and the source; the live data
 
 ### SDK callsite coverage
 
-AST callsites: 975; literal targets: 489; explicit owner-review candidates: 215.
+AST callsites: 970; literal targets: 489; explicit owner-review candidates: 217.
 The complete machine inventory (`node scripts/exit-map.mjs --json`) records each detected callsite path, line, column,
 operation and literal target. Dynamic arguments and unresolved client origins require owner review. Syntax inspection
 does not prove runtime/provider coverage; overloads, dynamic SQL and deployed drift require live catalog parity.
@@ -270,7 +270,7 @@ does not prove runtime/provider coverage; overloads, dynamic SQL and deployed dr
 | `apps/mobile/src/frontend/lib/mediaStorage.ts:37:20` | `storage.getPublicUrl` | not-applicable; client unresolved | `EXIT_SERVICES`, `STORAGE`, `RECOVERY` |
 | `apps/mobile/src/frontend/lib/mediaStorage.ts:41:31` | `storage.from` | dynamic; client unresolved | `EXIT_SERVICES`, `STORAGE`, `RECOVERY` |
 | `apps/mobile/src/frontend/lib/mediaStorage.ts:41:31` | `storage.upload` | not-applicable; client unresolved | `EXIT_SERVICES`, `STORAGE`, `RECOVERY` |
-Additional 115 candidates are included in the complete machine inventory.
+Additional 117 candidates are included in the complete machine inventory.
 
 ## 8. How the data moves
 

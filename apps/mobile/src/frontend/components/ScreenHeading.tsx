@@ -1,4 +1,5 @@
 /**
+ * UX-37 adds a quiet fan-only mist wash inside the decorative field; runtime colors and role hierarchy stay unchanged.
  * Shared, wrapping page hierarchy keeps published Look-desk copy and colors authoritative.
  * UX-08: the viewer's sport (generic field for non-athletes) fades in behind the right side of every heading.
  * UX-10: compact fan headings use a sport mark and an ink-on-mist kicker; role headings keep their sizing.
@@ -54,7 +55,11 @@ export function ScreenHeading({ kicker, title, lede, compact = false, accent }: 
   return (
     <View style={[styles.wrap, compact && styles.wrapCompact, fan && styles.fanWrap]}>
       {/* Field lines stay on the right and fade in, so the title always sits on clear ground. */}
-      <View pointerEvents="none" style={styles.field}>
+      <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden style={styles.field}>
+        {fan ? <View testID="screen-heading-wash" style={styles.wash}>
+          <View style={[styles.washNear, { backgroundColor: mist }]} />
+          <View style={styles.washFar} />
+        </View> : null}
         <SportField sport={sport} fade="left" labels={false} opacity={0.11} />
       </View>
       {fan ? (
@@ -90,6 +95,9 @@ const styles = StyleSheet.create({
   fanKickerBadge: { alignSelf: 'flex-start', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 10, maxWidth: '100%' },
   kickerRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   accentDot: { width: 5, height: 5, borderRadius: 3 },
+  wash: { ...StyleSheet.absoluteFill, opacity: 0.35 },
+  washNear: { position: 'absolute', width: 180, height: 180, borderRadius: 90, top: -68, right: -28 },
+  washFar: { position: 'absolute', width: 110, height: 110, borderRadius: 55, bottom: -70, right: 104, backgroundColor: FOCAL.mistCyan },
   field: {
     position: 'absolute',
     top: 0,

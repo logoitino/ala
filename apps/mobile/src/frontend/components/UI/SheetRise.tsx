@@ -1,63 +1,49 @@
-/**
- * Short rise for a fan popup card. The card settles in its dock without bouncing past it.
- * Pass `active` (usually the Modal `visible`) so every re-open plays the rise again.
- * @sideEffects None. Reanimated only.
+/** Shared popup entrance keeps its children and actions stable. Live reduced motion cancels movement immediately.
+ * A preference resolving after opening never rewinds visible content; only an active opening edge runs the lift.
  */
-
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { type StyleProp, type ViewStyle } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
-
-import { SHEET_REDUCED_MS, SPRING_SHEET } from '@/theme/motion';
+import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import { useReduceMotion } from '@/hooks/useReduceMotion';
+import { SPRING_SHEET } from '@/theme/motion';
 
 type SheetRiseProps = {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
-  /** When true, play the enter animation. Defaults to true for one-shot mounts. */
+  /** Animation input only; the owning Modal retains visibility and dismissal authority. */
   active?: boolean;
 };
 
-/**
- * @purpose Fade and lift a popup card about 28px into place.
- * @param children The sheet card.
- * @param active Re-runs the rise whenever this flips true (Upload / Reel more sheets).
- * @returns An animated wrapper. Reduced motion fades only.
- */
 export function SheetRise({ children, style, active = true }: SheetRiseProps) {
-  const reduce = useReducedMotion();
-  const y = useSharedValue(reduce ? 0 : 28);
-  const opacity = useSharedValue(reduce ? 1 : 0);
-
+  const reduce = useReduceMotion();
+  const y = useSharedValue(0), opacity = useSharedValue(1);
+  const wasActive = useRef(false);
   useEffect(() => {
+    let frame: number | null = null;
+    const stop = () => {
+      if (frame !== null) cancelAnimationFrame(frame);
+      cancelAnimation(y); cancelAnimation(opacity);
+    };
+    const opening = active && !wasActive.current;
+    wasActive.current = active;
+    stop();
     if (!active) {
-      y.value = reduce ? 0 : 28;
-      opacity.value = reduce ? 1 : 0;
-      return;
+      y.value = reduce ? 0 : 28; opacity.value = reduce ? 1 : 0;
+      return stop;
     }
-    if (reduce) {
-      y.value = 0;
-      opacity.value = withTiming(1, { duration: SHEET_REDUCED_MS });
-      return;
+    // Unknown/reduced preference and interrupted Strict Mode setup both leave an active sheet usable and settled.
+    if (reduce || !opening) {
+      y.value = 0; opacity.value = 1;
+      return stop;
     }
-    y.value = 28;
-    opacity.value = 0;
-    const frame = requestAnimationFrame(() => {
+    y.value = 28; opacity.value = 0;
+    frame = requestAnimationFrame(() => {
+      frame = null;
       y.value = withSpring(0, SPRING_SHEET);
       opacity.value = withTiming(1, { duration: 180 });
     });
-    return () => cancelAnimationFrame(frame);
-  }, [active, opacity, reduce, y]);
-
-  const anim = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-    transform: [{ translateY: y.value }],
-  }));
-
+    return stop;
+  }, [active, reduce, y, opacity]);
+  const anim = useAnimatedStyle(() => ({ opacity: opacity.value, transform: [{ translateY: y.value }] }));
   return <Animated.View style={[style, anim]}>{children}</Animated.View>;
 }

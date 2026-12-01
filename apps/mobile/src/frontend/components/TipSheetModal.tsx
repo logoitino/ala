@@ -1,10 +1,11 @@
-/** UX-13 readable shared type preserves every action and required notice.
+/** UX-33 caps the popup to actual viewport/dock clearance; payment and close locks remain unchanged.
+ * UX-13 readable shared type preserves every action and required notice.
  * The gift popup keeps its header, Close and checkout navigation visible around short pages.
  * Pending family payouts show the existing held notice; Stripe presentation locks every exit.
  * @sideEffects Reads athlete_payout_allowed; child checkout records test gifts through Stripe.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, useWindowDimensions, View, ScrollView, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 import { SheetHandle } from '@/components/UI/SheetHandle';
@@ -20,7 +21,7 @@ import Animated, {
 
 import { CardShine } from '@/components/Effects/CardShine';
 import { TipCheckout } from '@/components/TipCheckout';
-import { colors, KIT, radii, space } from '@/constants/theme';
+import { colors, KIT, radii } from '@/constants/theme';
 import { useSheetFrame, SHEET_BLUR_INTENSITY } from '@/hooks/useSheetFrame';
 import { maloAthleteCta, maloAthleteSheetSubtitle } from '@/data/malo';
 import { GIFT_HELD_NOTICE } from '@/data/verification';
@@ -55,7 +56,8 @@ const SHEET_OFF = 640;
 
 /**
  * @purpose Bottom-sheet gift checkout over a blurred feed backdrop. Copy names the athlete who receives the gift (not the uploader).
- * The constrained card keeps navigation outside its changing page; only the short page body scrolls.
+ * The constrained card keeps navigation outside its changing page normally; short/large-text mode scrolls the complete
+ * unchanged checkout under one stable parent host, with Close still fixed and the checkout never remounted by resizing.
  * Shows a "held" line while payouts to this athlete are not unlocked (no school confirmation and no family Stripe ID check yet)
  * (owner decision 2026-09-29; copy flagged for LEGAL).
  * @sideEffects Unmounts `TipCheckout` on dismiss so custom amount / fee state reset; `athlete_payout_allowed` per athlete.
@@ -73,10 +75,18 @@ export function MaloTipModal({
   onTipped,
 }: TipSheetModalProps) {
   const frame = useSheetFrame();
-  const { height: windowHeight } = useWindowDimensions();
+  const { height: windowHeight, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   // Leave a strip of the feed above the card so the title is never off the top of the phone.
-  const sheetMax = Math.max(280, windowHeight - insets.top - 16 - (space.xs + insets.bottom));
+  const dockBottom = typeof frame.dock.paddingBottom === 'number' ? frame.dock.paddingBottom : insets.bottom;
+  const sheetMax = Math.max(0, windowHeight - insets.top - 16 - dockBottom);
+  // Fixed chrome exhausted the Review body in landscape; delegate only short/large-text layouts to one scroll owner.
+  const parentScroll = sheetMax < 480 || fontScale > 1.3;
+  const parentScrollRef = useRef(parentScroll); parentScrollRef.current = parentScroll;
+  const contentScroll = useRef<ScrollViewInstance>(null);
+  const resetPageScroll = useCallback(() => {
+    if (parentScrollRef.current) contentScroll.current?.scrollTo({ y: 0, animated: false });
+  }, []);
   const [open, setOpen] = useState(false);
   const [delivered, setDelivered] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -192,6 +202,9 @@ export function MaloTipModal({
         <View pointerEvents="box-none" style={frame.dock}>
           <Animated.View style={[sheetStyle, styles.sheet, frame.card, { height: Math.min(720, sheetMax), maxHeight: sheetMax }]}>
               <SheetHandle onDismiss={dismiss} />
+              <ScrollView ref={contentScroll} testID="gift-parent-scroll" scrollEnabled={parentScroll} style={styles.contentScroll}
+                contentContainerStyle={[styles.contentFrame, parentScroll && styles.contentNatural]}
+                keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={parentScroll}>
               <Animated.View style={[styles.header, delivered && styles.headerDelivered, headerStyle]}>
                 {delivered ? (
                   <CardShine tint="rgba(0,230,118,0.4)" color="rgba(255,255,255,0.95)" loopMs={2600} />
@@ -207,6 +220,8 @@ export function MaloTipModal({
                   key={`${display.id}:${session}`}
                   player={display}
                   embedded
+                  parentScroll={parentScroll}
+                  onPageChange={resetPageScroll}
                   hideHeader
                   reelId={reelId}
                   origin={origin}
@@ -223,6 +238,7 @@ export function MaloTipModal({
                   onTipped={onTipped}
                 />
               ) : null}
+              </ScrollView>
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ disabled: busy }}
@@ -257,6 +273,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface, gap: 12,
     borderTopLeftRadius: KIT.sheetRadius, borderTopRightRadius: KIT.sheetRadius,
   },
+  contentScroll: { flex: 1, minHeight: 0 },
+  contentFrame: { flex: 1, gap: 12 },
+  contentNatural: { flex: undefined, flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
   header: {
     gap: 6,
   },

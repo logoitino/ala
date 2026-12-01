@@ -12,6 +12,8 @@ Current gift-release packet: [COORD-02](agents/COORD-02.md) (whole-team duties),
 
 | Document | What it answers |
 | --- | --- |
+| [UPLOAD-RETURN-01](agents/UPLOAD-RETURN-01.md) | Observed installed Android Publish blank screen, source findings, executed tests and required native reproduction. |
+| [PROFILE-UPLOAD-01](agents/PROFILE-UPLOAD-01.md) | Own-profile account upload visibility, refresh, recovery and per-clip attribution repair evidence. |
 | [COORD-02](agents/COORD-02.md) | Current whole-team Gift/Donation/Tip work order, actual executor receipts and remaining release owners. |
 | [Gift counsel packet](legal/GIFT_RELEASE_COUNSEL_PACKET.md) | Source-bound legal decisions and draft review checklist, held for retained counsel. |
 | [Guardian consent draft](legal/GIFT_GUARDIAN_CONSENT_DRAFT.md) | Proposed gift clauses and counsel-controlled version/re-ack plan; accepted consent remains intact. |
@@ -48,7 +50,7 @@ Current gift-release packet: [COORD-02](agents/COORD-02.md) (whole-team duties),
 
 | Document | What it answers |
 | --- | --- |
-| [Media service plan](engineering/design/MEDIA_SERVICE_PLAN.md) | Current video/photo upload and player contracts, replaceable storage and migration tests; long videos off until measured costs, live deferred. |
+| [Media service plan](engineering/design/MEDIA_SERVICE_PLAN.md) | Current video/photo contracts and proposed quality/compression/resumable follow-up§7; native/web gaps, byte-budget tradeoffs and device acceptance. Long videos off until measured costs, live deferred. |
 | [Lovable UI/UX plan](engineering/design/LOVABLE_UI_UX_PLAN.md) | Whole-app design standard (owner 2026-11-04): tokens, Kit components, surface patterns, rollout status, what is not imported. |
 | [Expo web app parity](engineering/design/WEB_APP_PARITY.md) | Same Expo Router app on web: Phase 1 Stripe.js + phone-column shell; later auth/upload/hosting phases. |
 | [WEB-DESKTOP-AUDIT](agents/WEB-DESKTOP-AUDIT.md) | Phase 0 measure: width waste table, existing `WebAppShell`, panel inventory, Lovable zip gap. |
@@ -286,6 +288,14 @@ with these files.
 - [UX-16 compact fan navigation](agents/UX-16.md) — bounded bottom dock and Search/Home/Beyond/Local density, preserved touch/font/clearance contracts and actual local verification.
 - [UX-17 existing school/team directory](agents/UX-17.md) — bounded roster browsing, optional pending selection, distinct Local polls and verified admin-first handling.
 - [UX-18 tighter navigation and Activity panels](agents/UX-18.md) — Android owner feedback, compact spacing and decoration with readable text and preserved actions.
+- [UX-37 app/web visual continuation](agents/UX-37.md) — shared fan-heading accents and popup motion, explicit Profile tier-panel and Schools hierarchy coverage.
+- [UX-36 Crew/Squad profile clarity](agents/UX-36.md) — Riding remains Flex; incoming Crew and outgoing Squad use compact paired counters and consistent list wording.
+- [UX-35 reaction glow clearance](agents/UX-35.md) — Aura, Flex and Seki halos get breathing room inside the bounded reaction rail; actions and rewards unchanged.
+- [UX-34 shared profile-photo polish](agents/UX-34.md) — eligible own/public/Account/Crew previews share the same photo framing and live reduced-motion effects.
+- [UX-33 open UI acceptance](agents/UX-33.md) — actual available account web checks and giving short-height fallback; native/foreground/provider blockers explicit.
+- [UX-32 named-surface coherence loop](agents/UX-32.md) — per-surface Highlights/Profile/Quiz/giving/Booster source review and bounded visual/motion repairs.
+- [UX-31 shared shape, colour and live motion](agents/UX-31.md) — matched control preference/sheet radius and readable Save surfaces with preserved intentional styling.
+- [UX-30 iterative popup/menu coherence](agents/UX-30.md) — bounded review/fix/verify loops for shared feedback/stages, full school labels and safe menu budgets.
 - [UX-29 app-wide visual coherence](agents/UX-29.md) — consistent shared canvas, ordinary heading/empty/paused fixes and preserved intentional media/award styling.
 - [UX-28 Local and poll presentation](agents/UX-28.md) — measured card columns, cyan wash/night poll intros and roomy choices with unchanged voting/source rules.
 - [UX-27 desktop welcome containment](agents/UX-27.md) —600px story/actions with safe wide-web scroll and original moving-photo/narrow/native behavior.

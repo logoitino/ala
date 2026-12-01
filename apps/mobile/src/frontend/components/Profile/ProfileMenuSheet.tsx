@@ -1,4 +1,5 @@
-/** UX-13 readable shared type preserves every action and required notice.
+/** UX-30 accounts for dock clearance and lets the row list shrink; native dismissal sequencing remains unchanged.
+ * UX-13 readable shared type preserves every action and required notice.
  * Account settings sheet opened from the Profile hamburger (sign in / out, role, receipts, legal). Nested sheets
  * open only after this one has fully dismissed, to avoid overlapping native modals (see STATE.md, 2026-09-29).
  * Rows are grouped into short categories and the list scrolls inside the sheet so long menus stay reachable.
@@ -77,8 +78,10 @@ export function ProfileMenuSheet({ visible, onClose, items, footer }: ProfileMen
     })).filter((section) => section.items.length > 0);
   }, [items]);
 
-  // Reserve chrome (handle, titles, close, safe area) so the row list is what scrolls.
-  const listMaxHeight = Math.max(180, Math.min(windowHeight * 0.52, windowHeight - insets.top - insets.bottom - 210));
+  // Subtract the actual dock padding once; a fixed list floor can exceed a short window's budget.
+  const dockBottom = typeof frame.dock.paddingBottom === 'number' ? frame.dock.paddingBottom : insets.bottom;
+  const sheetMaxHeight = Math.max(0, windowHeight - insets.top - dockBottom - 16);
+  const listMaxHeight = Math.max(0, Math.min(windowHeight * 0.52, windowHeight - insets.top - dockBottom - 210));
 
   useEffect(() => {
     if (!visible) return;
@@ -145,13 +148,13 @@ export function ProfileMenuSheet({ visible, onClose, items, footer }: ProfileMen
           </Animated.View>
         </Pressable>
         <View pointerEvents="box-none" style={frame.dock}>
-          <Animated.View style={[styles.sheet, frame.card, { maxHeight: windowHeight - insets.top - 16 }, sheetStyle]}>
+          <Animated.View style={[styles.sheet, frame.card, { maxHeight: sheetMaxHeight }, sheetStyle]}>
             <MenuBackdrop accent="jade" />
             <SheetHandle onDismiss={() => dismiss()} />
             <Text style={styles.kicker}>Account</Text>
             <Text style={styles.title}>Settings</Text>
             <ScrollView
-              style={{ maxHeight: listMaxHeight }}
+              style={{ maxHeight: listMaxHeight, flexShrink: 1, minHeight: 0 }}
               contentContainerStyle={styles.list}
               keyboardShouldPersistTaps="handled"
               nestedScrollEnabled

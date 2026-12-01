@@ -1,4 +1,5 @@
 /**
+ * UX-37 protects existing static ink in light hierarchy/context panels and bounds desktop reading width; rows retain data and targets.
  * Current school/team roster discovery (UX-17). Loaded-page counts and missing labels stay honest;
  * scope-bound reads/actions preserve Back context while refusing stale searches, schools and account lifetimes.
  * @sideEffects Bounded public directory reads and existing exact-roster profile navigation; no identity writes.
@@ -13,6 +14,7 @@ import { colors, KIT, radii } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
 import { listDirectoryRoster, listDirectorySchools, type DirectoryPage, type DirectoryPlayer, type DirectorySchool } from '@/lib/schoolDirectory';
 import { userProfileHref } from '@/lib/navigation';
+import { FOCAL } from '@/theme/motion';
 import { DISPLAY_TEXT, TYPE, figtree } from '@/theme/fonts';
 
 type Kind = 'schools' | 'teams' | 'roster';
@@ -127,55 +129,62 @@ export function SchoolDirectory() {
   const groups = [...new Set(rosterRows.map(row => row.team).filter((label): label is string => typeof label === 'string' && Boolean(label.trim())))];
   const unassigned = rosterRows.filter(row => !row.team?.trim());
   const playerRow = (row: DirectoryPlayer) => (
-    <Pressable key={row.id} accessibilityRole="button" accessibilityLabel={'Open roster entry ' + row.name} onPress={() => openPlayer(row)} style={styles.row}>
+    <Pressable key={row.id} accessibilityRole="button" accessibilityLabel={'Open roster entry ' + row.name} onPress={() => openPlayer(row)} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
       <View style={styles.rowText}><Text style={styles.rowTitle}>{row.name}</Text><Text style={styles.caption}>{[row.jerseyNumber === null ? null : '#' + row.jerseyNumber, row.position?.trim() || null].filter(Boolean).join(' · ') || 'Roster entry'}</Text></View>
       <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
     </Pressable>
   );
   return (
-    <ScrollView style={styles.root} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView testID="school-directory-scroll" style={styles.root} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <KitButton label={!school ? 'Back to Local' : team === undefined ? 'Back to schools' : 'Back to teams'} onPress={goBack} variant="ghost" size="sm" style={styles.back} icon={<Ionicons name="arrow-back" size={18} color={colors.primary} />} />
+      <View testID="school-directory-hero" style={styles.hero}>
       <Text style={styles.caption}>{!school ? 'Local' : 'Schools · ' + school.name + (team === undefined ? '' : ' · ' + team)}</Text>
-      <Text style={styles.title}>{!school ? 'Schools and teams' : team === undefined ? school.name : team}</Text>
+      <Text accessibilityRole="header" style={styles.title}>{!school ? 'Schools and teams' : team === undefined ? school.name : team}</Text>
       <Text style={styles.body}>{!school ? 'Find a school, then browse its current roster.' : team === undefined ? 'Choose a team from the roster records loaded here.' : school.name + ' · Current roster entries'}</Text>
+      <View style={styles.tools}><KitButton label="Refresh" accessibilityLabel="Refresh directory" onPress={() => { if (validAction()) void load(); }} variant="ghost" size="sm" disabled={busy} icon={<Ionicons name="refresh" size={18} color={colors.primary} />} />
+        {current.items.length > 0 && <Text style={styles.caption}>{current.items.length + (kind === 'schools' ? ' schools loaded' : ' roster entries loaded')}</Text>}
+      </View>
+      </View>
       {kind !== 'teams' && <View style={styles.searchRow}>
         <TextInput accessibilityLabel={kind === 'schools' ? 'Search school names' : 'Search roster names'} placeholder={kind === 'schools' ? 'School name' : 'Roster name'} value={kind === 'schools' ? schoolDraft : rosterDraft}
           onChangeText={kind === 'schools' ? setSchoolDraft : setRosterDraft} onSubmitEditing={submitSearch} maxLength={100} autoCorrect={false} returnKeyType="search" style={styles.input} />
         <KitButton label="Search" accessibilityLabel="Search directory" onPress={submitSearch} size="sm" />
       </View>}
-      <View style={styles.tools}><KitButton label="Refresh" accessibilityLabel="Refresh directory" onPress={() => { if (validAction()) void load(); }} variant="ghost" size="sm" disabled={busy} icon={<Ionicons name="refresh" size={18} color={colors.primary} />} />
-        {current.items.length > 0 && <Text style={styles.caption}>{current.items.length + (kind === 'schools' ? ' schools loaded' : ' roster entries loaded')}</Text>}
-      </View>
       {busy && <View style={styles.loading} accessibilityLiveRegion="polite"><ActivityIndicator color={colors.primary} /><Text style={styles.body}>{current.items.length ? 'Loading records…' : kind === 'schools' ? 'Loading schools…' : 'Loading roster…'}</Text></View>}
       {kind === 'schools' && current.items.length > 0 && <View style={styles.list}>{(current.items as DirectorySchool[]).map(row => (
-        <Pressable key={row.id} accessibilityRole="button" accessibilityLabel={'Browse ' + row.name} onPress={() => chooseSchool(row)} style={styles.row}>
+        <Pressable key={row.id} accessibilityRole="button" accessibilityLabel={'Browse ' + row.name} onPress={() => chooseSchool(row)} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
           <Ionicons name="school-outline" size={18} color={colors.primary} /><View style={styles.rowText}><Text style={styles.rowTitle}>{row.name}</Text><Text style={styles.caption}>{[row.city, row.region, row.division].filter(value => value?.trim()).join(' · ') || 'School details not recorded'}</Text></View><Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
         </Pressable>
       ))}</View>}
       {kind === 'teams' && <>
-        {current.items.length > 0 && current.hasMore && <Text style={styles.caption}>More records may contain other teams. Load more to continue browsing.</Text>}
-        {groups.length > 0 && <View style={styles.list}>{groups.map(label => <Pressable key={label} accessibilityRole="button" accessibilityLabel={'Browse team ' + label} onPress={() => chooseTeam(label)} style={styles.row}>
+        {current.items.length > 0 && current.hasMore && <Text style={[styles.caption, styles.contextNote]}>More records may contain other teams. Load more to continue browsing.</Text>}
+        {groups.length > 0 && <View style={styles.list}>{groups.map(label => <Pressable key={label} accessibilityRole="button" accessibilityLabel={'Browse team ' + label} onPress={() => chooseTeam(label)} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
           <Ionicons name="people-outline" size={18} color={colors.primary} /><View style={styles.rowText}><Text style={styles.rowTitle}>{label}</Text><Text style={styles.caption}>{rosterRows.filter(row => row.team === label).length + ' in loaded roster'}</Text></View><Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
         </Pressable>)}</View>}
-        {unassigned.length > 0 && <><Text style={styles.section}>Team not recorded</Text><View style={styles.list}>{unassigned.map(playerRow)}</View></>}
+        {unassigned.length > 0 && <><Text accessibilityRole="header" style={[styles.section, styles.contextNote]}>Team not recorded</Text><View style={styles.list}>{unassigned.map(playerRow)}</View></>}
       </>}
       {kind === 'roster' && rosterRows.length > 0 && <View style={styles.list}>{rosterRows.map(playerRow)}</View>}
       {current.error && <View style={styles.message}><Text style={styles.body} accessibilityRole="alert">{current.error}</Text>{current.repairSchool
         ? <KitButton label="Choose school again" onPress={() => { if (validAction()) returnToSchools(true); }} variant="secondary" size="sm" />
         : <KitButton label="Retry" accessibilityLabel="Retry directory read" onPress={() => { if (validAction()) void load(current.retryOffset, current.retryAppend); }} variant="secondary" size="sm" disabled={busy} />}</View>}
-      {!busy && !current.error && stored.key === key && current.items.length === 0 && <View style={styles.message}><Text style={styles.section}>{kind === 'schools' ? 'No schools found' : 'No matching roster entries'}</Text><Text style={styles.body}>{kind === 'schools' ? 'Try another school name or clear the search.' : 'Try another name. School or team labels may still need updating.'}</Text></View>}
+      {!busy && !current.error && stored.key === key && current.items.length === 0 && <View style={styles.message}><Text accessibilityRole="header" style={styles.section}>{kind === 'schools' ? 'No schools found' : 'No matching roster entries'}</Text><Text style={styles.body}>{kind === 'schools' ? 'Try another school name or clear the search.' : 'Try another name. School or team labels may still need updating.'}</Text></View>}
       {current.hasMore && <KitButton label="Load more" accessibilityLabel="Load more directory records" onPress={() => { if (validAction() && current.nextOffset !== null) void load(current.nextOffset, true); }} variant="secondary" disabled={busy} />}
-      <Text style={styles.caption}>Roster entries do not confirm account ownership or verification.</Text>
+      <Text style={[styles.caption, styles.contextNote]}>Roster entries do not confirm account ownership or verification.</Text>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 }, content: { flexGrow: 1, padding: 16, gap: 12 }, back: { alignSelf: 'flex-start', maxWidth: '100%' },
+  root: { flex: 1 },
+  content: { flexGrow: 1, width: '100%', maxWidth: 760, alignSelf: 'center', padding: 16, gap: 12 },
+  back: { alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: colors.surface, borderRadius: KIT.controlRadius },
+  hero: { padding: 16, gap: 8, backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.border, borderTopWidth: 3, borderTopColor: FOCAL.jadeInk },
+  contextNote: { padding: 10, borderRadius: 12, backgroundColor: colors.surface },
+  rowPressed: { backgroundColor: FOCAL.mistJade },
   title: { ...TYPE.title, ...DISPLAY_TEXT, color: colors.text }, body: { ...TYPE.body, ...figtree('400'), color: colors.text },
   caption: { ...TYPE.caption, ...figtree('400'), color: colors.textMuted, flexShrink: 1 }, section: { ...TYPE.section, ...figtree('700'), color: colors.text },
   searchRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }, input: { ...TYPE.body, ...figtree('400'), color: colors.text, flexGrow: 1, flexBasis: 160, minWidth: 0, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: KIT.controlRadius, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: colors.surface },
-  tools: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }, loading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  tools: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }, loading: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: 12, backgroundColor: colors.surface },
   list: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radii.md, overflow: 'hidden' }, row: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 10, padding: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   rowText: { flex: 1, minWidth: 0, gap: 3 }, rowTitle: { ...TYPE.body, ...figtree('700'), color: colors.text }, message: { padding: 14, gap: 10, borderRadius: radii.md, backgroundColor: colors.surface },
 });

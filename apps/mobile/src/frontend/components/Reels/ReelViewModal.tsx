@@ -1,4 +1,4 @@
-/** UX-13 existing ReelViewModal.tsx presentation keeps all actions/notices while aligning readable type. */
+/** Profile galleries may mix authored and athlete-tagged posts; a clip never borrows the profile athlete for identity or giving. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Modal, StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -172,7 +172,7 @@ function ReelViewPager({
 
   const openTip = useCallback(
     (reelId: string) => {
-      if (!player) return;
+      if (!player || visibleClips.find(clip => clip.id === reelId)?.playerId !== player.id) return;
       requireAuth({
         kind: 'malo',
         athleteName: player.name,
@@ -180,12 +180,13 @@ function ReelViewPager({
         resume: () => setTipTarget({ player, reelId }),
       });
     },
-    [player, requireAuth],
+    [player, requireAuth, visibleClips],
   );
 
   return (
     <GestureHandlerRootView style={styles.root}>
       <View
+        testID="profile-reel-viewport"
         style={styles.fill}
         onLayout={(event) => setPageHeight(event.nativeEvent.layout.height)}
       >
@@ -222,6 +223,7 @@ function ReelViewPager({
             onViewableItemsChanged={onViewableItemsChanged}
             viewabilityConfig={viewabilityConfig}
             renderItem={({ item, index }) => {
+              const clipPlayer = item.playerId === player?.id ? player : null;
               const openAthlete =
                 item.playerId && onOpenAthlete ? () => onOpenAthlete(item.playerId!) : undefined;
               return (
@@ -231,23 +233,23 @@ function ReelViewPager({
                   scrollY={pagerY}
                   active={index === activeIndex}
                   clip={item}
-                  player={player}
+                  player={clipPlayer}
                   totalTipsCents={item.totalTipsCents ?? 0}
                   surface="profile"
                   peekEnabled={!tipTarget}
                   onOpenProfile={openAthlete}
-                  onTip={player ? () => openTip(item.id) : undefined}
+                  onTip={clipPlayer ? () => openTip(item.id) : undefined}
                   onPeekChange={setPeekOpen}
                 >
                   <ReelCard
                     clip={item}
-                    player={player}
+                    player={clipPlayer}
                     active={index === activeIndex}
                     playbackActive
                     height={pageHeight}
                     tipping={Boolean(tipTarget) || tipping}
                     sekiPlay={item.sekiPlay}
-                    onTip={() => openTip(item.id)}
+                    onTip={clipPlayer ? () => openTip(item.id) : undefined}
                     onOpenProfile={openAthlete}
                     onReelHypeChange={onHypeChange}
                     onHide={hideClip}

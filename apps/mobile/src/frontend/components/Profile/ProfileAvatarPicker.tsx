@@ -1,4 +1,5 @@
 /**
+ * UX-34 shares the polished photo-gallery presentation for every eligible caller; this component retains preview and edit authority.
  * Profile photo circle with the owner's camera-roll picker. The stored `profiles.avatar_url` (legacy full URL or
  * `sb:` reference, SCALE-02) and a just-picked local photo both display through `mediaUri` from lib/media; a blank or
  * unreadable value shows the initials placeholder. Own and public previews reuse exactly the displayed image; owner editing is a separate action.
@@ -7,7 +8,8 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Alert, Image, Modal, Platform, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useReduceMotion } from '@/hooks/useReduceMotion';
+import { ProfilePhotoViewer } from '@/components/Profile/ProfilePhotoViewer';
 
 import { HapticPressable as Pressable } from '@/components/UI/HapticPressable';
 import { colors } from '@/constants/theme';
@@ -19,7 +21,6 @@ import { offlineQueue } from '@/services/OfflineQueue';
 import { uploadAvatar } from '@/services/MediaUploadService';
 import { telemetry } from '@/services/TelemetryManager';
 import { FOCAL } from '@/theme/motion';
-import { TYPE, figtree } from '@/theme/fonts';
 
 const AVATAR_OPTIONS: ImagePicker.ImagePickerOptions = {
   mediaTypes: ImagePicker.MediaTypeOptions.Images,
@@ -53,6 +54,7 @@ export function ProfileAvatarPicker({
   children,
   onUploaded,
 }: ProfileAvatarPickerProps) {
+  const reduced = useReduceMotion();
   const { user, isGuest, isSessionCurrent, refreshProfile } = useAuth();
   const { requireAuth } = useSoftWall();
   const mounted = useRef(true);
@@ -143,21 +145,9 @@ export function ProfileAvatarPicker({
     {avatar}
     {openPreview || keepForEdit ? (
       <Modal testID="profile-photo-preview" visible={openPreview} animationType="none" presentationStyle="fullScreen" onRequestClose={closePreview} onDismiss={launchQueuedEdit}>
-        <SafeAreaView style={styles.preview} accessibilityViewIsModal accessibilityElementsHidden={!openPreview} importantForAccessibility={openPreview ? 'yes' : 'no-hide-descendants'}>
-          <View style={styles.previewHeader}>
-            <Text accessibilityRole="header" numberOfLines={2} style={styles.previewTitle}>{previewName}</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Close profile photo" onPress={closePreview} style={styles.previewClose}>
-              <Text style={styles.previewCloseText}>Close</Text>
-            </Pressable>
-          </View>
-          <Image accessible accessibilityRole="image" accessibilityLabel={`${previewName}’s profile photo`}
-            source={{ uri: shown }} resizeMode="contain" style={styles.previewImage}
-            onError={() => { if (current() && shown) { setFailedImage({ scope, uri: shown }); setPreview(null); } }} />
-          {editable ? <Pressable accessibilityRole="button" accessibilityLabel={AVATAR_PICKER_LABEL}
-            onPress={() => { if (current()) { setPreview(null); setEditRequest(scope); } }} style={styles.previewChange}>
-            <Text style={styles.previewCloseText}>Change photo</Text>
-          </Pressable> : null}
-        </SafeAreaView>
+          <ProfilePhotoViewer uri={shown!} name={previewName!} visible={openPreview} reduceMotion={reduced} onClose={closePreview}
+            onError={() => { if (current() && shown) { setFailedImage({ scope, uri: shown }); setPreview(null); } }}
+            onChange={editable ? () => { if (current()) { setPreview(null); setEditRequest(scope); } } : undefined} />
       </Modal>
     ) : null}
   </>;
@@ -193,11 +183,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  preview: { flex: 1, backgroundColor: FOCAL.ink, paddingHorizontal: 12 },
-  previewHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingVertical: 8 },
-  previewTitle: { color: colors.onVideo, ...TYPE.section, ...figtree('700'), flexShrink: 1 },
-  previewClose: { minWidth: 44, minHeight: 44, paddingHorizontal: 8, justifyContent: 'center', alignItems: 'center' },
-  previewCloseText: { color: colors.onVideo, ...TYPE.button, ...figtree('700') },
-  previewImage: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' },
-  previewChange: { minHeight: 44, paddingHorizontal: 16, paddingVertical: 10, marginVertical: 8, alignSelf: 'center', borderRadius: 12, backgroundColor: FOCAL.jadeInk },
 });

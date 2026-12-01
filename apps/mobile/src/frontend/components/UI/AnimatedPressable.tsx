@@ -1,4 +1,5 @@
-import { type ReactNode } from 'react';
+/** UX-30 preserves reaction feedback but cancels interrupted/reduced-motion transforms and late disabled press-out. */
+import { useEffect, type ReactNode } from 'react';
 import {
   Pressable,
   type AccessibilityRole,
@@ -6,7 +7,8 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { useReduceMotion } from '@/hooks/useReduceMotion';
 
 import { impactPress, type PressHaptic } from '@/lib/haptics';
 import { SPRING_BOUNCE, SPRING_CARD } from '@/theme/motion';
@@ -53,8 +55,15 @@ export function AnimatedPressable({
   accessibilityLabel,
   accessibilityState,
 }: AnimatedPressableProps) {
+  const reduced = useReduceMotion();
   const scale = useSharedValue(1);
   const opacity = useSharedValue(1);
+  useEffect(() => {
+    if (disabled || reduced) {
+      cancelAnimation(scale); cancelAnimation(opacity);
+      scale.value = 1; opacity.value = 1;
+    }
+  }, [disabled, reduced, scale, opacity]);
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
     opacity: opacity.value,
@@ -68,10 +77,15 @@ export function AnimatedPressable({
       disabled={disabled}
       onPressIn={() => {
         if (disabled) return;
-        scale.value = withTiming(scaleTo, PRESS_IN);
-        opacity.value = withTiming(0.86, PRESS_IN);
+        scale.value = reduced ? 1 : withTiming(scaleTo, PRESS_IN);
+        opacity.value = reduced ? 0.86 : withTiming(0.86, PRESS_IN);
       }}
       onPressOut={() => {
+        if (disabled || reduced) {
+          cancelAnimation(scale); cancelAnimation(opacity);
+          scale.value = 1; opacity.value = 1;
+          return;
+        }
         scale.value = overshoot
           ? withSequence(withSpring(1.15, SPRING_BOUNCE), withSpring(1, SPRING_CARD))
           : withSpring(1, SPRING_CARD);

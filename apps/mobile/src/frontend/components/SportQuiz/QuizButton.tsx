@@ -1,12 +1,14 @@
-/** QUIZ-01 accessible shared invitation/view action; no navigation or data side effects of its own.
+/** UX-32 clears interrupted/reduced visual feedback; answers and navigation are never delayed by animation.
+ * QUIZ-01 accessible shared invitation/view action; no navigation or data side effects of its own.
  * QUIZ-03 adds a big variant (True / False) and a selected state for one-of-many choices (group names, themes).
  * QUIZ-04 fun presentation (2026-10-15): a springy squish on press and a bounce on release (Reanimated, UI thread).
  * With Reduce Motion, or outside the trivia screen's effects provider, the button keeps the plain dimmed press.
  * The animation is presentation only: `onPress` fires on the normal press, never after an animation.
  * UX-12 keeps labels readable and wrapping while reducing oversized answer-button padding.
  */
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { colors, KIT } from '@/constants/theme';
 import { SPRING_BOUNCE } from '@/theme/motion';
 import { useQuizFx } from './QuizFx';
@@ -22,9 +24,15 @@ export function QuizButton({ label, onPress, disabled = false, quiet = false, bi
 }) {
   const { reduceMotion } = useQuizFx();
   const scale = useSharedValue(1);
+  useEffect(() => {
+    if (disabled || reduceMotion) { cancelAnimation(scale); scale.value = 1; }
+  }, [disabled, reduceMotion, scale]);
   const squish = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const pressIn = () => { if (!reduceMotion && !disabled) scale.value = withSpring(big ? 0.94 : 0.96, SPRING_BOUNCE); };
-  const pressOut = () => { if (!reduceMotion) scale.value = withSpring(1, SPRING_BOUNCE); };
+  const pressOut = () => {
+    if (disabled || reduceMotion) { cancelAnimation(scale); scale.value = 1; return; }
+    scale.value = withSpring(1, SPRING_BOUNCE);
+  };
   return <Animated.View style={[squish, fill && styles.fill]}>
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint}
       accessibilityState={selected === undefined ? { disabled } : { disabled, selected }} disabled={disabled} onPress={onPress} onPressIn={pressIn} onPressOut={pressOut}

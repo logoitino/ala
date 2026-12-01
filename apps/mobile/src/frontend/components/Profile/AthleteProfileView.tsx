@@ -12,6 +12,7 @@
  * components (for example a Rally thank-you) jump to a specific clip in the Highlights tab.
  * Story names only the existing caller-visible authored text and social links in that same Highlights pane.
  * MULTISPORT-01: temporary sport chips select independent credentials/stats and recorded media; primary field art stays fixed.
+ * Own-gallery loading/refusal and Retry stay distinct from a confirmed empty collection.
  * PROFILE-CREW-02 carries the actual public/own profile ID into account Crew controls.
  * R4-03 split (behaviour unchanged): the hero count row lives in `ProfileStatRow.tsx`, the Aura card sheet in `AuraCardFlipModal.tsx`.
  * @sideEffects Reads athlete, crew, school badge, leaderboard and reel data through hooks / lib.
@@ -88,6 +89,8 @@ const PROFILE_TABS: { id: AthleteProfileTab; label: string }[] = [
 type AthleteProfileViewProps = {
   player: Player;
   clips: HighlightClip[];
+  /** Own-gallery read failure must remain distinct from a confirmed empty gallery. */
+  clipRead?: { loading: boolean; error: string | null; retry: () => void };
   stats: AthleteStatsBundle;
   statsLoading?: boolean;
   primarySport?: string | null;
@@ -169,6 +172,7 @@ type AthleteProfileViewProps = {
 export function AthleteProfileView({
   player,
   clips,
+  clipRead,
   stats,
   statsLoading = false,
   primarySport,
@@ -417,9 +421,16 @@ export function AthleteProfileView({
   const highlightSection = (
     <View style={styles.highlightSection}>
       <Text accessibilityRole="header" style={styles.sectionTitle}>Highlights</Text>
-      {publicClips.length === 0 ? (
-        <Text style={styles.highlightEmpty}>No public Highlights to show here yet.</Text>
-      ) : grid(publicClips)}
+      {clipRead?.error ? <View>
+        <Text accessibilityRole="alert" style={styles.highlightEmpty}>{clipRead.error}</Text>
+        <AnimatedButton accessibilityLabel="Retry profile Highlights" onPress={clipRead.retry} contentStyle={styles.shareHit}>
+          <Text style={styles.shareLabel}>Retry Highlights</Text>
+        </AnimatedButton>
+      </View> : clipRead?.loading && publicClips.length === 0
+        ? <Text accessibilityLiveRegion="polite" style={styles.highlightEmpty}>Loading your Highlights…</Text>
+        : publicClips.length === 0 ? (
+          <Text style={styles.highlightEmpty}>No public Highlights to show here yet.</Text>
+        ) : grid(publicClips)}
     </View>
   );
   const highlightsFirst = viewerProfile && publicClips.length > 0;

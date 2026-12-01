@@ -1,6 +1,46 @@
 <!-- Current priorities and dated task evidence; queue assignments do not authorize hosted operations or release. -->
 # Specialist work queue
 
+## UX-37 — app/web visual continuation (owner2026-12-01)
+
+Five-source scope: sharedfanheading mist accents, compactProfile Aura earned-face panel/distinctmetertrack, boundedSchoolDirectory readablehierarchy/pressedwash, sharedSheetRise liveReducedMotion/cancel/open-edge, and selectedweb-sidebar mistfillcontrast repair. Preservecanvas/media/role/copy/data/privacy/tier/actions/search/paging/childstate andgivinglocks. Independent frozen reviews and148expandedfocusedtests/typecheck pass; finalfive-sourcefullgate380mobile suites3608tests+217portal passedliteralexit0 at21:23:39Z,localclaimsreleased. ActualSchools/Profile320/390/wide staticlayouts andcorrectedselectedSchoolspaint sampled;native/AT/OSmotion separate. Source/receipts [UX-37](UX-37.md), noallstatescertification/globalLookpublication/deploy.
+
+## UX-36 — Crew/Squad clarity (owner2026-12-01)
+
+Owner clarified Riding remains Flex; incoming Crew/outgoing Squad use bounded paired social metrics and consistent member tabs/search wording. Seki/Riding values unchanged, neutral recovery below keeps known/null/capped counts honest. Original graph/query/paging/privacy/toggle/self/disabled boundaries preserved.53 focused tests/typecheck pass; actual own-profile1440/320 static layout fits. Twofrozenreviews and full379mobile suites3589tests/217portal passedliteralexit0 at20:55:14Z; localclaimsreleased: [UX-36](UX-36.md). No real membership/payment action, new data/access or deployment.
+
+## PROFILE-UPLOAD-01 — own Profile post visibility (2026-12-01)
+
+[PROFILE-UPLOAD-01](PROFILE-UPLOAD-01.md) fixes the reported web Profile upload missing from its own gallery: canonical profiles.id uploader/linked-athlete query, actor-bound dependencies, successful-upload refresh, read recovery and exact per-clip recipient actions. Root owns existing PROFILE/UPLOAD source and Documentation integration; guest_access_review independently audits corrected contracts/tests. Independent frozen-source review,90focused tests+27affected recheck/typecheck and final full quality gate passed. Local source claims released; owner current-web acceptance and older Android blank-screen investigation remain separate. No schema/provider/deployment or publication mutation.
+
+## UX-35 — Aura/Flex/Seki glow clipping (owner2026-12-01)
+
+One sharedReelActionOverlay geometry fix:72minimumviewport/content,8horizontal/12vertical gutters for58ptselectedhalo; same56chip/44button/max42/scroll/media clip/actions/rewards. Independenttwofrozenreviews and33focusedchecks accepted; fullretry379suites3578mobile+217portalpassbutconcurrentProfileclipReadStatenullabilityblocks typecheck(exit1), nofullgreen. Localglowclaimsreleased. [UX-35](UX-35.md) nominalgeometry/anchors/callbacks/actualnativegap; concurrentProfileuploadread changes preserved, no unrelatedAPIrepair. No livevotes/Pay/deploy.
+
+## UX-34 — profile-photo polish (owner2026-12-01)
+
+SharedpresentationinsideexistingPickerModal acrossown/publicHero/communityAccount/Crew. Nightgallery/uncroppedboundedroundedframe, fullnamescroll/44Close+ownerChange, bounded2halo breaths andliveReduceMotioncancel. Preserveprivacy/currentURI/account/error/queuednativeedit gates, noUpload/newData. Selectedadmin-ready beforeedit;6suites52tests/typecheck andtwofrozenreviews CLEAN; actualownerphoto sampled320/390/landscapecontainedwith44controls, native/AT/livemotionseparate. Full377mobile suites3560tests+217portal passliteralexit0at19:58:41Z;localclaimsreleased; source/tests/receipts [UX-34](UX-34.md). NativeOS/imagepickerhand-off andactualforegroundstates separate; don'tgrantrestrictedphotos to satisfy'all'.
+
+## UX-33 — open acceptance (owner2026-12-01)
+
+Currentaccountweb/keyboard/Profile/Local/Quizavailablechecks recorded; actualQRstagedReviewportraitfit andlandscapezero-bodyrepro, repairedstableparent-scroll fallback withClosefixed andnormal/inlinefixednav. 4focused suites32mockedtests +full375mobile suites3543tests/217portal passedexit0at19:34:57Z andtwoexpandedindependentsourceacceptance; codeclaimsreleased, checkoutinstance/draft/paid/issued/recipientlocks preserved. Furtherafterfit/resize/largeCSS requiresactualforegroundChrome (BridgeactiveTabbutdocumenthidden/throttledrAF); nativephone/build/AT/OSpreference/providerapproval absent. [UX-33](UX-33.md) recordsactualreceiptsandblockedgaps; neverPay/vote/Verify/Startorforgesessiontofinishvisualcheck. No release/hostedwrite/financialapprovalinferred.
+
+## UX-32 — all named product surfaces (owner2026-12-01)
+
+TrackHighlights/Profile/Quiz/giving(donation)/Boosterpages+cards inone[coveragechecklist](UX-32.md). Fiveboundedpresentationfixes: Cheercontrast, compactmutualbadgehiddenwork, quizfeedbackneutralization, Silvertiertextink andVerify44target/wrappingqueue+jerseyrows. Allsource/authoritycallbacks/data/prices/timers/notice/gates preserved; givingappgeometry reviewed/deferred andreadableSponsorRail/TopAura retained. Independenttwo frozen source/testreviews,24unique/226focused and374suites/3536mobile+217portal tests/typechecks/guards pass. Fullsnapshotraceexit1 separatepost-docretry, no pnpmexit0; localclaimsreleased. Exact[UX-32](UX-32.md) keeps givingcapacity/native/AT/pixelsseparate. No livepayment/vote/Verify/provider actions. Prior835/UXpasses preserved, no newdata/API/schema/permission/role/themePublish/commit/deploy; native/authenticated/AT/pixels notsource-testproof.
+
+## UX-31 — shared shape/colour/live motion (owner2026-12-01)
+
+DESIGN/MOTIONsource refinements preserveintentionalmedia/award/tierstyling, existingcontrolroles/actions/haptics: livepreference primarybutton+sheetrebound, shared20radius andreadabledarkjade/whiteSave inPicks. Independentreviewcaught callbackidentity snappingmanualdrag; booleaneligibilityfix protects35pxdrag/latestrelease. Final82integration andfull371suites3520mobile+217portal passedexit0; twofrozenreviewsaccepted, originalfixturefailureretained. Localclaimsreleased, no allscreen/deviceperfectionclaim, [UX-31](UX-31.md). Source/propproofnotallrenderedOS/native/AT/shortfitcertification. No newtheme/data/permission/provider/schema/dependency/role/commit; priorowner835/passes retained.
+
+## UPLOAD-RETURN-01 — installed Android Publish failure (2026-12-01, investigation)
+
+Owner reports older Android EAS app on S26 Ultra: Publish leads to an entire blank screen, Back does nothing, and video is missing after reopening. [UPLOAD-RETURN-01](UPLOAD-RETURN-01.md) records independent source lifecycle review and 38 passing mounted tests; neither establishes a native fix. Installed build/stage/file/native evidence is pending. UPLOAD/HIGHLIGHTS owns the confirmed repair; owner/DEVICE_QA binds the reproduction and matching-build acceptance. Keep this defect separate from compression/cap proposals and concurrent UX-30 presentation; no deployment or source repair yet.
+
+## UX-30 — iterative popup/menu coherence (owner2026-12-01)
+
+Bounded in-sessionreview/fix/verify loops, notpersistentautomation/wholeappdeployment.57candidate popup/menu/49Modalsite sourceinventory, scoped sharedpressReducedMotion+reset, largeprogresslabels, fullPicksnames andProfiledock/listheightbudget. Exactpre-code/source review andnegative/positive fixture details in[UX-30](UX-30.md);47focused/typecheck andfull370suites/3510mobile+217portal passedexit0. Two clean independent frozenreviewpasses met the boundedstopcondition; local source/docsclaimsreleased, no global/device/releaseclaim. Preservehaptics/copy/quote/rights/vote/data/permission/dismissal timing; native/AT/authenticatedshortpopup/UploadCheckoutphysicalfit remains separate. TopAura sizingdeferred. Owner835c59d andpreviousUI/protocolworkpreserved; no commit/push/hosted writes.
+
 ## UX-29 — app-wide source coherence (owner2026-12-01)
 
 Ownerclarifiesalltabs/pages/screens sharelook/flow. Sourceinventory101appentries/401sourceinputs/11headings identifies concrete canvas/header/empty drift, notallrenderedstates. Localinherits commoncanvas/Gamewhite retainednewsize/pollnight; Receipts-onlyjade, desktopruntimeink+emptycontrast(H1/H2), pausedinheritedcanvas/opaqueoriginalrecoverycard preserveallactions/data/media/awards/roles. 77focusedtests/mobiletsc and full367mobile suites/3496tests+217portal passed; finalsourcecopy race returnedexit1, thenmanualensure succeeded—no inventedpnpmexit0. Local source review/claims released. Native/AT/privatevisual/renderedall-screens remainseparate; no themePublish/newpalette/provider/schema/data/permission/role orcommit. Owner4859a62/concurrentprotocol preserved.
@@ -8,6 +48,10 @@ Ownerclarifiesalltabs/pages/screens sharelook/flow. Sourceinventory101appentries
 ## UX-28 — Local/poll panels (owner2026-12-01)
 
 LOCAL/DESIGN presentation preserves existing POLLS vote and GameCard score authority: cyanbackground, landing-stylenightgenericfieldintro,larger separatedidentity/percentagechoices and measuredtwo-columnwidewebgrid withstablekeys/order/fallback. [UX-28](UX-28.md) records independent pre-code/source/mounted acceptance and5focused suites/64teststypecheckbeforeconcurrentwork; fullcurrentgateblockedbyunrelatedavatarActortest signatureerrors. No realvotes/account/provider/SQL/authbypass. Standardtask-ownedwebpreview8102 forhuman signed-ininspection; no currentauthorizedLocalpixels/native/ATproof/app-readyclaim. Existingowner4859a62/otherprotocolflowworkpreserved; no commit/push/merge/app publication.
+
+## MEDIA-COMPRESS-PLAN — video/image upload follow-up (2026-12-01, proposed)
+
+Owner asks to build on existing upload plans. [Media plan§7](../engineering/design/MEDIA_SERVICE_PLAN.md#7-upload-compression-follow-up--2026-12-01-proposal) records actual native/web/Expo Go behavior, misleading longest-edge1080p/boolean completion,8MiB quality tradeoff, proposed preparation/image/cancel slice and later SCALE-02 resumable/managed delivery. Balanced quality is provisional; no new byte limits, native/provider integration, job schema, collector or rollout is approved. UPLOAD/HIGHLIGHTS with PHOTO_STORIES/PROFILE, Storage/Backend/Data/Security/QA and existing Growth/Finance owners retain review. Long videos/live stay off. Jev attempt failed missingdotenv before score; plan only, source/device/server tests not run for a new implementation.
 
 ## PROTOCOL-FLOW-01 — hierarchy and data-flow reconciliation (2026-12-01)
 

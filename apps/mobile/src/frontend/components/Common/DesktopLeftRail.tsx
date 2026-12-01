@@ -1,4 +1,5 @@
 /** UX-13 readable shared type preserves every action and required notice.
+ * UX-37 uses a pale selected-link face so the existing jade label/icon stay readable; route and role gates are unchanged.
  * Expo web left navigation for the three-panel desktop shell (WEB-DESKTOP-01).
  * Replaces the bottom FanTabBar at ≥820px; collapses labels below 1280 (icons only).
  * UX-26 makes the left rail the one navigation home, including the existing qualified Booster route.
@@ -224,7 +225,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
   },
   itemOn: { minHeight: 44,
-    backgroundColor: colors.primaryMuted,
+    backgroundColor: colors.accentSoft,
   },
   itemCopy: { flex: 1, minWidth: 0, gap: 3 },
   infoButton: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },

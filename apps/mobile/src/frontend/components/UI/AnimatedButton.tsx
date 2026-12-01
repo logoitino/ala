@@ -1,5 +1,5 @@
-/** UX-22 keeps press feedback quiet and resets interrupted feedback when an action becomes unavailable.
- * OS Reduce Motion, hit areas, explicit scale overrides, actions and haptics retain their existing contracts.
+/** UX-31 uses the same live motion preference as reaction controls; normal feedback/action tuning stays unchanged.
+ * UX-22 resets interrupted feedback when an action becomes unavailable.
  */
 import { useEffect, type ReactNode } from 'react';
 import {
@@ -9,7 +9,8 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import Animated, { cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { impactPress, type PressHaptic } from '@/lib/haptics';
 import { SPRING_SHEET } from '@/theme/motion';
 
@@ -46,7 +47,7 @@ export function AnimatedButton({
   accessibilityLabel,
   accessibilityState,
 }: AnimatedButtonProps) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const scale = useSharedValue(1);
   const opacity = useSharedValue(1);
   // A pending action can disable itself before pressOut. Do not leave its label faded or shrunken.
