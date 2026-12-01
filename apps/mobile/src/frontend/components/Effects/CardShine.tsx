@@ -1,4 +1,5 @@
 /**
+ * UX-38 keeps the original foil role and normal sweep, but hides/cancels decorative movement with live Reduce Motion and on unmount.
  * Foil-card light sweep: a soft diagonal streak that glides across the surface it is placed in
  * (the parent needs `overflow: hidden`). Used on the Aura card and Spotlight portraits. Runs on Reanimated, not Skia.
  */
@@ -6,6 +7,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Animated, {
+  cancelAnimation,
   Easing,
   interpolate,
   useAnimatedStyle,
@@ -13,6 +15,8 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
+
+import { useReduceMotion } from '@/hooks/useReduceMotion';
 
 export type CardShineProps = {
   /** Streak tilt, degrees. */
@@ -48,10 +52,14 @@ export function CardShine({
 }: CardShineProps) {
   const [box, setBox] = useState({ width: 240, height: 160 });
   const progress = useSharedValue(0);
+  const reduced = useReduceMotion();
 
   useEffect(() => {
-    progress.value = withRepeat(withTiming(1, { duration: loopMs, easing: Easing.linear }), -1, false);
-  }, [loopMs, progress]);
+    cancelAnimation(progress);
+    progress.value = 0;
+    if (!reduced) progress.value = withRepeat(withTiming(1, { duration: loopMs, easing: Easing.linear }), -1, false);
+    return () => { cancelAnimation(progress); };
+  }, [loopMs, progress, reduced]);
 
   const onLayout = useCallback((event: LayoutChangeEvent) => {
     const { width: w, height: h } = event.nativeEvent.layout;
@@ -65,6 +73,7 @@ export function CardShine({
   const travelStart = -groupWidth - pad;
   const travelEnd = box.width + pad;
   const groupStyle = useAnimatedStyle(() => ({
+    opacity: reduced ? 0 : 1,
     transform: [
       { translateX: interpolate(progress.value, [0, 1], [travelStart, travelEnd]) },
       { rotate: `${angle}deg` },
@@ -74,8 +83,8 @@ export function CardShine({
   const groupHeight = box.height * 1.8;
 
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={onLayout}>
-      <Animated.View
+    <View testID="card-shine" pointerEvents="none" accessible={false} aria-hidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill} onLayout={onLayout}>
+      <Animated.View testID="card-shine-sweep"
         style={[styles.group, { width: groupWidth, height: groupHeight, top: -box.height * 0.4 }, groupStyle]}
       >
         <View style={[styles.layer, { left: 0, width: groupWidth, backgroundColor: tint, opacity: 0.55 }]} />

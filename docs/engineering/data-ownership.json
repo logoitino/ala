@@ -1995,14 +1995,14 @@
       "file": "apps/mobile/src/frontend/data/crew.ts",
       "name": "CREW_COUNTER_LABEL",
       "decision": "keep",
-      "reason": "Retain existing Crew/Squad vocabulary constants after count actions adopt explicit searchable Followers/Following labels; no code deletion or unapproved archival.",
+      "reason": "Retain existing Crew/Squad vocabulary constants; current profile presentation keeps Crew incoming and Squad outgoing without deleting source.",
       "status": "kept"
     },
     {
       "file": "apps/mobile/src/frontend/data/crew.ts",
       "name": "SQUAD_COUNTER_LABEL",
       "decision": "keep",
-      "reason": "Retain existing Crew/Squad vocabulary constants after count actions adopt explicit searchable Followers/Following labels; no code deletion or unapproved archival.",
+      "reason": "Retain existing Crew/Squad vocabulary constants; current profile presentation keeps Crew incoming and Squad outgoing without deleting source.",
       "status": "kept"
     },
     {
@@ -2010,6 +2010,13 @@
       "name": "fetchCrewShortcuts",
       "decision": "keep",
       "reason": "Owner removed the web left-rail Crew list. Retain the existing tested shortcut API/type without a runtime caller; deleting the underlying follow helper is outside this presentation change.",
+      "status": "kept"
+    },
+    {
+      "file": "apps/mobile/src/frontend/components/Reels/AccountTagField.tsx",
+      "name": "AccountTagField",
+      "decision": "keep",
+      "reason": "Replaced in the Highlight composer by caption @ tagging (UPLOAD-STUDIO-01); kept until the owner approves archiving it or reusing it in Beyond.",
       "status": "kept"
     }
   ],

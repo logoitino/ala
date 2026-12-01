@@ -1,6 +1,10 @@
 <!-- Actual documentation/team-coordination execution record, separate from callable role definitions. -->
 # COORD-01 — Documentation and team coordination
 
+## UX-38 / INTEGRATE-UI-01 — current source continuation (2026-12-01)
+
+Root outside native Agent consolidates the exact current source snapshot with fetchedmain on an isolated local branch; independent outside native Agent audits incoming Upload Studio and caption lifetime, then the bounded shared foil/chip presentation. Original checkout/index untouched and no sharedmain push/deploy. Current scope/failed historical gate/final verification: [INTEGRATE-UI-01](INTEGRATE-UI-01.md), [UX-38](UX-38.md). Model pins/formal native/AT/hosted acceptance unchanged.
+
 ## UX-37 — app/web visual continuation (2026-12-01)
 
 OutsideNativeAgentroot DESIGN/MOTION/Profile changes; independentoutsideAgent auditsSchools andfrozenfourmodule/source checks plus theapprovedweb-sidebar selectedfillrepair. Fanheadinglocaldecor, earnedtiercontainedProfilepanel, Schoolsreadableboundedhierarchy andliveReducedMotionSheetRise. Expanded148focusedtests/typecheck andindependentreviews pass; finalfive-source380mobile suites3608tests+217portal/fullcheckexit0 at21:23:39Z,localclaimsreleased. Actual320/390/wideProfile/Schoolssampled andcorrectedselectedlinkpair5.37:1verified; native/AT/OSdeliveryseparate. Priorcanvas/roles/copy/data/actions/identity/privacy/meter/search/paging/childlifetimes unchanged; no globalThemePublish/provider/commit. DOCsyncSTATE/history/index/TEAMS/queue/style/tester/feature/IP/Exit; exactcoverage in [UX-37](UX-37.md).

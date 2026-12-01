@@ -3,6 +3,13 @@
   "version": 1,
   "features": [
     {
+      "id":"UX-38","title":"Cohesive foil effects and upload colors","owner":"DESIGN","status":"admin-ready","plannedAt":"2026-12-01T21:50:36Z",
+      "exemption":{"kind":"presentation-only","reason":"Existing CardShine foil geometry and caller colors/timing retained, with live reduced-motion cancellation and input/AT-hidden decoration; existing upload-limit facts gain bounded wrapping and three existing pale faces with readable ink. No new data, action, status, provider, dependency or publication.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb pre-code21:51:44Z"},
+      "source":null,"admin":null,"report":null,"disable":null,"access":null,
+      "app":{"route":"/profile","paths":["apps/mobile/src/frontend/components/Effects/CardShine.tsx","apps/mobile/src/frontend/components/Reels/UploadLimitChips.tsx"]},
+      "readiness":{"admin":{"date":"2026-12-01T21:51:44Z","evidence":[{"path":"docs/agents/UX-38.md","command":"Independent exact two-file presentation/motion pre-code review","result":"Accepted unchanged foil/limit contracts with live motion cancellation, decorative hiding and pale readable chip colors. Native/AT/OS and every-consumer rendered acceptance remain separate."}]},"app":null}
+    },
+    {
       "id":"UX-37", "title":"App and web visual continuation", "owner":"DESIGN", "status":"admin-ready", "plannedAt":"2026-12-01T21:08:13Z",
       "exemption":{"kind":"presentation-only","reason":"Fan-heading decorative mist within the existing field, contained earned-tier Profile Aura panel, readable bounded Schools hierarchy/pressed feedback, live reduced-motion cleanup for existing SheetRise, and a separately reviewed selected web-link mist fill for contrast. Preserve all runtime canvas/copy, role layouts, data/actions/permissions/tier/identity/progress/search/paging/payment and child lifetimes; no new dependency, provider, or publication.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb DESIGN/MOTION/Schools source review21:08:58Z and selected-link extension21:17:01Z"},
       "source":null,"admin":null,"report":null,"disable":null,"access":null,
@@ -4022,6 +4029,57 @@
           ]
         }
       }
+    },
+    {
+      "id": "UPLOAD-STUDIO-01",
+      "title": "Upload studio start screen, @ caption tagging and profile-grid caption editing",
+      "owner": "DESIGN",
+      "status": "app-ready",
+      "plannedAt": "2026-11-25T19:23:25.584Z",
+      "app": {
+        "route": "/(tabs)",
+        "paths": [
+          "apps/mobile/src/frontend/components/Reels/UploadVideoComposer.tsx",
+          "apps/mobile/src/frontend/components/Reels/CaptionMentionInput.tsx",
+          "apps/mobile/src/frontend/components/Reels/UploadLimitChips.tsx",
+          "apps/mobile/src/frontend/components/Reels/UploadChoiceSheet.tsx",
+          "apps/mobile/src/frontend/components/Reels/UploadVideoModal.tsx",
+          "apps/mobile/src/frontend/components/Reels/HighlightPickerModal.tsx",
+          "apps/mobile/src/frontend/components/Profile/AthleteReelManager.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-11-25T19:28:25.584Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UPLOAD-STUDIO-01.md",
+              "command": "Read UploadVideoModal, UploadVideoComposer, AccountTagField, lib/accountTags, lib/postCaptions, ReelCard edit scope and AthleteReelManager before app changes.",
+              "result": "Mentions reuse search_taggable_accounts/tag_reel_accounts with the same three-account cap and confirmation; profile edit reuses edit_reel_caption and the uploader rule. No new data, permission, telemetry or operator action."
+            }
+          ]
+        },
+        "app": {
+          "date": "2026-11-25T20:13:25.584Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UPLOAD-STUDIO-01.md",
+              "command": "Run Reels and Profile Jest suites (incl. new CaptionMentionInput, UploadLimitChips and AthleteReelManager edit cases) and mobile typecheck.",
+              "result": "40 suites / 343 tests and typecheck pass locally. Browser, device and hosted caption-edit behaviour not verified."
+            }
+          ]
+        }
+      },
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Restyle the existing upload chooser and Media step, show existing limits up front, move existing account mentions into the caption field and reuse the existing caption edit from the profile grid; no new source, collection or operational behavior.",
+        "reviewedBy": "Owner approved scope (\"let's do it\"); Claude Code DESIGN scope and source review"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null
     }
   ]
 }

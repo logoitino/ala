@@ -1,6 +1,10 @@
 <!-- Current priorities and dated task evidence; queue assignments do not authorize hosted operations or release. -->
 # Specialist work queue
 
+## UX-38 / INTEGRATE-UI-01 — local combined source (owner2026-12-01)
+
+Current source snapshot plus fetchedmain combined in isolatedbranch, preserving originalcheckout and all UX/Profile/upload work. Caption-editor integration lifecycle fixed/reviewed/13tested; no schema/provider/permission changes. Continue bounded sharedCardShine cancellation/liveReducedMotion and readableUploadLimitChips; exactscope/receipts [UX-38](UX-38.md), custody/finalverification [INTEGRATE-UI-01](INTEGRATE-UI-01.md). Finalfull383mobile suites3634tests+217portal passedexit0 at21:58:58Z; frozenreview/localcommit in taskdocs. No push/sharedmain/deploy/native/ATclaim.
+
 ## UX-37 — app/web visual continuation (owner2026-12-01)
 
 Five-source scope: sharedfanheading mist accents, compactProfile Aura earned-face panel/distinctmetertrack, boundedSchoolDirectory readablehierarchy/pressedwash, sharedSheetRise liveReducedMotion/cancel/open-edge, and selectedweb-sidebar mistfillcontrast repair. Preservecanvas/media/role/copy/data/privacy/tier/actions/search/paging/childstate andgivinglocks. Independent frozen reviews and148expandedfocusedtests/typecheck pass; finalfive-sourcefullgate380mobile suites3608tests+217portal passedliteralexit0 at21:23:39Z,localclaimsreleased. ActualSchools/Profile320/390/wide staticlayouts andcorrectedselectedSchoolspaint sampled;native/AT/OSmotion separate. Source/receipts [UX-37](UX-37.md), noallstatescertification/globalLookpublication/deploy.

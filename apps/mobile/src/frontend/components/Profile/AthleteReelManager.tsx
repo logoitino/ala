@@ -1,15 +1,23 @@
 /** UX-13 readable shared type preserves every action and required notice.
+ * Integration retains the newer exact account/post lifetime: removed or ineligible clips cannot keep an editor or publish a late toast.
  * Confirmed account-bound Vault updates in the athlete's own clip manager: long-press a tile to move a video between the free feed and one-time Exclusive access, or
  * Flash Unlock it. Fan menu uses shared Daylight chrome. Photo stories are public only (database constraint,
  * PHOTO_STORIES_DESIGN.md decision 1), so they never open the Vault sheet.
+ * UPLOAD-STUDIO-01: the same long-press also offers Edit description for posts this account uploaded, using the
+ * POST-EDIT-01 ownership rule and save call the playback menu uses, so owners can fix a caption from their profile
+ * without opening the player. A photo story opens the sheet only for that edit.
  */
 import { offlineQueue } from '@/services/OfflineQueue';
 import type { OfflineActor } from '@/lib/offlineActor';
 import { MenuBackdrop } from '@/components/UI/MenuChrome';
 import { SheetHandle } from '@/components/UI/SheetHandle';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { PostDescriptionEditor } from '@/components/Reels/PostDescriptionEditor';
+import { useOptionalAuth } from '@/context/AuthContext';
+import { saveReelDescription } from '@/lib/postCaptions';
 import { Modal, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { BlurView } from 'expo-blur';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useSheetFrame } from '@/hooks/useSheetFrame';
 
@@ -31,7 +39,7 @@ import {
 import { isPhotoStory, type HighlightClip } from '@/data/highlights';
 import type { Player } from '@/data/players';
 import { setReelFlashUnlock } from '@/lib/crew';
-import { toggleReelVaultStatus, type ReelHype } from '@/lib/reels';
+import { isReelUuid, toggleReelVaultStatus, type ReelHype } from '@/lib/reels';
 import { telemetry } from '@/services/TelemetryManager';
 import { FOCAL } from '@/theme/motion';
 import { TYPE, figtree } from '@/theme/fonts';
@@ -77,6 +85,7 @@ export function AthleteReelManager({
   const celebration = useOptionalCelebration();
   const { live } = useAppRuntime();
   const menuActor = useRef<OfflineActor | null>(null);
+  const menuToken = useRef<{ clip: HighlightClip } | null>(null);
   const [menuClip, setMenuClip] = useState<HighlightClip | null>(null);
   const [toggling, setToggling] = useState(false);
   const [flashing, setFlashing] = useState(false);
@@ -84,20 +93,66 @@ export function AthleteReelManager({
   const flashLive = isFlashUnlockActive(menuClip?.flashUnlockUntil);
   const flashRemaining = formatFlashUnlockRemaining(menuClip?.flashUnlockUntil);
   const sheetBusy = toggling || flashing;
+  const account = useOptionalAuth();
+  const editAlive = useRef(true);
+  useEffect(() => { editAlive.current = true; return () => { editAlive.current = false; menuToken.current = null; }; }, []);
+  const editOwner = useRef({ userId: account?.user?.id, profileId: account?.profile?.id, guard: account?.isSessionCurrent, blocked: account?.profile?.age_blocked_at });
+  if (editOwner.current.userId !== account?.user?.id || editOwner.current.profileId !== account?.profile?.id
+    || editOwner.current.guard !== account?.isSessionCurrent || editOwner.current.blocked !== account?.profile?.age_blocked_at) {
+    editOwner.current = { userId: account?.user?.id, profileId: account?.profile?.id, guard: account?.isSessionCurrent, blocked: account?.profile?.age_blocked_at };
+  }
+  const editOwnerScope = editOwner.current;
+  const latestClips = useRef(clips); latestClips.current = clips;
+  const [editing, setEditing] = useState<{
+    reelId: string; previous: string; userId: string; profileId: string; isSessionCurrent: () => boolean;
+    owner: typeof editOwner.current;
+  } | null>(null);
+  const invalidEdits = useRef(new WeakSet<object>());
+  // Same rule as the playback menu: only the uploader's current, unblocked account edits a live post.
+  const canEdit = (clip: HighlightClip | null) => {
+    const profile = account?.profile;
+    const userId = account?.user?.id;
+    return Boolean(clip && userId && profile?.id && profile.id === clip.uploadedBy && profile.user_id === userId
+      && !profile.age_blocked_at && account?.isSessionCurrent?.() && typeof clip.editCaptionSource === 'string' && isReelUuid(clip.id));
+  };
+  // Invalidate permanently for this presentation: a removed post or A→B→A must not revive an old draft.
+  const editingClip = editing ? clips.find(clip => clip.id === editing.reelId) : undefined;
+  const editAllowed = Boolean(editing && editing.owner === editOwner.current && editing.isSessionCurrent() && canEdit(editingClip ?? null));
+  if (editing && !editAllowed) invalidEdits.current.add(editing);
+  const activeEdit = editing && editAllowed && !invalidEdits.current.has(editing) ? editing : null;
+  const activeEditRef = useRef(activeEdit); activeEditRef.current = activeEdit;
+  const currentMenuClip = menuClip ? clips.find(row => row.id === menuClip.id && row.uploadedBy === menuClip.uploadedBy && row.editCaptionSource === menuClip.editCaptionSource) : undefined;
+  if (menuClip && !currentMenuClip) menuToken.current = null;
+  const menuPresentation = menuToken.current;
+  const menuStory = menuClip ? isPhotoStory(menuClip) : false;
+  const menuEditable = Boolean(menuPresentation?.clip === menuClip && canEdit(currentMenuClip ?? null));
 
   const openMenu = (clip: HighlightClip) => {
     // Vault / Flash Unlock would be rejected by the database for a photo story; say so instead of offering it.
-    if (isPhotoStory(clip)) {
+    if (isPhotoStory(clip) && !canEdit(clip)) {
       celebration?.showToast(PHOTO_STORY_PUBLIC_TOAST);
       return;
     }
     if (menuActor.current && !menuActor.current.isCurrent()) { setToggling(false); setFlashing(false); }
     menuActor.current = offlineQueue.captureActor();
+    menuToken.current = { clip };
     setMenuClip(clip);
   };
 
   const closeMenu = () => {
-    if (!sheetBusy) setMenuClip(null);
+    if (!sheetBusy) { menuToken.current = null; setMenuClip(null); }
+  };
+
+  const startEdit = () => {
+    const supplied = menuClip;
+    const clip = supplied ? latestClips.current.find(row => row.id === supplied.id && row.uploadedBy === supplied.uploadedBy && row.editCaptionSource === supplied.editCaptionSource) : undefined;
+    const userId = account?.user?.id;
+    const profileId = account?.profile?.id;
+    const isSessionCurrent = account?.isSessionCurrent;
+    if (!editAlive.current || !menuPresentation || menuToken.current !== menuPresentation || editOwner.current !== editOwnerScope || !clip || sheetBusy || !canEdit(clip) || !userId || !profileId || !isSessionCurrent) return;
+    menuToken.current = null;
+    setMenuClip(null);
+    setEditing({ reelId: clip.id, previous: clip.editCaptionSource!, userId, profileId, isSessionCurrent, owner: editOwner.current });
   };
 
   const applyToggle = async () => {
@@ -161,8 +216,8 @@ export function AthleteReelManager({
   return (
     <View>
       <Text style={styles.hint}>
-        Long-press a clip to move it between the free feed and one-time Exclusive access, or Flash Unlock a Vault clip for 2
-        hours. Photo stories always stay on the free feed.
+        Long-press a clip to edit your description, move it between the free feed and one-time Exclusive access, or Flash
+        Unlock a Vault clip for 2 hours. Photo stories always stay on the free feed.
       </Text>
       <TaggedReelGrid
         clips={clips}
@@ -192,16 +247,25 @@ export function AthleteReelManager({
           <View style={[styles.sheet, frame.card, { maxHeight: windowHeight * 0.85 }]}>
           <MenuBackdrop accent="jade" />
             <SheetHandle onDismiss={sheetBusy ? undefined : closeMenu} />
-            <Text style={styles.kicker}>Content placement</Text>
+            <Text style={styles.kicker}>{menuStory ? 'Your post' : 'Content placement'}</Text>
             <Text style={styles.title} numberOfLines={2}>
               {menuClip?.tag ?? 'Highlight'}
             </Text>
+            {menuEditable ? (
+              <AnimatedButton accessibilityLabel="Edit description" disabled={sheetBusy} haptic="selection"
+                onPress={startEdit} contentStyle={[styles.editBtn, sheetBusy && styles.busy]}>
+                <Ionicons name="create-outline" size={18} color={FOCAL.jadeInk} />
+                <Text style={styles.editLabel}>Edit description</Text>
+              </AnimatedButton>
+            ) : null}
             <Text style={styles.body}>
-              {vaultOnly
+              {menuStory
+                ? PHOTO_STORY_PUBLIC_TOAST
+                : vaultOnly
                 ? 'This clip needs one-time Exclusive access. Move it to the free public Highlights ⚡ feed anytime.'
                 : `This clip is on the free public feed. Vault it so only fans with one-time Exclusive access ($${live.catalog.exclusiveDollars.toFixed(2)}) can watch.`}
             </Text>
-            {live.buttons.vault ? (
+            {live.buttons.vault && !menuStory ? (
             <AnimatedButton
               accessibilityLabel={vaultOnly ? VAULT_MOVE_TO_PUBLIC : VAULT_MOVE_TO_VAULT}
               disabled={sheetBusy}
@@ -216,7 +280,7 @@ export function AthleteReelManager({
               </Text>
             </AnimatedButton>
             ) : null}
-            {vaultOnly && live.buttons.flashUnlock ? (
+            {vaultOnly && !menuStory && live.buttons.flashUnlock ? (
               <AnimatedButton
                 accessibilityLabel={FLASH_UNLOCK_ACTION}
                 disabled={sheetBusy}
@@ -248,11 +312,40 @@ export function AthleteReelManager({
           </View>
         </View>
       </Modal>
+      {activeEdit ? (
+        <PostDescriptionEditor key={activeEdit.reelId} initialCaption={activeEdit.previous} maxLength={120}
+          onClose={() => { if (activeEditRef.current === activeEdit) setEditing(null); }}
+          onSave={async (value) => {
+            const scope = activeEdit;
+            // Keep the original compare-and-swap caption; a confirmed receipt may update the same owned clip during the await.
+            const isCurrent = () => editAlive.current && !invalidEdits.current.has(scope) && activeEditRef.current === scope
+              && editOwner.current === scope.owner && scope.isSessionCurrent();
+            if (!isCurrent()) throw new Error('This editor is no longer current. Reopen the post.');
+            await saveReelDescription({ userId: scope.userId, profileId: scope.profileId, isCurrent }, scope.reelId, scope.previous, value);
+            if (isCurrent()) celebration?.showToast('Description updated ⚡');
+          }} />
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  editBtn: {
+    minHeight: MENU_METRICS.touchTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: MENU_METRICS.controlRadius,
+    borderWidth: 1,
+    borderColor: FOCAL.jadeInk,
+    backgroundColor: FOCAL.mistJade,
+  },
+  editLabel: {
+    color: FOCAL.jadeInk,
+    ...TYPE.button,
+    ...figtree('800'),
+  },
   hint: {
     color: colors.textMuted,
     ...TYPE.caption,

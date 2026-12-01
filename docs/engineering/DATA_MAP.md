@@ -14,7 +14,7 @@ Owned by `DATA_GOVERNANCE` (lead) with `DATA_LINEAGE` (this map) and `CODE_HYGIE
 | Database functions | 627 (268 used by hand, 64 trigger functions) |
 | Tables reached by at least one screen or server route | 127 of 130 |
 | Code files that read or write the database | 90 |
-| Exported symbols nothing imports | 49 (0 proposed for archive, 49 kept on purpose) |
+| Exported symbols nothing imports | 50 (0 proposed for archive, 50 kept on purpose) |
 | Operational data exports | 36 |
 | Rule failures | 0 |
 
@@ -1943,13 +1943,14 @@ Nothing is deleted (owner rule): `archive` means the code moves to `archive/` af
 | --- | --- | --- | --- |
 | `apps/mobile/src/backend/services/__fixtures__/fanZoneMp4Fixture.ts` | `sampleMp4` | keep | FUN-01 test MP4 bytes. The data map skips __tests__ imports; fanZoneMedia.test.ts builds private-upload cases from it. |
 | `apps/mobile/src/backend/services/payouts.ts` | `disburseAthleteFunds` | keep | Payout service alias held for the Wave 1 payout path (payouts are blocked by decision). |
+| `@/components/Reels/AccountTagField.tsx` | `AccountTagField` | keep | Replaced in the Highlight composer by caption @ tagging (UPLOAD-STUDIO-01); kept until the owner approves archiving it or reusing it in Beyond. |
 | `@/components/UI/Kit.tsx` | `KitChip` | keep | Whole-app Lovable UI kit (LOVABLE_UI_UX_PLAN, owner 2026-11-04); rollout complete — new/touched screens use Kit. |
 | `@/components/UI/Kit.tsx` | `KitBadge` | keep | Whole-app Lovable UI kit (LOVABLE_UI_UX_PLAN, owner 2026-11-04); rollout complete — new/touched screens use Kit. |
 | `@/components/UI/Kit.tsx` | `LivePill` | keep | Whole-app Lovable UI kit (LOVABLE_UI_UX_PLAN, owner 2026-11-04); rollout complete — new/touched screens use Kit. |
 | `@/components/UI/Kit.tsx` | `KitProgress` | keep | Whole-app Lovable UI kit (LOVABLE_UI_UX_PLAN, owner 2026-11-04); rollout complete — new/touched screens use Kit. |
 | `@/data/contentRights.ts` | `REPORTS_BEFORE_HIDE` | keep | Mirrors the SQL rule (three distinct reporters hide a clip) so copy and docs have one constant. |
-| `@/data/crew.ts` | `CREW_COUNTER_LABEL` | keep | Retain existing Crew/Squad vocabulary constants after count actions adopt explicit searchable Followers/Following labels; no code deletion or unapproved archival. |
-| `@/data/crew.ts` | `SQUAD_COUNTER_LABEL` | keep | Retain existing Crew/Squad vocabulary constants after count actions adopt explicit searchable Followers/Following labels; no code deletion or unapproved archival. |
+| `@/data/crew.ts` | `CREW_COUNTER_LABEL` | keep | Retain existing Crew/Squad vocabulary constants; current profile presentation keeps Crew incoming and Squad outgoing without deleting source. |
+| `@/data/crew.ts` | `SQUAD_COUNTER_LABEL` | keep | Retain existing Crew/Squad vocabulary constants; current profile presentation keeps Crew incoming and Squad outgoing without deleting source. |
 | `@/data/finance.ts` | `BOOSTER_OPERATOR_SHARE_BPS` | keep | Split constant kept in lockstep with SQL company_revenue_bps and PRODUCT_FACTS. |
 | `@/data/finance.ts` | `MERCH_PAYOUT_BPS` | keep | Split constant kept in lockstep with SQL company_revenue_bps and PRODUCT_FACTS. |
 | `@/data/finance.ts` | `splitRevenueCents` | keep | Canonical split arithmetic mirrored by SQL record_company_revenue; reference for COMMERCE and CONTROLLER. |

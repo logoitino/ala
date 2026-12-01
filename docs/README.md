@@ -288,6 +288,8 @@ with these files.
 - [UX-16 compact fan navigation](agents/UX-16.md) — bounded bottom dock and Search/Home/Beyond/Local density, preserved touch/font/clearance contracts and actual local verification.
 - [UX-17 existing school/team directory](agents/UX-17.md) — bounded roster browsing, optional pending selection, distinct Local polls and verified admin-first handling.
 - [UX-18 tighter navigation and Activity panels](agents/UX-18.md) — Android owner feedback, compact spacing and decoration with readable text and preserved actions.
+- [Local source integration](agents/INTEGRATE-UI-01.md) — current contributions, fetched main, custody and exact merged-source verification; no shared-branch publication.
+- [UX-38 foil effects and upload colors](agents/UX-38.md) — live decorative motion cancellation and bounded, readable limit facts on the integrated source.
 - [UX-37 app/web visual continuation](agents/UX-37.md) — shared fan-heading accents and popup motion, explicit Profile tier-panel and Schools hierarchy coverage.
 - [UX-36 Crew/Squad profile clarity](agents/UX-36.md) — Riding remains Flex; incoming Crew and outgoing Squad use compact paired counters and consistent list wording.
 - [UX-35 reaction glow clearance](agents/UX-35.md) — Aura, Flex and Seki halos get breathing room inside the bounded reaction rail; actions and rewards unchanged.
@@ -305,6 +307,7 @@ with these files.
 - [UX-23 Profile fit and motion-aware filters](agents/UX-23.md) — whole-control section wrapping and live Reduce Motion indicator handling; source/visual/device evidence distinguished.
 - [UX-22 readable surfaces and consistent motion](agents/UX-22.md) — source-bound guest contrast, action/tab motion, wrapping Activity/Spotlight rows and standard profile fields; native acceptance remains separate.
 - [UX-21 public profile and video presentation](agents/UX-21.md) — open a visible profile photo and give Highlights more room.
+- [UPLOAD-STUDIO-01 upload studio and @ tagging](agents/UPLOAD-STUDIO-01.md) — upload start screen with limits, @ caption tagging and profile-grid caption editing.
 - [POST-EDIT-01 caption editing](agents/POST-EDIT-01.md) — ownership, moderation and local verification.
 - [UX-20 compact Activity panels](agents/UX-20.md) — tighter Notifications and gift rows with local verification and device follow-up.
 - [UX-19 compact, consistent fan tabs](agents/UX-19.md) — one heading style, compact panels and a frosted navigation bar across the five fan tabs; text stays 14/12.

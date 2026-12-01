@@ -1,5 +1,12 @@
 <!-- Dated release copy records preserve older financial terminology as history. -->
 
+## 2026-12-01 — Integrated source and restrained shared effects (local)
+
+- Combine current UI/profile-upload work with fetched main in a separate local integration branch; preserve both histories and the original checkout.
+- Preserve Upload Studio and newer account safeguards; fence the incoming grid caption editor to the current account, post and menu lifetime.
+- Keep earned-tier/school/award foil colors and normal timing, now cancel/hide decorative shine for live reduced motion and cleanup.
+- Give unchanged upload-limit facts distinct pale faces and bounded readable text. Verification/native limits: `docs/agents/INTEGRATE-UI-01.md`, `docs/agents/UX-38.md`. No shared-branch publication or deployment.
+
 ## 2026-12-01 — App and web visual continuation (UX-37, local)
 
 - Add quiet fan-heading mist accents within the existing decorative field; keep the shared runtime canvas and role hierarchy.
@@ -156,6 +163,13 @@ Added offline `pnpm vendors:update` planning and explicit owner-run staging depl
 
 - Allow the support scanner to use Ala’s explicit private source-sync folder, preserving the other checkout’s state.
 - Retain the requested folder in private scan evidence and keep partial scans visibly incomplete. Existing default commands and hosted/device limits are retained.
+
+## 2026-11-25 — Easier Highlight upload and @ tagging (local)
+
+- The upload screen opens with big Record now and Camera roll tiles and shows the limits first: up to 45 seconds, under 8 MB, up to 10 photos for a story.
+- A picked clip shows how many of its 45 seconds it uses. Oversized clips that cannot be shrunk on the device are stopped right away instead of at Publish.
+- Type @ in the caption to tag the athlete in the clip or mention up to three accounts. Mentions show after each person confirms.
+- Long-press your own post on your profile to edit its description. [UPLOAD-STUDIO-01](docs/agents/UPLOAD-STUDIO-01.md).
 
 ## 2026-11-25 — Account-required browsing (local)
 
