@@ -1,5 +1,11 @@
 <!-- Dated release copy records preserve older financial terminology as history. -->
 
+## 2026-12-02 — Own profile parity and routing (UX-43, local)
+
+- Tapping your own account name in Highlights opens your Profile tab.
+- The “Film a teammate’s play” invitation shows only until your first post; web profiles get an Upload button beside Highlights/Stats/Vault/Manage.
+- Your profile now has a Stats tab even without an athlete claim (posts, views, hype, Props, Aura from loaded data).
+
 ## 2026-12-02 — Tighter spacing across screens (UX-42, local)
 
 - Panels, cards, sheets and section gaps use a denser, social-app rhythm on phone, small phone and web; buttons stay at least 44pt and landing/video/media styling is unchanged.

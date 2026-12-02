@@ -16,6 +16,7 @@ import { SuggestionSheet } from '@/components/Feedback/SuggestionSheet';
 import { LegalModal } from '@/components/Legal/LegalModal';
 import { TabScreen } from '@/components/TabScreen';
 import { FilmerCard } from '@/components/Filmers/FilmerCard';
+import { OwnActivityStats } from '@/components/Profile/OwnActivityStats';
 import { AthleteProfileView } from '@/components/Profile/AthleteProfileView';
 import { EditProfileModal } from '@/components/Profile/EditProfileModal';
 import { PayoutSetupCard } from '@/components/Profile/PayoutSetupCard';
@@ -68,7 +69,9 @@ const FAN_SELF_PREFIX = 'fan-self';
 export default function MyHubTab() {
   const router = useRouter();
   const { profile, role, roles, isAthlete, isAdmin, activeRole, isGuest, signOut, user, isSessionCurrent } = useAuth();
-  const { stats: filmerStats } = useFilmerStats(isGuest ? null : profile?.id);
+  // UX-43: own-only values/actions need a registered, hydrated, guard-current owner.
+  const ownAdmitted = Boolean(!isGuest && user && !user.is_anonymous && profile?.id && profile.user_id === user.id && (!isSessionCurrent || isSessionCurrent()));
+  const { stats: filmerStats } = useFilmerStats(ownAdmitted ? profile?.id : null, isSessionCurrent);
   const uploadSheet = useOptionalUploadSheet();
   const subscribeUploaded = uploadSheet?.subscribeUploaded;
   // A hydrated profile from an outgoing account cannot supply uploader or athlete ownership.
@@ -143,6 +146,9 @@ export default function MyHubTab() {
   const { stats, loading: statsLoading } = useAthleteStats(athlete.id, athlete, isAthlete && profile?.player_id === athlete.id ? displaySport || primarySport : undefined, profileOpen);
   const { subscribed, grant } = useAthleteSubscription(athlete.id);
 
+  // UX-43: only a completed, error-free read for the current owner/session proves posts or their absence.
+  const galleryConfirmed = Boolean(clipReadState && ownProfileId && clipReadState.profileId === ownProfileId
+    && clipReadState.guard === isSessionCurrent && !clipReadState.loading && !clipReadState.error && (!isSessionCurrent || isSessionCurrent()));
   const hubAuraPoints = useMemo(() => {
     if (typeof profile?.aura_points === 'number') return profile.aura_points;
     return resolveAuraPoints(athlete);
@@ -570,7 +576,9 @@ export default function MyHubTab() {
               ),
             );
           }}
-          highlightsFooter={<FilmerCard stats={filmerStats} own onFilm={uploadSheet ? uploadSheet.openUpload : undefined} />}
+          highlightsFooter={<FilmerCard stats={filmerStats} own hasPosts={!(galleryConfirmed && !taggedReels.some(clip => clip.uploadedBy === ownProfileId))} onFilm={uploadSheet ? uploadSheet.openUpload : undefined} />}
+          ownStats={ownAdmitted ? <OwnActivityStats clips={taggedReels} ownerProfileId={ownProfileId ?? undefined} confirmed={galleryConfirmed} filmer={filmerStats} auraPoints={typeof profile?.aura_points === 'number' ? profile.aura_points : null} /> : undefined}
+          onUpload={ownAdmitted && uploadSheet ? () => { if (!isSessionCurrent || isSessionCurrent()) uploadSheet.openUpload(); } : undefined}
         />
         </ScrollFxParallax>
       </ScrollFxScrollView>

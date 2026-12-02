@@ -59,7 +59,7 @@ export function DesktopHighlightCard({
   onTip,
   onReelHypeChange,
 }: DesktopHighlightCardProps) {
-  const { user, isSessionCurrent } = useAuth();
+  const { user, profile, isSessionCurrent } = useAuth();
   const { requireAuth } = useSoftWall();
   const athlete = clip.tagConfirmed === true && player?.id && player.id === clip.playerId ? player.name.trim() : '';
   const school = athlete ? (player?.school_name || clip.school || '').trim() : '';
@@ -174,7 +174,7 @@ export function DesktopHighlightCard({
     <View style={styles.card} accessibilityRole="summary" accessibilityLabel={`Highlight. ${title}`}>
       <View style={styles.header}>
         <ReelAttribution reelId={clip.id} tone="page" uploader={clip.uploader} viewerUserId={user?.id} sessionCurrent={isSessionCurrent}
-          onOpenUploader={(profileId)=>{const current=latestClip.current.uploader;if(current?.profileId===profileId&&current.viewerUserId===user?.id&&current.isCurrent()&&(!isSessionCurrent||isSessionCurrent()))router.push({pathname:'/user/[id]',params:{id:profileId,kind:'profile'}});}}
+          onOpenUploader={(profileId)=>{const current=latestClip.current.uploader;if(current?.profileId===profileId&&current.viewerUserId===user?.id&&current.isCurrent()&&(!isSessionCurrent||isSessionCurrent()))router.push(profileId===profile?.id&&profile?.user_id===user?.id&&(!isSessionCurrent||isSessionCurrent())?'/profile':{pathname:'/user/[id]',params:{id:profileId,kind:'profile'}});}}
           athleteName={athlete||undefined} onOpenAthlete={athlete?onOpenProfile:undefined} caption={title} context={meta||undefined}/>
       </View>
 

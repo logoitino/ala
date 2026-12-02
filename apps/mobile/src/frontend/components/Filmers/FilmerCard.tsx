@@ -1,4 +1,5 @@
-/** Profile Filmer recognition card shows confirmed clip credit and the existing upload invitation.
+/** UX-43 hides the first-clip invitation after the owner posts.
+ * Profile Filmer recognition card shows confirmed clip credit and the existing upload invitation.
  * Badge tiers and earned Aura stay separate from athlete donations and school verification.
  * UX-13 aligns existing readable type and wrapping without changing any action or notice.
  */
@@ -16,6 +17,8 @@ type FilmerCardProps = {
   stats: FilmerStats | null;
   /** The signed-in fan's own card: shows the "film a play" invite before their first clip. */
   own?: boolean;
+  /** UX-43: once the owner has posted, the first-clip invitation gives way to the Upload action. */
+  hasPosts?: boolean;
   onFilm?: () => void;
 };
 
@@ -33,12 +36,12 @@ function Stat({ value, label }: { value: number; label: string }) {
  *   earned from filming. Credit only — filmers never get a share of an athlete's Mālo.
  * @param stats `filmer_stats`; the card renders nothing when null, or when zero clips and not `own`.
  */
-export function FilmerCard({ stats, own = false, onFilm }: FilmerCardProps) {
+export function FilmerCard({ stats, own = false, hasPosts = false, onFilm }: FilmerCardProps) {
   if (!stats) return null;
   const tier = filmerTier(stats);
 
   if (!tier) {
-    if (!own) return null;
+    if (!own || hasPosts) return null;
     return (
       <View style={styles.card}>
         <Text style={styles.kicker}>🎥 Filmer</Text>

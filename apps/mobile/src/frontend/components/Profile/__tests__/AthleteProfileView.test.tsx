@@ -464,3 +464,18 @@ it('shows scoped Highlight loading and Retry instead of the successful-empty mes
     auraPoints={0} clipRead={{ loading: false, error: null, retry }} />);
   expect(screen.getByText('No public Highlights to show here yet.')).toBeTruthy();
 });
+describe('UX-43 own profile parity',()=>{
+ it('shows own Stats for a non-athlete account and the web Upload action beside the tabs',async()=>{
+  const {Platform}=jest.requireActual('react-native');const original=Platform.OS;Object.defineProperty(Platform,'OS',{configurable:true,get:()=> 'web'});
+  const upload=jest.fn();const {Text}=jest.requireActual('react-native');
+  try{
+   await render(<AthleteProfileView player={player} name={player.name} role="fan" clips={[]} stats={stats} auraPoints={0} ownStats={<Text>Own stats fixture</Text>} onUpload={upload}/>);
+   await fireEvent.press(screen.getByLabelText('Upload a Highlight'));expect(upload).toHaveBeenCalledTimes(1);
+   await fireEvent.press(screen.getByRole('tab',{name:'Stats 📊'}));expect(screen.getByText('Own stats fixture')).toBeTruthy();
+  }finally{Object.defineProperty(Platform,'OS',{configurable:true,get:()=>original});}
+ });
+ it('a public non-athlete view without ownStats keeps Stats hidden and no Upload',async()=>{
+  await render(<AthleteProfileView player={player} name={player.name} role="fan" clips={[]} stats={stats} auraPoints={0}/>);
+  expect(screen.queryByRole('tab',{name:'Stats 📊'})).toBeNull();expect(screen.queryByLabelText('Upload a Highlight')).toBeNull();
+ });
+});

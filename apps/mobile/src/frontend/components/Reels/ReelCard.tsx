@@ -757,7 +757,7 @@ function ReelCardImpl({
           viewerUserId={user?.id}
           active={isFocused}
           sessionCurrent={isSessionCurrent}
-          onOpenUploader={(profileId)=>{if(isFocused&&clip.uploader?.profileId===profileId&&clip.uploader.viewerUserId===user?.id&&clip.uploader.isCurrent()&&(!isSessionCurrent||isSessionCurrent()))router.push({pathname:'/user/[id]',params:{id:profileId,kind:'profile'}});}}
+          onOpenUploader={(profileId)=>{if(isFocused&&clip.uploader?.profileId===profileId&&clip.uploader.viewerUserId===user?.id&&clip.uploader.isCurrent()&&(!isSessionCurrent||isSessionCurrent()))router.push(profileId===profile?.id&&profile?.user_id===user?.id&&(!isSessionCurrent||isSessionCurrent())?'/profile':{pathname:'/user/[id]',params:{id:profileId,kind:'profile'}});}}
           sport={clip.sport}
           tagState={clip.tagConfirmed === true && clip.playerId && player?.id === clip.playerId ? 'approved' : undefined}
           schoolName={schoolName}

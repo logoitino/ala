@@ -11,13 +11,13 @@ Nothing here is provisioned, priced or approved; cloud spend and cutover remain 
 
 | Fact | Current |
 | --- | --- |
-| Exit plan version (what the app uses on Supabase) | `061ce3a4080b` |
-| Last announced plan | `061ce3a4080b` — up to date |
+| Exit plan version (what the app uses on Supabase) | `772652628914` |
+| Last announced plan | `772652628914` — up to date |
 | Mobile app version / runtime | 1.0.0 / {"policy":"appVersion"}; Expo SDK ~58.0.14 |
 | Packages | `@tapuai/mobile@1.0.0`, `@tapuai/admin-portal@1.0.0`, `@tapuai/shared-types@1.0.0` |
 | Latest migration | `20261201231000_vault_library_foundation.sql` (64 files) |
 | Canonical schema hash | `e3549fc046f9a97c05e6272d195db8534c1d6b41788b9140fbd1c85886664f84` (`schema.sql`) |
-| Complete source/configuration content hash | `061ce3a4080bd4c9811e39a978c373f4819e258a02c821c7ce246a7a40f53764` across 1540 files |
+| Complete source/configuration content hash | `772652628914ba7c91bb5395f76d032556cda374aca4141316bd59cc5d92d60d` across 1544 files |
 | Informational readiness planning note | local-drill, recorded for plan `14b092e40835` (**stale**: the app changed since), app source `99b03be48749814f`, commit `2f26caaf1c23` + uncommitted changes, by Claude Code session (owner-run) |
 
 Live view (commit, branch, uncommitted files, app source hash, open notices, GO / NO-GO): `pnpm exit:status`.

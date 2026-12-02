@@ -19,7 +19,7 @@
  */
 
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as WebBrowser from 'expo-web-browser';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -158,6 +158,10 @@ type AthleteProfileViewProps = {
   trailing?: ReactNode;
   /** Existing caller-supplied Filmer content belongs only to the Highlights section. */
   highlightsFooter?: ReactNode;
+  /** UX-43 own-account Stats when no athlete credentials exist; public routes omit it. */
+  ownStats?: ReactNode;
+  /** UX-43 own web profile: Upload sits beside the section tabs; native keeps the dock ＋. */
+  onUpload?: () => void;
   onOpenAthlete?: (playerId: string) => void;
   onHypeChange?: (reelId: string, hype: ReelHype) => void;
   onBacked?: (nextCount: number) => void;
@@ -169,6 +173,7 @@ type AthleteProfileViewProps = {
 
 /**
  * @purpose One athlete sheet for the Profile tab and `/user/[id]`: hero, Crew, compact Donate/Share and direct Highlights / Stats / Goals / Vault / Manage sections.
+ * UX-43 adds own Stats parity for non-athlete accounts and a web Upload action beside the section tabs.
  * VAULT-02 adds an explicitly scoped metadata library; existing one-time access stays separate and unchanged.
  * UX-40 mounts caller-supplied Filmer content only under Highlights, never below Vault/Manage/Stats.
  * @param onBack Public sheet back control (stack header is hidden so chrome matches the hub).
@@ -232,6 +237,8 @@ export function AthleteProfileView({
   actions,
   trailing,
   highlightsFooter,
+  ownStats,
+  onUpload,
   onOpenAthlete,
   onHypeChange,
   onBacked,
@@ -302,7 +309,7 @@ export function AthleteProfileView({
   const schoolLabel = schoolVisible ? teamName?.trim() || player.school_name : '';
   const tabs = PROFILE_TABS.filter((item) => {
     if (item.id === 'vault') return live.buttons.vault && live.profile.showVault;
-    if (item.id === 'stats') return athleteIdentity && live.profile.showStats;
+    if (item.id === 'stats') return (athleteIdentity || Boolean(ownStats)) && live.profile.showStats;
     if (item.id === 'goals') return athleteIdentity && (live.layouts.wishlist || live.buttons.malo || ownCredentials);
     if (item.id === 'team') return athleteIdentity && rosterPlayers.some(row => row.school_name?.trim() === schoolLabel?.trim());
     if (item.id === 'manage') return ownerTools;
@@ -516,7 +523,8 @@ export function AthleteProfileView({
       {live.profile.actionsOnTop ? null : quickActions}
       {/* Brand line (BRAND-01) only where this athlete can actually be donated to; plain text, not a heading. */}
       {showDonateTagline ? <><Text style={styles.donateTagline}>{TAGLINE_HEADLINE}</Text><Text style={styles.donateTagline}>Gifts to individual athletes are personal gifts and are not tax-deductible.</Text></> : null}
-      <View accessibilityRole="tablist" accessibilityLabel="Athlete profile sections" style={styles.sectionNav}>
+      <View style={styles.sectionRow}>
+      <View accessibilityRole="tablist" accessibilityLabel="Athlete profile sections" style={[styles.sectionNav, styles.sectionNavFlex]}>
         {tabs.map(item => <AnimatedButton key={item.id} accessibilityRole="tab"
           accessibilityLabel={item.label} accessibilityState={{ selected: tab === item.id }}
           haptic="selection" onPress={() => setTab(item.id)} style={styles.sectionItem}
@@ -528,6 +536,13 @@ export function AthleteProfileView({
             {item.id === 'highlights' ? 'Highlights' : item.id === 'stats' ? 'Stats' : item.id === 'vault' ? 'Vault' : item.label}
           </Text>
         </AnimatedButton>)}
+      </View>
+        {/* Beside the tabs visually, but a regular button outside the tab list for assistive technology. */}
+        {onUpload && Platform.OS === 'web' ? <AnimatedButton accessibilityRole="button" accessibilityLabel="Upload a Highlight"
+          haptic="selection" onPress={onUpload} style={styles.uploadItem} contentStyle={[styles.sectionButton, styles.uploadButton]}>
+          <Ionicons name="add-circle-outline" size={15} color={colors.onAccent} />
+          <Text style={[styles.sectionLabel, styles.uploadLabel]}>Upload</Text>
+        </AnimatedButton> : null}
       </View>
       {/* Look desk "Actions on top" (profile.actionsOnTop): parks Donate / Share under the section tabs. */}
       {live.profile.actionsOnTop ? quickActions : null}
@@ -575,7 +590,7 @@ export function AthleteProfileView({
 
       {tab === 'stats' ? (
         <View style={styles.statsPane}>
-          <AthleteStatsTab stats={sportStats} loading={statsLoading} config={configFor(selectedSport)} />
+          {athleteIdentity ? <AthleteStatsTab stats={sportStats} loading={statsLoading} config={configFor(selectedSport)} /> : ownStats}
         </View>
       ) : null}
 
@@ -743,6 +758,11 @@ const styles = StyleSheet.create({
   sectionButtonOn: { minHeight: 44, backgroundColor: colors.surface, ...cardShadow },
   sectionLabel: { color: colors.textMuted, ...TYPE.caption, ...figtree('800'), flexShrink: 1, maxWidth: '100%', textAlign: 'center' },
   sectionLabelOn: { color: colors.text },
+  sectionRow: { flexDirection: 'row', gap: 6, alignItems: 'stretch' },
+  sectionNavFlex: { flex: 1, minWidth: 0 },
+  uploadItem: { minHeight: 44, minWidth: 64, justifyContent: 'center' },
+  uploadButton: { backgroundColor: colors.primary, minHeight: 52, borderRadius: 14 },
+  uploadLabel: { color: colors.onAccent },
   donateTagline: { ...TYPE.caption,  ...figtree('700'), color: colors.textMuted },
   quickActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'stretch' },
   actionRow: { flex: 1, flexDirection: 'row', gap: 8, minWidth: 180 },
