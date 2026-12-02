@@ -1,6 +1,10 @@
 <!-- Current priorities and dated task evidence; queue assignments do not authorize hosted operations or release. -->
 # Specialist work queue
 
+## Vault library — VAULT-02 (owner2026-12-01)
+
+Root outside native Agent owns reviewed two-membership metadata library and cohesive app/web presentation. Backend child9ff8b1ed owns new migration/canonical append/replay; independent c020b689 reviews Data/Security/Billing and SDK/admin before participant work. Source/admin beforefan, defaultoff/no newbilling/mediaissuer, legacyone-time purchases untouched. Collections/audiences/pin/currentoperating flags andownrecovery preservethreeauthorities. [VAULT-02](VAULT-02.md) exactcontract/evidence/rollout gaps:30Vault/123schema assertions,91focused tests/typecheck andfull388mobile3688+217portal passedexit0at2026-12-02T15:11:37Z. Frozen source/SDK/admin/UI andwide/320errorstate reviews accepted; localclaimsreleased, populated/editor/native/AT/hosted/billingmediaactivation separate. No hosted SQL/sharedpush/payment.
+
 ## UX-40 — Highlights-only Filmer and Vault policy (owner2026-12-01)
 
 Remove the repeated Filmer card from Vault/Manage/Stats by passing the same card through Highlights-only footer on own/public athlete routes. Existing stats/hooks/owner upload callback unchanged. Paid Vault rule including owners requires separate one-time-per-athlete versus recurring-account model decision; do not relabel or revoke existing purchases or implement client-only authority. Source/mounted/fullverification in [UX-40](UX-40.md):66focus/typecheck/frozenreviews, ownwebDOM and385mobile3655+217portal/fullgateexit0at22:53:35Z. Placementcomplete; billingmodeldecisionopen, no new billing/hosted action.

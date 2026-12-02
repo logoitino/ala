@@ -1,4 +1,5 @@
-/** Failed caption/Vault writes stay failures; account-bound Vault dispatch preserves current ownership. */
+/** VAULT-02 adds bounded source-readiness and pause review without paid grants or playback authority.
+ * Failed caption/Vault writes stay failures; account-bound Vault dispatch preserves current ownership. */
 /** Highlights retains recorded sport repairs in its existing editor; metadata and historical tags remain separate. */
 import { offlineQueue } from '@/services/OfflineQueue';
 import { useCallback, useMemo, useState } from 'react';
@@ -14,6 +15,7 @@ import {
   AdminPills,
   AdminRow,
 } from '@/components/Admin/AdminChrome';
+import { VaultLibraryTool } from '@/components/Admin/VaultLibraryTool';
 import { FeedInterestPanel } from '@/components/Admin/FeedInterestPanel';
 import { WorkoutChallengesPanel } from '@/components/Admin/WorkoutChallengesPanel';
 import { BeyondGamePanel } from '@/components/Admin/BeyondGamePanel';
@@ -184,6 +186,7 @@ export function HighlightsTool() {
           </AdminRow>
         ))
       )}
+      <VaultLibraryTool />
       <FeedInterestPanel />
       <SafetyLabelPanel />
       <WorkoutChallengesPanel />

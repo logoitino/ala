@@ -12,6 +12,7 @@ let mockPlayerId: string | null = null;
 let mockRosterPlayers: Player[] = [];
 const mockFetchProfileReels = jest.fn();
 const mockClipReadProps = jest.fn();
+const mockLibraryTarget = jest.fn();
 const mockFooterProps = jest.fn();
 const mockFilmerRender = jest.fn((_props: unknown) => null);
 const mockOpenUpload = jest.fn();
@@ -27,8 +28,8 @@ jest.mock('@/context/SoftWallContext', () => ({ useSoftWall: () => ({ requireAut
 jest.mock('@/context/UploadSheetContext', () => ({ useOptionalUploadSheet: () => ({ subscribeUploaded: mockSubscribeUploaded, openUpload: mockOpenUpload }) }));
 jest.mock('@/components/Effects/ScrollFx', () => ({ ScrollFxParallax: ({ children }: { children: React.ReactNode }) => children, ScrollFxScrollView: ({ children }: { children: React.ReactNode }) => children }));
 jest.mock('@/components/TabScreen', () => ({ TabScreen: ({ children }: { children: React.ReactNode }) => children }));
-jest.mock('@/components/Profile/AthleteProfileView', () => ({ AthleteProfileView: ({ headerRight, clips, clipRead, highlightsFooter }: { headerRight: React.ReactNode; clips: { id: string }[]; highlightsFooter?: ReactNode; clipRead?: { loading: boolean; error: string | null; retry: () => void } }) => {
-  const { Text, Pressable } = require('react-native'); mockClipReadProps(clipRead); mockFooterProps(highlightsFooter); return <>{headerRight}<Text>{`Clips: ${clips.map(clip => clip.id).join(',')}`}</Text>{clipRead?.error ? <><Text>{clipRead.error}</Text><Pressable accessibilityRole="button" accessibilityLabel="Retry profile Highlights" onPress={clipRead.retry} /></> : null}</>;
+jest.mock('@/components/Profile/AthleteProfileView', () => ({ AthleteProfileView: ({ headerRight, clips, clipRead, highlightsFooter, vaultLibraryProfileId }: { headerRight: React.ReactNode; vaultLibraryProfileId?: string; clips: { id: string }[]; highlightsFooter?: ReactNode; clipRead?: { loading: boolean; error: string | null; retry: () => void } }) => {
+  const { Text, Pressable } = require('react-native'); mockClipReadProps(clipRead); mockLibraryTarget(vaultLibraryProfileId); mockFooterProps(highlightsFooter); return <>{headerRight}<Text>{`Clips: ${clips.map(clip => clip.id).join(',')}`}</Text>{clipRead?.error ? <><Text>{clipRead.error}</Text><Pressable accessibilityRole="button" accessibilityLabel="Retry profile Highlights" onPress={clipRead.retry} /></> : null}</>;
 } }));
 // Menu animation/modal and unrelated editors are independent of the route's actual menu construction.
 jest.mock('@/components/Profile/ProfileMenuSheet', () => ({ ProfileMenuSheet: ({ visible, items }: { visible: boolean; items: { id: string; label: string; onPress: () => void }[] }) => {
@@ -74,6 +75,11 @@ jest.mock('@/lib/aura', () => ({ handleFromName: () => 'owner', resolveAuraPoint
 jest.mock('@/lib/reels', () => ({ fetchReelsForPlayer: (...args: unknown[]) => mockFetchProfileReels(...args), fetchReelsForProfile: (...args: unknown[]) => mockFetchProfileReels(...args), sortClipsNewestFirst: (rows: unknown[]) => rows,
   playerFromReel: jest.requireActual('@/lib/reels').playerFromReel, reelToClip: jest.requireActual('@/lib/reels').reelToClip }));
 beforeEach(() => { mockClipReadProps.mockClear(); mockUploadListener = null; mockSubscribeUploaded.mockClear(); mockFetchProfileReels.mockReset(); mockFetchProfileReels.mockResolvedValue([]); mockOwner = 'auth'; mockHydratedOwner = undefined; mockPlayerId = null; mockRosterPlayers = []; mockSessionGuard = () => true; mockFetchProfileReels.mockReset().mockResolvedValue([]); });
+it('supplies only the current hydrated owner profile as the Vault library target',async()=>{
+ mockGuest=false;mockRole='fan';mockOwner='owner-a';mockHydratedOwner=undefined;mockLibraryTarget.mockClear();
+ const view=await render(<Profile/>,{wrapper:({children})=><SafeAreaProvider initialMetrics={{frame:{x:0,y:0,width:390,height:844},insets:{top:0,left:0,bottom:0,right:0}}}>{children}</SafeAreaProvider>});await act(async()=>{});
+ expect(mockLibraryTarget).toHaveBeenLastCalledWith('profile-owner-a');mockOwner='owner-b';mockHydratedOwner='owner-a';await view.rerender(<Profile/>);expect(mockLibraryTarget).toHaveBeenLastCalledWith(undefined);
+});
 it('passes the unchanged own Filmer card to Highlights rather than mounting it outside the shared view', async () => {
   mockGuest = false; mockRole = 'fan'; mockFooterProps.mockClear(); mockFilmerRender.mockClear();
   await render(<Profile />, { wrapper: ({ children }) => <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, bottom: 0, right: 0 } }}>{children}</SafeAreaProvider> });

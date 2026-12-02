@@ -1,7 +1,7 @@
 <!-- Current local implementation and observed readiness; hosted activation requires original evidence. -->
 # STATE — read this first
 
-**Last updated:** 2026-12-01 — UX-40 Filmer card appears only in ProfileHighlights on own/public athlete routes; same stats/ownerupload action, no Vaultaccess/billing change.66focusedtests/typecheck/independentreviews andfinal385mobile suites3655tests+217portal/fullgateexit0at22:53:35Z. OwnwebDOMHighlights→Vault/Manage→Highlights verified;native/ATseparate. Ownerwants subscription for Vaultincludingowners; currentone-timepasses requireexplicitmodeldecision beforepaid-authorityimplementation. Originalcheckout preserved,no sharedpush/deploy.
+**Last updated:** 2026-12-02 — VAULT-02 local metadata library implemented: independent server-only creator/viewer records, defaultoff/billingmediafalse, scopedcollection/audience/pin/editor andadminreadiness/pause.30SQLVault+123existing assertions,91focused tests/typecheck andindependentreviews passed; finalfullgate388mobile suites3688tests+217portal passedliteralexit0 at2026-12-02T15:11:37Z. Existingone-timeExclusive rightsunchanged, no hostedSQL/newbilling/mediaplayback/price. Actualwide/320unavailable panel verified; populated/editor/native/AT separate. SameDaylight/sharedcontrols/reducedmotion, originalcheckout preserved.
 
 This is the living state of Tapua'i Sports (`ala-sports`). Other docs describe how things *should* work; this file is **where the project is right now**.
 
@@ -177,6 +177,10 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
 ---
 
 ## 4. Recent changes (rolling — newest first)
+
+- **2026-12-02 — VAULT-02 participant metadata library:** after localadmin-ready checkpoint (30SQLVault/123schema,14SDK/admintests,typecheck/frozenreviews), newProfileVaultLibraryPanel usesexactcurrentprofileID, serveroperating permission andindependentviewerprojection. CohesiveDaylightcollection cards/audiences andboundedscroll/fixedCancel editors retain44ptcontrols/reducedmotion. Manage/view switching unmountsdrafts, unknownwritesrequireReload, noURL/playback/newbilling. Existingone-timeExclusive remainsseparatelylabeledandunchanged; nofakeentitlement/price/renewal. Tests/fullwebreviewpending, hosted/native/ATnotcertified. [VAULT-02](agents/VAULT-02.md).
+
+- **2026-12-01 — VAULT-02 source/admin foundation in progress:** owner approves independent own-Vault creator and per-Vault viewing memberships with selected audiences. Planned69-feature gate passes before implementation; rootoutsideNativeAgent owns typed actor-bound SDK and existingHighlights admin readiness/pause-only review, backendchildowns metadataDDL/replay. Strict DTOs/noURI/newpaidissuer, default-off andlegacyv1 rights untouched. Creator mutationsadult-onlyuntilguardianpaid-pathdefined; no newbilling/minor authority/price/provider/activation. Appparticipant work waitsactualadmin-ready evidence. [VAULT-02](agents/VAULT-02.md).
 
 - **2026-12-01 — UX-40 Filmer placement:** existing own/public athlete Filmer cards move into a Highlights-only footer of AthleteProfileView, not below the whole tab content. Same stats/hooks/owner upload action; Vault/Manage/Stats omit this content, no billing or permission change. Owner wants Vault subscription for everyone including owners; current one-time athlete passes are not recurring/account-wide, so the model and preservation of existing purchases require an explicit decision before paid authority changes. Pre-code/selected68-feature gate before edits;66focus/typecheck/independent frozen review andfinal385mobile3655+217portal/fullgatepassedexit0at22:53:35Z. OwnwebDOMplacementverified. No billing/access change untilmodeldecision. [UX-40](agents/UX-40.md).
 

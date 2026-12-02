@@ -1,4 +1,5 @@
-/** Vault changes wait for the initiating account’s confirmed server flag before updating this profile.
+/** VAULT-02 supplies only the current hydrated owner profile ID to metadata library; no paid membership is inferred.
+ * Vault changes wait for the initiating account’s confirmed server flag before updating this profile.
  * UX-40 places the existing Filmer invitation within Highlights only; no change to its stats or upload action. */
 /** Own profile shares the public sports layout and binds clips/sport reads to the current account and linked athlete.
  * Primary artwork is manually chosen; temporary chips never write it. Matching caption receipts survive a pending clip read. Own uploads use the canonical profile identity and refresh after publication. */
@@ -490,6 +491,7 @@ export default function MyHubTab() {
           pollVotes={pollVotes}
           sekiCount={athlete.seki_count ?? 0}
           subscribed={subscribed}
+          vaultLibraryProfileId={user && !isGuest && !user.is_anonymous && profile?.user_id===user.id && isSessionCurrent?.() ? profile.id : undefined}
           manageVault={ownsRoster && activeRole === 'athlete'}
           vaultLocked={athlete.vault_locked}
           vaultLockBusy={vaultLockBusy}

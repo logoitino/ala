@@ -1,6 +1,7 @@
 /** PROFILE-CREW-02 routes exact account IDs separately from roster athletes. Public profiles commit subject/session-bound reads and preview only the privacy-filtered photo. Sport chips use privacy-filtered participation,
  * recorded Highlight tags and independent Stats while the manually chosen primary field remains stable.
  * Pending reads keep matching Highlight captions confirmed before the profile can render them.
+ * VAULT-02 supplies only the admitted filtered subject profile ID to its new metadata library.
  * UX-40 retains public Filmer credit only in the Highlights footer, with no new upload action or access. */
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -344,6 +345,7 @@ function UserAthleteProfileScreen() {
           avatarUrl={avatarUrl}
           viewerProfile
           subjectProfileId={publicProfile && publicProfile.player_id === playerId ? publicProfile.id : undefined}
+          vaultLibraryProfileId={publicProfile && publicProfile.player_id === playerId ? publicProfile.id : undefined}
           previewAvatar={Boolean(avatarUrl && publicProfile?.player_id === playerId
             && publicProfile?.verification_status !== undefined && publicProfile?.avatar_url?.trim() === avatarUrl)}
           onBack={() => router.back()}

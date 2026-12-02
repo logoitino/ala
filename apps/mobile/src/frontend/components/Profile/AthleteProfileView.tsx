@@ -67,6 +67,7 @@ import { nonEmptySocialLinks, resolveSocialLinkUrl, socialLinkLabel } from '@/li
 import type { Player, ProfileSocialLinks, UserRole } from '@/types/database';
 import type { ReelHype } from '@/lib/reels';
 import type { AthleteSportEntry } from '@/lib/athleteSports';
+import { VaultLibraryPanel } from '@/components/Profile/VaultLibraryPanel';
 import { isVaultSealed } from '@/lib/vault';
 import { fetchWishlistItems } from '@/lib/wishlist';
 import { FOCAL } from '@/theme/motion';
@@ -142,6 +143,8 @@ type AthleteProfileViewProps = {
   viewerProfile?: boolean;
   previewAvatar?: boolean;
   subjectProfileId?: string;
+  /** Explicit current hydrated/filtered profile ID from the route; never a roster/name inference. */
+  vaultLibraryProfileId?: string;
   onAvatarUploaded?: (url: string) => void;
   /** Hide the nested stack title — back chevron on public `/user/[id]`. */
   onBack?: () => void;
@@ -166,6 +169,7 @@ type AthleteProfileViewProps = {
 
 /**
  * @purpose One athlete sheet for the Profile tab and `/user/[id]`: hero, Crew, compact Donate/Share and direct Highlights / Stats / Goals / Vault / Manage sections.
+ * VAULT-02 adds an explicitly scoped metadata library; existing one-time access stays separate and unchanged.
  * UX-40 mounts caller-supplied Filmer content only under Highlights, never below Vault/Manage/Stats.
  * @param onBack Public sheet back control (stack header is hidden so chrome matches the hub).
  * @param headerRight Own-hub account menu, rendered on the compact hero identity row (not a separate nav bar).
@@ -218,6 +222,7 @@ export function AthleteProfileView({
   viewerProfile = false,
   previewAvatar = false,
   subjectProfileId,
+  vaultLibraryProfileId,
   onAvatarUploaded,
   onBack,
   headerRight,
@@ -605,6 +610,9 @@ export function AthleteProfileView({
 
       {tab === 'vault' && live.buttons.vault && live.profile.showVault ? (
         <View style={styles.vault}>
+          <VaultLibraryPanel ownerProfileId={vaultLibraryProfileId} name={name} clips={clips.map(clip=>({id:clip.id,title:clip.tag,uploadedBy:clip.uploadedBy}))}/>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>Existing one-time Exclusive</Text>
+          <Text style={styles.sectionHint}>This existing access path is separate from the new Vault library and its future subscriptions.</Text>
           {manageVault ? (
             <Text style={styles.empty}>
               Long-press a clip on Highlights ⚡ or here to move it into the Vault. Lock the Vault so fans

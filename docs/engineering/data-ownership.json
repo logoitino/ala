@@ -2,6 +2,12 @@
   "_comment": "Data ownership registry (DATA-01). Owned by DATA_GOVERNANCE; DATA_LINEAGE generates docs/engineering/DATA_MAP.md from it plus the schema and code (scripts/data-map.mjs); CODE_HYGIENE keeps exportsTriage honest. Every table, view and Storage bucket needs an owner (a registered agent call) and a purpose. Functions inherit the owner of the table they touch most unless listed under functions. UX-14 DATA_GOVERNANCE review: optional originating-client arguments preserve existing exported row/RPC shapes and Storage paths; existing owners remain. Exact outside-session review and map currency are recorded in docs/agents/UX-14.md.",
   "version": 1,
   "tables": {
+    "vault_library_settings": { "owner": "RUNTIME_CONFIG", "purpose": "Default-off metadata library availability; billing_configured/media_ready hard false in VAULT-02. No client activation grants." },
+    "vault_creator_memberships": { "owner": "BILLING", "purpose": "Independent finite trusted-server-issued creator capability per profile. No client/admin grants or payment issuer; not a legacy v1 pass." },
+    "vault_viewer_memberships": { "owner": "BILLING", "purpose": "Finite trusted-server-issued viewer membership for one viewer/owner Vault pair; no universal access, media authority or own-creator prerequisite." },
+    "vault_libraries": { "owner": "VAULT", "purpose": "Profile-owned library introduction/private publication state, serialized revision and staff pause; owner recovery without playback is distinct from paid creator operation." },
+    "vault_collections": { "owner": "VAULT", "purpose": "Bounded20 private/preview/subscriber collection metadata with publication/pin/order; same-library audience does not grant media access." },
+    "vault_items": { "owner": "VAULT", "purpose": "Bounded50 existing-reel references per same-library collection; exact owner/rights rechecked. Protected IDs/titles omitted from viewers until separate media reconciliation." },
     "app_feedback": {
       "owner": "SUPPORT",
       "purpose": "Fan suggestions and bug reports from the app; triaged in the Feedback desk."
@@ -550,6 +556,23 @@
     }
   },
   "functions": {
+    "vault_library_private.eligible": { "owner": "SESSION_SECURITY", "use": "Internal schema-qualified known-age registered-profile predicate used by all Vault helpers; parser misses non-public schema calls." },
+    "vault_library_private.actor": { "owner": "SESSION_SECURITY", "use": "Internal exact actor/profile guard called by Vault mutation/admin helpers; no client execute grants." },
+    "vault_library_private.creator_active": { "owner": "BILLING", "use": "Internal finite creator membership predicate read by library mutation/getters; no paid issuer endpoint." },
+    "vault_library_private.viewer_active": { "owner": "BILLING", "use": "Internal exact pair finite viewer membership predicate, never inferred from creator/owner status." },
+    "vault_library_private.enabled": { "owner": "RUNTIME_CONFIG", "use": "Internal default-off metadata availability predicate used by mutation/getter." },
+    "vault_library_private.public_profile": { "owner": "SESSION_SECURITY", "use": "Internal current profile/guardian/privacy/block eligibility for metadata views; no client execute." },
+    "vault_library_private.safe_reel": { "owner": "HIGHLIGHTS", "use": "Internal exact-owner/current-public-rights/media eligibility used by metadata attachment/getter, no signing." },
+    "vault_library_private.lock_owner": { "owner": "VAULT", "use": "Internal exact-own library row lock/revision/operating guard used by mutations and distinct recovery." },
+    "vault_library_private.admin": { "owner": "SESSION_SECURITY", "use": "Internal adult current-admin predicate for bounded staff review/pause; not playback." },
+    "get_vault_library": { "owner": "VAULT", "use": "RPC-only exact audience-filtered Vault metadata; no protected media references or client paid authority." },
+    "create_vault_library": { "owner": "VAULT", "use": "Exact eligible adult creator membership creates own metadata library while enabled." },
+    "update_vault_library": { "owner": "VAULT", "use": "Exact-own current library CAS updates intro/publication only under creator permission." },
+    "upsert_vault_collection": { "owner": "VAULT", "use": "Bounded same-library collection edit with CAS and private default; pin never grants access." },
+    "attach_vault_item": { "owner": "VAULT", "use": "Exact-owned current eligible reel attaches to same-library collection; protected viewer metadata withheld." },
+    "remove_vault_metadata": { "owner": "VAULT", "use": "Narrow exact-own metadata removal/unpublish recovery after lapse/off/pause; no media deletion or playback." },
+    "admin_list_vault_libraries": { "owner": "ADMIN", "use": "Bounded adult staff metadata/readiness review; no membership grant or playback permission." },
+    "admin_pause_vault_library": { "owner": "ADMIN", "use": "Expected-actor revision-bound pause only; no activate/resume/billing grant." },
     "games_live_seq_bump": {
       "owner": "REALTIME",
       "use": "SCALE-03 trigger: keeps games.live_seq server-owned; adds 1 only when a scoreboard column changes."
@@ -1628,6 +1651,9 @@
     }
   },
   "exceptions": {
+    "vault_creator_memberships": { "noWriter": "VAULT-02 deliberately has no client/admin paid issuer. Trusted server-only ingestion is a later reviewed billing step; replay seeds finite synthetic records only." },
+    "vault_viewer_memberships": { "noWriter": "VAULT-02 has no client self-grant or billing ingestion endpoint. Future trusted provider evidence must issue these exact finite per-Vault records." },
+    "vault_library_settings": { "noWriter": "Seeded default-off by migration. No app/admin activation until separate billing/media/lifecycle readiness is reviewed; trusted rollout only." },
     "guardian_invite_attempts": {
       "noReader": "Read only inside guardian_invite_for_code (the 10-a-day wrong-code limit) and purged by admin_purge_minor_records; no screen needs it."
     },
@@ -1961,13 +1987,6 @@
       "name": "PLATFORM_SHARE_PERCENT",
       "decision": "keep",
       "reason": "Owner requires existing identifiers preserved. This tested zero-cut percentage remains a compatibility/split reference; missing family allocations must stay unknown rather than deriving historical results from this current rate.",
-      "status": "kept"
-    },
-    {
-      "file": "apps/mobile/src/frontend/components/UI/Kit.tsx",
-      "name": "KitBadge",
-      "decision": "keep",
-      "reason": "Whole-app Lovable UI kit (LOVABLE_UI_UX_PLAN, owner 2026-11-04); rollout complete \u2014 new/touched screens use Kit.",
       "status": "kept"
     },
     {

@@ -31,6 +31,14 @@ Client palette: [`apps/mobile/src/frontend/lib/aura.ts`](../../apps/mobile/src/f
 
 Auth (`auth.users`) must exist before `profiles.user_id` can reference it.
 
+## VAULT-02 — default-off metadata library (local, not applied)
+
+`20261201231000_vault_library_foundation.sql` adds six private RPC-only tables: `vault_library_settings`, `vault_creator_memberships`, `vault_viewer_memberships`, `vault_libraries`, `vault_collections`, `vault_items`, plus private helper schema `vault_library_private`. Library ownership is canonical `profiles.id`; creator and exact viewer→owner memberships are independent finite trusted-server capabilities, not v1 subscriptions or client cache. Clients cannot issue memberships. Billing/media readiness remain false; no provider/checkout/media issuer is implemented.
+
+`get_vault_library` supplies exact allowed metadata; management is exact-own recovery, not playback. Collection/item private/preview/subscriber audiences combine with live profile/rights/content visibility. Protected content identifiers/captions never appear in viewer DTOs. Existing v1 feed, Storage, purchases and Vault writes are unchanged. Creation/publication/attachments require enabled server settings, adult eligible owner and current creator membership; stale library revision denies writes. Exact-owner metadata removal/unpublish remains separate after lapse/pause. Staff review can pause but cannot grant access or activate billing. Bounds20collections,50items/collection; single library CAS revision.
+
+Public RPCs: `get_vault_library`, `create_vault_library`, `update_vault_library`, `upsert_vault_collection`, `attach_vault_item`, `remove_vault_metadata`, `admin_list_vault_libraries`, `admin_pause_vault_library`. Helpers use fixed search paths and explicit grants; no guest preview endpoint. Actual replay/review/limits: [VAULT-02](../agents/VAULT-02.md), [backend evidence](../agents/VAULT-02-backend.md). Schema source is not hosted deployment or a paid subscription.
+
 ## Post description edits — POST-EDIT-01
 
 Local migration [20261124010000_post_caption_edits.sql](../../supabase/migrations/20261124010000_post_caption_edits.sql). No hosted database has received it.

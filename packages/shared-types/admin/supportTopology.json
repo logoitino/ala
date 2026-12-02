@@ -3912,6 +3912,7 @@
         "get_spotlight_standings",
         "get_teammates_to_vouch",
         "get_top_filmers",
+        "get_vault_library",
         "give_filmer_props",
         "guard_photo_story_storage_write",
         "guardian_list_minors",
@@ -3985,6 +3986,10 @@
         "thank_donation",
         "toggle_crew_follow",
         "toggle_reel_vault_status",
+        "vault_library_private.actor",
+        "vault_library_private.eligible",
+        "vault_library_private.public_profile",
+        "vault_library_private.safe_reel",
         "verified_player_of",
         "visible_avatar_url",
         "vouch_for_teammate",
@@ -4319,6 +4324,7 @@
         "set_reel_photos"
       ],
       "sqlReaders": [
+        "vault_library_private.safe_reel",
         "view:reels_feed",
         "view:reel_photos_feed"
       ],
@@ -4576,6 +4582,7 @@
         "get_reel_account_tags",
         "get_spotlight_standings",
         "get_top_filmers",
+        "get_vault_library",
         "give_filmer_props",
         "guard_photo_story_storage_write",
         "guest_highlights_preview",
@@ -4591,6 +4598,7 @@
         "supervision_json",
         "tag_reel_accounts",
         "thank_rally",
+        "vault_library_private.safe_reel",
         "view:reels_feed",
         "view:reel_photos_feed"
       ],
@@ -6857,6 +6865,128 @@
       ]
     },
     {
+      "name": "vault_collections",
+      "kind": "table",
+      "owner": "VAULT",
+      "purpose": "Bounded20 private/preview/subscriber collection metadata with publication/pin/order; same-library audience does not grant media access.",
+      "writers": [],
+      "readers": [],
+      "sqlWriters": [
+        "upsert_vault_collection"
+      ],
+      "sqlReaders": [
+        "admin_list_vault_libraries",
+        "attach_vault_item",
+        "get_vault_library"
+      ],
+      "removers": [
+        "remove_vault_metadata"
+      ],
+      "triggers": [],
+      "screens": [
+        "/admin/highlights",
+        "/profile",
+        "/user/[id]"
+      ]
+    },
+    {
+      "name": "vault_creator_memberships",
+      "kind": "table",
+      "owner": "BILLING",
+      "purpose": "Independent finite trusted-server-issued creator capability per profile. No client/admin grants or payment issuer; not a legacy v1 pass.",
+      "writers": [],
+      "readers": [],
+      "sqlWriters": [],
+      "sqlReaders": [
+        "vault_library_private.creator_active"
+      ],
+      "removers": [],
+      "triggers": [],
+      "screens": []
+    },
+    {
+      "name": "vault_items",
+      "kind": "table",
+      "owner": "VAULT",
+      "purpose": "Bounded50 existing-reel references per same-library collection; exact owner/rights rechecked. Protected IDs/titles omitted from viewers until separate media reconciliation.",
+      "writers": [],
+      "readers": [],
+      "sqlWriters": [
+        "attach_vault_item"
+      ],
+      "sqlReaders": [
+        "admin_list_vault_libraries",
+        "get_vault_library"
+      ],
+      "removers": [
+        "remove_vault_metadata"
+      ],
+      "triggers": [],
+      "screens": [
+        "/admin/highlights",
+        "/profile",
+        "/user/[id]"
+      ]
+    },
+    {
+      "name": "vault_libraries",
+      "kind": "table",
+      "owner": "VAULT",
+      "purpose": "Profile-owned library introduction/private publication state, serialized revision and staff pause; owner recovery without playback is distinct from paid creator operation.",
+      "writers": [],
+      "readers": [],
+      "sqlWriters": [
+        "admin_pause_vault_library",
+        "attach_vault_item",
+        "create_vault_library",
+        "remove_vault_metadata",
+        "update_vault_library",
+        "upsert_vault_collection"
+      ],
+      "sqlReaders": [
+        "admin_list_vault_libraries",
+        "get_vault_library",
+        "vault_library_private.lock_owner"
+      ],
+      "removers": [],
+      "triggers": [],
+      "screens": [
+        "/admin/highlights",
+        "/profile",
+        "/user/[id]"
+      ]
+    },
+    {
+      "name": "vault_library_settings",
+      "kind": "table",
+      "owner": "RUNTIME_CONFIG",
+      "purpose": "Default-off metadata library availability; billing_configured/media_ready hard false in VAULT-02. No client activation grants.",
+      "writers": [],
+      "readers": [],
+      "sqlWriters": [],
+      "sqlReaders": [
+        "vault_library_private.enabled"
+      ],
+      "removers": [],
+      "triggers": [],
+      "screens": []
+    },
+    {
+      "name": "vault_viewer_memberships",
+      "kind": "table",
+      "owner": "BILLING",
+      "purpose": "Finite trusted-server-issued viewer membership for one viewer/owner Vault pair; no universal access, media authority or own-creator prerequisite.",
+      "writers": [],
+      "readers": [],
+      "sqlWriters": [],
+      "sqlReaders": [
+        "vault_library_private.viewer_active"
+      ],
+      "removers": [],
+      "triggers": [],
+      "screens": []
+    },
+    {
       "name": "verification_requests",
       "kind": "table",
       "owner": "ATHLETE_VERIFICATION",
@@ -7210,8 +7340,10 @@
         "sql:get_profile_crew_directory",
         "sql:get_profile_follow_summary",
         "sql:get_public_profiles",
+        "sql:get_vault_library",
         "sql:set_profile_follow",
-        "sql:toggle_crew_follow"
+        "sql:toggle_crew_follow",
+        "sql:vault_library_private.actor"
       ],
       "manual": "Registered, non-anonymous, age-eligible account predicate; additional restrictive read condition preserves existing RLS. Auth user flags are server-managed, never user_metadata.",
       "writes": [],
@@ -7669,6 +7801,20 @@
       ]
     },
     {
+      "name": "admin_list_vault_libraries",
+      "owner": "ADMIN",
+      "callers": [
+        "apps/mobile/src/frontend/lib/vaultLibrary.ts"
+      ],
+      "manual": "Bounded adult staff metadata/readiness review; no membership grant or playback permission.",
+      "writes": [],
+      "reads": [
+        "vault_collections",
+        "vault_items",
+        "vault_libraries"
+      ]
+    },
+    {
       "name": "admin_minor_overview",
       "owner": "CUSTODIAL",
       "callers": [
@@ -7699,6 +7845,18 @@
         "guardian_links",
         "profiles"
       ]
+    },
+    {
+      "name": "admin_pause_vault_library",
+      "owner": "ADMIN",
+      "callers": [
+        "apps/mobile/src/frontend/lib/vaultLibrary.ts"
+      ],
+      "manual": "Expected-actor revision-bound pause only; no activate/resume/billing grant.",
+      "writes": [
+        "vault_libraries"
+      ],
+      "reads": []
     },
     {
       "name": "admin_payee_overview",
@@ -8234,6 +8392,21 @@
       ]
     },
     {
+      "name": "attach_vault_item",
+      "owner": "VAULT",
+      "callers": [
+        "apps/mobile/src/frontend/lib/vaultLibrary.ts"
+      ],
+      "manual": "Exact-owned current eligible reel attaches to same-library collection; protected viewer metadata withheld.",
+      "writes": [
+        "vault_items",
+        "vault_libraries"
+      ],
+      "reads": [
+        "vault_collections"
+      ]
+    },
+    {
       "name": "audience_allows",
       "owner": "BACKEND",
       "callers": [
@@ -8681,7 +8854,8 @@
         "sql:get_athlete_sports",
         "sql:guard_photo_story_storage_write",
         "sql:guard_reel_recorded_sport",
-        "sql:set_athlete_sports"
+        "sql:set_athlete_sports",
+        "sql:vault_library_private.actor"
       ],
       "manual": "Existing closed-account predicate now also denies signed anonymous-auth claims and managed anonymous user records; normal anonymous key still permits the separate safe public preview. Original age-block logic retained.",
       "writes": [],
@@ -9380,6 +9554,18 @@
       ]
     },
     {
+      "name": "create_vault_library",
+      "owner": "VAULT",
+      "callers": [
+        "apps/mobile/src/frontend/lib/vaultLibrary.ts"
+      ],
+      "manual": "Exact eligible adult creator membership creates own metadata library while enabled.",
+      "writes": [
+        "vault_libraries"
+      ],
+      "reads": []
+    },
+    {
       "name": "crew_follow_blocked",
       "owner": "PROFILE",
       "callers": [
@@ -9470,6 +9656,7 @@
         "sql:unlock_spotlight_period",
         "sql:update_game_score",
         "sql:upsert_cheer_poll",
+        "sql:vault_library_private.admin",
         "sql:view",
         "sql:viewer_relationship"
       ],
@@ -10807,6 +10994,27 @@
       ]
     },
     {
+      "name": "get_vault_library",
+      "owner": "VAULT",
+      "callers": [
+        "apps/mobile/src/frontend/lib/vaultLibrary.ts",
+        "sql:attach_vault_item",
+        "sql:create_vault_library",
+        "sql:remove_vault_metadata",
+        "sql:update_vault_library",
+        "sql:upsert_vault_collection"
+      ],
+      "manual": "RPC-only exact audience-filtered Vault metadata; no protected media references or client paid authority.",
+      "writes": [],
+      "reads": [
+        "profiles",
+        "reels",
+        "vault_collections",
+        "vault_items",
+        "vault_libraries"
+      ]
+    },
+    {
       "name": "get_wishlist_items",
       "owner": "WISHLIST",
       "callers": [
@@ -11307,6 +11515,8 @@
         "sql:request_friend",
         "sql:sign_guardian_consent",
         "sql:tag_reel_accounts",
+        "sql:vault_library_private.public_profile",
+        "sql:vault_library_private.safe_reel",
         "sql:viewer_relationship"
       ],
       "manual": null,
@@ -11602,7 +11812,8 @@
         "sql:guardian_decide_approval",
         "sql:minor_payout_hold_reason",
         "sql:minor_status_json",
-        "sql:set_my_privacy"
+        "sql:set_my_privacy",
+        "sql:vault_library_private.public_profile"
       ],
       "manual": null,
       "writes": [],
@@ -11740,6 +11951,7 @@
         "sql:get_my_supervision",
         "sql:get_profile_crew_directory",
         "sql:get_profile_follow_summary",
+        "sql:get_vault_library",
         "sql:guard_reel_caption_edit",
         "sql:guard_reel_recorded_sport",
         "sql:guardian_decide_approval",
@@ -11781,6 +11993,8 @@
         "sql:tag_party",
         "sql:toggle_crew_follow",
         "sql:unblock_user",
+        "sql:vault_library_private.actor",
+        "sql:vault_library_private.public_profile",
         "sql:view",
         "sql:viewer_relationship"
       ],
@@ -12027,7 +12241,8 @@
       "callers": [
         "sql:beyond_legacy_posts",
         "sql:profile_crew_private.visible_rows",
-        "sql:search_local_entities"
+        "sql:search_local_entities",
+        "sql:vault_library_private.safe_reel"
       ],
       "manual": null,
       "writes": [],
@@ -12118,6 +12333,7 @@
         "sql:challenge_missing_dependencies",
         "sql:check constraint",
         "sql:create_guardian_invite",
+        "sql:create_vault_library",
         "sql:edit_reel_caption",
         "sql:enforce_minor_consent",
         "sql:fun_eligible",
@@ -12125,6 +12341,7 @@
         "sql:fun_permission_valid",
         "sql:fun_snapshot",
         "sql:get_athlete_sports",
+        "sql:get_vault_library",
         "sql:guardian_decide_approval",
         "sql:guardian_invite_for_code",
         "sql:guardian_list_minors",
@@ -12159,7 +12376,11 @@
         "sql:set_my_birth_month",
         "sql:set_my_privacy",
         "sql:sign_guardian_consent",
-        "sql:stripe_connect_context"
+        "sql:stripe_connect_context",
+        "sql:vault_library_private.admin",
+        "sql:vault_library_private.eligible",
+        "sql:vault_library_private.lock_owner",
+        "sql:vault_library_private.public_profile"
       ],
       "manual": null,
       "writes": [],
@@ -12216,6 +12437,7 @@
         "sql:get_profile_follow_summary",
         "sql:get_top_filmers",
         "sql:list_my_friends",
+        "sql:vault_library_private.public_profile",
         "sql:visible_avatar_url"
       ],
       "manual": null,
@@ -15409,6 +15631,18 @@
       "reads": []
     },
     {
+      "name": "remove_vault_metadata",
+      "owner": "VAULT",
+      "callers": [
+        "apps/mobile/src/frontend/lib/vaultLibrary.ts"
+      ],
+      "manual": "Narrow exact-own metadata removal/unpublish recovery after lapse/off/pause; no media deletion or playback.",
+      "writes": [
+        "vault_libraries"
+      ],
+      "reads": []
+    },
+    {
       "name": "reopen_ledger_period",
       "owner": "CONTROLLER",
       "callers": [
@@ -16290,6 +16524,18 @@
       ]
     },
     {
+      "name": "update_vault_library",
+      "owner": "VAULT",
+      "callers": [
+        "apps/mobile/src/frontend/lib/vaultLibrary.ts"
+      ],
+      "manual": "Exact-own current library CAS updates intro/publication only under creator permission.",
+      "writes": [
+        "vault_libraries"
+      ],
+      "reads": []
+    },
+    {
       "name": "upsert_cheer_poll",
       "owner": "POLLS",
       "callers": [
@@ -16318,6 +16564,19 @@
       "reads": []
     },
     {
+      "name": "upsert_vault_collection",
+      "owner": "VAULT",
+      "callers": [
+        "apps/mobile/src/frontend/lib/vaultLibrary.ts"
+      ],
+      "manual": "Bounded same-library collection edit with CAS and private default; pin never grants access.",
+      "writes": [
+        "vault_collections",
+        "vault_libraries"
+      ],
+      "reads": []
+    },
+    {
       "name": "user_blocks_end_guardian_links",
       "owner": "PROFILE",
       "callers": [
@@ -16327,6 +16586,96 @@
       "writes": [],
       "reads": [
         "guardian_links"
+      ]
+    },
+    {
+      "name": "vault_library_private.actor",
+      "owner": "SESSION_SECURITY",
+      "callers": [],
+      "manual": "Internal exact actor/profile guard called by Vault mutation/admin helpers; no client execute grants.",
+      "writes": [],
+      "reads": [
+        "profiles"
+      ]
+    },
+    {
+      "name": "vault_library_private.admin",
+      "owner": "SESSION_SECURITY",
+      "callers": [],
+      "manual": "Internal adult current-admin predicate for bounded staff review/pause; not playback.",
+      "writes": [],
+      "reads": []
+    },
+    {
+      "name": "vault_library_private.creator_active",
+      "owner": "BILLING",
+      "callers": [],
+      "manual": "Internal finite creator membership predicate read by library mutation/getters; no paid issuer endpoint.",
+      "writes": [],
+      "reads": [
+        "vault_creator_memberships"
+      ]
+    },
+    {
+      "name": "vault_library_private.eligible",
+      "owner": "SESSION_SECURITY",
+      "callers": [],
+      "manual": "Internal schema-qualified known-age registered-profile predicate used by all Vault helpers; parser misses non-public schema calls.",
+      "writes": [],
+      "reads": [
+        "profiles"
+      ]
+    },
+    {
+      "name": "vault_library_private.enabled",
+      "owner": "RUNTIME_CONFIG",
+      "callers": [],
+      "manual": "Internal default-off metadata availability predicate used by mutation/getter.",
+      "writes": [],
+      "reads": [
+        "vault_library_settings"
+      ]
+    },
+    {
+      "name": "vault_library_private.lock_owner",
+      "owner": "VAULT",
+      "callers": [],
+      "manual": "Internal exact-own library row lock/revision/operating guard used by mutations and distinct recovery.",
+      "writes": [],
+      "reads": [
+        "vault_libraries"
+      ]
+    },
+    {
+      "name": "vault_library_private.public_profile",
+      "owner": "SESSION_SECURITY",
+      "callers": [],
+      "manual": "Internal current profile/guardian/privacy/block eligibility for metadata views; no client execute.",
+      "writes": [],
+      "reads": [
+        "profiles"
+      ]
+    },
+    {
+      "name": "vault_library_private.safe_reel",
+      "owner": "HIGHLIGHTS",
+      "callers": [],
+      "manual": "Internal exact-owner/current-public-rights/media eligibility used by metadata attachment/getter, no signing.",
+      "writes": [],
+      "reads": [
+        "profiles",
+        "reel_photos",
+        "reels"
+      ]
+    },
+    {
+      "name": "vault_library_private.viewer_active",
+      "owner": "BILLING",
+      "callers": [],
+      "manual": "Internal exact pair finite viewer membership predicate, never inferred from creator/owner status.",
+      "writes": [],
+      "reads": [
+        "vault_viewer_memberships"
       ]
     },
     {

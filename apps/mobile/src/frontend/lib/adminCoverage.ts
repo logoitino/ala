@@ -1,4 +1,5 @@
 /**
+ * VAULT-02 maps metadata library controls to source-readiness/pause review, with no billing/media or usage collector.
  * PROFILE-CREW-01 maps private list browsing and distinct owner photo editing without search telemetry.
  * GUEST-ACCESS-01 maps the cross-platform account boundary to the existing Features desk.
  * The production map: every fan-visible control is listed with its admin desk, optional runtime flag and
@@ -123,6 +124,7 @@ const fanControls: CoverageControl[] = [
  * @purpose Production map: every fan-visible control has an admin desk, an optional runtime flag, and a telemetry id.
  */
 export const COVERAGE_CONTROLS: CoverageControl[] = [
+  ...(['reload','manage','viewer','create','intro','collection','audience','pin','attach','detach','unpublish','remove','close'] as const).map(action=>({id:`vault.library.${action}`,label:`Vault library · ${action}`,hint:'VAULT-02 default-off server settings and finite independent creator/viewer authority; exact current profile/CAS, private metadata and recovery-only removal. Billing/media issuer not configured, no per-control telemetry.',surface:'profile' as const,fanHref:'/profile',adminHref:'/admin/highlights' as const})),
   { id: 'profile.photo.preview', label: 'View profile photo', hint: 'Enlarge only the already visible, privacy-filtered photo on own or visitor profile; Change photo is separate. No runtime switch or telemetry.', surface: 'profile', fanHref: '/profile', adminHref: '/admin/athletes' },
   { id: 'profile.photo.change', label: 'Change my profile photo', hint: 'Existing owner-only avatar picker/upload; current account/subject guards. No new upload path or usage metric.', surface: 'profile', fanHref: '/profile', adminHref: '/admin/people' },
   ...(['open', 'followers', 'following', 'search', 'more', 'retry', 'close'] as const).map(action => ({ id: `profile.crew.${action}`, label: `Crew list · ${action}`, hint: 'Bounded any-account Followers/Following with preserved athlete follows, subject crew/friends-list privacy and bilateral blocks; unavailable is not empty. No name/query logging or follow telemetry.', surface: 'profile' as const, fanHref: '/profile', adminHref: '/admin/people' as const, flag: 'profile.showCrew' as const })),

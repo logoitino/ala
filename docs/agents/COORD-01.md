@@ -1,6 +1,10 @@
 <!-- Actual documentation/team-coordination execution record, separate from callable role definitions. -->
 # COORD-01 — Documentation and team coordination
 
+## VAULT-02 — independent memberships and library (2026-12-01)
+
+Ownerapprovedfirstcollection/audience/previewfoundation. RootoutsideNativeAgent Engineering/DESIGN/COMMERCE integrates SDK/Admin/source-map/participant UI; backendchild9ff8b1ed owns scoped DDL/canonicalappend/replay; independentoutsideNativec020b689 provides precode/frozenData/Security/SDK/Admin/UI review. These are actual executors, not pinned-role/formalreleaseclaims. Defaultoff/no newbilling/mediaissuer, legacyone-timepurchase/corebehavior retained. Local69-featureadmin-ready precededparticipant edits; correctedSQL30/123,91focused/type andfull388mobile3688+217portal exit0 at2026-12-02T15:11:37Z. All frozen source andwide/320errorstate reviews accepted; source/claimsreleased, native/populated/editor/hosted/billingmedia remain separate. DOCsyncSTATE/history/queue/TEAMS/style/tester/Data/Privacy/Coverage/types/infra/layers/Exit executed; generated routing is notdelivery. Source/evidence [VAULT-02](VAULT-02.md).
+
 ## UX-40 — Filmer only in Highlights; Vault model decision (2026-12-01)
 
 Root outside native Agent performs Profile presentation; independent outside native Agent c020b689 audits placement and separately reviews current billing/access architecture. Same Filmer cards pass through one Highlights-only slot on own/public athlete routes, hooks/stats/owner upload action unchanged. New owner direction: subscription required for all Vault privileges including owners. Existing source has one-time per-athlete passes, not account-wide recurring billing; authoritative access rollout and existing purchases must be preserved under an explicit model decision. No paid entitlement or hosted billing change in the placement repair. Exact scope/checks: [UX-40](UX-40.md).66focused/typecheck/independentreviews andfinal385mobile3655+217portal/fullgatepassedexit0at22:53:35Z; ownwebDOMplacementconfirmed,native/ATseparate. Placementclaimsreleased; Vault modeldecisionstillopen.

@@ -1,4 +1,5 @@
 /**
+ * VAULT-02 keeps metadata library oversight and paused/unconfigured billing visible without grant actions.
  * PROFILE-CREW-02 tracks any-account Crew and explicit author-follow ranking; no new graph analytics.
  * PROFILE-CREW-01 reports searchable private Crew lists and owner photo controls without new metrics.
  * GUEST-ACCESS-01 account policy is reported on the existing Features desk.
@@ -47,7 +48,7 @@ export const EXPO_DESKS: readonly ExpoDesk[] = [
   { path: '/admin/polls', title: 'Polls', detail: 'Cheer polls and Local engagement.', group: 'operations' },
   { path: '/admin/boosters', title: 'Boosters', detail: 'Booster tiers and Top Boosters.', group: 'operations' },
   { path: '/admin/publish', title: 'Publish', detail: 'Publish draft runtime switches to the app.', group: 'operations' },
-  { path: '/admin/highlights', title: 'Highlights', detail: 'Beyond contributions and edited captions in the existing review queue; challenges, coach-level labels and interest-feed controls.', group: 'content' },
+  { path: '/admin/highlights', title: 'Highlights', detail: 'Beyond contributions and edited captions in the existing review queue; Vault library readiness/pause (billing and protected playback unconfigured), challenges, coach-level labels and interest-feed controls.', group: 'content' },
   { path: '/admin/moderation', title: 'Moderation', detail: 'Review reports and hide Highlights, including posts with uploader-edited descriptions.', group: 'content' },
   { path: '/admin/fan-zone', title: 'Fan Zone', detail: 'Campaigns, private entries, and free ballots.', group: 'content' },
   { path: '/admin/sport-quiz', title: 'Sport Quiz', detail: 'Trivia rounds, Life Playbook, and fresh questions. Private noncash badges; IQ Aura only when that migration is applied.', group: 'content' },
@@ -109,7 +110,7 @@ export const PORTAL_COVERAGE_SURFACES: readonly PortalCoverageSurface[] = [
   { id: 'activity', label: 'Activity', adminPath: '/admin/features', hint: 'Feed and notification inbox actions.' },
   { id: 'spotlight', label: 'Spotlight', adminPath: '/admin/spotlight', hint: 'Player of the Week board.' },
   { id: 'drip', label: 'Drip', adminPath: '/admin/drip', hint: 'Merchandise browse and checkout.' },
-  { id: 'profile', label: 'Profile', adminPath: '/admin/athletes', hint: 'Vault, any-account searchable privacy-filtered Crew Followers/Following, explicit follow/unfollow and author-follow feed ranking, notifications, roster selection, photo viewing and separate owner Change photo. Requires owner-reviewed Crew migrations; missing deployment is unavailable.' },
+  { id: 'profile', label: 'Profile', adminPath: '/admin/athletes', hint: 'Vault library metadata controls use Highlights readiness/pause; default off, no new billing or protected playback. Existing one-time Exclusive, any-account searchable privacy-filtered Crew Followers/Following, explicit follow/unfollow and author-follow feed ranking, notifications, roster selection, photo viewing and separate owner Change photo. Requires owner-reviewed migrations; missing deployment is unavailable.' },
   { id: 'upload', label: 'Upload +', adminPath: '/admin/highlights', hint: 'Highlight and Beyond compose.' },
   { id: 'receipts', label: 'Receipts', adminPath: '/admin/money', hint: 'Gift and purchase history.' },
   { id: 'auth', label: 'Soft-Wall auth', adminPath: '/admin/features', hint: 'Three-Highlight preview; registered-account browsing on web and phone. Sign-in resumes after age confirmation; hosted data/API acceptance stays separate.' },

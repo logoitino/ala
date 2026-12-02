@@ -7,14 +7,14 @@ Owned by `DATA_GOVERNANCE` (lead) with `DATA_LINEAGE` (this map) and `CODE_HYGIE
 
 | Measure | Count |
 | --- | --- |
-| Tables | 127 |
+| Tables | 133 |
 | Views | 3 |
 | Storage buckets | 6 |
 | Feature switches read by the fan app | 42 of 42 |
-| Database functions | 627 (268 used by hand, 64 trigger functions) |
-| Tables reached by at least one screen or server route | 127 of 130 |
-| Code files that read or write the database | 90 |
-| Exported symbols nothing imports | 50 (0 proposed for archive, 50 kept on purpose) |
+| Database functions | 644 (285 used by hand, 64 trigger functions) |
+| Tables reached by at least one screen or server route | 130 of 136 |
+| Code files that read or write the database | 91 |
+| Exported symbols nothing imports | 49 (0 proposed for archive, 49 kept on purpose) |
 | Operational data exports | 36 |
 | Rule failures | 0 |
 
@@ -23,12 +23,12 @@ Owned by `DATA_GOVERNANCE` (lead) with `DATA_LINEAGE` (this map) and `CODE_HYGIE
 | Owner | Tables and views | Functions |
 | --- | --- | --- |
 | `ACCOUNT_TAGS` | `reel_account_tags`, `reel_tag_rejections` | 4 |
-| `ADMIN` | `challenge_admin_events`, `challenge_sender_holds`, `notification_admin_audit`, `sport_quiz_imports` | 32 |
+| `ADMIN` | `challenge_admin_events`, `challenge_sender_holds`, `notification_admin_audit`, `sport_quiz_imports` | 34 |
 | `ATHLETE_STATS` | `athlete_career_stats`, `athlete_game_logs`, `sport_configs` | 6 |
 | `ATHLETE_VERIFICATION` | `athlete_vouches`, `school_confirmers`, `verification_requests` | 11 |
 | `AURA` | `sport_quiz_badges`, `sport_quiz_levels` | 7 |
 | `AUTH` | `notification_account_activations` | 9 |
-| `BILLING` | `subscriber_requests`, `subscriptions` | 0 |
+| `BILLING` | `subscriber_requests`, `subscriptions`, `vault_creator_memberships`, `vault_viewer_memberships` | 2 |
 | `COMMERCE` | `notification_payment_contexts` | 4 |
 | `CONNECT` | `payee_verifications`, `payout_flag_overrides` | 12 |
 | `CONTROLLER` | `ledger_accounts`, `ledger_manual_entries`, `ledger_manual_lines`, `ledger_period_closes`, `ledger_period_reopens` | 6 |
@@ -37,7 +37,7 @@ Owned by `DATA_GOVERNANCE` (lead) with `DATA_LINEAGE` (this map) and `CODE_HYGIE
 | `DONATION_THANKS` | `donation_thanks` | 3 |
 | `DRIP` | `shop_orders`, `shop_products` | 0 |
 | `FILMER_REWARDS` | `filmer_props`, `filmer_rewards` | 4 |
-| `HIGHLIGHTS` | `beyond_admin_events`, `beyond_media`, `beyond_posts`, `beyond_reports`, `beyond_settings`, `beyond_submission_quota`, `challenge_athlete_settings`, `challenge_badges`, `challenge_mutes`, `challenge_nudges`, `challenge_response_quota`, `challenge_responses`, `reel_hype_votes`, `reels`, `safety_label_events`, `saved_reels`, `user_feed_prefs`, `reels_feed` | 64 |
+| `HIGHLIGHTS` | `beyond_admin_events`, `beyond_media`, `beyond_posts`, `beyond_reports`, `beyond_settings`, `beyond_submission_quota`, `challenge_athlete_settings`, `challenge_badges`, `challenge_mutes`, `challenge_nudges`, `challenge_response_quota`, `challenge_responses`, `reel_hype_votes`, `reels`, `safety_label_events`, `saved_reels`, `user_feed_prefs`, `reels_feed` | 65 |
 | `INCIDENT_TRIAGE` | `support_reviews` | 1 |
 | `LEDGER` | `company_revenue_logs`, `stripe_webhook_events`, `tips` | 7 |
 | `LOCAL` | `games` | 3 |
@@ -55,7 +55,7 @@ Owned by `DATA_GOVERNANCE` (lead) with `DATA_LINEAGE` (this map) and `CODE_HYGIE
 | `RECOVERY` | `support_releases` | 1 |
 | `RLS_SECURITY` | `fan_zone_audit`, `sport_quiz_audit`, `sport_quiz_group_join_attempts` | 20 |
 | `ROSTERS` | `players` | 21 |
-| `RUNTIME_CONFIG` | `app_runtime_config` | 4 |
+| `RUNTIME_CONFIG` | `app_runtime_config`, `vault_library_settings` | 5 |
 | `SCHOOL_PARTNERS` | `schools_and_teams` | 2 |
 | `SPONSOR_ADS` | `sponsor_ads` | 0 |
 | `SPOTLIGHT` | `spotlight_awards` | 3 |
@@ -64,6 +64,7 @@ Owned by `DATA_GOVERNANCE` (lead) with `DATA_LINEAGE` (this map) and `CODE_HYGIE
 | `THREAT_DETECTION` | `support_audit_events` | 2 |
 | `TREASURY` | `disbursements` | 0 |
 | `UPLOAD` | `fan_zone_entries` | 4 |
+| `VAULT` | `vault_collections`, `vault_items`, `vault_libraries` | 7 |
 | `WISHLIST` | `wishlist_items` | 2 |
 
 ## Operational data exports
@@ -743,7 +744,7 @@ Writers and readers are app / portal / Edge Function files that call the table d
 **Owner:** `PROFILE` · Account profiles, roles and settings; trusted Connect adapters conditionally persist the own-account binding/onboarding/capability flags before links. These flags do not assert identity/TIN verification. MULTISPORT-01 athlete_sports_revision plus trusted athlete_sports_managed opt-in marker guard atomic participation/primary corrections while preserving verified school/player/guardian identities.
 
 - Written by: `@/context/AuthContext.tsx`, `@/lib/adminCatalog.ts`, `@/lib/auth.ts`, `@/lib/legal.ts`, `@/lib/teams.ts`, `@/services/MediaUploadService.ts`; database functions: `add_user_aura`, `add_user_role`, `admin_decide_payout_override`, `admin_decide_verification`, `admin_revoke_verification`, `admin_set_birth_month` +13 more
-- Read by: `portal/lib/authz.ts`, `portal/lib/profile.ts`, `portal/lib/softWall.ts`, `apps/mobile/src/backend/api/createPayout.ts`, `@/context/AuthContext.tsx`, `@/lib/admin.ts` +9 more; database functions: `admin_add_athlete_game_log`, `admin_add_school_confirmer`, `admin_athlete_sport_usage`, `admin_beyond_erase_profile`, `admin_challenge_nudge_senders`, `admin_hold_challenge_sender` +150 more
+- Read by: `portal/lib/authz.ts`, `portal/lib/profile.ts`, `portal/lib/softWall.ts`, `apps/mobile/src/backend/api/createPayout.ts`, `@/context/AuthContext.tsx`, `@/lib/admin.ts` +9 more; database functions: `admin_add_athlete_game_log`, `admin_add_school_confirmer`, `admin_athlete_sport_usage`, `admin_beyond_erase_profile`, `admin_challenge_nudge_senders`, `admin_hold_challenge_sender` +155 more
 - Triggers: `guard_profiles_admin_escalation → guard_profiles_admin_escalation`, `guard_profiles_verification → guard_profiles_verification`, `profiles_privacy_guard → guard_profiles_privacy`, `profiles_new_account_rules → profiles_apply_new_account_rules`, `profiles_age_guard → guard_profiles_age`, `profiles_payout_flags_guard → guard_payout_flags` +8 more
 - Screens: `/`, `/activity`, `/admin`, `/admin/analytics`, `/admin/athletes`, `/admin/audience`, `/admin/books`, `/admin/boosters`, `/admin/catalog`, `/admin/departments` +74 more
 
@@ -787,7 +788,7 @@ Writers and readers are app / portal / Edge Function files that call the table d
 **Owner:** `PHOTO_STORIES` · Photos inside a photo-story Highlight.
 
 - Written by: —; database functions: `set_reel_photos`
-- Read by: `@/lib/photoStories.ts`; database functions: `view:reels_feed`, `view:reel_photos_feed`
+- Read by: `@/lib/photoStories.ts`; database functions: `vault_library_private.safe_reel`, `view:reels_feed`, `view:reel_photos_feed`
 - Removed by: `set_reel_photos`
 - Screens: `/`, `/activity`, `/admin`, `/admin/analytics`, `/admin/athletes`, `/admin/audience`, `/admin/books`, `/admin/boosters`, `/admin/catalog`, `/admin/departments` +43 more
 
@@ -822,7 +823,7 @@ Writers and readers are app / portal / Edge Function files that call the table d
 **Owner:** `HIGHLIGHTS` · Highlights: clips and photo stories with their tags and counters. MULTISPORT-01 optional explicit recorded sport on initial video/photo insert; legacy null never inferred, uploader cannot retag historical sport.
 
 - Written by: `@/lib/adminCatalog.ts`, `@/lib/crew.ts`, `@/lib/reels.ts`, `@/services/MediaUploadService.ts`; database functions: `admin_set_highlight_sport`, `begin_failed_photo_story_cleanup`, `block_user`, `clear_reel_hype`, `close_under_13_account`, `confirm_reel_player_tag` +11 more
-- Read by: `@/lib/admin.ts`, `@/lib/adminCatalog.ts`, `@/lib/photoStories.ts`, `@/lib/reels.ts`, `@/services/MediaUploadService.ts`; database functions: `admin_challenge_post_counts`, `admin_get_highlight_sport`, `athlete_highlight_views`, `begin_failed_photo_story_cleanup`, `can_delete_failed_photo_story_object`, `can_read_reel_vault` +34 more
+- Read by: `@/lib/admin.ts`, `@/lib/adminCatalog.ts`, `@/lib/photoStories.ts`, `@/lib/reels.ts`, `@/services/MediaUploadService.ts`; database functions: `admin_challenge_post_counts`, `admin_get_highlight_sport`, `athlete_highlight_views`, `begin_failed_photo_story_cleanup`, `can_delete_failed_photo_story_object`, `can_read_reel_vault` +36 more
 - Removed by: `finish_failed_photo_story_cleanup`
 - Triggers: `reels_apply_tag_defaults → reels_apply_tag_defaults`, `reels_filmer_rewards → reels_filmer_rewards`, `reels_reset_photo_count → reels_reset_photo_count`, `reels_apply_tag_defaults → reels_apply_tag_defaults`, `reels_guard_coach_label → guard_coach_label`, `reels_audit_coach_label → audit_coach_label_on_insert` +3 more
 - Screens: `/`, `/activity`, `/admin`, `/admin/analytics`, `/admin/athletes`, `/admin/audience`, `/admin/books`, `/admin/boosters`, `/admin/catalog`, `/admin/departments` +60 more
@@ -1203,6 +1204,59 @@ Writers and readers are app / portal / Edge Function files that call the table d
 - Read by: `@/lib/feedPrefs.ts`; database functions: —
 - Screens: `/`, `/profile`
 
+### `vault_collections`
+
+**Owner:** `VAULT` · Bounded20 private/preview/subscriber collection metadata with publication/pin/order; same-library audience does not grant media access.
+
+- Written by: —; database functions: `upsert_vault_collection`
+- Read by: —; database functions: `admin_list_vault_libraries`, `attach_vault_item`, `get_vault_library`
+- Removed by: `remove_vault_metadata`
+- Screens: `/admin/highlights`, `/profile`, `/user/[id]`
+
+### `vault_creator_memberships`
+
+**Owner:** `BILLING` · Independent finite trusted-server-issued creator capability per profile. No client/admin grants or payment issuer; not a legacy v1 pass.
+
+- Written by: —; database functions: —
+- Read by: —; database functions: `vault_library_private.creator_active`
+- Screens: —
+- Exception: noWriter — VAULT-02 deliberately has no client/admin paid issuer. Trusted server-only ingestion is a later reviewed billing step; replay seeds finite synthetic records only.
+
+### `vault_items`
+
+**Owner:** `VAULT` · Bounded50 existing-reel references per same-library collection; exact owner/rights rechecked. Protected IDs/titles omitted from viewers until separate media reconciliation.
+
+- Written by: —; database functions: `attach_vault_item`
+- Read by: —; database functions: `admin_list_vault_libraries`, `get_vault_library`
+- Removed by: `remove_vault_metadata`
+- Screens: `/admin/highlights`, `/profile`, `/user/[id]`
+
+### `vault_libraries`
+
+**Owner:** `VAULT` · Profile-owned library introduction/private publication state, serialized revision and staff pause; owner recovery without playback is distinct from paid creator operation.
+
+- Written by: —; database functions: `admin_pause_vault_library`, `attach_vault_item`, `create_vault_library`, `remove_vault_metadata`, `update_vault_library`, `upsert_vault_collection`
+- Read by: —; database functions: `admin_list_vault_libraries`, `get_vault_library`, `vault_library_private.lock_owner`
+- Screens: `/admin/highlights`, `/profile`, `/user/[id]`
+
+### `vault_library_settings`
+
+**Owner:** `RUNTIME_CONFIG` · Default-off metadata library availability; billing_configured/media_ready hard false in VAULT-02. No client activation grants.
+
+- Written by: —; database functions: —
+- Read by: —; database functions: `vault_library_private.enabled`
+- Screens: —
+- Exception: noWriter — Seeded default-off by migration. No app/admin activation until separate billing/media/lifecycle readiness is reviewed; trusted rollout only.
+
+### `vault_viewer_memberships`
+
+**Owner:** `BILLING` · Finite trusted-server-issued viewer membership for one viewer/owner Vault pair; no universal access, media authority or own-creator prerequisite.
+
+- Written by: —; database functions: —
+- Read by: —; database functions: `vault_library_private.viewer_active`
+- Screens: —
+- Exception: noWriter — VAULT-02 has no client self-grant or billing ingestion endpoint. Future trusted provider evidence must issue these exact finite per-Vault records.
+
 ### `verification_requests`
 
 **Owner:** `ATHLETE_VERIFICATION` · Athlete claim and verification requests.
@@ -1342,8 +1396,10 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `admin_list_operator_checkins` | `OPERATOR` | `@/lib/adminControls.ts` | — | `operator_checkins` |
 | `admin_list_school_confirmers` | `ATHLETE_VERIFICATION` | `@/lib/adminControls.ts` | — | `school_confirmers` |
 | `admin_list_unassigned_athlete_logs` | `ATHLETE_STATS` | By hand: Protected bounded20 original unassigned log list for existing Stats repair. | — | `athlete_game_logs` |
+| `admin_list_vault_libraries` | `ADMIN` | By hand: Bounded adult staff metadata/readiness review; no membership grant or playback permission. | — | `vault_collections`, `vault_items`, `vault_libraries` |
 | `admin_minor_overview` | `CUSTODIAL` | `@/lib/minors.ts`, `sql:admin_end_guardian_link`, `sql:admin_set_birth_month` | — | `guardian_consents`, `guardian_links`, `profiles` |
 | `admin_minor_report` | `PROFILE` | `@/lib/minors.ts` | — | `friend_request_log`, `guardian_approval_requests`, `guardian_invites` +2 more |
+| `admin_pause_vault_library` | `ADMIN` | By hand: Expected-actor revision-bound pause only; no activate/resume/billing grant. | `vault_libraries` | — |
 | `admin_payee_overview` | `CONNECT` | `@/lib/payeeVerification.ts`, `sql:check constraint` | — | `payee_verifications`, `payout_flag_overrides`, `players` +1 more |
 | `admin_payee_report` | `CONNECT` | `@/lib/payeeVerification.ts`, `sql:check constraint` | — | `payee_verifications`, `payout_flag_overrides` |
 | `admin_privacy_report` | `PROFILE` | `@/lib/privacy.ts` | — | `friend_request_log`, `friendships`, `profiles` +1 more |
@@ -1383,6 +1439,7 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `athlete_profile_for_player` | `PROFILE` | `sql:admin_record_payee_check`, `sql:athlete_payout_status`, `sql:payee_for_player` | — | `profiles`, `verification_requests` |
 | `athlete_school_badge` | `PROFILE` | `@/lib/schoolBadge.ts` | — | `profiles`, `school_confirmers`, `schools_and_teams` +1 more |
 | `athlete_stats_visible` | `PROFILE` | `sql:RLS policy` | — | `profiles` |
+| `attach_vault_item` | `VAULT` | By hand: Exact-owned current eligible reel attaches to same-library collection; protected viewer metadata withheld. | `vault_items`, `vault_libraries` | `vault_collections` |
 | `audience_allows` | `BACKEND` | `sql:profile_item_visible`, `sql:view` | — | — |
 | `audit_coach_label_on_insert` | `HIGHLIGHTS` | `trigger:reels_audit_coach_label on reels` | `safety_label_events` | — |
 | `authorize_notification_send` | `NOTIFICATIONS` | By hand: Recipient/source-authorized notification RPC or internal helper; server category/channel pauses, bounded access and current identity are enforced. SQL source written; engine/hosted execution unverified. | — | `notification_config`, `notification_deliveries`, `notification_preferences` |
@@ -1462,9 +1519,10 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `confirm_reel_player_tag` | `HIGHLIGHTS` | `@/lib/tags.ts` | `reel_tag_rejections`, `reels` | `profiles`, `reels`, `tips` |
 | `create_guardian_invite` | `PROFILE` | `@/lib/minors.ts` | `guardian_invites` | — |
 | `create_rally` | `RALLY` | `@/lib/rallies.ts` | `rallies` | `profiles` |
+| `create_vault_library` | `VAULT` | By hand: Exact eligible adult creator membership creates own metadata library while enabled. | `vault_libraries` | — |
 | `crew_follow_blocked` | `PROFILE` | `sql:RLS policy`, `sql:check constraint`, `sql:toggle_crew_follow` | — | `profiles` |
 | `current_payee_check` | `CONNECT` | `sql:payee_missing_checks` | — | `payee_verifications` |
-| `current_user_role` | `PROFILE` | `sql:RLS policy`, `sql:add_user_role`, `sql:admin_add_athlete_game_log` +60 more | — | `profiles` |
+| `current_user_role` | `PROFILE` | `sql:RLS policy`, `sql:add_user_role`, `sql:admin_add_athlete_game_log` +61 more | — | `profiles` |
 | `custodial_role` | `ROSTERS` | `sql:RLS policy`, `sql:decide_custodial_withdrawal`, `sql:get_custodial_summary` +2 more | — | `players`, `profiles` |
 | `decide_custodial_withdrawal` | `CUSTODIAL` | `@/lib/custodial.ts` | `custodial_withdrawals` | `profiles` |
 | `delete_sport_config` | `BACKEND` | `@/lib/sports.ts`, `sql:check constraint` | — | — |
@@ -1559,6 +1617,7 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `get_spotlight_standings` | `ROSTERS` | `@/lib/tags.ts`, `sql:sync_spotlight_period` | — | `players`, `profiles`, `reels` |
 | `get_teammates_to_vouch` | `ATHLETE_VERIFICATION` | `@/lib/payoutGate.ts` | — | `athlete_vouches`, `profiles`, `verification_requests` |
 | `get_top_filmers` | `FILMER_REWARDS` | `@/lib/filmers.ts` | — | `filmer_props`, `profiles`, `reel_hype_votes` +2 more |
+| `get_vault_library` | `VAULT` | By hand: RPC-only exact audience-filtered Vault metadata; no protected media references or client paid authority. | — | `profiles`, `reels`, `vault_collections` +2 more |
 | `get_wishlist_items` | `WISHLIST` | `@/lib/wishlist.ts` | — | `wishlist_items` |
 | `give_filmer_props` | `FILMER_REWARDS` | `@/lib/filmers.ts` | `filmer_props` | `profiles`, `reels` |
 | `guard_challenge_admin_events` | `BACKEND` | `trigger:challenge_admin_events_append_only on challenge_admin_events` | — | — |
@@ -1596,7 +1655,7 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `increment_reel_tips` | `HIGHLIGHTS` | `@/lib/reels.ts`, `sql:check constraint` | `reels` | — |
 | `insert_support_signal` | `TELEMETRY` | By hand: Private helper validates and appends client/trusted observations. | `support_signals` | — |
 | `is_admin_or_db` | `BACKEND` | `sql:admin_add_school_confirmer`, `sql:admin_decide_verification`, `sql:admin_revoke_school_confirmer` +8 more | — | — |
-| `is_blocked_between` | `PROFILE` | `sql:beyond_can_view`, `sql:beyond_legacy_posts`, `sql:beyond_missing` +31 more | — | `user_blocks` |
+| `is_blocked_between` | `PROFILE` | `sql:beyond_can_view`, `sql:beyond_legacy_posts`, `sql:beyond_missing` +33 more | — | `user_blocks` |
 | `is_guardian_of_profile` | `ROSTERS` | `sql:challenge_counts_visible`, `sql:challenge_missing_dependencies`, `sql:viewer_relationship` | — | `players`, `profiles` |
 | `is_guardian_of_record` | `ROSTERS` | `sql:guardian_list_minors`, `sql:guardian_view`, `sql:minor_status_json` +3 more | — | `players`, `profiles` |
 | `is_minor_band` | `BACKEND` | `sql:accept_guardian_invite`, `sql:admin_minor_report`, `sql:admin_set_birth_month` +17 more | — | — |
@@ -1612,14 +1671,14 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `malo_target_frozen` | `PROFILE` | `apps/mobile/src/backend/api/createPaymentIntent.ts`, `sql:RLS policy`, `sql:add_user_aura` +7 more | — | `profiles`, `schools_and_teams` |
 | `mark_all_notifications_read` | `NOTIFICATIONS` | By hand: Recipient/source-authorized notification RPC or internal helper; server category/channel pauses, bounded access and current identity are enforced. SQL source written; engine/hosted execution unverified. | `notification_inbox` | `notification_inbox_snapshots` |
 | `minor_guardian_count` | `PROFILE` | `sql:admin_minor_report`, `sql:enforce_minor_consent`, `sql:quiz_fact_mine` +3 more | — | `guardian_links` |
-| `minor_has_consent` | `CUSTODIAL` | `sql:admin_minor_report`, `sql:beyond_legacy_posts`, `sql:enforce_minor_consent` +6 more | — | `guardian_consents`, `guardian_links`, `players` +1 more |
+| `minor_has_consent` | `CUSTODIAL` | `sql:admin_minor_report`, `sql:beyond_legacy_posts`, `sql:enforce_minor_consent` +7 more | — | `guardian_consents`, `guardian_links`, `players` +1 more |
 | `minor_link_slots_used` | `PROFILE` | `sql:accept_guardian_invite`, `sql:create_guardian_invite`, `sql:sign_guardian_consent` | — | `guardian_links` |
 | `minor_payout_hold_reason` | `CUSTODIAL` | `sql:athlete_payout_status` | — | `athlete_birthdates`, `profiles` |
 | `minor_status_json` | `PROFILE` | `sql:cancel_my_approval_request`, `sql:get_my_privacy`, `sql:get_my_supervision` +4 more | — | `guardian_approval_requests`, `guardian_consents`, `guardian_links` +1 more |
 | `moderate_flagged_reel` | `HIGHLIGHTS` | `@/lib/admin.ts`, `@/lib/adminCatalog.ts` | `reels` | `reels` |
 | `monetization_tips_enabled` | `COMMERCE` | By hand: Private trigger/quote lookup of literal published optional-extras flag; missing/nonboolean is OFF. No write, customer grant or gift-credit authority. | — | `app_runtime_config` |
 | `my_claimed_player_id` | `PROFILE` | `sql:get_my_payout_status` | — | `profiles`, `verification_requests` |
-| `my_profile_id` | `PROFILE` | `sql:RLS policy`, `sql:accept_guardian_invite`, `sql:admin_confirm_payee_check` +75 more | — | `profiles` |
+| `my_profile_id` | `PROFILE` | `sql:RLS policy`, `sql:accept_guardian_invite`, `sql:admin_confirm_payee_check` +78 more | — | `profiles` |
 | `my_vouching_school_id` | `PROFILE` | `sql:get_teammates_to_vouch`, `sql:vouch_for_teammate` | — | `profiles`, `verification_requests` |
 | `normalize_team_code` | `BACKEND` | `sql:redeem_team_code`, `sql:team_code_school_key` | — | — |
 | `notification_activate_account` | `AUTH` | By hand: New enrolled account activation producer; confirmed eligible source only, stable key and no returning-login/historical replay. | `notification_account_activations`, `notification_deliveries`, `notification_events` +2 more | `notification_config`, `profiles` |
@@ -1637,16 +1696,16 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `payee_for_player` | `CUSTODIAL` | `sql:admin_payee_overview`, `sql:payee_missing_checks` | — | `athlete_birthdates`, `custodial_accounts`, `players` +1 more |
 | `payee_hold_reason` | `BACKEND` | `sql:athlete_payout_status`, `sql:check constraint` | — | — |
 | `payee_missing_checks` | `BACKEND` | `sql:admin_payee_overview`, `sql:check constraint`, `sql:payee_hold_reason` | — | — |
-| `player_hidden_from_viewer` | `PROFILE` | `sql:beyond_legacy_posts`, `sql:profile_crew_private.visible_rows`, `sql:search_local_entities` | — | `profiles` |
+| `player_hidden_from_viewer` | `PROFILE` | `sql:beyond_legacy_posts`, `sql:profile_crew_private.visible_rows`, `sql:search_local_entities` +1 more | — | `profiles` |
 | `prepare_tip_payment_context` | `COMMERCE` | By hand: Service-only test quote: authenticated sender/athlete, gross gift and optional extras; default-off published admission and private provisional intent. Immutable allocation retained for one real PaymentIntent binding; notification authority remains false. | `notification_payment_contexts` | `app_runtime_config`, `players`, `profiles` |
 | `preview_guardian_invite` | `PROFILE` | `@/lib/minors.ts` | — | `guardian_invites`, `profiles` |
 | `privacy_default_audience` | `BACKEND` | `sql:admin_reset_privacy`, `sql:apply_privacy_settings`, `sql:audience_allows` +4 more | — | — |
 | `privacy_settings_json` | `PROFILE` | `sql:admin_get_privacy`, `sql:apply_privacy_settings`, `sql:get_my_privacy` +2 more | — | `profiles` |
-| `profile_age_band` | `PROFILE` | `sql:RLS policy`, `sql:accept_guardian_invite`, `sql:admin_beyond_review` +59 more | — | `profiles` |
+| `profile_age_band` | `PROFILE` | `sql:RLS policy`, `sql:accept_guardian_invite`, `sql:admin_beyond_review` +65 more | — | `profiles` |
 | `profile_crew_private.member_visible` | `CREW` | By hand: Private invoker stricter per-list member visibility applying bilateral blocks, private accounts and hidden identity eligibility. | — | `profiles` |
 | `profile_crew_private.subject_visible` | `CREW` | By hand: Private invoker basic public-profile subscription eligibility; no friendship/private field grant, blocks/closed/hidden/ambiguous accounts denied. | — | `profiles` |
 | `profile_crew_private.visible_rows` | `CREW` | By hand: Private invoker privacy-filtered indexed union of preserved athlete and account edges; cross-source dedup before literal search/count/page. | — | `account_follows`, `crew_follows`, `players` +2 more |
-| `profile_item_visible` | `PROFILE` | `sql:athlete_stats_visible`, `sql:beyond_can_view`, `sql:beyond_legacy_posts` +9 more | — | `profiles` |
+| `profile_item_visible` | `PROFILE` | `sql:athlete_stats_visible`, `sql:beyond_can_view`, `sql:beyond_legacy_posts` +10 more | — | `profiles` |
 | `profiles_apply_new_account_rules` | `BACKEND` | `trigger:profiles_new_account_rules on profiles` | — | — |
 | `publish_app_runtime` | `RUNTIME_CONFIG` | `@/lib/runtime.ts` | `app_runtime_config` | — |
 | `publish_spotlight_award` | `SPOTLIGHT` | `@/lib/admin.ts`, `sql:check constraint` | `spotlight_awards` | `players`, `profiles`, `reels` |
@@ -1865,6 +1924,7 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `register_support_release` | `RECOVERY` | By hand: Admin manifest registration; never executes restore. | `support_releases` | — |
 | `release_notification_job` | `NOTIFICATIONS` | By hand: Recipient/source-authorized notification RPC or internal helper; server category/channel pauses, bounded access and current identity are enforced. SQL source written; engine/hosted execution unverified. | `notification_deliveries` | — |
 | `remove_friend` | `BACKEND` | `@/lib/privacy.ts` | — | — |
+| `remove_vault_metadata` | `VAULT` | By hand: Narrow exact-own metadata removal/unpublish recovery after lapse/off/pause; no media deletion or playback. | `vault_libraries` | — |
 | `reopen_ledger_period` | `CONTROLLER` | `@/lib/bookkeeping.ts` | `ledger_period_reopens` | — |
 | `report_reel` | `HIGHLIGHTS` | `@/lib/reels.ts` | `reel_reports`, `reels` | `custodial_accounts`, `players`, `profiles` +1 more |
 | `request_athlete_verification` | `PROFILE` | `@/lib/verification.ts` | — | `profiles` |
@@ -1926,9 +1986,20 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `unblock_user` | `BACKEND` | `@/lib/privacy.ts` | — | — |
 | `unlock_spotlight_period` | `SPOTLIGHT` | `@/lib/tags.ts` | `spotlight_awards` | — |
 | `update_game_score` | `LOCAL` | `@/lib/operator.ts` | `games` | `games` |
+| `update_vault_library` | `VAULT` | By hand: Exact-own current library CAS updates intro/publication only under creator permission. | `vault_libraries` | — |
 | `upsert_cheer_poll` | `POLLS` | `@/lib/adminCatalog.ts`, `sql:check constraint` | `cheer_polls` | `cheer_polls` |
 | `upsert_sport_config` | `ATHLETE_STATS` | `@/lib/sports.ts`, `sql:check constraint` | `sport_configs` | — |
+| `upsert_vault_collection` | `VAULT` | By hand: Bounded same-library collection edit with CAS and private default; pin never grants access. | `vault_collections`, `vault_libraries` | — |
 | `user_blocks_end_guardian_links` | `PROFILE` | `trigger:user_blocks_end_links on user_blocks` | — | `guardian_links` |
+| `vault_library_private.actor` | `SESSION_SECURITY` | By hand: Internal exact actor/profile guard called by Vault mutation/admin helpers; no client execute grants. | — | `profiles` |
+| `vault_library_private.admin` | `SESSION_SECURITY` | By hand: Internal adult current-admin predicate for bounded staff review/pause; not playback. | — | — |
+| `vault_library_private.creator_active` | `BILLING` | By hand: Internal finite creator membership predicate read by library mutation/getters; no paid issuer endpoint. | — | `vault_creator_memberships` |
+| `vault_library_private.eligible` | `SESSION_SECURITY` | By hand: Internal schema-qualified known-age registered-profile predicate used by all Vault helpers; parser misses non-public schema calls. | — | `profiles` |
+| `vault_library_private.enabled` | `RUNTIME_CONFIG` | By hand: Internal default-off metadata availability predicate used by mutation/getter. | — | `vault_library_settings` |
+| `vault_library_private.lock_owner` | `VAULT` | By hand: Internal exact-own library row lock/revision/operating guard used by mutations and distinct recovery. | — | `vault_libraries` |
+| `vault_library_private.public_profile` | `SESSION_SECURITY` | By hand: Internal current profile/guardian/privacy/block eligibility for metadata views; no client execute. | — | `profiles` |
+| `vault_library_private.safe_reel` | `HIGHLIGHTS` | By hand: Internal exact-owner/current-public-rights/media eligibility used by metadata attachment/getter, no signing. | — | `profiles`, `reel_photos`, `reels` |
+| `vault_library_private.viewer_active` | `BILLING` | By hand: Internal exact pair finite viewer membership predicate, never inferred from creator/owner status. | — | `vault_viewer_memberships` |
 | `verified_player_of` | `PROFILE` | `sql:supervision_json` | — | `profiles` |
 | `viewer_relationship` | `BACKEND` | `sql:beyond_legacy_posts`, `sql:get_athlete_sports`, `sql:get_aura_board` +9 more | — | — |
 | `visible_avatar_url` | `PROFILE` | `sql:view` | — | `profiles` |
@@ -1945,7 +2016,6 @@ Nothing is deleted (owner rule): `archive` means the code moves to `archive/` af
 | `apps/mobile/src/backend/services/payouts.ts` | `disburseAthleteFunds` | keep | Payout service alias held for the Wave 1 payout path (payouts are blocked by decision). |
 | `@/components/Reels/AccountTagField.tsx` | `AccountTagField` | keep | Replaced in the Highlight composer by caption @ tagging (UPLOAD-STUDIO-01); kept until the owner approves archiving it or reusing it in Beyond. |
 | `@/components/UI/Kit.tsx` | `KitChip` | keep | Whole-app Lovable UI kit (LOVABLE_UI_UX_PLAN, owner 2026-11-04); rollout complete — new/touched screens use Kit. |
-| `@/components/UI/Kit.tsx` | `KitBadge` | keep | Whole-app Lovable UI kit (LOVABLE_UI_UX_PLAN, owner 2026-11-04); rollout complete — new/touched screens use Kit. |
 | `@/components/UI/Kit.tsx` | `LivePill` | keep | Whole-app Lovable UI kit (LOVABLE_UI_UX_PLAN, owner 2026-11-04); rollout complete — new/touched screens use Kit. |
 | `@/components/UI/Kit.tsx` | `KitProgress` | keep | Whole-app Lovable UI kit (LOVABLE_UI_UX_PLAN, owner 2026-11-04); rollout complete — new/touched screens use Kit. |
 | `@/data/contentRights.ts` | `REPORTS_BEFORE_HIDE` | keep | Mirrors the SQL rule (three distinct reporters hide a clip) so copy and docs have one constant. |

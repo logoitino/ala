@@ -10,6 +10,10 @@ surfaces. A shared primitive can update many consumers without each file needing
 
 Current cross-team direction and assignments: [TEAM_STATUS](../agents/TEAM_STATUS.md); actual documentation/coordination claims and checks: [COORD-01](../agents/COORD-01.md#whole-team-refresh--2026-10-15-americadenver). The 107-role briefing is assignment coverage, not execution or human delivery. The [UI checkpoint](design/UI_UX_FIGMA_POLISH.md) separates the original empty Figma draft, later colour file, local source and rendered evidence.
 
+## Vault library foundation — VAULT-02
+
+The new additive library keeps creator operation and per-Vault viewing independent, with current server operating permission and payment-independent metadata recovery. Collection cards use Daylight/sharedKit tokens, explicit audience/publication labels, manager-only intro/pins and actual owned-reel metadata references. Viewer data never contains protected item identifiers/captions; revisions0/dense visible order/no pins protect private activity. Surface/read/write/edit tokens fence account/mode/dismiss changes before SDK transport. Editor has one finite shrinkable body/fixed44Cancel and explicit uncertainty discard/reload. Existing one-time Exclusive is separately labeled and unchanged; no new billing/renewal/media issuer or price. Source/admin firstcheckpoint,30SQL/123legacy tests,91focusedchecks and actual wide unavailable state versus populated/native/AT gaps: [VAULT-02](../agents/VAULT-02.md).
+
 ## Highlights-only Filmer — UX-40
 
 Own and public athlete profiles pass the exact existing Filmer card to one footer in Highlights. Vault/Manage/Stats no longer render that card; stats and the owner's upload action are unchanged.66focusedtests/typecheck and independent review pass; current own-profile web DOM checks all three available sections. Full gate and native/AT evidence remain separate. Subscription-only Vault access including owners is a separate product/billing decision, not a side effect of this placement: [UX-40](../agents/UX-40.md).

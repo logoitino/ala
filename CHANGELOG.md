@@ -1,5 +1,12 @@
 <!-- Dated release copy records preserve older financial terminology as history. -->
 
+## 2026-12-02 — Vault library metadata foundation (VAULT-02, local)
+
+- Independent finite creator/per-Vault viewer membership records, default-off library settings, bounded collections/audiences and exact-owned clip metadata; no client paid grant or media issuer.
+- Existing Highlights admin gains bounded readiness/review/pause only; paid access and billing activation are not admin buttons.
+- Profile Vault gains cohesive collection cards, description/audience/publication/management pin and metadata recovery editor with scoped actor/CAS guards and fixed dismiss controls. Existing one-time Exclusive remains separate and unchanged.
+- Viewer private-activity projection and pin invariants independently reviewed; actualPGlite30Vault+123existing assertions,91focused checks/typecheck pass. Fullgate388mobile3688+217portal passedexit0at2026-12-02T15:11:37Z; currentwide/320errorstate reviewed. Native/populated/editor/hosted limits in `docs/agents/VAULT-02.md`. No SQL application, checkout, pricing, recurring billing, release or sharedbranch push.
+
 ## 2026-12-01 — Filmer only in Profile Highlights (UX-40, local)
 
 - Keep the exact existing own/public athlete Filmer cards only in the Highlights section, not below Vault, Manage or Stats.

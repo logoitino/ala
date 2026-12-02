@@ -19,6 +19,7 @@ const mockCaptionRpc = jest.fn();
 let mockSessionGuard = () => true;
 const mockRenderedNames: string[] = [];
 const mockPublicFooter = jest.fn();
+const mockPublicLibraryTarget=jest.fn();
 const mockPublicFilmerRender = jest.fn((_props: unknown) => null);
 const mockRequireAuth = jest.fn(), mockStartCheckout = jest.fn();
 let mockProfileActions: { onBacked: (count: number) => void; onDropMalo: () => void };
@@ -85,11 +86,12 @@ jest.mock('@/components/Filmers/FilmerCard', () => ({ FilmerCard: (props: unknow
 jest.mock('@/components/Profile/AthleteProfileView', () => ({ AthleteProfileView: (props: {
   name: string; player: Player; onBacked: (count: number) => void; onDropMalo: () => void; schoolVisible?: boolean; teamName?: string; bio?: string; stats: ReturnType<typeof emptyAthleteStats>;
   primarySport?: string; displaySport?: string | null; sportEntries?: AthleteSportsSnapshot['sports']; onDisplaySportChange?: (sport: string | null) => void;
-  previewAvatar?: boolean; clips?: { id: string; tag: string }[]; highlightsFooter?: ReactNode;
+  previewAvatar?: boolean; clips?: { id: string; tag: string }[]; highlightsFooter?: ReactNode; vaultLibraryProfileId?: string;
 }) => {
   const { Text, Pressable } = jest.requireActual('react-native');
   mockRenderedNames.push(props.name);
   mockPublicFooter(props.highlightsFooter);
+  mockPublicLibraryTarget(props.vaultLibraryProfileId);
   mockProfileActions = props;
   return <>
     <Text accessibilityRole="header">{props.name}</Text>
@@ -116,6 +118,11 @@ function deferredPlayer() {
 }
 beforeEach(() => { jest.clearAllMocks(); mockProfileReels.mockReset().mockResolvedValue([]); mockRouteId = firstId; mockVerificationAvatar = null; mockPlayers.clear(); mockProfiles.clear(); mockSports.clear(); mockRenderedNames.length = 0; mockSessionGuard = () => true; });
 
+it.each(['matching','mismatched','absent'])('uses only the current filtered subject as Vault library target: %s',async(state)=>{
+ mockPlayers.set(firstId,Promise.resolve({data:player(firstId,'Fixture Athlete'),error:null}));
+ if(state!=='absent')mockProfiles.set(firstId,{id:'profile-a',player_id:state==='matching'?firstId:secondId,username:null,full_name:'Fixture Athlete',avatar_url:null,is_verified:false,is_verified_athlete:false,bio:null,social_links:{},school_visible:true});
+ await render(<UserAthleteProfileScreen/>);await act(async()=>{});expect(mockPublicLibraryTarget).toHaveBeenLastCalledWith(state==='matching'?'profile-a':undefined);
+});
 it('passes the unchanged public Filmer card only through the Highlights slot without an owner upload action', async () => {
   mockPlayers.set(firstId, Promise.resolve({ data: player(firstId, 'Fixture Athlete'), error: null }));
   await render(<UserAthleteProfileScreen />); await act(async () => {});

@@ -41,6 +41,7 @@ jest.mock('@/lib/haptics', () => ({ impactPress: jest.fn() }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));
 
 // These independent surfaces load media, storage or account data; credential selection stays real.
+jest.mock('@/components/Profile/VaultLibraryPanel',()=>({VaultLibraryPanel:()=>null}));
 jest.mock('@/components/Profile/ExclusivePaywall', () => ({ VaultLockedCard: () => null }));
 jest.mock('@/components/Profile/AthleteReelManager', () => ({ AthleteReelManager: ({ clips }: { clips: HighlightClip[] }) => {
   const { Text } = jest.requireActual('react-native');

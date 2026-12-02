@@ -3,6 +3,13 @@
   "version": 1,
   "sensors": [
     {
+      "id":"vault-library-foundation","area":"app","owner":"VAULT","status":"partial",
+      "detects":"Explicit library/admin read or mutation refusal is shown without paid-access fallbacks; local SDK and canonical PostgreSQL replays cover actor, audience, expiry, pause and stale revisions.",
+      "evidence":["apps/mobile/src/frontend/lib/vaultLibrary.ts","apps/mobile/src/frontend/components/Admin/VaultLibraryTool.tsx","scripts/replay/vault-library-replay.mjs"],
+      "limitation":"No hosted issue collector, billing ingestion, protected playback or native/browser acceptance. UI recovery is local, not a fleet-wide or paid-grant monitor.",
+      "next":"SUPPORT/VAULT review retained errors and reproduce exact source/refusal; Billing/Security must verify provider authority and media lifecycle before enabling."
+    },
+    {
       "id": "compile-and-regression",
       "area": "tooling",
       "owner": "CI",

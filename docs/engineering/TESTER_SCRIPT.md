@@ -1,6 +1,12 @@
 <!-- Test procedures distinguish historical wave checks from current source, provider and device acceptance. -->
 # Tester script — Phase 3 internal wave
 
+## VAULT-02 metadata library (2026-12-02)
+
+Matching local source only: Profile→Vault shows the new library separate from Existing one-time Exclusive. Current hostedsourcehasnotreceivednewmigration; source-unavailable state is honest, not a failed membership or zero clips. Do not applySQL/activate/seedpaidrights just to test presentation. For authorized synthetic engine/testing: verify creator-only canoperateexactownmetadata; viewer-only needsnocreatorplan; Private staysprivate, previewIDs onlycurrentlypubliceligible; expiry/revoke/pause denywrites, ownerrecoveryseparate. Libraryviewers getrev0/denseorder/pinnedfalse and no hiddenactivity. RealSDK/surfacepre-dispatch fencesmustrejectoldaccount/mode/draft/write; uncertain write requiresmanualreload/discardnoautoRetry.
+
+App/role/viewportcases: currentmatchingprofile→Vault, Manage library→Your viewer access realselfprojection, collectionsOnlyme/Publicpreview/Subscribers,pin/description/pubstate, currentownedclipmetadataattach, detach/remove/unpublishconfirmation. Savefieldsretainwhenunconfirmeduntilclose; Discard draft and reload explicitlydiscards. At320/390/shortlandscape/wide/editorlargefont, one scrollbody andfixedCancel44 reachable, fulllabels/reducedmotion. Use actualnative/AT/keyboard beforeclaimingdeviceacceptance. Populatedlibrary/editor states are synthetic tests only untilauthorizedhostedsetup. Billing/mediaplayback/schedule/notification/MySubscriptions are unimplemented nextslices, legacyone-timebehaviorunchanged. Evidence [VAULT-02](../agents/VAULT-02.md).
+
 ## Profile Filmer placement — UX-40 (2026-12-01)
 
 On own Profile, confirm the existing Film a teammate’s play/Filmer credit panel appears once in Highlights, not Vault or Manage, and returns when selecting Highlights. Public athlete profiles retain the same credit card only in Highlights, with no new upload action. Stats and both story orders are covered by mounted tests; current own web DOM confirms the available tabs. This does not change Vault access, payment or subscription grants. Model and authoritative paid-access implementation remain separate in [UX-40](../agents/UX-40.md).

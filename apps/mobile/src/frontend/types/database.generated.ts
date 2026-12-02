@@ -4486,6 +4486,174 @@ export type Database = {
         }
         Relationships: []
       }
+      vault_collections: {
+        Row: {
+          audience: string
+          description: string
+          id: string
+          library_id: string
+          pinned: boolean
+          position: number
+          published: boolean
+          title: string
+        }
+        Insert: {
+          audience?: string
+          description?: string
+          id?: string
+          library_id: string
+          pinned?: boolean
+          position: number
+          published?: boolean
+          title: string
+        }
+        Update: {
+          audience?: string
+          description?: string
+          id?: string
+          library_id?: string
+          pinned?: boolean
+          position?: number
+          published?: boolean
+          title?: string
+        }
+        Relationships: []
+      }
+      vault_creator_memberships: {
+        Row: {
+          expires_at: string
+          owner_profile_id: string
+          revoked_at: string | null
+          starts_at: string
+          status: string
+        }
+        Insert: {
+          expires_at: string
+          owner_profile_id: string
+          revoked_at?: string | null
+          starts_at: string
+          status: string
+        }
+        Update: {
+          expires_at?: string
+          owner_profile_id?: string
+          revoked_at?: string | null
+          starts_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      vault_items: {
+        Row: {
+          audience: string
+          collection_id: string
+          id: string
+          library_id: string
+          position: number
+          reel_id: string
+        }
+        Insert: {
+          audience?: string
+          collection_id: string
+          id?: string
+          library_id: string
+          position: number
+          reel_id: string
+        }
+        Update: {
+          audience?: string
+          collection_id?: string
+          id?: string
+          library_id?: string
+          position?: number
+          reel_id?: string
+        }
+        Relationships: []
+      }
+      vault_libraries: {
+        Row: {
+          id: string
+          intro: string
+          owner_profile_id: string
+          pause_reason: string | null
+          paused: boolean
+          paused_at: string | null
+          paused_by: string | null
+          published: boolean
+          revision: number
+        }
+        Insert: {
+          id?: string
+          intro?: string
+          owner_profile_id: string
+          pause_reason?: string | null
+          paused?: boolean
+          paused_at?: string | null
+          paused_by?: string | null
+          published?: boolean
+          revision?: number
+        }
+        Update: {
+          id?: string
+          intro?: string
+          owner_profile_id?: string
+          pause_reason?: string | null
+          paused?: boolean
+          paused_at?: string | null
+          paused_by?: string | null
+          published?: boolean
+          revision?: number
+        }
+        Relationships: []
+      }
+      vault_library_settings: {
+        Row: {
+          billing_configured: boolean
+          enabled: boolean
+          id: boolean
+          media_ready: boolean
+        }
+        Insert: {
+          billing_configured?: boolean
+          enabled?: boolean
+          id?: boolean
+          media_ready?: boolean
+        }
+        Update: {
+          billing_configured?: boolean
+          enabled?: boolean
+          id?: boolean
+          media_ready?: boolean
+        }
+        Relationships: []
+      }
+      vault_viewer_memberships: {
+        Row: {
+          expires_at: string
+          owner_profile_id: string
+          revoked_at: string | null
+          starts_at: string
+          status: string
+          viewer_profile_id: string
+        }
+        Insert: {
+          expires_at: string
+          owner_profile_id: string
+          revoked_at?: string | null
+          starts_at: string
+          status: string
+          viewer_profile_id: string
+        }
+        Update: {
+          expires_at?: string
+          owner_profile_id?: string
+          revoked_at?: string | null
+          starts_at?: string
+          status?: string
+          viewer_profile_id?: string
+        }
+        Relationships: []
+      }
       verification_requests: {
         Row: {
           class_year: string | null
@@ -4984,6 +5152,14 @@ export type Database = {
         }
         Returns: Database["public"]["Tables"]["athlete_game_logs"]["Row"][]
       }
+      admin_list_vault_libraries: {
+        Args: {
+          p_expected_actor_profile_id: string
+          p_limit?: number
+          p_after_owner_profile_id?: string
+        }
+        Returns: Json
+      }
       admin_minor_overview: {
         Args: {
           target_profile_id: string
@@ -4992,6 +5168,15 @@ export type Database = {
       }
       admin_minor_report: {
         Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      admin_pause_vault_library: {
+        Args: {
+          p_expected_actor_profile_id: string
+          p_owner_profile_id: string
+          p_expected_revision: number
+          p_reason: string
+        }
         Returns: Json
       }
       admin_payee_overview: {
@@ -5260,6 +5445,18 @@ export type Database = {
           target_player_id: string
         }
         Returns: boolean
+      }
+      attach_vault_item: {
+        Args: {
+          p_expected_actor_profile_id: string
+          p_owner_profile_id: string
+          p_expected_revision: number
+          p_collection_id: string
+          p_reel_id: string
+          p_audience: string
+          p_position: number
+        }
+        Returns: Json
       }
       audience_allows: {
         Args: {
@@ -5760,6 +5957,13 @@ export type Database = {
           rally_ends_on?: string
         }
         Returns: Database["public"]["Tables"]["rallies"]["Row"]
+      }
+      create_vault_library: {
+        Args: {
+          p_expected_actor_profile_id: string
+          p_owner_profile_id: string
+        }
+        Returns: Json
       }
       crew_follow_blocked: {
         Args: {
@@ -6372,6 +6576,13 @@ export type Database = {
       get_top_filmers: {
         Args: {
           period_kind?: string
+        }
+        Returns: Json
+      }
+      get_vault_library: {
+        Args: {
+          p_owner_profile_id: string
+          p_manage?: boolean
         }
         Returns: Json
       }
@@ -8182,6 +8393,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      remove_vault_metadata: {
+        Args: {
+          p_expected_actor_profile_id: string
+          p_owner_profile_id: string
+          p_expected_revision: number
+          p_kind: string
+          p_target_id: string
+        }
+        Returns: Json
+      }
       reopen_ledger_period: {
         Args: {
           p_period: string
@@ -8608,6 +8829,16 @@ export type Database = {
         }
         Returns: Json
       }
+      update_vault_library: {
+        Args: {
+          p_expected_actor_profile_id: string
+          p_owner_profile_id: string
+          p_expected_revision: number
+          p_intro: string
+          p_published: boolean
+        }
+        Returns: Json
+      }
       upsert_cheer_poll: {
         Args: {
           poll_slug: string
@@ -8622,6 +8853,21 @@ export type Database = {
           payload: Json
         }
         Returns: Database["public"]["Tables"]["sport_configs"]["Row"]
+      }
+      upsert_vault_collection: {
+        Args: {
+          p_expected_actor_profile_id: string
+          p_owner_profile_id: string
+          p_expected_revision: number
+          p_collection_id: string
+          p_title: string
+          p_description: string
+          p_audience: string
+          p_published: boolean
+          p_pinned: boolean
+          p_position: number
+        }
+        Returns: Json
       }
       verified_player_of: {
         Args: {
