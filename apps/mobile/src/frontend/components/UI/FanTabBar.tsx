@@ -17,9 +17,11 @@ import type { BottomTabBarProps } from 'expo-router/tabs';
 
 import { colors, KIT } from '@/constants/theme';
 import { HIGHLIGHT_NAV_LABEL, SPOTLIGHT_NAV_LABEL } from '@/data/highlights';
+import { useAuth } from '@/context/AuthContext';
 import { useUploadSheet } from '@/context/UploadSheetContext';
 import { useAppRuntime } from '@/context/AppRuntimeContext';
 import { useFanDockSoftened, useFanNavigation, useMeasureFanDock } from '@/context/FanNavigationContext';
+import { useNotificationInbox } from '@/hooks/useNotifications';
 import { useReduceTransparency } from '@/hooks/useReduceTransparency';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { impactPress } from '@/lib/haptics';
@@ -47,6 +49,8 @@ type TabButtonProps = {
   activeIcon: keyof typeof Ionicons.glyphMap;
   accentColor: string;
   dark: boolean;
+  /** Unread inbox count for Activity — live score / quiz stay on their own surfaces. */
+  badgeCount?: number;
   onPress: () => void;
   onInteract: () => void;
 };
@@ -58,11 +62,12 @@ type TabButtonProps = {
  * even though the route list length can change under runtime feature flags.
  * @sideEffects Reanimated `withSequence`/`withSpring` icon bounce + `withTiming` mist fade on focus change.
  */
-function TabButton({ focused, label, accessibilityLabel, icon, activeIcon, accentColor, dark, onPress, onInteract }: TabButtonProps) {
+function TabButton({ focused, label, accessibilityLabel, icon, activeIcon, accentColor, dark, badgeCount = 0, onPress, onInteract }: TabButtonProps) {
   const reduceMotion = useReduceMotion();
   const iconScale = useSharedValue(1);
   // Review I1: full on-video ink on dark glass — 12pt captions over bright video need it.
   const color = focused ? accentColor : dark ? colors.onVideo : colors.textMuted;
+  const badge = badgeCount > 0 ? (badgeCount > 9 ? '9+' : String(badgeCount)) : null;
 
   useEffect(() => {
     if (reduceMotion || !focused) {
@@ -77,7 +82,7 @@ function TabButton({ focused, label, accessibilityLabel, icon, activeIcon, accen
   return (
     <Pressable
       accessibilityRole="tab"
-      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityLabel={badge ? `${accessibilityLabel ?? label}, ${badgeCount} unread` : (accessibilityLabel ?? label)}
       accessibilityState={{ selected: focused }}
       style={[styles.tabHit, styles.tabInner]}
       onFocus={onInteract}
@@ -85,7 +90,14 @@ function TabButton({ focused, label, accessibilityLabel, icon, activeIcon, accen
       onPress={() => { impactPress('selection'); onPress(); }}
     >
       <Animated.View style={iconStyle}>
-        <Ionicons name={focused ? activeIcon : icon} size={18} allowFontScaling={false} color={color} />
+        <View style={styles.iconWrap}>
+          <Ionicons name={focused ? activeIcon : icon} size={18} allowFontScaling={false} color={color} />
+          {badge ? (
+            <View style={styles.badge} accessibilityElementsHidden importantForAccessibility="no">
+              <Text style={styles.badgeLabel}>{badge}</Text>
+            </View>
+          ) : null}
+        </View>
       </Animated.View>
       <Text style={[styles.tabLabel, { color }]}>
         {label}
@@ -115,6 +127,10 @@ export function FanTabBar({ state, emitter, navigateToTab, insets }: BottomTabBa
   const darkFloor = (opacity: number) => Math.max(opacity, 0.9);
   const { openUpload } = useUploadSheet();
   const { live } = useAppRuntime();
+  const { user, isGuest } = useAuth();
+  // Inbox unread only — live games stay on Home/Local; trivia stays on the QUIZ tab / Sport Quiz page.
+  const inbox = useNotificationInbox(Boolean(live.tabs.activity && user?.id && !isGuest && !user.is_anonymous));
+  const activityUnread = inbox.page?.unreadCount ?? 0;
   const slots = useRef<Record<string, { x: number; width: number }>>({});
   const placed = useRef(false);
   const indicatorX = useSharedValue(0);
@@ -198,6 +214,7 @@ export function FanTabBar({ state, emitter, navigateToTab, insets }: BottomTabBa
           activeIcon={meta.activeIcon}
           accentColor={dark ? colors.glow : TAB_ACCENTS.index.color}
           dark={dark}
+          badgeCount={route.name === 'activity' ? activityUnread : 0}
           onInteract={restore}
           onPress={() => {
             restore();
@@ -321,6 +338,31 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
     marginVertical: 0,
     overflow: 'visible',
+  },
+  iconWrap: {
+    width: 22,
+    height: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badge: {
+    position: 'absolute',
+    top: -5,
+    right: -10,
+    minWidth: 16,
+    height: 16,
+    paddingHorizontal: 4,
+    borderRadius: 8,
+    backgroundColor: FOCAL.ember,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeLabel: {
+    color: '#FFFFFF',
+    ...figtree('800'),
+    fontSize: 9,
+    lineHeight: 11,
+    includeFontPadding: false,
   },
   tabLabel: {
     ...figtree('600'),

@@ -14,13 +14,16 @@ let mockLive=cloneAppRuntime(DEFAULT_APP_RUNTIME);
 jest.mock('@expo/vector-icons/Ionicons', () => 'Ionicons');
 jest.mock('expo-blur',()=>{const {View:MockView}=jest.requireActual('react-native');return {BlurView:(p:object)=><MockView testID="fan-dock-blur" {...p}/>};});
 jest.mock('@/context/AppRuntimeContext',()=>({useAppRuntime:()=>({live:mockLive})}));
+jest.mock('@/context/AuthContext',()=>({useAuth:()=>({user:{id:'fan-1'},isGuest:false})}));
+jest.mock('@/hooks/useNotifications',()=>({useNotificationInbox:()=>({page:{unreadCount:mockUnread,items:[],cutoff:'c',nextCursor:null},archived:false,loading:false,busy:false,error:null,notice:null})}));
 jest.mock('@/context/UploadSheetContext',()=>({useUploadSheet:()=>({openUpload:mockUpload})}));
 jest.mock('@/context/FanNavigationContext',()=>({useFanNavigation:()=>({restore:mockRestore}),useFanDockSoftened:()=>mockSoftened,useMeasureFanDock:()=>mockMeasure}));
 jest.mock('@/hooks/useReduceTransparency',()=>({useReduceTransparency:()=>mockReduceTransparency}));
 jest.mock('@/hooks/useReduceMotion',()=>({useReduceMotion:()=>mockReduceMotion}));
 jest.mock('@/lib/supabase',()=>({isSupabaseConfigured:false,supabase:{}}));
+let mockUnread=0;
 const props={state:{index:0,routes:['index','beyond','activity','spotlight','drip','profile','local'].map(name=>({name,key:name}))},emitter:{emit:mockEmit},navigateToTab:mockNavigate,insets:{top:0,right:0,left:0,bottom:0},descriptors:{}} as unknown as BottomTabBarProps;
-beforeEach(()=>{mockLive=cloneAppRuntime(DEFAULT_APP_RUNTIME);mockLive.tabs.drip=true;mockSoftened=false;mockReduceTransparency=false;mockReduceMotion=false;jest.clearAllMocks();});
+beforeEach(()=>{mockLive=cloneAppRuntime(DEFAULT_APP_RUNTIME);mockLive.tabs.drip=true;mockSoftened=false;mockReduceTransparency=false;mockReduceMotion=false;mockUnread=0;jest.clearAllMocks();});
 it('softens only its backdrop while every destination and Upload stay visible and opaque',async()=>{
  mockSoftened=true;
  await render(<FanTabBar {...props}/>);
@@ -52,6 +55,12 @@ it('shows four destinations without Beyond, Drip or Local and keeps the Upload a
  expect(screen.queryByRole('tab',{name:'Drip'})).toBeNull();
  await fireEvent.press(screen.getByRole('tab',{name:'Activity'}));expect(mockNavigate).toHaveBeenCalledWith('activity');
  await fireEvent.press(screen.getByLabelText('Upload'));expect(mockUpload).toHaveBeenCalledTimes(1);
+});
+it('badges Activity with inbox unread without inventing live-score or quiz counts',async()=>{
+ mockUnread=3;
+ await render(<FanTabBar {...props}/>);
+ // Badge digit is a11y-hidden on the chip; the tab label carries the unread count.
+ expect(screen.getByRole('tab',{name:'Activity, 3 unread'})).toBeTruthy();
 });
 it('respects published destination/upload disable even with a still-routable Drip screen',async()=>{
  mockLive.tabs.spotlight=false;mockLive.tabs.upload=false;

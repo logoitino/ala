@@ -302,6 +302,9 @@ export function ReelActionOverlay({
     style={styles.railScroll}
     contentContainerStyle={styles.rail}
     nestedScrollEnabled
+    // Android ScrollViews clip by default; keep the selected halo inside the content width instead.
+    removeClippedSubviews={false}
+    showsVerticalScrollIndicator={false}
     onLayout={({ nativeEvent }) => { railFrame.current = nativeEvent.layout; }}
     onScroll={({ nativeEvent }) => { railScrollY.current = nativeEvent.contentOffset.y; }}
     scrollEventThrottle={16}
@@ -333,13 +336,18 @@ export function ReelActionOverlay({
 // then turns back. Aura is the only chip with the full burst; Flex just lights up.
 const SEKI_BALL = '🏈';
 
+/**
+ * Rings stay inside the 56pt chip face. Larger absolute rings were clipped by the rail
+ * ScrollView and the right screen edge (Android especially), so Seki/Aura/Flex looked cut off.
+ */
 const HALO_RINGS = [
-  { size: 58, opacity: 0.16 },
-  { size: 52, opacity: 0.28 },
-  { size: 48, opacity: 0.4 },
+  { size: 52, opacity: 0.14 },
+  { size: 46, opacity: 0.24 },
+  { size: 40, opacity: 0.36 },
 ] as const;
+const HALO_BOX = 56;
 
-/** Soft selected glow, painted in rings so the rail cannot clip a shadow against the circle. */
+/** Soft selected glow, painted in rings that fit inside the chip so the rail cannot clip them. */
 function HypeHalo({ kind, color }: { kind: PlayReactionId; color: string }) {
   return (
     <View pointerEvents="none" testID={`hype-halo-${kind}`} style={styles.haloSlot}>
@@ -353,8 +361,8 @@ function HypeHalo({ kind, color }: { kind: PlayReactionId; color: string }) {
             borderRadius: ring.size / 2,
             backgroundColor: color,
             opacity: ring.opacity,
-            top: (48 - ring.size) / 2,
-            left: (48 - ring.size) / 2,
+            top: (HALO_BOX - ring.size) / 2,
+            left: (HALO_BOX - ring.size) / 2,
           }}
         />
       ))}
@@ -483,7 +491,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     flexDirection: 'row',
     alignItems: 'flex-end',
-    paddingHorizontal: 12,
+    // Extra right inset so selected halos clear the screen edge (rail sits on this side).
+    paddingLeft: 12,
+    paddingRight: 16,
     paddingBottom: 4,
     gap: 10,
     overflow: 'visible',
@@ -494,6 +504,9 @@ const styles = StyleSheet.create({
   },
   wrapFlip: {
     flexDirection: 'row-reverse',
+    // Rail is on the left in this Look mode — keep the halo inset on that outer edge.
+    paddingLeft: 16,
+    paddingRight: 12,
   },
   copy: {
     flex: 1,
@@ -602,12 +615,14 @@ const styles = StyleSheet.create({
   rail: {
     gap: 6,
     alignItems: 'center',
-    minWidth: 56,
+    minWidth: 64,
     paddingVertical: 6,
+    paddingHorizontal: 4,
+    overflow: 'visible',
   },
-  railScroll: { maxHeight: '100%', flexGrow: 0, flexShrink: 0, minWidth: 56, maxWidth: '42%' },
+  railScroll: { maxHeight: '100%', flexGrow: 0, flexShrink: 0, minWidth: 64, maxWidth: '42%', overflow: 'visible' },
   chipWrap: {
-    minWidth: 56,
+    minWidth: 64,
     maxWidth: '100%',
     alignItems: 'center',
     overflow: 'visible',
@@ -634,22 +649,22 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 4,
   },
-  // Decorative halo stays small; content grows vertically with accessible text sizing.
+  // Decorative halo stays inside the chip; content grows vertically with accessible text sizing.
   face: {
-    minWidth: 48,
+    minWidth: HALO_BOX,
     maxWidth: '100%',
-    minHeight: 48,
+    minHeight: HALO_BOX,
     alignItems: 'center',
     justifyContent: 'center',
   },
   haloSlot: {
     position: 'absolute',
-    width: 48,
-    height: 48,
+    width: HALO_BOX,
+    height: HALO_BOX,
     top: '50%',
     left: '50%',
-    marginTop: -24,
-    marginLeft: -24,
+    marginTop: -(HALO_BOX / 2),
+    marginLeft: -(HALO_BOX / 2),
   },
   // Glass rail buttons (2026-11 Lovable refresh): translucent light over the clip, neon when chosen.
   react: {

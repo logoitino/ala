@@ -1,8 +1,7 @@
 /**
- * Highlight trivia notice. It uses the quiz palette (gold, jade, cyan, violet), stays open for a few seconds,
- * then slides to a tab on the left so the Highlight stays visible. Play opens the quiz; Not now hides it.
- * Availability is refreshed by the app. This card only invites the player.
- * @sideEffects A local timer and a width animation. Play is a callback from discovery.
+ * Highlight trivia notice. Starts as a left QUIZ tab so live score / slang / rivalry are not covered;
+ * expands on tap. Play opens the quiz; Not now hides it for the week. Availability is refreshed by the app.
+ * @sideEffects Width animation only. Play / dismiss are callbacks from discovery.
  * UX-13 aligns existing readable type and wrapping without changing any action or notice.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -12,9 +11,11 @@ import { TYPE, figtree } from '@/theme/fonts';
 
 const CARD = 292;
 const HANG = 64;
-const SHOW_MS = 2600;
 
-/** @purpose Bright trivia invite that tucks to the left edge after a few seconds. */
+/**
+ * @purpose Trivia invite that starts as a left QUIZ tab so Highlights stays readable; expand to play.
+ * Live score, slang, and rivalry stay in their own chrome — this does not auto-expand over them.
+ */
 export function TriviaSideNotice({
   busy,
   subject = 'This week’s five.',
@@ -28,15 +29,9 @@ export function TriviaSideNotice({
   onDismiss: () => void;
 }) {
   const { height: windowHeight } = useWindowDimensions();
-  const width = useRef(new Animated.Value(CARD)).current;
-  const [open, setOpen] = useState(true);
-  const [held, setHeld] = useState(false);
-
-  useEffect(() => {
-    if (held) return;
-    const timer = setTimeout(() => setOpen(false), SHOW_MS);
-    return () => clearTimeout(timer);
-  }, [held]);
+  // Start tucked as a QUIZ tab so Highlights is not covered by live score + slang + rivalry + a full card.
+  const width = useRef(new Animated.Value(HANG)).current;
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -50,8 +45,8 @@ export function TriviaSideNotice({
     return () => { live = false; };
   }, [open, width]);
 
-  const tuck = () => { setHeld(true); setOpen(false); };
-  const expand = () => { setHeld(true); setOpen(true); };
+  const tuck = () => { setOpen(false); };
+  const expand = () => { setOpen(true); };
 
   return (
     <Animated.View style={[styles.clip, { width }]}>
