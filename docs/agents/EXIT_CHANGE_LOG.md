@@ -10,6 +10,14 @@ An announcement is a notice, not a review or an approval. Do not edit tool-writt
 
 <!-- entries below, newest first -->
 
+## 2026-12-02 · plan `2bed10216742` → `484ec04815ec` · announced by cursor/fix-qrcode-svg-css-9a86
+
+App at announcement: commit `23ad1af3bb6779249a7ec277a881e58d14f21fd4` + 4 uncommitted file(s), source `484ec04815eca8682433211c0f72164eeb7eacb11d53ab920141f5ffe5ca6267`, app 1.0.0, latest migration `20261201160120_profile_account_crew.sql`.
+
+- **Source/configuration content fingerprints** — added `apps/mobile/metro-stubs/react-native-svg-css.js ef1f2f488aa59bd1855fd5e0e7a6fd4b0cf41574066c38eff262fe643f24ecd6`, `apps/mobile/metro.config.js ef0fce9ede83a6e097961e52b7804b0be394cebb0b4d67978f6398ee536e28b1`, `package.json 697bd9906948d7fbefb09ea57bcf74c1926445abe527f2999bfbe37c6c37bb58`, `scripts/__tests__/metro-svg-css-stub.test.mjs 3412f2487f820ebfe3c4d44faf00fc95ff7b3c48131a270bbd4281b874a1b6c5`; removed `apps/mobile/metro.config.js 16035cd2ccda5daf12ec2f26f6a593baa50b170fd0b10d1dd0ff7e8ea72c361e`, `package.json 62d420ecbce3994a1b3842c3f91c3f4bcbaa768f4fdb3c72295dfd2b4df34551`. Notify: `REDUNDANCY_LEAD`, `EXIT_CLOUD`, `EXIT_DATABASE`, `EXIT_SERVICES`, `EXIT_SYNC`, `INFRA_SECURITY`, `RECOVERY`, `RECOVERY_SECURITY`, `RLS_SECURITY`, `SECURITY`, `SESSION_SECURITY`, `SUPPLY_CHAIN_SECURITY`, `THREAT_DETECTION`.
+
+**Review status:** notified; each named agent reviews its part against the exit map and records the result below this line in its next task.
+
 ## 2026-12-02 · plan `990522a23cd1` → `2bed10216742` · announced by cursor/fan-welcome-search-pr66-ci
 
 App at announcement: commit `e1607291df5119cf7c6c6837602e607b564ac056`, source `2bed10216742c3f0e5930aea2051ed70883eb4177416f789ed8ab91107b7d8b2`, app 1.0.0, latest migration `20261201160120_profile_account_crew.sql`.

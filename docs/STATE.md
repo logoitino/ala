@@ -1,7 +1,7 @@
 <!-- Current local implementation and observed readiness; hosted activation requires original evidence. -->
 # STATE — read this first
 
-**Last updated:** 2026-12-01 — PR #66 review: gate account Follow on `buttons.crew`; profile-nav in unclaimed Crew lists (PROFILE-CREW-02 any-account Crew app/source checkpoint verified after admin-first gate; photo/popup/fan navigation and explicit followed-uploader ranking implemented locally.83 SQL cases, corrected recovery tests and independent review pass; full repository gate and217 portal tests pass. New migration, full own-data export and hosted/device acceptance pending.
+**Last updated:** 2026-12-01 — Android Metro: stub `react-native-svg/css` so Share & Give QR does not pull Node `url`.
 
 This is the living state of Tapua'i Sports (`ala-sports`). Other docs describe how things *should* work; this file is **where the project is right now**.
 
@@ -136,6 +136,11 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
   Do **not** pass `--ios` (it shells out to AppleScript for a Simulator.app that is not installed)
   and do **not** pass `--localhost` (binds IPv6 `[::1]` only, which a device cannot reach).
   Open on a device with `exp://<LAN-IP>:8081`.
+- **Android/iOS Share QR + `react-native-svg/css`:** `react-native-qrcode-svg` imports LogoSVG →
+  `react-native-svg/css` → css-tree → source-map → Node `url`, which breaks native Metro. Native
+  resolves that CSS entry to `apps/mobile/metro-stubs/react-native-svg-css.js` (web unchanged).
+  Do not remove the stub while ShareQrModal uses `react-native-qrcode-svg` without a custom
+  LogoSVG fork. Restart Metro with `-c` after pulling.
 - **iOS Simulator can run but cannot be tapped.** This Xcode is a trimmed install with no
   `Contents/Developer/Applications`, so no Simulator.app and no GUI; `idb_companion` is a dead
   wrapper. `simctl` can boot, install, `openurl` and screenshot only. Interaction has to be
@@ -177,6 +182,8 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
 ---
 
 ## 4. Recent changes (rolling — newest first)
+
+- **2026-12-01 — Android QR bundle break (local):** `react-native-qrcode-svg` always imports LogoSVG → `react-native-svg/css` → css-tree → source-map → Node `url`, which fails native Metro. Stub that CSS entry on android/ios only (`metro-stubs/react-native-svg-css.js`); web unchanged. We never pass `logoSVG`. Android `expo export` succeeds. Expo 58.1 bump deferred. [metro.config.js](../apps/mobile/metro.config.js).
 
 - **2026-12-01 — PR #66 Codex P2:** Account Follow/Unfollow honors `buttons.crew` while counts stay on `profile.showCrew`; unclaimed-athlete Crew sheets pass `onOpenProfile` so fan followers open. Focused Profile tests updated. Follow-up: coerce `accessibilityState.selected` to boolean for mobile typecheck; refresh IP packet and acknowledge exit map for CI.
 
