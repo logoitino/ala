@@ -7,15 +7,15 @@ Owned by `DATA_GOVERNANCE` (lead) with `DATA_LINEAGE` (this map) and `CODE_HYGIE
 
 | Measure | Count |
 | --- | --- |
-| Tables | 126 |
+| Tables | 127 |
 | Views | 3 |
 | Storage buckets | 6 |
 | Feature switches read by the fan app | 42 of 42 |
-| Database functions | 619 (260 used by hand, 64 trigger functions) |
-| Tables reached by at least one screen or server route | 126 of 129 |
-| Code files that read or write the database | 88 |
-| Exported symbols nothing imports | 47 (0 proposed for archive, 47 kept on purpose) |
-| Operational data exports | 33 |
+| Database functions | 627 (268 used by hand, 64 trigger functions) |
+| Tables reached by at least one screen or server route | 127 of 130 |
+| Code files that read or write the database | 90 |
+| Exported symbols nothing imports | 50 (0 proposed for archive, 50 kept on purpose) |
+| Operational data exports | 35 |
 | Rule failures | 0 |
 
 ## Owners
@@ -32,12 +32,12 @@ Owned by `DATA_GOVERNANCE` (lead) with `DATA_LINEAGE` (this map) and `CODE_HYGIE
 | `COMMERCE` | `notification_payment_contexts` | 4 |
 | `CONNECT` | `payee_verifications`, `payout_flag_overrides` | 12 |
 | `CONTROLLER` | `ledger_accounts`, `ledger_manual_entries`, `ledger_manual_lines`, `ledger_period_closes`, `ledger_period_reopens` | 6 |
-| `CREW` | `crew_follows` | 3 |
+| `CREW` | `account_follows`, `crew_follows` | 9 |
 | `CUSTODIAL` | `athlete_birthdates`, `custodial_accounts`, `custodial_withdrawals`, `guardian_consents` | 13 |
 | `DONATION_THANKS` | `donation_thanks` | 3 |
 | `DRIP` | `shop_orders`, `shop_products` | 0 |
 | `FILMER_REWARDS` | `filmer_props`, `filmer_rewards` | 4 |
-| `HIGHLIGHTS` | `beyond_admin_events`, `beyond_media`, `beyond_posts`, `beyond_reports`, `beyond_settings`, `beyond_submission_quota`, `challenge_athlete_settings`, `challenge_badges`, `challenge_mutes`, `challenge_nudges`, `challenge_response_quota`, `challenge_responses`, `reel_hype_votes`, `reels`, `safety_label_events`, `saved_reels`, `user_feed_prefs`, `reels_feed` | 62 |
+| `HIGHLIGHTS` | `beyond_admin_events`, `beyond_media`, `beyond_posts`, `beyond_reports`, `beyond_settings`, `beyond_submission_quota`, `challenge_athlete_settings`, `challenge_badges`, `challenge_mutes`, `challenge_nudges`, `challenge_response_quota`, `challenge_responses`, `reel_hype_votes`, `reels`, `safety_label_events`, `saved_reels`, `user_feed_prefs`, `reels_feed` | 64 |
 | `INCIDENT_TRIAGE` | `support_reviews` | 1 |
 | `LEDGER` | `company_revenue_logs`, `stripe_webhook_events`, `tips` | 7 |
 | `LOCAL` | `games` | 3 |
@@ -102,13 +102,24 @@ These operator tools are outside the app import graph. Source registration recor
 | `owner-post-description-edit` | `HIGHLIGHTS` | Existing actor/profile IDs, post ID and current title or revision; proposed text and checked RPC receipt. No copied media or new auth storage.; Change a Highlight or Beyond description using the exact current author and expected value or revision. | Existing Highlight or Beyond row through its owner RPC; compatible mounted reel lists and current Beyond review queue. | Unsaved input lives in the open editor only. A pending reel read retains matching confirmed receipts only until completion or invalidation; saved values use existing post retention. No offline queue, silent retry or caption telemetry. | `apps/mobile/src/frontend/lib/postCaptions.ts` |
 | `fan-search-recent-history` | `DESIGN` | Up to six unique terms from opened search results, newest first. Existing on-device key; no new account identifier.; Let Home and Local reopen a recent search from a shared aligned list. | Home and Local read a shared in-memory snapshot backed by device AsyncStorage at tapuai.localSearchRecent. Only terms explicitly searched use the existing search endpoint. | Newest six terms until Clear all or app data removal. Clearing invalidates pending hydration and saves. | `apps/mobile/src/frontend/hooks/useLocalSearch.ts` |
 | `web-sidebar-account-settings` | `PROFILE` | Existing Auth account name and transient selected panel; Highlights preferences and existing roster school options load only when that panel opens. No new persisted record or permission.; Expose existing account settings from the web-only desktop and tablet navigation rail. | Existing Profile, Privacy, Notifications, Highlights preferences, Capability, Legal and Delete Account components keep their current data handlers. The overview masks outgoing session selections. The explicit web workspace context changes only panel presentation. | Panel selection lasts only while mounted for the current account session. Existing settings retain their original server retention. Fixed-code Auth boundary reports render failure without account data. | `apps/mobile/src/frontend/components/Common/DesktopAccountSettings.tsx` |
-| `web-context-extras` | `LOCAL` | Current route and published runtime flags; existing live game and Aura booster hook results only while eligible panels mount. No new persisted record or permission.; Show complementary existing discovery on web while omitting repeated current-page panels and paused surfaces. | Existing Local/game, Profile/Vault, Booster and Drip destinations; grouped web shortcuts and tablet extras only. Existing Aura source fallback contract is retained and requires its separate production review. | Transient panel results follow existing hook lifetimes; tablet data panels unmount when closed. Existing source retention is unchanged. | `apps/mobile/src/frontend/components/Common/DesktopRightRail.tsx` |
+| `web-context-extras` | `LOCAL` | Current route/published runtime flags and an already-held account ID in transient drawer presentation state; existing live game and Aura booster hook results only while eligible panels mount. No new persisted record, serialized identity, query or permission.; Show complementary existing discovery on web while omitting repeated current-page panels and paused surfaces. | The right rail links only to existing Local/game destinations; Profile/Drip remain left, and the existing qualified Booster route appears once in the left fan or role slot. A pure route/runtime policy controls both shell and summary visibility without fetching; tablet drawer token is scoped to its route/account/layout. Existing Aura source fallback contract is unchanged and requires its separate production review. | Transient panel results follow existing hook lifetimes; tablet data panels unmount when closed. Existing source retention is unchanged. | `apps/mobile/src/frontend/components/Common/DesktopRightRail.tsx` |
 | `guest-account-policy` | `AUTH` | Trusted Auth session/user eligibility, existing privacy-filtered preview records and current route. No new identity tracking or table. Public schema anon/PUBLIC grants restricted with existing non-guest effective grants preserved; new source defaults deny guest grants. Current profile hydration gates UI until eligibility known. Storage objects get restrictive ALL account policy while existing path/owner rules remain; hosted hook rejects anonymous-auth account RPC/mutation requests.; Bound account-free browsing on phone and web and keep admin oversight synchronized. | Shared guestAccess policy consumed by Expo route boundary/preview and shared Soft-Wall admin coverage. Anonymous preview sends only id/title/video URL/date, three records maximum. Full roster/profile/feed access requires account authorization. | Preview is a transient current window; no per-guest identifier or server quota record. Existing media/source retention unchanged. Public media URLs and future new grants need separate review; client prompt is not server proof. | `packages/shared-types/guestAccess.ts` |
 | `guest-sessionless-public-client` | `AUTH` | Existing selected public backend URL/key; no persistent session or new stored identity. Public RPC four-field preview plus published runtime SELECT and public runtime Realtime.; Keep the safe preview and published appearance settings reachable without anonymous-auth token inheritance. | Guest preview and AppRuntimeContext only; explicit public client has persistence, refresh and URL session detection disabled. Account APIs/admin mutations keep their originating client. Runtime subscription is centralized in lib/runtime.subscribeAppRuntime; guest callbacks strip draft fields and clean up through the originating public client. | Lazy client for this JS lifetime; preview current-window only. Existing media retention unchanged. Public media URLs bypass authenticated Storage RLS and remain a separate release concern. | `apps/mobile/src/frontend/lib/supabase.ts` |
+| `retained-support-scan-scope` | `RELIABILITY` | Existing redacted bounded check output and fixed command IDs/status/timestamps; optional requested absolute private source-sync folder recorded as sourceSync.stateDir (null means existing default). No credentials, app records or new visitor identity.; Bind the retained local quality scan to an explicitly selected private source-sync folder without changing another checkout state. | Existing private .smoke/detection per-run JSON and latest checkpoint; only fixed quality-gate argv receives the folder. Existing Exit ownership/realpath guards remain authoritative; portal argv unchanged. | Existing historical scan retention and file permissions remain; old failed runs are preserved. --only reports omitted checks and runtimeVerified stays false even when commands pass. | `scripts/detection.mjs` |
+| `staging-vendor-update-receipts` | `RELEASE` | Exact committed source hash, fixed project/channel/profile, selected step statuses, completed build IDs/runtime and public-environment/native input hashes; no customer records, credential values or raw child logs. Policy validators exported only to local CLI/Node tests.; Owner-run staging source deployments record actual partial command results without provider/account settings or false runtime success. | Private owner-local Library/Application Support/Tapuai/vendor-updates receipts/baseline; no automatic Support/GitHub/vendor report ingestion. | Owner retains local status history/baseline until manually removed; no automatic pruning or forced rollback. Single run lock remains for owner inspection if interrupted. | `scripts/vendor-update-policy.mjs` |
 
 ## Tables and views
 
 Writers and readers are app / portal / Edge Function files that call the table directly, then database functions that write or read it. Screens are Expo routes (`/…`), portal pages (`portal:/…`) and server routes (`edge:…`, `/api/…`) that reach those files through imports or call those functions.
+
+### `account_follows`
+
+**Owner:** `CREW` · PROFILE-CREW-02 private explicit account-to-profile subscriptions; legacy claimed-athlete follows remain crew_follows. Retained until explicit unfollow or physical profile deletion. Server actors/privacy/blocks checked by RPCs; no raw app access or analytics. Personal-data export integration pending; existing staff process owns request/erasure, request submission is not immediate deletion.
+
+- Written by: —; database functions: `set_profile_follow`
+- Read by: —; database functions: `get_my_crew_feed_reel_ids`, `get_profile_follow_summary`, `profile_crew_private.visible_rows`
+- Removed by: `set_profile_follow`, `toggle_crew_follow`
+- Screens: `/`, `/profile`, `/user/[id]`
 
 ### `app_feedback`
 
@@ -324,9 +335,9 @@ Writers and readers are app / portal / Edge Function files that call the table d
 
 **Owner:** `CREW` · Fans who joined an athlete's Crew.
 
-- Written by: `@/lib/crew.ts`; database functions: `toggle_crew_follow`
-- Read by: `@/lib/crew.ts`; database functions: `get_admin_reports`, `get_crew_graph`, `quiz_fact_viewer_ok`, `set_reel_flash_unlock`
-- Removed by: `@/lib/crew.ts`, `block_user`, `toggle_crew_follow`
+- Written by: `@/lib/crew.ts`; database functions: `set_profile_follow`, `toggle_crew_follow`
+- Read by: `@/lib/crew.ts`; database functions: `get_admin_reports`, `get_crew_graph`, `get_my_crew_feed_reel_ids`, `get_profile_follow_summary`, `profile_crew_private.visible_rows`, `quiz_fact_viewer_ok` +1 more
+- Removed by: `@/lib/crew.ts`, `block_user`, `set_profile_follow`, `toggle_crew_follow`
 - Screens: `/`, `/admin`, `/admin/analytics`, `/admin/audience`, `/admin/departments`, `/admin/health`, `/admin/product`, `/admin/product/coverage`, `/admin/product/features`, `/admin/product/people` +21 more
 
 ### `crew_push_queue`
@@ -722,7 +733,7 @@ Writers and readers are app / portal / Edge Function files that call the table d
 **Owner:** `ROSTERS` · Athlete roster that fans tag and give to.
 
 - Written by: `@/lib/adminCatalog.ts`, `@/lib/boosterPortal.ts`, `@/lib/hype.ts`, `@/lib/payments.ts`, `@/lib/vault.ts`; database functions: `add_user_aura`, `admin_approve_player_consent`, `admin_set_player_guardian`, `increment_backer_count`, `increment_player_hype`, `parent_set_player_consent` +1 more
-- Read by: `@/lib/admin.ts`, `@/lib/adminCatalog.ts`, `@/lib/athleteStats.ts`, `@/lib/bookkeeping.ts`, `@/lib/boosterPortal.ts`, `@/lib/crew.ts` +9 more; database functions: `admin_add_athlete_game_log`, `admin_challenge_post_counts`, `admin_decide_payout_override`, `admin_payee_overview`, `admin_record_payee_check`, `admin_upsert_athlete_career_stats` +36 more
+- Read by: `@/lib/admin.ts`, `@/lib/adminCatalog.ts`, `@/lib/athleteStats.ts`, `@/lib/bookkeeping.ts`, `@/lib/boosterPortal.ts`, `@/lib/crew.ts` +9 more; database functions: `admin_add_athlete_game_log`, `admin_challenge_post_counts`, `admin_decide_payout_override`, `admin_payee_overview`, `admin_record_payee_check`, `admin_upsert_athlete_career_stats` +38 more
 - Triggers: `players_payee_supersede → payee_changes_supersede`
 - Screens: `/`, `/activity`, `/admin`, `/admin/analytics`, `/admin/athletes`, `/admin/audience`, `/admin/books`, `/admin/boosters`, `/admin/catalog`, `/admin/departments` +62 more
 
@@ -731,7 +742,7 @@ Writers and readers are app / portal / Edge Function files that call the table d
 **Owner:** `PROFILE` · Account profiles, roles and settings; trusted Connect adapters conditionally persist the own-account binding/onboarding/capability flags before links. These flags do not assert identity/TIN verification. MULTISPORT-01 athlete_sports_revision plus trusted athlete_sports_managed opt-in marker guard atomic participation/primary corrections while preserving verified school/player/guardian identities.
 
 - Written by: `@/context/AuthContext.tsx`, `@/lib/adminCatalog.ts`, `@/lib/auth.ts`, `@/lib/legal.ts`, `@/lib/teams.ts`, `@/services/MediaUploadService.ts`; database functions: `add_user_aura`, `add_user_role`, `admin_decide_payout_override`, `admin_decide_verification`, `admin_revoke_verification`, `admin_set_birth_month` +13 more
-- Read by: `portal/lib/authz.ts`, `portal/lib/profile.ts`, `portal/lib/softWall.ts`, `apps/mobile/src/backend/api/createPayout.ts`, `@/context/AuthContext.tsx`, `@/lib/admin.ts` +8 more; database functions: `admin_add_athlete_game_log`, `admin_add_school_confirmer`, `admin_athlete_sport_usage`, `admin_beyond_erase_profile`, `admin_challenge_nudge_senders`, `admin_hold_challenge_sender` +142 more
+- Read by: `portal/lib/authz.ts`, `portal/lib/profile.ts`, `portal/lib/softWall.ts`, `apps/mobile/src/backend/api/createPayout.ts`, `@/context/AuthContext.tsx`, `@/lib/admin.ts` +8 more; database functions: `admin_add_athlete_game_log`, `admin_add_school_confirmer`, `admin_athlete_sport_usage`, `admin_beyond_erase_profile`, `admin_challenge_nudge_senders`, `admin_hold_challenge_sender` +150 more
 - Triggers: `guard_profiles_admin_escalation → guard_profiles_admin_escalation`, `guard_profiles_verification → guard_profiles_verification`, `profiles_privacy_guard → guard_profiles_privacy`, `profiles_new_account_rules → profiles_apply_new_account_rules`, `profiles_age_guard → guard_profiles_age`, `profiles_payout_flags_guard → guard_payout_flags` +8 more
 - Screens: `/`, `/activity`, `/admin`, `/admin/analytics`, `/admin/athletes`, `/admin/audience`, `/admin/books`, `/admin/boosters`, `/admin/catalog`, `/admin/departments` +74 more
 
@@ -1185,7 +1196,7 @@ Writers and readers are app / portal / Edge Function files that call the table d
 
 ### `user_feed_prefs`
 
-**Owner:** `HIGHLIGHTS` · FEED-01 owner Highlights picks (sports/schools/category lean/personalization toggle). Used only to order that owner's Home feed. Deleted with the account. Never shared for ads or third-party ranking.
+**Owner:** `HIGHLIGHTS` · FEED-01 owner Highlights picks (sports/schools/category lean/personalization toggle). Used only to order that owner's Home feed. Deleted with the account. Never shared for ads or third-party ranking. FEED-PREFS-BOUNDS-01: future writes limited to three flat nonempty labels per field, 160 Unicode characters each; invalid legacy rows preserved pending owner validation.
 
 - Written by: `@/lib/feedPrefs.ts`; database functions: —
 - Read by: `@/lib/feedPrefs.ts`; database functions: —
@@ -1212,7 +1223,7 @@ Writers and readers are app / portal / Edge Function files that call the table d
 **Owner:** `PROFILE` · Public-safe view of profiles for other accounts.
 
 - Written by: —; database functions: —
-- Read by: `@/lib/privacy.ts`; database functions: `get_public_profiles`
+- Read by: `@/lib/privacy.ts`; database functions: `get_public_profiles`, `profile_crew_private.visible_rows`
 - Screens: `/`, `/activity`, `/admin`, `/admin/analytics`, `/admin/athletes`, `/admin/audience`, `/admin/books`, `/admin/boosters`, `/admin/catalog`, `/admin/departments` +53 more
 
 ### `reel_photos_feed` (view)
@@ -1228,7 +1239,7 @@ Writers and readers are app / portal / Edge Function files that call the table d
 **Owner:** `HIGHLIGHTS` · Feed view of Highlights with Vault gating. MULTISPORT-01 appends recorded sport while retaining existing tag-privacy/avatar/Vault CASE expressions.
 
 - Written by: —; database functions: —
-- Read by: `@/lib/reels.ts`, `@/lib/spotlight.ts`; database functions: `beyond_legacy_posts`, `guest_highlights_preview`
+- Read by: `@/lib/reels.ts`, `@/lib/spotlight.ts`; database functions: `beyond_legacy_posts`, `get_my_crew_feed_reel_ids`, `guest_highlights_preview`
 - Screens: `/`, `/activity`, `/admin`, `/admin/analytics`, `/admin/athletes`, `/admin/audience`, `/admin/books`, `/admin/boosters`, `/admin/catalog`, `/admin/departments` +43 more
 
 ## Storage buckets
@@ -1253,8 +1264,8 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `tabs.local` | `apps/mobile/app/(tabs)/local/directory.tsx`, `apps/mobile/app/(tabs)/local/index.tsx`, `@/components/Common/DesktopLeftRail.tsx`, `@/components/Common/DesktopRightRail.tsx` +1 more |
 | `tabs.activity` | `apps/mobile/app/(tabs)/_layout.tsx`, `apps/mobile/app/(tabs)/activity.tsx`, `@/components/Common/DesktopLeftRail.tsx`, `@/components/UI/FanTabBar.tsx` |
 | `tabs.spotlight` | `apps/mobile/app/(tabs)/_layout.tsx`, `apps/mobile/app/(tabs)/spotlight.tsx`, `@/components/Common/DesktopLeftRail.tsx`, `@/components/UI/FanTabBar.tsx` |
-| `tabs.drip` | `apps/mobile/app/(tabs)/drip.tsx`, `apps/mobile/app/(tabs)/profile.tsx`, `@/components/Common/DesktopLeftRail.tsx`, `@/components/Common/DesktopRightRail.tsx` |
-| `tabs.profile` | `apps/mobile/app/(tabs)/_layout.tsx`, `@/components/Common/DesktopLeftRail.tsx`, `@/components/Common/DesktopRightRail.tsx`, `@/components/UI/FanTabBar.tsx` |
+| `tabs.drip` | `apps/mobile/app/(tabs)/drip.tsx`, `apps/mobile/app/(tabs)/profile.tsx`, `@/components/Common/DesktopLeftRail.tsx` |
+| `tabs.profile` | `apps/mobile/app/(tabs)/_layout.tsx`, `@/components/Common/DesktopLeftRail.tsx`, `@/components/UI/FanTabBar.tsx` |
 | `tabs.upload` | `apps/mobile/app/(tabs)/_layout.tsx`, `@/components/Reels/HomeFeedEmpty.tsx`, `@/components/UI/FanTabBar.tsx`, `@/components/UI/PlayNavBar.tsx` |
 | `buttons.seki` | `@/components/Reels/ReelActionOverlay.tsx` |
 | `buttons.aura` | `@/components/Reels/ReelActionOverlay.tsx` |
@@ -1263,8 +1274,8 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `buttons.MONETIZATION_TIPS_ENABLED` | `@/components/FeeCheckbox.tsx`, `@/components/Reels/ReelActionOverlay.tsx`, `@/components/TipCheckout.tsx`, `@/hooks/useTipCheckout.ts` |
 | `buttons.more` | `@/components/Reels/ReelActionOverlay.tsx` |
 | `buttons.subscribe` | `@/components/Profile/AthleteProfileView.tsx`, `@/components/Reels/ReelActionOverlay.tsx` |
-| `buttons.crew` | `@/components/Profile/ProfileStatRow.tsx`, `@/components/Reels/ReelActionOverlay.tsx` |
-| `buttons.vault` | `@/components/Common/DesktopRightRail.tsx`, `@/components/Profile/AthleteProfileView.tsx`, `@/components/Profile/AthleteReelManager.tsx`, `@/components/Reels/ReelActionOverlay.tsx` |
+| `buttons.crew` | `@/components/Profile/ProfileAccountCrewControls.tsx`, `@/components/Profile/ProfileStatRow.tsx`, `@/components/Reels/ReelActionOverlay.tsx` |
+| `buttons.vault` | `@/components/Profile/AthleteProfileView.tsx`, `@/components/Profile/AthleteReelManager.tsx`, `@/components/Reels/ReelActionOverlay.tsx` |
 | `buttons.flashUnlock` | `@/components/Profile/AthleteReelManager.tsx`, `@/components/Reels/ReelActionOverlay.tsx` |
 | `buttons.suggest` | `apps/mobile/app/(tabs)/profile.tsx`, `@/components/Reels/ReelActionOverlay.tsx`, `@/components/Reels/ReelCard.tsx` |
 | `layouts.liveMatches` | `apps/mobile/app/(tabs)/index.tsx`, `apps/mobile/app/(tabs)/local/index.tsx`, `@/components/Common/DesktopRightRail.tsx` |
@@ -1285,7 +1296,7 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `layouts.coachLevel` | `@/components/BeyondGame/BeyondGameComposer.tsx`, `@/components/Reels/ReelCard.tsx`, `@/components/Reels/UploadVideoModal.tsx` |
 | `layouts.telemetrySmoothness` | `apps/mobile/app/_layout.tsx`, `@/hooks/useScreenMountTime.ts`, `@/services/TelemetryManager.ts` |
 | `profile.showCard` | `apps/mobile/app/(tabs)/profile.tsx`, `@/components/Profile/AthleteProfileView.tsx` |
-| `profile.showCrew` | `@/components/Profile/AthleteProfileView.tsx` |
+| `profile.showCrew` | `@/components/Profile/AccountProfileView.tsx`, `@/components/Profile/AthleteProfileView.tsx`, `@/components/Profile/ProfileAccountCrewControls.tsx` |
 | `profile.showStats` | `@/components/Profile/AthleteProfileView.tsx` |
 | `profile.showVault` | `@/components/Profile/AthleteProfileView.tsx` |
 | `profile.actionsOnTop` | `@/components/Profile/AthleteProfileView.tsx` |
@@ -1465,6 +1476,7 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `enforce_registered_api_account` | `AUTH` | By hand: PostgREST pre-request guard rejects authenticated-role anonymous sessions by signed claim and server-managed auth user flags. Hosted hook installation and denial verification are separate prerequisites. | — | — |
 | `expire_operator_checkins` | `BACKEND` | `sql:admin_list_operator_checkins`, `sql:admin_purge_operator_checkins`, `sql:operator_checkins_minimize` | — | — |
 | `fan_zone_private.upload_allowed` | `RLS_SECURITY` | By hand: Private-schema Storage INSERT policy helper; schema usage denied to API roles, only policy-bound execute; owner editable reserved path/window and no existing object. | — | `fan_zone_campaigns`, `fan_zone_entries` |
+| `feed_prefs_private.labels_bounded` | `HIGHLIGHTS` | By hand: Pure invoker CHECK helper for sport/school arrays; no table reads or public RPC. Authenticated/service-role execution evaluates bounded new writes; anon denied. Historical invalid rows remain for explicit owner review. | — | — |
 | `filmer_stats` | `FILMER_REWARDS` | `@/lib/filmers.ts` | — | `filmer_props`, `filmer_rewards`, `profiles` +1 more |
 | `finish_failed_photo_story_cleanup` | `PHOTO_STORIES` | By hand: Deletes only the owner claimed hidden row once its exact Storage prefix has no objects. | — | `profiles` |
 | `first_name_of` | `PROFILE` | `sql:accept_guardian_invite`, `sql:challenge_friends`, `sql:challenge_inbox` +14 more | — | `profiles` |
@@ -1525,6 +1537,7 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `get_leaderboards` | `ROSTERS` | `@/lib/leaderboards.ts` | — | `players`, `profiles`, `reel_hype_votes` +2 more |
 | `get_ledger_books` | `CONTROLLER` | `@/lib/bookkeeping.ts` | — | `ledger_accounts`, `ledger_manual_entries`, `ledger_manual_lines` +2 more |
 | `get_my_account_tags` | `PROFILE` | `@/lib/accountTags.ts` | — | `profiles`, `reel_account_tags`, `reels` |
+| `get_my_crew_feed_reel_ids` | `HIGHLIGHTS` | By hand: Current registered actor candidate-only bounded200 visible-entitled reel-ID projection for explicit followed authors; no graph/Auth identities or follower-behavior analytics. | — | `account_follows`, `crew_follows`, `profiles` +1 more |
 | `get_my_donation_thanks` | `DONATION_THANKS` | `@/lib/donationThanks.ts` | — | `donation_thanks`, `players`, `tips` |
 | `get_my_payout_status` | `BACKEND` | `@/lib/payoutGate.ts` | — | — |
 | `get_my_privacy` | `BACKEND` | `@/lib/minors.ts`, `@/lib/privacy.ts` | — | — |
@@ -1535,7 +1548,9 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `get_notification_preferences` | `PROFILE` | By hand: Own Auth-derived category/channel settings with expected revision conflict handling, optional email off and no direct client writes. | `notification_preferences` | — |
 | `get_pending_player_tags` | `ROSTERS` | `@/lib/tags.ts` | — | `players`, `profiles`, `reels` |
 | `get_player_rallies` | `RALLY` | `@/lib/rallies.ts` | — | `rallies` |
-| `get_public_profiles` | `PROFILE` | `@/lib/privacy.ts` | — | `profiles_public` |
+| `get_profile_crew_directory` | `CREW` | By hand: PROFILE-CREW-01 read-only authenticated bounded Followers/Following on existing account-to-athlete edges; subject direction-specific Crew/Followers and Friends-list/Following audience, bilateral blocks and member privacy before search/pages; only public name/photo/profile/player IDs. No auth IDs/email, raw edge fallback, write or query logging. PROFILE-CREW-02 adds private any-account edges, preserves legacy athlete sources and deduplicates later claims; same privacy/search/page contract. | — | `players`, `profiles` |
+| `get_profile_follow_summary` | `CREW` | By hand: Current registered actor reads same visible Followers/Following population; each count capped5000 with explicit capped flag, denied count unknown; own relation does not unlock private lists. | — | `account_follows`, `crew_follows`, `profiles` |
+| `get_public_profiles` | `PROFILE` | `@/lib/privacy.ts`, `@/lib/profileFollow.ts` | — | `profiles_public` |
 | `get_received_malo` | `LEDGER` | `@/lib/donationHistory.ts` | — | `company_revenue_logs`, `players`, `profiles` +1 more |
 | `get_reel_account_tags` | `PROFILE` | `@/lib/accountTags.ts` | — | `profiles`, `reel_account_tags`, `reels` |
 | `get_school_confirmation_queue` | `ATHLETE_VERIFICATION` | `@/lib/schoolConfirm.ts` | — | `school_confirmers`, `schools_and_teams`, `verification_requests` |
@@ -1580,7 +1595,7 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `increment_reel_tips` | `HIGHLIGHTS` | `@/lib/reels.ts`, `sql:check constraint` | `reels` | — |
 | `insert_support_signal` | `TELEMETRY` | By hand: Private helper validates and appends client/trusted observations. | `support_signals` | — |
 | `is_admin_or_db` | `BACKEND` | `sql:admin_add_school_confirmer`, `sql:admin_decide_verification`, `sql:admin_revoke_school_confirmer` +8 more | — | — |
-| `is_blocked_between` | `PROFILE` | `sql:beyond_can_view`, `sql:beyond_legacy_posts`, `sql:beyond_missing` +28 more | — | `user_blocks` |
+| `is_blocked_between` | `PROFILE` | `sql:beyond_can_view`, `sql:beyond_legacy_posts`, `sql:beyond_missing` +31 more | — | `user_blocks` |
 | `is_guardian_of_profile` | `ROSTERS` | `sql:challenge_counts_visible`, `sql:challenge_missing_dependencies`, `sql:viewer_relationship` | — | `players`, `profiles` |
 | `is_guardian_of_record` | `ROSTERS` | `sql:guardian_list_minors`, `sql:guardian_view`, `sql:minor_status_json` +3 more | — | `players`, `profiles` |
 | `is_minor_band` | `BACKEND` | `sql:accept_guardian_invite`, `sql:admin_minor_report`, `sql:admin_set_birth_month` +17 more | — | — |
@@ -1603,7 +1618,7 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `moderate_flagged_reel` | `HIGHLIGHTS` | `@/lib/admin.ts`, `@/lib/adminCatalog.ts` | `reels` | `reels` |
 | `monetization_tips_enabled` | `COMMERCE` | By hand: Private trigger/quote lookup of literal published optional-extras flag; missing/nonboolean is OFF. No write, customer grant or gift-credit authority. | — | `app_runtime_config` |
 | `my_claimed_player_id` | `PROFILE` | `sql:get_my_payout_status` | — | `profiles`, `verification_requests` |
-| `my_profile_id` | `PROFILE` | `sql:RLS policy`, `sql:accept_guardian_invite`, `sql:admin_confirm_payee_check` +68 more | — | `profiles` |
+| `my_profile_id` | `PROFILE` | `sql:RLS policy`, `sql:accept_guardian_invite`, `sql:admin_confirm_payee_check` +75 more | — | `profiles` |
 | `my_vouching_school_id` | `PROFILE` | `sql:get_teammates_to_vouch`, `sql:vouch_for_teammate` | — | `profiles`, `verification_requests` |
 | `normalize_team_code` | `BACKEND` | `sql:redeem_team_code`, `sql:team_code_school_key` | — | — |
 | `notification_activate_account` | `AUTH` | By hand: New enrolled account activation producer; confirmed eligible source only, stable key and no returning-login/historical replay. | `notification_account_activations`, `notification_deliveries`, `notification_events` +2 more | `notification_config`, `profiles` |
@@ -1621,13 +1636,16 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `payee_for_player` | `CUSTODIAL` | `sql:admin_payee_overview`, `sql:payee_missing_checks` | — | `athlete_birthdates`, `custodial_accounts`, `players` +1 more |
 | `payee_hold_reason` | `BACKEND` | `sql:athlete_payout_status`, `sql:check constraint` | — | — |
 | `payee_missing_checks` | `BACKEND` | `sql:admin_payee_overview`, `sql:check constraint`, `sql:payee_hold_reason` | — | — |
-| `player_hidden_from_viewer` | `PROFILE` | `sql:beyond_legacy_posts`, `sql:search_local_entities` | — | `profiles` |
+| `player_hidden_from_viewer` | `PROFILE` | `sql:beyond_legacy_posts`, `sql:profile_crew_private.visible_rows`, `sql:search_local_entities` | — | `profiles` |
 | `prepare_tip_payment_context` | `COMMERCE` | By hand: Service-only test quote: authenticated sender/athlete, gross gift and optional extras; default-off published admission and private provisional intent. Immutable allocation retained for one real PaymentIntent binding; notification authority remains false. | `notification_payment_contexts` | `app_runtime_config`, `players`, `profiles` |
 | `preview_guardian_invite` | `PROFILE` | `@/lib/minors.ts` | — | `guardian_invites`, `profiles` |
 | `privacy_default_audience` | `BACKEND` | `sql:admin_reset_privacy`, `sql:apply_privacy_settings`, `sql:audience_allows` +4 more | — | — |
 | `privacy_settings_json` | `PROFILE` | `sql:admin_get_privacy`, `sql:apply_privacy_settings`, `sql:get_my_privacy` +2 more | — | `profiles` |
 | `profile_age_band` | `PROFILE` | `sql:RLS policy`, `sql:accept_guardian_invite`, `sql:admin_beyond_review` +59 more | — | `profiles` |
-| `profile_item_visible` | `PROFILE` | `sql:athlete_stats_visible`, `sql:beyond_can_view`, `sql:beyond_legacy_posts` +7 more | — | `profiles` |
+| `profile_crew_private.member_visible` | `CREW` | By hand: Private invoker stricter per-list member visibility applying bilateral blocks, private accounts and hidden identity eligibility. | — | `profiles` |
+| `profile_crew_private.subject_visible` | `CREW` | By hand: Private invoker basic public-profile subscription eligibility; no friendship/private field grant, blocks/closed/hidden/ambiguous accounts denied. | — | `profiles` |
+| `profile_crew_private.visible_rows` | `CREW` | By hand: Private invoker privacy-filtered indexed union of preserved athlete and account edges; cross-source dedup before literal search/count/page. | — | `account_follows`, `crew_follows`, `players` +2 more |
+| `profile_item_visible` | `PROFILE` | `sql:athlete_stats_visible`, `sql:beyond_can_view`, `sql:beyond_legacy_posts` +9 more | — | `profiles` |
 | `profiles_apply_new_account_rules` | `BACKEND` | `trigger:profiles_new_account_rules on profiles` | — | — |
 | `publish_app_runtime` | `RUNTIME_CONFIG` | `@/lib/runtime.ts` | `app_runtime_config` | — |
 | `publish_spotlight_award` | `SPOTLIGHT` | `@/lib/admin.ts`, `sql:check constraint` | `spotlight_awards` | `players`, `profiles`, `reels` |
@@ -1874,6 +1892,7 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `set_notification_read` | `NOTIFICATIONS` | By hand: Recipient/source-authorized notification RPC or internal helper; server category/channel pauses, bounded access and current identity are enforced. SQL source written; engine/hosted execution unverified. | `notification_inbox` | — |
 | `set_own_coach_label` | `HIGHLIGHTS` | By hand: Uploader marks a new Train Like Me clip or workout draft as coach-level. Cannot change it later. | `beyond_posts`, `reels`, `safety_label_events` | — |
 | `set_player_vault_locked` | `ROSTERS` | `@/lib/vault.ts` | `players` | `profiles` |
+| `set_profile_follow` | `CREW` | By hand: Idempotent current-account desired subscription. Basic private profiles may be followed without friendship; self/blocks/closed denied, own removal clears both sources. | `account_follows`, `crew_follows` | `profiles` |
 | `set_reel_flash_unlock` | `HIGHLIGHTS` | `@/lib/crew.ts` | `crew_push_queue`, `reels` | `crew_follows`, `profiles`, `reels` |
 | `set_reel_photos` | `HIGHLIGHTS` | `@/lib/photoStories.ts` | `reel_photos`, `reels` | `profiles`, `reels` |
 | `sign_guardian_consent` | `PROFILE` | `@/lib/minors.ts` | `guardian_links` | — |
@@ -1900,7 +1919,7 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `tips_payment_context_guard` | `COMMERCE` | By hand: Before insert: optional gift extras match a service-prepared real PaymentIntent allocation and original actor/athlete/cents; provisional/mismatched/reused references denied. Previously issued quotes survive an OFF publish; no new business writer. | — | `notification_payment_contexts`, `tips` |
 | `tips_platform_tip_revenue` | `LEDGER` | `trigger:tips_platform_tip_revenue_ai on tips` | `company_revenue_logs` | — |
 | `tips_rally_before_insert` | `RALLY` | `trigger:tips_rally_before_insert on tips` | `rallies` | — |
-| `toggle_crew_follow` | `CREW` | `@/lib/crew.ts` | `crew_follows` | `players` |
+| `toggle_crew_follow` | `CREW` | `@/lib/crew.ts` | `crew_follows` | `players`, `profiles` |
 | `toggle_reel_vault_status` | `HIGHLIGHTS` | `@/lib/reels.ts` | `reels` | `profiles` |
 | `triage_app_feedback` | `SUPPORT` | `@/lib/feedback.ts`, `sql:check constraint` | `app_feedback` | — |
 | `unblock_user` | `BACKEND` | `@/lib/privacy.ts` | — | — |
@@ -1910,7 +1929,7 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `upsert_sport_config` | `ATHLETE_STATS` | `@/lib/sports.ts`, `sql:check constraint` | `sport_configs` | — |
 | `user_blocks_end_guardian_links` | `PROFILE` | `trigger:user_blocks_end_links on user_blocks` | — | `guardian_links` |
 | `verified_player_of` | `PROFILE` | `sql:supervision_json` | — | `profiles` |
-| `viewer_relationship` | `BACKEND` | `sql:beyond_legacy_posts`, `sql:get_athlete_sports`, `sql:get_aura_board` +6 more | — | — |
+| `viewer_relationship` | `BACKEND` | `sql:beyond_legacy_posts`, `sql:get_athlete_sports`, `sql:get_aura_board` +9 more | — | — |
 | `visible_avatar_url` | `PROFILE` | `sql:view` | — | `profiles` |
 | `void_ledger_entry` | `CONTROLLER` | `@/lib/bookkeeping.ts` | `ledger_manual_entries`, `ledger_manual_lines` | `ledger_manual_entries` |
 | `vouch_for_teammate` | `ATHLETE_VERIFICATION` | `@/lib/payoutGate.ts` | `athlete_vouches` | `profiles`, `verification_requests` |
@@ -1929,6 +1948,8 @@ Nothing is deleted (owner rule): `archive` means the code moves to `archive/` af
 | `@/components/UI/Kit.tsx` | `LivePill` | keep | Whole-app Lovable UI kit (LOVABLE_UI_UX_PLAN, owner 2026-11-04); rollout complete — new/touched screens use Kit. |
 | `@/components/UI/Kit.tsx` | `KitProgress` | keep | Whole-app Lovable UI kit (LOVABLE_UI_UX_PLAN, owner 2026-11-04); rollout complete — new/touched screens use Kit. |
 | `@/data/contentRights.ts` | `REPORTS_BEFORE_HIDE` | keep | Mirrors the SQL rule (three distinct reporters hide a clip) so copy and docs have one constant. |
+| `@/data/crew.ts` | `CREW_COUNTER_LABEL` | keep | Retain existing Crew/Squad vocabulary constants after count actions adopt explicit searchable Followers/Following labels; no code deletion or unapproved archival. |
+| `@/data/crew.ts` | `SQUAD_COUNTER_LABEL` | keep | Retain existing Crew/Squad vocabulary constants after count actions adopt explicit searchable Followers/Following labels; no code deletion or unapproved archival. |
 | `@/data/finance.ts` | `BOOSTER_OPERATOR_SHARE_BPS` | keep | Split constant kept in lockstep with SQL company_revenue_bps and PRODUCT_FACTS. |
 | `@/data/finance.ts` | `MERCH_PAYOUT_BPS` | keep | Split constant kept in lockstep with SQL company_revenue_bps and PRODUCT_FACTS. |
 | `@/data/finance.ts` | `splitRevenueCents` | keep | Canonical split arithmetic mirrored by SQL record_company_revenue; reference for COMMERCE and CONTROLLER. |
@@ -1951,6 +1972,7 @@ Nothing is deleted (owner rule): `archive` means the code moves to `archive/` af
 | `@/lib/__fixtures__/triviaRoundFixtures.ts` | `badgeShelf` | keep | QUIZ-03 badge shelf for play-together tests. The data map skips __tests__ imports. |
 | `@/lib/__fixtures__/triviaRoundFixtures.ts` | `seasonRecap` | keep | QUIZ-03 season recap for play-together tests. The data map skips __tests__ imports. |
 | `@/lib/adminShop.ts` | `setShopProductActive` | keep | Drip desk action for when Drip turns on (Wave 1). |
+| `@/lib/crew.ts` | `fetchCrewShortcuts` | keep | Owner removed the web left-rail Crew list. Retain the existing tested shortcut API/type without a runtime caller; deleting the underlying follow helper is outside this presentation change. |
 | `@/lib/freshQuestions.ts` | `exportMyFunFacts` | keep | QUIZ-05 participant / guardian wrapper built admin-first for the app agent (fun-fact opt-in, report button, Learn card, guardian panel); covered by lib tests; screens come with the app-ready step. |
 | `@/lib/leaderboards.ts` | `resetReelViewSessionForTests` | keep | Test hook. |
 | `@/lib/media.ts` | `resolveMediaUrl` | keep | PORT-01: the reader for stored media values (references and legacy URLs); lib/reels.ts playback moves onto it after PLAY-01 releases that file (SCALE-02); tested in media.test.ts. |

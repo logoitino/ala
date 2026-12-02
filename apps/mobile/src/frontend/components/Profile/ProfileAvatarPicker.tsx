@@ -1,12 +1,12 @@
 /**
  * Profile photo circle with the owner's camera-roll picker. The stored `profiles.avatar_url` (legacy full URL or
  * `sb:` reference, SCALE-02) and a just-picked local photo both display through `mediaUri` from lib/media; a blank or
- * unreadable value shows the initials placeholder. Public previews reuse exactly the displayed image.
+ * unreadable value shows the initials placeholder. Own and public previews reuse exactly the displayed image; owner editing is a separate action.
  * @sideEffects `expo-image-picker`; Storage `avatars` upload via `uploadAvatar`; `refreshProfile`.
  */
 import * as ImagePicker from 'expo-image-picker';
-import { useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Alert, Image, Modal, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ActivityIndicator, Alert, Image, Modal, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { HapticPressable as Pressable } from '@/components/UI/HapticPressable';
@@ -30,7 +30,7 @@ const AVATAR_OPTIONS: ImagePicker.ImagePickerOptions = {
 type ProfileAvatarPickerProps = {
   uri?: string | null;
   editable?: boolean;
-  /** Only the public profile opts in; the owner continues to open the photo picker. */
+  /** Preview the already-visible image; editable owners get a separate Change photo action. */
   previewName?: string;
   size?: number;
   children?: ReactNode;
@@ -52,117 +52,105 @@ export function ProfileAvatarPicker({
   children,
   onUploaded,
 }: ProfileAvatarPickerProps) {
-  const { isGuest, refreshProfile } = useAuth();
+  const { user, isGuest, isSessionCurrent, refreshProfile } = useAuth();
   const { requireAuth } = useSoftWall();
-  const [busy, setBusy] = useState(false);
-  const [localUri, setLocalUri] = useState<string | null>(null);
-  const [failedPreviewImage, setFailedPreviewImage] = useState<string | null>(null);
-  const [preview, setPreview] = useState<{ uri: string; name: string } | null>(null);
-  const shown = mediaUri(localUri || uri);
-  const previewable = !editable && !!previewName && !!shown && failedPreviewImage !== shown;
-  // A retained route must never reveal the previous subject's photo after a prop change.
-  useEffect(() => { setPreview(null); setFailedPreviewImage(null); }, [shown, previewName, editable]);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  // Scope local images and pending callbacks during render: an effect reset alone permits a stale photo frame.
+  const lifetime = useRef({ userId: user?.id, uri, previewName, editable, guard: isSessionCurrent });
+  if (lifetime.current.userId !== user?.id || lifetime.current.uri !== uri || lifetime.current.previewName !== previewName
+    || lifetime.current.editable !== editable || lifetime.current.guard !== isSessionCurrent) {
+    lifetime.current = { userId: user?.id, uri, previewName, editable, guard: isSessionCurrent };
+  }
+  const scope = lifetime.current;
+  const current = () => mounted.current && lifetime.current === scope && (isSessionCurrent?.() ?? true);
+  const [busyScope, setBusyScope] = useState<typeof scope | null>(null);
+  const [localImage, setLocalImage] = useState<{ scope: typeof scope; uri: string } | null>(null);
+  const [failedImage, setFailedImage] = useState<{ scope: typeof scope; uri: string } | null>(null);
+  const [preview, setPreview] = useState<{ scope: typeof scope; uri: string } | null>(null);
+  const [editRequest, setEditRequest] = useState<typeof scope | null>(null);
+  const busy = busyScope === scope;
+  const shown = mediaUri(localImage?.scope === scope ? localImage.uri : uri);
+  const failed = failedImage?.scope === scope && failedImage.uri === shown;
+  const previewable = !!previewName && !!shown && !failed && current();
+  const closePreview = () => { if (current()) setPreview(null); };
+  useEffect(() => { setPreview(null); setLocalImage(null); setFailedImage(null); setEditRequest(null); setBusyScope(null); }, [scope]);
 
   const pick = async () => {
-    if (!editable || busy) return;
-    if (isGuest) {
-      requireAuth({
-        kind: 'signin',
-        resume: () => {
-          void pick();
-        },
-      });
-      return;
-    }
-
+    if (!editable || busy || !current()) return;
+    if (isGuest) { requireAuth({ kind: 'signin', resume: () => undefined }); return; }
+    setBusyScope(scope);
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!permission.granted) {
-        Alert.alert('Permission needed', 'Allow photo library access to set your profile photo.');
-        return;
-      }
+      if (!current()) return;
+      if (!permission.granted) { Alert.alert('Permission needed', 'Allow photo library access to set your profile photo.'); return; }
       const result = await ImagePicker.launchImageLibraryAsync(AVATAR_OPTIONS);
-      if (result.canceled || !result.assets[0]) return;
-      const nextUri = result.assets[0].uri;
-      setLocalUri(nextUri);
-      setBusy(true);
-      const stored = await uploadAvatar(nextUri);
+      if (!current() || result.canceled || !result.assets[0]) return;
+      setLocalImage({ scope, uri: result.assets[0].uri });
+      const stored = await uploadAvatar(result.assets[0].uri);
+      if (!current()) return;
       telemetry.trackFeature('profile_avatar', 'profile');
-      setLocalUri(stored);
+      setLocalImage({ scope, uri: stored });
       await refreshProfile();
-      onUploaded?.(stored);
+      if (current()) onUploaded?.(stored);
     } catch (caught) {
-      setLocalUri(uri ?? null);
-      Alert.alert(
-        'Could not save photo',
-        caught instanceof Error ? caught.message : 'Try another square crop from Camera Roll.',
-      );
-    } finally {
-      setBusy(false);
-    }
+      if (current()) {
+        setLocalImage(null);
+        Alert.alert('Could not save photo', caught instanceof Error ? caught.message : 'Try another square crop from Camera Roll.');
+      }
+    } finally { if (current()) setBusyScope(null); }
   };
+  const launchQueuedEdit = () => {
+    if (editRequest !== scope || preview?.scope === scope || !current()) return;
+    setEditRequest(null);
+    void pick();
+  };
+  // UIKit dismissal is asynchronous even without animation; retain its host until onDismiss acknowledges it.
+  // RN 0.88 implements onDismiss only on iOS. Android/web remove the hidden host during the committed render.
+  useEffect(() => {
+    if (Platform.OS !== 'ios') launchQueuedEdit();
+  }, [editRequest, preview, scope]);
 
   const radius = size / 2;
   const frame = [styles.hit, { width: size, height: size, borderRadius: radius }];
-  const photo = shown && (editable || !previewName || failedPreviewImage !== shown) ? (
-    <Image source={{ uri: shown }} onError={previewable ? () => setFailedPreviewImage(shown) : undefined}
+  const photo = shown && !failed ? (
+    <Image source={{ uri: shown }} onError={() => { if (current()) { setFailedImage({ scope, uri: shown }); setPreview(null); } }}
       style={[styles.photo, { width: size, height: size, borderRadius: radius }]} />
-  ) : (
-    <View style={[styles.fallback, { width: size, height: size, borderRadius: radius }]}>{children}</View>
-  );
-
-  if (!editable) {
-    if (previewable && shown && previewName) {
-      const closePreview = () => setPreview(null);
-      return <>
-        <Pressable accessibilityRole="button" accessibilityLabel={`View ${previewName}’s profile photo`}
-          haptic="selection" onPress={() => setPreview({ uri: shown, name: previewName })} style={frame}>
-          {photo}
-        </Pressable>
-        {preview?.uri === shown && preview.name === previewName ? (
-          <Modal visible animationType="none" presentationStyle="fullScreen" onRequestClose={closePreview}>
-            <SafeAreaView style={styles.preview} accessibilityViewIsModal>
-              <View style={styles.previewHeader}>
-                <Text accessibilityRole="header" style={styles.previewTitle}>Profile photo</Text>
-                <Pressable accessibilityRole="button" accessibilityLabel="Close profile photo"
-                  onPress={closePreview} style={styles.previewClose}>
-                  <Text style={styles.previewCloseText}>Close</Text>
-                </Pressable>
-              </View>
-              <Image accessible accessibilityRole="image" accessibilityLabel={`${previewName}’s profile photo`}
-                source={{ uri: shown }} resizeMode="contain"
-                onError={() => { setFailedPreviewImage(shown); closePreview(); }}
-                style={styles.previewImage} />
-            </SafeAreaView>
-          </Modal>
-        ) : null}
-      </>;
-    }
-    return <View style={frame}>{photo}</View>;
-  }
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={AVATAR_PICKER_LABEL}
-      accessibilityState={{ disabled: busy, busy }}
-      haptic="selection"
-      onPress={() => void pick()}
-      style={frame}
-    >
+  ) : <View style={[styles.fallback, { width: size, height: size, borderRadius: radius }]}>{children}</View>;
+  const action = previewable ? () => { if (current() && shown) setPreview({ scope, uri: shown }); } : editable ? () => void pick() : null;
+  const avatar = action ? (
+    <Pressable accessibilityRole="button" accessibilityLabel={previewable ? `View ${previewName}’s profile photo` : AVATAR_PICKER_LABEL}
+      accessibilityHint={previewable ? 'Opens a larger profile photo' : undefined}
+      accessibilityState={{ disabled: busy, busy }} disabled={busy} haptic="selection" onPress={action} style={frame}>
       {photo}
-      {editable ? (
-        <View style={styles.badge}>
-          <Text style={styles.badgeLabel}>{busy ? '…' : '📷'}</Text>
-        </View>
-      ) : null}
-      {busy ? (
-        <View style={[StyleSheet.absoluteFill, styles.busy]} accessibilityLabel={AVATAR_UPLOADING}>
-          <ActivityIndicator color={FOCAL.neonJade} />
-        </View>
-      ) : null}
+      {editable ? <View style={styles.badge} pointerEvents="none"><Text style={styles.badgeLabel}>{busy ? '…' : '📷'}</Text></View> : null}
+      {busy ? <View style={[StyleSheet.absoluteFill, styles.busy]} accessibilityLabel={AVATAR_UPLOADING}><ActivityIndicator color={FOCAL.neonJade} /></View> : null}
     </Pressable>
-  );
+  ) : <View style={frame}>{photo}</View>;
+  const openPreview = Boolean(preview?.scope === scope && preview.uri === shown && previewName && current());
+  const keepForEdit = editRequest === scope && current();
+  return <>
+    {avatar}
+    {openPreview || keepForEdit ? (
+      <Modal testID="profile-photo-preview" visible={openPreview} animationType="none" presentationStyle="fullScreen" onRequestClose={closePreview} onDismiss={launchQueuedEdit}>
+        <SafeAreaView style={styles.preview} accessibilityViewIsModal accessibilityElementsHidden={!openPreview} importantForAccessibility={openPreview ? 'yes' : 'no-hide-descendants'}>
+          <View style={styles.previewHeader}>
+            <Text accessibilityRole="header" numberOfLines={2} style={styles.previewTitle}>{previewName}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Close profile photo" onPress={closePreview} style={styles.previewClose}>
+              <Text style={styles.previewCloseText}>Close</Text>
+            </Pressable>
+          </View>
+          <Image accessible accessibilityRole="image" accessibilityLabel={`${previewName}’s profile photo`}
+            source={{ uri: shown }} resizeMode="contain" style={styles.previewImage}
+            onError={() => { if (current() && shown) { setFailedImage({ scope, uri: shown }); setPreview(null); } }} />
+          {editable ? <Pressable accessibilityRole="button" accessibilityLabel={AVATAR_PICKER_LABEL}
+            onPress={() => { if (current()) { setPreview(null); setEditRequest(scope); } }} style={styles.previewChange}>
+            <Text style={styles.previewCloseText}>Change photo</Text>
+          </Pressable> : null}
+        </SafeAreaView>
+      </Modal>
+    ) : null}
+  </>;
 }
 
 const styles = StyleSheet.create({
@@ -201,4 +189,5 @@ const styles = StyleSheet.create({
   previewClose: { minWidth: 44, minHeight: 44, paddingHorizontal: 8, justifyContent: 'center', alignItems: 'center' },
   previewCloseText: { color: colors.onVideo, ...TYPE.button, ...figtree('700') },
   previewImage: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  previewChange: { minHeight: 44, paddingHorizontal: 16, paddingVertical: 10, marginVertical: 8, alignSelf: 'center', borderRadius: 12, backgroundColor: FOCAL.jadeInk },
 });

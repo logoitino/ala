@@ -68,7 +68,7 @@ export function SearchResultsOverlay({
 }: SearchResultsOverlayProps) {
   const searching = searchQuery.trim().length > 1;
   const [kind, setKind] = useState<LocalSearchKind>('all');
-  const { hits, loading } = useLocalSearch(searching ? searchQuery : '', kind);
+  const { hits, loading, error, retry } = useLocalSearch(searching ? searchQuery : '', kind);
   const { recent, remember, clearRecent } = useRecentLocalSearches();
   const mergedHits = useMemo(() => {
     const seen = new Set(hits.map((hit) => `${hit.entity_type}:${hit.entity_id.toLowerCase()}`));
@@ -126,7 +126,9 @@ export function SearchResultsOverlay({
             style={styles.results}
             contentContainerStyle={styles.list}
             initialNumToRender={8}
-            ListEmptyComponent={loading ? (
+            ListHeaderComponent={error ? <View accessibilityLiveRegion="polite"><Text style={styles.emptyCopy}>{error}</Text>
+              <AnimatedButton accessibilityLabel="Retry Local search" onPress={retry} contentStyle={styles.retry}><Text style={styles.emptyTitle}>Retry</Text></AnimatedButton></View> : undefined}
+            ListEmptyComponent={error ? undefined : loading ? (
                 <View style={styles.empty}>
                   <ActivityIndicator color={colors.primary} />
                   <Text style={styles.emptyCopy}>Searching Local…</Text>
@@ -167,6 +169,7 @@ export function SearchResultsOverlay({
 }
 
 const styles = StyleSheet.create({
+  retry: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', alignSelf: 'flex-start' },
   wrap: {
     ...StyleSheet.absoluteFill,
     zIndex: 20,

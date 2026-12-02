@@ -1,4 +1,6 @@
-/** Real SDK Crew fallback dispatch keeps captured A credentials and refuses departed/denied writes. */
+/** Real SDK Crew fallback preserves actors and confirmed server writes despite optional cache failures. */
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { subscribeProfileFollowChanges } from '@/lib/profileFollow';
 import { supabase } from '@/lib/supabase';
 import { setCrewFollow } from '@/lib/crew';
 import type { OfflineActor } from '@/lib/offlineActor';
@@ -24,4 +26,24 @@ it('keeps permission denial terminal instead of raw fallback',async()=>{
  http.mockResolvedValueOnce(response({code:'42501',message:'Denied'},403));
  await expect(setCrewFollow(player,owner,true,actor)).rejects.toThrow('Denied');
  expect(http).toHaveBeenCalledTimes(1);
+});
+
+it('notifies the same actor and returns a confirmed follow when device caching fails',async()=>{
+ const observer=jest.fn();const stop=subscribeProfileFollowChanges(observer);
+ jest.spyOn(AsyncStorage,'setItem').mockRejectedValueOnce(new Error('Device cache unavailable'));
+ try {
+  await expect(setCrewFollow(player,owner,true,actor)).resolves.toMatchObject({following:true});
+  expect(observer).toHaveBeenCalledTimes(1);expect(observer).toHaveBeenCalledWith(owner);
+ } finally {stop();}
+});
+
+it('invalidates a confirmed legacy fallback write even if its later count refresh fails',async()=>{
+ const observer=jest.fn();const stop=subscribeProfileFollowChanges(observer);
+ http.mockResolvedValueOnce(response({code:'PGRST202',message:'Missing function'},404));
+ http.mockResolvedValueOnce(response(null));
+ http.mockResolvedValueOnce(response({code:'42501',message:'Count refresh denied'},403));
+ try {
+  await expect(setCrewFollow(player,owner,true,actor)).rejects.toThrow('Could not load Crew');
+  expect(observer).toHaveBeenCalledTimes(1);expect(observer).toHaveBeenCalledWith(owner);
+ } finally {stop();}
 });

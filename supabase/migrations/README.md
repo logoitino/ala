@@ -220,8 +220,68 @@ generation. SQL application, hosted denials, physical device behavior and releas
 Rollback requires a reviewed forward disable/repair migration retaining participation, media and log history;
 never collapse multiple career rows or recreate classified logs. New sport choices require a stored active catalog.
 
+## Highlights interest picks — FEED-01
+
+| File | Purpose | Applied? |
+| --- | --- | --- |
+| `20261114010000_user_feed_prefs.sql` | Phase 1 owner-only `user_feed_prefs` (sports/schools/category lean/personalization toggle) with owner-only RLS; Settings/first-run picks and Personal feed toggle. | **Applied 2026-11-14** per saved records ([CHANGELOG](../../CHANGELOG.md) 2026-11-14 entry; FEED-01 check record in [WORK_QUEUE](../../docs/agents/WORK_QUEUE.md)). The migration header's "not applied" line is preserved: applied files are never edited. Target was not re-queried here. |
+
 ## Post description edits — POST-EDIT-01
 
 | File | Purpose | Applied? |
 | --- | --- | --- |
 | [20261124010000_post_caption_edits.sql](20261124010000_post_caption_edits.sql) | Author and expected-value checks for Highlight descriptions; revisioned caption edits return Beyond submissions to the existing moderation queue. The title trigger preserves the existing admin correction path. | **Local only.** PostgreSQL replay: `node scripts/replay/post-caption-edits-replay.mjs <external-pglite-dist>`. |
+
+
+## Privacy-filtered profile Crew directory — PROFILE-CREW-01
+
+| File | Purpose | Applied? |
+| --- | --- | --- |
+| [20261130235000_profile_crew_directory.sql](20261130235000_profile_crew_directory.sql) | Read-only `get_profile_crew_directory(target_profile_id uuid, target_athlete_id uuid, direction text, search_query text, page_offset integer, page_size integer)` over the existing account-to-athlete follow graph. JSON statuses ready/private/unavailable; rows contain profile_id/player_id/name/username/avatar_url plus has_more. Registered age-eligible account admission, per-tab Crew/Friends-list audiences, bilateral viewer/subject/member blocks and existing public-name/photo privacy; nameless identities omitted. Literal search capped at 64 characters, page size at 50, offset at 5,000. | **No.** Local source only, appended to canonical schema; root reports 18 actual full-schema PGlite cases passed, including reapplication. Requires the registered-account browsing migration before application. |
+
+Replay: `node scripts/replay/profile-crew-directory.mjs <external-pglite-dist>`. Local PostgreSQL tests do not establish hosted SQL/RLS or browser/native behavior. No edge RLS, graph writes, role grant, Storage or provider change; existing aggregate counts are not the directory’s privacy-filtered row totals. Missing migration must yield honest client recovery instead of raw graph reads. Rollback revokes this RPC’s execution or restores a reviewed predecessor while preserving all existing follows. Authorized hosted application/actor tests and actual device acceptance remain separate; latest local integration evidence is in [PROFILE-CREW-01](../../docs/agents/PROFILE-CREW-01.md).
+
+## FEED-PREFS-BOUNDS-01 — new write limits (2026-12-01, not applied)
+
+`20261201145909_feed_prefs_label_bounds.sql` adds a private invoker CHECK helper
+and future-write constraints, leaving the original applied FEED-01 migration intact.
+No automatic historical rewrite/deletion. The constraints are initially NOT VALID:
+all new inserts/updates are checked, but historical invalid rows remain. An update
+to a row with invalid old labels must correct its labels together with that update.
+
+After reviewing/applying the migration in the intended staging project, the owner
+can count invalid rows without printing individual choices or identities:
+
+```sql
+select count(*) filter (where not feed_prefs_private.labels_bounded(sports)) as invalid_sports,
+       count(*) filter (where not feed_prefs_private.labels_bounded(schools)) as invalid_schools
+from public.user_feed_prefs;
+```
+
+Review/correct any invalid choices through an authorized account/owner process;
+do not blindly truncate or delete them. Once both counts are zero, validate:
+
+```sql
+alter table public.user_feed_prefs validate constraint user_feed_prefs_sports_labels_bounded;
+alter table public.user_feed_prefs validate constraint user_feed_prefs_schools_labels_bounded;
+```
+
+Local synthetic replay: `node scripts/replay/feed-prefs-bounds.mjs <pglite dist>`.
+Hosted policy re-query, legacy counts and validation have not been performed here.
+
+## Any-account Crew — PROFILE-CREW-02 (local, not applied)
+
+`20261201160120_profile_account_crew.sql` follows PROFILE-CREW-01 and adds
+private account follow edges alongside existing athlete follows. It preserves
+historical rows and merges later-claimed account identities without duplicates.
+Current registered-actor RPCs provide per-tab privacy-filtered capped counts,
+searchable lists, explicit follow/unfollow and visible-entitled candidate reel
+projection. Following is a public subscription, not friendship or private access.
+
+Review/apply through the owner's staging updater SQL inventory. No app role
+gets raw account-edge reads/writes, no new notifications or graph analytics.
+Unfollow removes the current actor's real relationship sources; physical profile
+and Auth deletion cascade new edges. Complete personal-data export integration
+and actual staff request erasure remain separate pending verification.
+Local replay: `node scripts/replay/profile-account-crew.mjs <pglite dist>`.
+No migration was applied by the Agent.

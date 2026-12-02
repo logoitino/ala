@@ -1,9 +1,10 @@
 /**
- * Account-bound Crew writes refuse a departed owner before each HTTP request. The Crew: follow an athlete, see Crew and Squad counts, and whether the follow is mutual ("Teammates").
+ * PROFILE-CREW-02 invalidates same-actor feed signals after confirmed legacy follows. Account-bound Crew writes refuse a departed owner before each HTTP request. The Crew: follow an athlete, see Crew and Squad counts, and whether the follow is mutual ("Teammates").
  * Crew alerts (DATA-01-F2): the queue `set_reel_flash_unlock` fills is read on Activity and cleared by the fan.
  * @sideEffects `get_crew_graph` and `toggle_crew_follow` RPCs; `crew_push_queue` SELECT (own rows); `clear_my_crew_alerts` RPC.
  */
 
+import { notifyProfileFollowChanged } from '@/lib/profileFollow';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { assertCurrent, OfflineActorChangedError, createOfflineActorClient, isOfflineActorChanged, type OfflineActor } from '@/lib/offlineActor';
@@ -32,6 +33,12 @@ function followKey(athleteId: string, userId?: string | null): string {
   return userId ? `tapuai.crewFollow.${userId}.${athleteId}` : `tapuai.crewFollow.guest.${athleteId}`;
 }
 
+/** A cache failure cannot overturn a relationship already confirmed by the server. */
+async function cacheConfirmedFollow(athleteId: string, userId: string | null | undefined, following: boolean): Promise<void> {
+  try { await AsyncStorage.setItem(followKey(athleteId, userId), following ? '1' : '0'); }
+  catch { /* Device cache is optional; the server graph remains authoritative. */ }
+}
+
 function emptyGraph(): CrewGraph {
   return { crew_count: 0, squad_count: 0, following: false, mutual: false };
 }
@@ -57,7 +64,7 @@ function parseGraph(raw: unknown): CrewGraph | null {
  * @sideEffects `get_crew_graph` RPC; `crew_follows` SELECT fallback; AsyncStorage `tapuai.crewFollow.*`.
  */
 export async function fetchCrewGraph(athleteId: string, userId?: string | null, client = supabase): Promise<CrewGraph> {
-  const localFollow = (await AsyncStorage.getItem(followKey(athleteId, userId))) === '1';
+  const localFollow = (await AsyncStorage.getItem(followKey(athleteId, userId)).catch(() => null)) === '1';
   const fallback: CrewGraph = {
     ...emptyGraph(),
     following: localFollow,
@@ -68,7 +75,7 @@ export async function fetchCrewGraph(athleteId: string, userId?: string | null, 
   const { data, error } = await client.rpc('get_crew_graph', { target_athlete_id: athleteId });
   const parsed = parseGraph(data);
   if (!error && parsed) {
-    await AsyncStorage.setItem(followKey(athleteId, userId), parsed.following ? '1' : '0');
+    await cacheConfirmedFollow(athleteId, userId, parsed.following);
     return parsed;
   }
 
@@ -87,7 +94,7 @@ export async function fetchCrewGraph(athleteId: string, userId?: string | null, 
   const crew = await client.from('crew_follows').select('follower_id', { count: 'exact', head: true }).eq('athlete_id', athleteId);
   if (crew.error) throw new Error('Could not load Crew. Check your connection and retry.');
   const following = Boolean(mine.data);
-  await AsyncStorage.setItem(followKey(athleteId, userId), following ? '1' : '0');
+  await cacheConfirmedFollow(athleteId, userId, following);
   return {
     crew_count: crew.count ?? (following ? 1 : 0),
     squad_count: 0,
@@ -128,8 +135,9 @@ export async function setCrewFollow(
   if (actor) assertCurrent(actor);
   const parsed = parseGraph(data);
   if (!error && parsed) {
-    await AsyncStorage.setItem(followKey(athleteId, userId), parsed.following ? '1' : '0');
+    await cacheConfirmedFollow(athleteId, userId, parsed.following);
     if (actor) assertCurrent(actor);
+    notifyProfileFollowChanged(userId);
     return parsed;
   }
   if (!isMissingFunction(error)) throw new Error(error?.message || 'Crew follow was not confirmed.');
@@ -141,6 +149,8 @@ export async function setCrewFollow(
     if (deleteError) throw deleteError;
   }
   if (actor) assertCurrent(actor);
+  // The edge write is confirmed now; a later count-read failure cannot suppress feed invalidation.
+  notifyProfileFollowChanged(userId);
   const graph = await fetchCrewGraph(athleteId, userId, client);
   if (actor) assertCurrent(actor);
   return graph;

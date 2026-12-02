@@ -10,6 +10,32 @@ surfaces. A shared primitive can update many consumers without each file needing
 
 Current cross-team direction and assignments: [TEAM_STATUS](../agents/TEAM_STATUS.md); actual documentation/coordination claims and checks: [COORD-01](../agents/COORD-01.md#whole-team-refresh--2026-10-15-americadenver). The 107-role briefing is assignment coverage, not execution or human delivery. The [UI checkpoint](design/UI_UX_FIGMA_POLISH.md) separates the original empty Figma draft, later colour file, local source and rendered evidence.
 
+## UX-27 desktop welcome containment (2026-11-30 local)
+
+[UX-27](../agents/UX-27.md) keeps the original moving-photo/brand story while bounding only wide-web copy/actions to a600px left stack. Native/narrow original View/minHeight/padding and current preview copy/actions/seen/admin behavior remain. Safe top/bottom padding,32/48px gutters and a single nonshrinking story in wideweb ScrollView keep short/enlarged-text overflow reachable; the full-window art stays outside the scroller. Existing typography/colors/routes/providers unchanged. Same subtree across wrappers; no new API/data/asset/permission/dependency. Exact boundary tests/actualbefore-after and native limitations in task; formal release acceptance stays separate.
+
+## UX-26 complementary web rails (2026-11-30, local)
+
+[UX-26](../agents/UX-26.md) keeps destinations on the left and right-side context in the existing game/community summaries. Profile/Drip keep their left flags; the existing Booster link/qualification appears once in the fan or role list. A source-free route/flag predicate also controls shell column and tablet drawer visibility, so Local hub/paused panels reclaim empty space without fetching to decide. Route/account/eligibility/layout changes reset the drawer; existing auth/age/hydration/native gates remain. Shell1680/right288/feed760 are desktop-only improvements; tablet feed640/drawer420 and phone/native remain. Same Daylight/jade/night-brand/photo-story source; actual signed-in responsive pixels remain separate from source/mounted and guest-brand evidence. No new source, role, permission, query, paid feature or fabricated summary.
+
+## UX-25 welcome story continuity (2026-11-30, local)
+
+[UX-25](../agents/UX-25.md) shares the original four-image, two-column40s photo wall/night gradient across first-open Welcome and explicit signin account presentations. The landing story/copy/actions remain; browse/upload/gift/Crew prompts keep the original contextual blur. A visual-only presentation latch keeps art through the existing exit without keeping auth intent; current new intent takes precedence. Still/hidden backdrops cancel loops and remain decorative/input-transparent. Numeric viewport/safe-area height plus shrinking body keeps account-sheet Close outside its scroll area. Account/age/provider handlers, keyboard handling and shared dock remain. Exact source/tests, actual before/after pixels and native limits are distinct; no new assets, permissions, API or dependency.
+
+## UX-24 recovery hierarchy and action fit (2026-11-30, local)
+
+[UX-24](../agents/UX-24.md) gives compact EmptyState titles the existing shared section heading and constrains light fan/admin and dark Home/Beyond recovery controls to parent width with44pt outer targets, vertical breathing room and complete centered wrapping labels. Normal headings, full supplied copy, tints/decoration, optional-action/admin/Upload conditions, callbacks/routes and haptics remain. Source/mounted proof is not a rendered320/390 or native text fit claim; required visual/device checks remain explicit.
+
+## UX-23 Profile fit and motion-aware filters (2026-11-30, local)
+
+[UX-23](../agents/UX-23.md) lets existing Profile section controls wrap by content rather than force six equal slots. Outer44pt targets, selected white segment, icon-over-label appearance, full centered labels, order and eligibility are retained. `FilterPills` reuses the existing live Reduce Motion hook to set the indicator directly while reduced, including mounted preference changes; ordinary springs/timing, callbacks/haptics and horizontal scroll remain. No shared API, token, gate or data change. Source/mounted checks are distinct from actual narrow pixels/native text and motion; required visual/device evidence remains open.
+
+## UX-22 readable surfaces and quiet motion (2026-11-30, local)
+
+[UX-22](../agents/UX-22.md) corrects guest-preview/account-gate contrast without changing access. `AnimatedButton` uses the existing damped `SPRING_SHEET` at its press call site, keeps explicit scale overrides/haptics and resets disabled feedback. `TabScreen` fades in place while retaining safe areas, measured dock clearance and feature containment. Friend sender names and Spotlight identity/stats/metrics wrap; social inputs use48pt minima. Current sources and full labels/values/handlers remain authoritative. No Kit API, theme token, permission, collection or money change.
+
+Mounted tests/typechecks, original red cases, exact browser source/viewport captures and independent review belong in UX-22. A separate actual-source synthetic row harness builds but Browser Bridge denied its origin; no pixel/interaction acceptance follows that build. Native Dynamic Type, touch/keyboard and physical-device motion remain separate unrun checks.
+
 ## UX-21 public profiles and video (2026-11-24)
 
 [UX-21](../agents/UX-21.md) keeps the public photo viewer separate from the owner's picker. Highlight video names use the compact section style, and the reaction controls remain in their own rail. [POST-EDIT-01](../agents/POST-EDIT-01.md) uses one description editor for the Highlight overflow and Beyond's My posts list.
@@ -405,3 +431,35 @@ Final local gate: 340 mobile suites / 3,211 tests and full Ala-scoped repository
 The bounded guest Home preview carries the welcome’s dark brand, readable TYPE hierarchy, safe-area gutters and 44–48pt actions into three videos with explicit Play/Next/account steps. Legal and retry remain reachable. Published Home pause prevents preview mounting. Restricted destinations explain the account requirement and offer Sign in/Create or Back; unresolved profile setup offers Retry/Sign out while existing age overlays remain outside the gate. Both web and phone are in the owner-approved scope; member screen sizes are retained.
 
 Source/mounted tests cover bounded steps, direct URLs, callback isolation, restoration/profile/age timing, cancellation and outgoing-account cleanup. [Guest access](GUEST_ACCESS.md) and [tester steps](TESTER_SCRIPT.md#guest-account-access--web-and-phone--2026-11-25) record actual evidence. Current browser Bridge credential failure and physical Android typography/scroll/playback checks remain explicit; no Instagram parity or hosted enforcement is claimed.
+
+
+## Profile photo and Crew browser — PROFILE-CREW-01 — 2026-11-30
+
+The existing Profile photo chrome gains owner preview with a separate Change photo action queued after dismissal; visitors retain only visible-photo expansion. `ProfileAvatarPicker` scopes local preview, picked URI, busy state and late upload callbacks to account/subject/URI/session guard; `ProfileHeroAvatar` explicitly opts owners into preview. Private/absent photos do not acquire a hidden fallback. Existing owner editing and visitor permissions remain distinct.
+
+`ProfileStatRow` Crew/Followers and Following counts open `ProfileCrewSheet`; joining stays separate. The own-community subject is the actual profile rather than its favorite athlete. The sheet uses contained 440pt phone/640px web caps, safe-height/font-scale handling, 44pt controls and avatars, compact public identity rows, independently retained Followers/Following searches, 180ms debounce and 30-row pages. Loading, empty, private, missing-source/error and Retry are distinct. Account/subject/tab/query guards prevent outgoing results from painting; closing stops reads. Existing account-to-athlete graph semantics remain: fan Following is supported; unsupported Followers is explicitly explained.
+
+A server-filtered read RPC supplies only permitted public identities; Followers uses Crew audience and Following uses Friends-list audience, with bilateral blocks/age/account admission. Aggregate counts remain independent of filtered row totals. No public raw-graph join, new follow subsystem, write/admin toggle or privacy bypass is introduced. Local migration/tests are not hosted delivery or actual layout acceptance. Source/admin enrollment and subsequent checks: [PROFILE-CREW-01](../agents/PROFILE-CREW-01.md); current web/Android scroll, photo/picker, keyboard and enlarged-font steps: [TESTER_SCRIPT](TESTER_SCRIPT.md#profile-crew-01-photo-and-crew-acceptance--2026-11-30). Existing Metamate UX-22–26 styling and evidence are preserved.
+
+
+### Current web left rail excludes Crew — 2026-11-30
+
+The owner removed Crew list/guest/empty shortcut UI and its fetch from `Common/DesktopLeftRail` in both desktop and compact tablet presentations. Profile Crew membership/search and own/viewer photo functionality remain on profiles; phone UI retains its existing behavior. Earlier Crew descriptions apply to the profile sheet, not a current web rail destination. This is a bounded web placement correction with no new capability, domain permission or SQL change. Source/check evidence belongs to [PROFILE-CREW-01](../agents/PROFILE-CREW-01.md); actual current browser/device and formal release acceptance remain separate.
+
+
+### Search and Local poll recovery — verified local source, 2026-11-30
+
+Current search distinguishes request failure from genuine empty results, retaining aligned shared search/recent-history chrome and existing retry/query/account behavior. Current Local polls avoid false LIVE presentation and guard outgoing slug/account state; jade/violet side cues, selection checks, readable percentages and the complete cheer-only notice remain. These are bounded source/recovery corrections, not a new voting, data-access or menu capability.
+
+Root reports 21 search cases, four poll suites/50 cases and mobile typecheck passed; independent final six-file source review found no findings. The [conversation audit](evidence/CONVERSATION_REQUEST_AUDIT_20261130.md) records the exact source fingerprint, partial coverage/SQL evidence and remaining full-gate/Git/hosted/device gaps. Current web/Android recovery, scroll, keyboard and enlarged-font checks are in [TESTER_SCRIPT](TESTER_SCRIPT.md#bounded-search-and-poll-recovery-checks--2026-11-30). Existing Metamate presentation and earlier original failures remain historical; no native/pixel/performance or formal release acceptance is supplied here.
+
+
+## Any-account profile Crew — PROFILE-CREW-02 — 2026-12-01
+
+Current source extends profile Crew to registered account types, including fans, while retaining the existing athlete/roster relationships. This supersedes PROFILE-CREW-01’s historical unsupported fan-Followers behavior for updated clients. Known profiles use `ProfileAccountCrewControls`/`useProfileFollow`; unclaimed roster subjects retain their legacy graph. Numeric **Crew** opens Followers and **Following** opens Following in `ProfileCrewSheet`, with independent tab searches. Fan rows navigate to the actual public profile route rather than being treated as athlete ids. Follow/Unfollow is an explicit public-profile subscription, not friendship or access to private fields/lists.
+
+Own/public photo taps continue to enlarge only the currently resolved permitted photo; masked/absent images do not acquire hidden-photo recovery. Owner Change photo remains separate and queued after preview dismissal. Crew controls retain 44pt targets, responsive sheet/scroll limits and account/subject/tab/query/photo callback guards. Private or denied counts remain unknown (`—`), not fabricated zero; blocked/guest/anonymous admission is denied, and read/write failures expose Retry rather than confirming an uncertain follow. Crew remains absent from the web left sidebar.
+
+Explicit followed uploader posts gain the existing 90-point Crew ranking contribution once per post, even when both athlete and author match. Personalization OFF remains newest-first; discovery outside Crew remains available. Ranking uses already-visible candidate reel ids without public Auth-id columns, automatic follows or follower-behavior analytics. Source: `data/highlights.ts` and the originating profile-follow adapter/hooks.
+
+[PROFILE-CREW-02](../agents/PROFILE-CREW-02.md) records root’s 25 local SQL cases, seven client contracts, typecheck and bounded operational review; later integration checks belong there. New migration `20261201160120_profile_account_crew.sql` is **unapplied**, and no actual hosted/browser/physical-device pass or formal approval follows this source description. Complete own-data export remains pending: the privacy-filtered list is not an account export, and the deletion UI submits a staff request rather than immediately erasing graph data. Current acceptance steps are in [TESTER_SCRIPT](TESTER_SCRIPT.md#any-account-crew-acceptance--profile-crew-02--2026-12-01).

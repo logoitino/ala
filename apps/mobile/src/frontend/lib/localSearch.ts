@@ -1,9 +1,10 @@
 /**
- * Local Explore search data: `search_local_entities`, with plain table reads when that function is missing or fails.
+ * Local Explore search data: `search_local_entities`, with legacy table reads only when that function is missing; denied or failed reads stay failures.
  * Moved out of `hooks/useLocalSearch` (PORT-01) so a host change rewrites lib/, not the hook.
  * @sideEffects `search_local_entities` RPC; fallback SELECTs on `players`, `games` and `sponsorships`.
  */
 
+import { isMissingFunction } from '@/lib/dbErrors';
 import { likeNeedle, orIlike } from '@/lib/postgrestFilter';
 import { untypedRpc } from '@/lib/rpc';
 import { supabase } from '@/lib/supabase';
@@ -28,23 +29,26 @@ function parseHit(row: Record<string, unknown>): LocalSearchHit | null {
 }
 
 function parseHits(rows: unknown): LocalSearchHit[] {
-  if (!Array.isArray(rows)) return [];
-  return rows
-    .map((row) => (row && typeof row === 'object' ? parseHit(row as Record<string, unknown>) : null))
-    .filter((row): row is LocalSearchHit => Boolean(row));
+  if (!Array.isArray(rows)) throw new Error('Invalid search response');
+  return rows.map(row => {
+    const hit = row && typeof row === 'object' ? parseHit(row as Record<string, unknown>) : null;
+    if (!hit) throw new Error('Invalid search row');
+    return hit;
+  });
 }
 
-async function fallbackSearch(needle: string, kind: LocalSearchKind): Promise<LocalSearchHit[]> {
+async function fallbackSearch(needle: string, kind: LocalSearchKind, client: typeof supabase): Promise<LocalSearchHit[]> {
   const pattern = orIlike(needle);
   const hits: LocalSearchHit[] = [];
 
   if (kind === 'all' || kind === 'athlete') {
-    const { data } = await supabase
+    const { data, error } = await client
       .from('players')
       .select('id, name, school_name, team')
       .or(`name.ilike.${pattern},school_name.ilike.${pattern}`)
       .limit(20);
-    for (const row of data ?? []) {
+    if (error || !Array.isArray(data)) throw new Error('Search is unavailable. Please try again.');
+    for (const row of data) {
       const id = asText(row.id);
       const title = asText(row.name);
       if (!id || !title) continue;
@@ -58,9 +62,11 @@ async function fallbackSearch(needle: string, kind: LocalSearchKind): Promise<Lo
   }
 
   if (kind === 'all' || kind === 'school') {
-    const { data } = await supabase.from('games').select('home_school, away_school, home_team, away_team').limit(80);
+    const { data, error } = await client.from('games').select('home_school, away_school, home_team, away_team').limit(80);
+    if (error || !Array.isArray(data)) throw new Error('Search is unavailable. Please try again.');
     const seen = new Set<string>();
-    for (const row of data ?? []) {
+    if (error || !Array.isArray(data)) throw new Error('Search is unavailable. Please try again.');
+    for (const row of data) {
       for (const raw of [row.home_school, row.away_school, row.home_team, row.away_team]) {
         const title = asText(raw);
         const key = title.toLowerCase();
@@ -72,12 +78,13 @@ async function fallbackSearch(needle: string, kind: LocalSearchKind): Promise<Lo
   }
 
   if (kind === 'all' || kind === 'booster') {
-    const { data } = await supabase
+    const { data, error } = await client
       .from('sponsorships')
       .select('id, business_name, school_team')
       .or(`business_name.ilike.${pattern},school_team.ilike.${pattern}`)
       .limit(20);
-    for (const row of data ?? []) {
+    if (error || !Array.isArray(data)) throw new Error('Search is unavailable. Please try again.');
+    for (const row of data) {
       const id = asText(row.id);
       const title = asText(row.business_name);
       if (!id || !title) continue;
@@ -97,17 +104,22 @@ async function fallbackSearch(needle: string, kind: LocalSearchKind): Promise<Lo
  * @purpose Search athletes, schools and boosters for the Local results drawer.
  * @param needle Trimmed search text (callers skip one-character queries).
  * @param kind Segment chip: `all` / `athlete` / `school` / `booster`.
- * @returns Hits from the database function, or from the table fallback when the function errors; an empty list when
- *   the fallback throws too.
+ * @returns Hits from a successful read; throws a fixed safe error for refused, failed or malformed reads.
+ *   An older database without this RPC can use the same bounded legacy table reads.
  */
-export async function searchLocalEntities(needle: string, kind: LocalSearchKind): Promise<LocalSearchHit[]> {
+export async function searchLocalEntities(needle: string, kind: LocalSearchKind, client = supabase): Promise<LocalSearchHit[]> {
   const safe = likeNeedle(needle);
   if (safe.length < 2) return [];
-  const rpc = await untypedRpc('search_local_entities', { search_query: safe, entity_kind: kind });
-  if (!rpc.error) return parseHits(rpc.data);
   try {
-    return await fallbackSearch(safe, kind);
+    const rpc = await untypedRpc('search_local_entities', { search_query: safe, entity_kind: kind }, client);
+    if (!rpc.error) {
+      if (!Array.isArray(rpc.data)) throw new Error('Invalid search response');
+      return parseHits(rpc.data);
+    }
+    // A denied/network read is not permission to issue broader legacy table reads.
+    if (!isMissingFunction(rpc.error)) throw new Error('Search refused');
+    return await fallbackSearch(safe, kind, client);
   } catch {
-    return [];
+    throw new Error('Search is unavailable. Please try again.');
   }
 }

@@ -1,6 +1,11 @@
-/** GUEST-ACCESS-01 browse copy covers all account-required routes on web and phone. UX-13 readable shared type preserves every action and required notice. Google supports new and existing accounts; bank setup is separate and age rules remain with account confirmation. */
-import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+/** UX-25 preserves the welcome photo story behind explicit Sign in and bounds account sheets to the viewport.
+ * Account/provider handlers, age checks, stashed action and contextual blur for other intents stay unchanged.
+ * GUEST-ACCESS-01 browse copy covers all account-required routes; bank setup remains separate.
+ */
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { WelcomeBackdrop } from '@/components/Onboarding/WelcomeBackdrop';
 import { BlurView } from 'expo-blur';
 import Animated from 'react-native-reanimated';
 import { useFanSheetMotion } from '@/hooks/useFanSheetMotion';
@@ -34,6 +39,9 @@ type AuthBusy = 'apple' | 'google' | 'magic' | 'demo' | 'password' | 'signup' | 
  */
 export function SoftWallModal() {
   const frame = useSheetFrame();
+  const { height: windowHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const maxSheetHeight = Math.max(0, Math.min(windowHeight * 0.92, windowHeight - insets.top - insets.bottom - 24));
   const { visible, intent, close, presentId } = useSoftWall();
   const {
     signInWithApple,
@@ -55,6 +63,14 @@ export function SoftWallModal() {
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const wasVisible = useRef(false);
+  const visualPresentation = useRef<{ id: number; story: boolean } | null>(null);
+  // Auth clears its intent before the existing exit animation. Keep only its visual choice until
+  // exit settles; a newly visible intent always takes precedence over the outgoing presentation.
+  const storyBackdrop = visible ? intent?.kind === 'signin' : visualPresentation.current?.id === presentId && visualPresentation.current.story;
+  useLayoutEffect(() => {
+    if (visible) visualPresentation.current = { id: presentId, story: intent?.kind === 'signin' };
+    else if (!open) visualPresentation.current = null;
+  }, [visible, open, presentId, intent?.kind]);
   const { sheetStyle, backdropStyle, playOpen, playClose } = useFanSheetMotion(SOFT_WALL_TRAVEL);
 
   useEffect(() => {
@@ -184,14 +200,15 @@ export function SoftWallModal() {
         <View style={styles.root}>
           <Pressable haptic="none" style={styles.backdrop} onPress={busy ? undefined : dismiss}>
             <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, backdropStyle]}>
-              <BlurView intensity={SHEET_BLUR_INTENSITY} tint="dark" style={StyleSheet.absoluteFill} />
+              {storyBackdrop ? <WelcomeBackdrop /> : <BlurView intensity={SHEET_BLUR_INTENSITY} tint="dark" style={StyleSheet.absoluteFill} />}
             </Animated.View>
           </Pressable>
           <View pointerEvents="box-none" style={frame.dock}>
-          <Animated.View style={[styles.sheet, frame.card, { maxHeight: '92%' }, sheetStyle]}>
+          <Animated.View style={[styles.sheet, frame.card, { maxHeight: maxSheetHeight }, sheetStyle]}>
             <MenuBackdrop accent="jade" />
           <SheetHandle onDismiss={busy ? undefined : dismiss} />
             <ScrollView
+              style={styles.bodyScroll}
               keyboardShouldPersistTaps="handled"
               nestedScrollEnabled
               showsVerticalScrollIndicator
@@ -411,6 +428,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: KIT.sheetRadius,
     borderTopRightRadius: KIT.sheetRadius,
   },
+  bodyScroll: { flexShrink: 1, minHeight: 0 },
   sheetInner: {
     gap: 12,
     paddingBottom: 8,

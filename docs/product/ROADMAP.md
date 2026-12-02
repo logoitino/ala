@@ -1,6 +1,9 @@
 <!-- Current-app priorities distinguish implemented source from provider/device acceptance and retain historical phase evidence. -->
 # Tapua'i — Fix → Test-Prep → Advance → Team-Test Roadmap
 
+**2026-12-01 any-account Crew:** [PROFILE-CREW-02](../agents/PROFILE-CREW-02.md) extends the existing profile photo/popup experience to fans and athletes, with explicit followed-uploader feed ranking and personalization opt-out. Admin/source checkpoint passed before app integration. Local corrected-source review,83 SQL cases, full repository gate and217 portal tests pass; new staging SQL, current phone/web acceptance and complete own-data export remain separate operator/QA/staff work. No new fan push notification collection.
+
+
 **2026-11-20 whole-app local flow review:** [UX-13](../agents/UX-13.md) reviews all724 runtime modules/107 routes with current source hashes and distinct semantic/test/rendered evidence. Readable fonts, proportionate decoration,44pt actions and bounded popups extend across fan/profile/admin/operator/guardian surfaces. Final mobile coverage run passed314 suites/2915 tests; iOS/Android Hermes exports compile. The complete checkout-bound root gate passes with156 portal tests and both typechecks. Native/provider/registered acceptance remains separate. COMMERCE → ENGINEERING follow-up: define the authoritative Drip size/variant order and fulfillment contract with CHECKOUT/DATA_GOVERNANCE before changing schema or charge metadata; the existing UI-selected size is absent from that contract. No provider fulfillment failure is claimed from source inspection.
 
 

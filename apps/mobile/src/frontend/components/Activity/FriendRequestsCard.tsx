@@ -1,6 +1,7 @@
 /** UX-13 readable shared type preserves every action and required notice.
  * Friend requests waiting for you, on Activity (PRIV-01). Accept or decline; the sender is never told about a decline.
  * Shows nothing when there are no requests or the privacy update is not on this database yet.
+ * UX-22 lets the full sender name wrap above the response controls so near-matching names stay distinguishable.
  * @sideEffects `list_my_friends`, `respond_friend` through `lib/privacy`.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -44,7 +45,7 @@ export function FriendRequestsCard() {
       <Text style={styles.kicker}>Friend requests</Text>
       {rows.map((row) => (
         <View key={row.requestId} style={styles.row}>
-          <Text style={styles.name} numberOfLines={1}>{row.name}</Text>
+          <Text style={styles.name}>{row.name}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={`Accept ${row.name}`} disabled={busy != null} haptic="selection"
             onPress={() => void respond(row, true)} style={[styles.button, styles.buttonOn]}>
             <Text style={[styles.label, styles.labelOn]}>Accept</Text>
@@ -64,7 +65,7 @@ const styles = StyleSheet.create({
   card: { gap: 8, marginTop: 8, padding: 12, borderRadius: radii.lg, backgroundColor: colors.surface },
   kicker: { ...TYPE.caption, ...figtree('800'), letterSpacing: 1.2, color: colors.textMuted, textTransform: 'uppercase' },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-  name: { flex: 1, minWidth: 100, ...TYPE.body, ...figtree('700'), color: colors.text },
+  name: { flexBasis: '100%', minWidth: 0, ...TYPE.body, ...figtree('700'), color: colors.text },
   button: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' },
   buttonOn: { minHeight: 44, backgroundColor: colors.text, borderColor: colors.text },
   label: { ...TYPE.body, ...figtree('700'), color: colors.text },

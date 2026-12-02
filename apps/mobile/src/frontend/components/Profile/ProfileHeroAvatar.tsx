@@ -1,4 +1,4 @@
-/** UX-21 offers a larger photo only on viewer profiles; owner photo editing is unchanged.
+/** PROFILE-CREW-01 previews own and visitor photos; owner Change photo stays inside the viewer.
  * Profile identity hero shared by own and public sheets, with a compact sideline-style identity row.
  * Athlete details are optional; community profiles must never inherit a favorite player's credentials.
  * School crests remain server-confirmed and avatar editing stays controlled by the parent sheet.
@@ -125,7 +125,7 @@ export function ProfileHeroAvatar({
           <View style={styles.compactAvatarStage}>
             {schoolBadge ? <View style={styles.compactSchoolBand}><SchoolHeroBand badge={schoolBadge} /></View> : null}
             <View style={[styles.avatarRing, styles.compactAvatarRing, { borderColor: tier.color, backgroundColor: tier.face }]}>
-              <ProfileAvatarPicker uri={avatarUrl} editable={canEditAvatar} previewName={previewAvatar ? name : undefined}
+              <ProfileAvatarPicker uri={avatarUrl} editable={canEditAvatar} previewName={previewAvatar || canEditAvatar ? name : undefined}
                 size={64} onUploaded={onAvatarUploaded}>
                 <Text style={[styles.initials, styles.compactInitials, { color: tier.ink }]}>{initials}</Text>
               </ProfileAvatarPicker>
@@ -200,7 +200,7 @@ export function ProfileHeroAvatar({
           <ProfileAvatarPicker
             uri={avatarUrl}
             editable={canEditAvatar}
-            previewName={previewAvatar ? name : undefined}
+            previewName={previewAvatar || canEditAvatar ? name : undefined}
             size={124}
             onUploaded={onAvatarUploaded}
           >

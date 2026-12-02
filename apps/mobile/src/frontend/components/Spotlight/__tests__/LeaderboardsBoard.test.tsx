@@ -76,5 +76,26 @@ describe('LeaderboardsBoard', () => {
     expect(heading.fontFamily).toBe(FONT.displayBold);
     expect(heading.textTransform).toBeUndefined();
   });
+
+  it('UX-22 keeps long identities, school/reaction stats and large metrics complete on every podium row', async () => {
+    const boards = { ...BOARDS, playersHype: [0, 1].map(index => ({
+      ...BOARDS.playersHype[0], rank: index + 1, playerId: `synthetic-${index}`,
+      name: `Synthetic athlete with a very long display name ${index}`,
+      schoolName: 'Synthetic school with a long community name', hype: 123456, seki: 54321, aura: 43210, flex: 12345,
+    })) };
+    const open = jest.fn();
+    await render(<LeaderboardsBoard boards={boards} loading={false} error={null} onRetry={jest.fn()} onOpenAthlete={open} />);
+    for (const row of boards.playersHype) {
+      expect(screen.getByText(row.name).props.numberOfLines).toBeUndefined();
+      const action = screen.getByRole('button', { name: `Rank ${row.rank}. ${row.name}. 123,456 hype.` });
+      expect(action).toBeTruthy();
+      await fireEvent.press(screen.getByText(row.name));
+      expect(open).toHaveBeenLastCalledWith(row.playerId);
+    }
+    for (const subtitle of screen.getAllByText('Synthetic school with a long community name · Seki 54321 · Aura 43210 · Flex 12345')) {
+      expect(subtitle.props.numberOfLines).toBeUndefined();
+    }
+    expect(screen.getAllByText('123,456 hype')).toHaveLength(2);
+  });
 });
 

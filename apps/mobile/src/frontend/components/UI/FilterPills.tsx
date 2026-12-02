@@ -1,4 +1,5 @@
 /** UX-13 readable shared type preserves every action and required notice.
+ * UX-23 keeps the indicator motion-aware through the existing live OS preference hook; selection semantics remain.
  * UX-19: borderless jade-mist chips and a jade selection so filters match the segment tracks; still one scrolling row.
  * Horizontal pill row, generic over the pill id type, with optional counts. Used by the search overlays, the athlete
  * profile and the role switcher.
@@ -9,6 +10,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 import { AnimatedButton } from '@/components/UI/AnimatedButton';
+import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { colors } from '@/constants/theme';
 import { FOCAL, SPRING_SHEET } from '@/theme/motion';
 import { TYPE, figtree } from '@/theme/fonts';
@@ -42,6 +44,7 @@ export function FilterPills<T extends string>({
   allowDeselect = false,
   accessibilityLabel = 'Filters',
 }: FilterPillsProps<T>) {
+  const reduceMotion = useReduceMotion();
   const layouts = useRef<Partial<Record<string, { x: number; width: number }>>>({});
   const placed = useRef(false);
   const indicatorX = useSharedValue(0);
@@ -50,12 +53,12 @@ export function FilterPills<T extends string>({
 
   const moveIndicator = (id: string | null, animate: boolean) => {
     if (!id) {
-      indicatorOp.value = withTiming(0, { duration: 120 });
+      indicatorOp.value = reduceMotion ? 0 : withTiming(0, { duration: 120 });
       return;
     }
     const box = layouts.current[id];
     if (!box) return;
-    if (!animate || !placed.current) {
+    if (reduceMotion || !animate || !placed.current) {
       indicatorX.value = box.x;
       indicatorW.value = box.width;
       indicatorOp.value = 1;
@@ -73,7 +76,7 @@ export function FilterPills<T extends string>({
     moveIndicator(value, true);
     // Layout boxes live in a ref; `itemKey` is the stable identity for this row.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, itemKey]);
+  }, [value, itemKey, reduceMotion]);
 
   const indicatorStyle = useAnimatedStyle(() => ({
     opacity: indicatorOp.value,

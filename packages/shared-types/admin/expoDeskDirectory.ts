@@ -1,4 +1,6 @@
 /**
+ * PROFILE-CREW-02 tracks any-account Crew and explicit author-follow ranking; no new graph analytics.
+ * PROFILE-CREW-01 reports searchable private Crew lists and owner photo controls without new metrics.
  * GUEST-ACCESS-01 account policy is reported on the existing Features desk.
  * Canonical Expo `/admin` desks the Next portal may name for oversight.
  * PORTAL Product / Coverage / Health unapplied notices point here; writes stay in Expo.
@@ -107,7 +109,7 @@ export const PORTAL_COVERAGE_SURFACES: readonly PortalCoverageSurface[] = [
   { id: 'activity', label: 'Activity', adminPath: '/admin/features', hint: 'Feed and notification inbox actions.' },
   { id: 'spotlight', label: 'Spotlight', adminPath: '/admin/spotlight', hint: 'Player of the Week board.' },
   { id: 'drip', label: 'Drip', adminPath: '/admin/drip', hint: 'Merchandise browse and checkout.' },
-  { id: 'profile', label: 'Profile', adminPath: '/admin/athletes', hint: 'Vault, Crew, notifications, existing roster selection and enlargement of already visible profile photos.' },
+  { id: 'profile', label: 'Profile', adminPath: '/admin/athletes', hint: 'Vault, any-account searchable privacy-filtered Crew Followers/Following, explicit follow/unfollow and author-follow feed ranking, notifications, roster selection, photo viewing and separate owner Change photo. Requires owner-reviewed Crew migrations; missing deployment is unavailable.' },
   { id: 'upload', label: 'Upload +', adminPath: '/admin/highlights', hint: 'Highlight and Beyond compose.' },
   { id: 'receipts', label: 'Receipts', adminPath: '/admin/money', hint: 'Gift and purchase history.' },
   { id: 'auth', label: 'Soft-Wall auth', adminPath: '/admin/features', hint: 'Three-Highlight preview; registered-account browsing on web and phone. Sign-in resumes after age confirmation; hosted data/API acceptance stays separate.' },

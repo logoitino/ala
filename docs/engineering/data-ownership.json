@@ -224,7 +224,7 @@
     },
     "user_feed_prefs": {
       "owner": "HIGHLIGHTS",
-      "purpose": "FEED-01 owner Highlights picks (sports/schools/category lean/personalization toggle). Used only to order that owner's Home feed. Deleted with the account. Never shared for ads or third-party ranking."
+      "purpose": "FEED-01 owner Highlights picks (sports/schools/category lean/personalization toggle). Used only to order that owner's Home feed. Deleted with the account. Never shared for ads or third-party ranking. FEED-PREFS-BOUNDS-01: future writes limited to three flat nonempty labels per field, 160 Unicode characters each; invalid legacy rows preserved pending owner validation."
     },
     "school_confirmers": {
       "owner": "ATHLETE_VERIFICATION",
@@ -517,6 +517,10 @@
     "player_hype_votes": {
       "owner": "POLLS",
       "purpose": "One hype per account per player per kind per UTC day, so live-play hype cannot be stuffed (20261022130000)."
+    },
+    "account_follows": {
+      "owner": "CREW",
+      "purpose": "PROFILE-CREW-02 private explicit account-to-profile subscriptions; legacy claimed-athlete follows remain crew_follows. Retained until explicit unfollow or physical profile deletion. Server actors/privacy/blocks checked by RPCs; no raw app access or analytics. Personal-data export integration pending; existing staff process owns request/erasure, request submission is not immediate deletion."
     }
   },
   "buckets": {
@@ -1589,6 +1593,38 @@
     "caller_not_age_blocked": {
       "owner": "MINOR_SAFETY",
       "use": "Existing closed-account predicate now also denies signed anonymous-auth claims and managed anonymous user records; normal anonymous key still permits the separate safe public preview. Original age-block logic retained."
+    },
+    "get_profile_crew_directory": {
+      "owner": "CREW",
+      "use": "PROFILE-CREW-01 read-only authenticated bounded Followers/Following on existing account-to-athlete edges; subject direction-specific Crew/Followers and Friends-list/Following audience, bilateral blocks and member privacy before search/pages; only public name/photo/profile/player IDs. No auth IDs/email, raw edge fallback, write or query logging. PROFILE-CREW-02 adds private any-account edges, preserves legacy athlete sources and deduplicates later claims; same privacy/search/page contract."
+    },
+    "feed_prefs_private.labels_bounded": {
+      "owner": "HIGHLIGHTS",
+      "use": "Pure invoker CHECK helper for sport/school arrays; no table reads or public RPC. Authenticated/service-role execution evaluates bounded new writes; anon denied. Historical invalid rows remain for explicit owner review."
+    },
+    "profile_crew_private.subject_visible": {
+      "owner": "CREW",
+      "use": "Private invoker basic public-profile subscription eligibility; no friendship/private field grant, blocks/closed/hidden/ambiguous accounts denied."
+    },
+    "profile_crew_private.member_visible": {
+      "owner": "CREW",
+      "use": "Private invoker stricter per-list member visibility applying bilateral blocks, private accounts and hidden identity eligibility."
+    },
+    "profile_crew_private.visible_rows": {
+      "owner": "CREW",
+      "use": "Private invoker privacy-filtered indexed union of preserved athlete and account edges; cross-source dedup before literal search/count/page."
+    },
+    "get_profile_follow_summary": {
+      "owner": "CREW",
+      "use": "Current registered actor reads same visible Followers/Following population; each count capped5000 with explicit capped flag, denied count unknown; own relation does not unlock private lists."
+    },
+    "set_profile_follow": {
+      "owner": "CREW",
+      "use": "Idempotent current-account desired subscription. Basic private profiles may be followed without friendship; self/blocks/closed denied, own removal clears both sources."
+    },
+    "get_my_crew_feed_reel_ids": {
+      "owner": "HIGHLIGHTS",
+      "use": "Current registered actor candidate-only bounded200 visible-entitled reel-ID projection for explicit followed authors; no graph/Auth identities or follower-behavior analytics."
     }
   },
   "exceptions": {
@@ -1953,6 +1989,27 @@
       "name": "KitProgress",
       "decision": "keep",
       "reason": "Whole-app Lovable UI kit (LOVABLE_UI_UX_PLAN, owner 2026-11-04); rollout complete \u2014 new/touched screens use Kit.",
+      "status": "kept"
+    },
+    {
+      "file": "apps/mobile/src/frontend/data/crew.ts",
+      "name": "CREW_COUNTER_LABEL",
+      "decision": "keep",
+      "reason": "Retain existing Crew/Squad vocabulary constants after count actions adopt explicit searchable Followers/Following labels; no code deletion or unapproved archival.",
+      "status": "kept"
+    },
+    {
+      "file": "apps/mobile/src/frontend/data/crew.ts",
+      "name": "SQUAD_COUNTER_LABEL",
+      "decision": "keep",
+      "reason": "Retain existing Crew/Squad vocabulary constants after count actions adopt explicit searchable Followers/Following labels; no code deletion or unapproved archival.",
+      "status": "kept"
+    },
+    {
+      "file": "apps/mobile/src/frontend/lib/crew.ts",
+      "name": "fetchCrewShortcuts",
+      "decision": "keep",
+      "reason": "Owner removed the web left-rail Crew list. Retain the existing tested shortcut API/type without a runtime caller; deleting the underlying follow helper is outside this presentation change.",
       "status": "kept"
     },
     {
@@ -3366,8 +3423,8 @@
       "id": "web-context-extras",
       "owner": "LOCAL",
       "purpose": "Show complementary existing discovery on web while omitting repeated current-page panels and paused surfaces.",
-      "data": "Current route and published runtime flags; existing live game and Aura booster hook results only while eligible panels mount. No new persisted record or permission.",
-      "destination": "Existing Local/game, Profile/Vault, Booster and Drip destinations; grouped web shortcuts and tablet extras only. Existing Aura source fallback contract is retained and requires its separate production review.",
+      "data": "Current route/published runtime flags and an already-held account ID in transient drawer presentation state; existing live game and Aura booster hook results only while eligible panels mount. No new persisted record, serialized identity, query or permission.",
+      "destination": "The right rail links only to existing Local/game destinations; Profile/Drip remain left, and the existing qualified Booster route appears once in the left fan or role slot. A pure route/runtime policy controls both shell and summary visibility without fetching; tablet drawer token is scoped to its route/account/layout. Existing Aura source fallback contract is unchanged and requires its separate production review.",
       "retention": "Transient panel results follow existing hook lifetimes; tablet data panels unmount when closed. Existing source retention is unchanged.",
       "source": "apps/mobile/src/frontend/components/Common/DesktopRightRail.tsx"
     },
@@ -3388,6 +3445,24 @@
       "destination": "Guest preview and AppRuntimeContext only; explicit public client has persistence, refresh and URL session detection disabled. Account APIs/admin mutations keep their originating client. Runtime subscription is centralized in lib/runtime.subscribeAppRuntime; guest callbacks strip draft fields and clean up through the originating public client.",
       "retention": "Lazy client for this JS lifetime; preview current-window only. Existing media retention unchanged. Public media URLs bypass authenticated Storage RLS and remain a separate release concern.",
       "source": "apps/mobile/src/frontend/lib/supabase.ts"
+    },
+    {
+      "id": "retained-support-scan-scope",
+      "owner": "RELIABILITY",
+      "purpose": "Bind the retained local quality scan to an explicitly selected private source-sync folder without changing another checkout state.",
+      "data": "Existing redacted bounded check output and fixed command IDs/status/timestamps; optional requested absolute private source-sync folder recorded as sourceSync.stateDir (null means existing default). No credentials, app records or new visitor identity.",
+      "destination": "Existing private .smoke/detection per-run JSON and latest checkpoint; only fixed quality-gate argv receives the folder. Existing Exit ownership/realpath guards remain authoritative; portal argv unchanged.",
+      "retention": "Existing historical scan retention and file permissions remain; old failed runs are preserved. --only reports omitted checks and runtimeVerified stays false even when commands pass.",
+      "source": "scripts/detection.mjs"
+    },
+    {
+      "id": "staging-vendor-update-receipts",
+      "owner": "RELEASE",
+      "purpose": "Owner-run staging source deployments record actual partial command results without provider/account settings or false runtime success.",
+      "data": "Exact committed source hash, fixed project/channel/profile, selected step statuses, completed build IDs/runtime and public-environment/native input hashes; no customer records, credential values or raw child logs. Policy validators exported only to local CLI/Node tests.",
+      "destination": "Private owner-local Library/Application Support/Tapuai/vendor-updates receipts/baseline; no automatic Support/GitHub/vendor report ingestion.",
+      "retention": "Owner retains local status history/baseline until manually removed; no automatic pruning or forced rollback. Single run lock remains for owner inspection if interrupted.",
+      "source": "scripts/vendor-update-policy.mjs"
     }
   ]
 }

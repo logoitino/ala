@@ -25,168 +25,216 @@ export type CheerPoll = {
   away_votes: number;
 };
 
-const FALLBACK_HOME = 124;
-const FALLBACK_AWAY = 98;
+type PollStatus = 'loading' | 'ready' | 'missing' | 'unavailable';
+type PollView = {
+  poll: CheerPoll;
+  status: PollStatus;
+  error: string | null;
+  myVote: CheerSide | null;
+  voteBusy: boolean;
+  voteError: string | null;
+  queued: boolean;
+};
+const READ_ERROR = 'Cheer totals are unavailable. Please retry.';
+const VOTE_ERROR = 'Your cheer was not sent. Tap a team to retry.';
 
 function voteKey(slug: string, userId: string) {
   return `tapuai.cheerVote.${userId}.${slug}`;
 }
 
-function parsePoll(row: Record<string, unknown> | null, fallback: CheerPoll): CheerPoll {
-  if (!row) return fallback;
-  const homeVotes = Number(row.home_votes);
-  const awayVotes = Number(row.away_votes);
-  return {
-    slug: typeof row.slug === 'string' ? row.slug : fallback.slug,
-    home_label: typeof row.home_label === 'string' && row.home_label.trim() ? row.home_label.trim() : fallback.home_label,
-    away_label: typeof row.away_label === 'string' && row.away_label.trim() ? row.away_label.trim() : fallback.away_label,
-    home_votes: Number.isFinite(homeVotes) ? Math.max(0, homeVotes) : fallback.home_votes,
-    away_votes: Number.isFinite(awayVotes) ? Math.max(0, awayVotes) : fallback.away_votes,
-  };
+function counts(row: Record<string, unknown>) {
+  const { home_votes, away_votes } = row;
+  if (typeof home_votes !== 'number' || typeof away_votes !== 'number'
+    || !Number.isSafeInteger(home_votes) || !Number.isSafeInteger(away_votes) || home_votes < 0 || away_votes < 0) throw new Error(READ_ERROR);
+  return { home_votes, away_votes };
+}
+function parsePoll(row: Record<string, unknown>, seed: CheerPoll): CheerPoll {
+  if (row.slug !== seed.slug) throw new Error(READ_ERROR);
+  return { ...seed, ...counts(row),
+    home_label: typeof row.home_label === 'string' && row.home_label.trim() ? row.home_label.trim() : seed.home_label,
+    away_label: typeof row.away_label === 'string' && row.away_label.trim() ? row.away_label.trim() : seed.away_label };
 }
 
 /**
- * @purpose Load a live `cheer_polls` row, keep the fan's side in AsyncStorage, and cast votes through `cast_cheer_vote`.
- * @param slug Unique poll key (`westlake-lone-peak` or `game-{id}`).
- * @param homeLabel Home school name shown on the card and seeded on first RPC insert.
- * @param awayLabel Away school name shown on the card and seeded on first RPC insert.
- * @returns `{ poll, myVote, vote }` — `vote` is a no-op when the same side is already selected.
- * @sideEffects Supabase SELECT + Realtime on `cheer_polls`, `cast_cheer_vote` RPC, AsyncStorage `tapuai.cheerVote.{slug}`; OfflineQueue when `NetInfo.isConnected === false`.
+ * @purpose Read one account-bound poll and remember only confirmed or durably queued choices.
+ * @returns Distinct source status, read Retry, busy/error/queued state, and vote acceptance. An optional
+ * confirmation callback runs only after a genuine online response; queued cheers do not change public totals.
+ * @sideEffects Existing poll SELECT/Realtime, cast_cheer_vote RPC, account-bound AsyncStorage and OfflineQueue.
  */
 export function useCheerPoll(slug: string, homeLabel: string, awayLabel: string) {
-  const { user } = useAuth();
-  const voteOwner = useRef<string | null>(null);
-  const voteRevision = useRef(0);
-  const mountedRef = useRef(true);
-  const seed = useMemo<CheerPoll>(
-    () => ({
-      slug,
-      home_label: homeLabel,
-      away_label: awayLabel,
-      home_votes: slug === 'westlake-lone-peak' ? FALLBACK_HOME : 0,
-      away_votes: slug === 'westlake-lone-peak' ? FALLBACK_AWAY : 0,
-    }),
-    [awayLabel, homeLabel, slug],
-  );
-  const [poll, setPoll] = useState<CheerPoll>(seed);
-  const [myVote, setMyVote] = useState<CheerSide | null>(null);
+  const { user, isSessionCurrent } = useAuth();
+  const userId = user?.id ?? null;
+  const target = useMemo(() => ({ slug, homeLabel, awayLabel }), [slug, homeLabel, awayLabel]);
+  const scope = useMemo(() => ({ target, userId, guard: isSessionCurrent, resumeActor: null as string | null, resumeClosed: false, resumeScope: null as object | null }), [target, userId, isSessionCurrent]);
+  const scopeRef = useRef(scope);
+  if (scopeRef.current !== scope && !scopeRef.current.userId) {
+    // A held guest intent may enter the first authorized account, never a later account/session.
+    if (scopeRef.current.target === target && userId) { scopeRef.current.resumeActor = userId; scopeRef.current.resumeScope = scope; }
+    else scopeRef.current.resumeClosed = true;
+  }
+  scopeRef.current = scope;
+  const mounted = useRef(true);
+  const readRevision = useRef(0);
+  const cacheRevision = useRef(0);
+  const flight = useRef<{ target: typeof target; userId: string; origin: typeof scope; isCurrent: () => boolean } | null>(null);
+  const guestResume = useRef<object | null>(null);
+  const seed: CheerPoll = { slug, home_label: homeLabel, away_label: awayLabel, home_votes: 0, away_votes: 0 };
+  const canRead = isSupabaseConfigured && userId && (scope.guard?.() ?? true);
+  const initial = (): PollView => ({ poll: seed, status: canRead ? 'loading' : 'unavailable',
+    error: canRead ? null : READ_ERROR, myVote: null, voteBusy: Boolean(flight.current?.target === target && flight.current.userId === userId && flight.current.isCurrent()), voteError: null, queued: false });
+  const [stored, setStored] = useState<{ scope: typeof scope; view: PollView }>(() => ({ scope, view: initial() }));
+  const view = stored.scope === scope && (scope.guard?.() ?? true) ? stored.view : initial();
+  const viewRef = useRef({ scope, view });
+  viewRef.current = { scope, view };
+  const current = () => mounted.current && scopeRef.current === scope && (scope.guard?.() ?? true);
+  const publish = (change: Partial<PollView>) => {
+    if (!current()) return;
+    const next = { ...viewRef.current.view, ...change };
+    viewRef.current = { scope, view: next };
+    setStored({ scope, view: next });
+  };
+
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+
+  const refresh = useCallback(async () => {
+    if (!current() || flight.current?.origin === scope || !isSupabaseConfigured || !scope.userId) return;
+    const revision = ++readRevision.current;
+    publish({ status: 'loading', error: null });
+    const actor = offlineQueue.captureActor(scope.userId);
+    if (!actor) { publish({ status: 'unavailable', error: READ_ERROR }); return; }
+    try {
+      const client = await createOfflineActorClient(actor);
+      if (!current() || revision !== readRevision.current) return;
+      if (!actor.isCurrent()) throw new Error(READ_ERROR);
+      const row = await fetchCheerPollRow(slug, client);
+      if (!current() || revision !== readRevision.current) return;
+      if (!actor.isCurrent()) throw new Error(READ_ERROR);
+      publish({ poll: row ? parsePoll(row, seed) : seed, status: row ? 'ready' : 'missing', error: null });
+    } catch {
+      if (current() && revision === readRevision.current) publish({ status: 'unavailable', error: READ_ERROR });
+    }
+  // Scope carries all render identity, including the session generation guard.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scope]);
 
   useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
+    const revision = ++cacheRevision.current;
+    if (!userId) return;
+    const actor = offlineQueue.captureActor(userId);
+    if (!actor) return;
+    void Promise.all([AsyncStorage.getItem(voteKey(slug, userId)), offlineQueue.snapshot()]).then(([choice, queued]) => {
+      if (!current() || !actor.isCurrent() || revision !== cacheRevision.current) return;
+      const pending = queued.filter(item => item.type === 'cheer_vote' && item.actorUserId === userId && item.slug === slug).at(-1);
+      publish({ myVote: pending?.type === 'cheer_vote' ? pending.side : choice === 'home' || choice === 'away' ? choice : null, queued: Boolean(pending) });
+    }).catch(() => { /* A missing device choice must never fabricate a server vote. */ });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scope]);
+
+  useEffect(() => {
+    void refresh();
+    const actor = userId ? offlineQueue.captureActor(userId) : null;
+    let dispose: (() => void) | undefined;
+    let active = true;
+    if (isSupabaseConfigured && actor) void createOfflineActorClient(actor).then(client => {
+      if (!active || !current() || !actor.isCurrent()) return;
+      dispose = subscribeCheerPoll(slug, row => {
+        if (!active || !current() || !actor.isCurrent()) return;
+        ++readRevision.current;
+        try { publish({ poll: parsePoll(row, seed), status: 'ready', error: null }); }
+        catch { publish({ status: 'unavailable', error: READ_ERROR }); }
+      }, client);
+    }).catch(() => { /* The read exposes failure and owns Retry. */ });
+    return () => { active = false; dispose?.(); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scope, refresh]);
+
+  const vote = useCallback(async (side: CheerSide, onConfirmed?: () => void): Promise<boolean> => {
+    // Soft-Wall may resume a guest closure before Auth consumers render the new account.
+    // Permit that captured target once, bound to the newly authorized queue actor; never publish into a guest view.
+    const actor = offlineQueue.captureActor(scope.userId ?? undefined);
+    if (!actor) return false;
+    const resumedGuest = !scope.userId;
+    const renderValid = () => mounted.current && (resumedGuest
+      ? !scope.resumeClosed && scopeRef.current.target === target
+        && (!scope.resumeActor || scope.resumeActor === actor.userId)
+        && (!scope.resumeScope || scope.resumeScope === scopeRef.current)
+        && (!scopeRef.current.userId || (scopeRef.current.guard?.() ?? true))
+        && (!scopeRef.current.userId || scopeRef.current.userId === actor.userId)
+      : current());
+    const valid = () => actor.isCurrent() && renderValid();
+    if ((side !== 'home' && side !== 'away') || !isSupabaseConfigured || !valid()
+      || (resumedGuest && guestResume.current === scope) || (flight.current?.target === target && flight.current.userId === actor.userId && flight.current.isCurrent())) return false;
+    const previous = !resumedGuest && viewRef.current.scope === scope ? viewRef.current.view.myVote : null;
+    if (previous === side) return false;
+    if (resumedGuest) guestResume.current = scope;
+    const operation = { target, userId: actor.userId, origin: scope, isCurrent: () => Boolean(valid()) };
+    flight.current = operation;
+    const publishVote = (change: Partial<PollView>, settleExpiredActor = false) => {
+      if (!renderValid() || (!settleExpiredActor && !actor.isCurrent()) || scopeRef.current.userId !== actor.userId) return;
+      const activeScope = scopeRef.current;
+      const next = { ...viewRef.current.view, ...change };
+      viewRef.current = { scope: activeScope, view: next };
+      setStored({ scope: activeScope, view: next });
     };
-  }, []);
-
-  useEffect(() => {
-    setPoll((current) => ({
-      ...current,
-      slug,
-      home_label: homeLabel,
-      away_label: awayLabel,
-    }));
-  }, [awayLabel, homeLabel, slug]);
-
-  useEffect(() => {
-    let current = true;
-    const readRevision = ++voteRevision.current;
-    voteOwner.current = user?.id ?? null;
-    setMyVote(null);
-    if (!user?.id) return;
-    void AsyncStorage.getItem(voteKey(slug, user.id)).then((value) => {
-      if (!current || !mountedRef.current || voteRevision.current !== readRevision) return;
-      if (value === 'home' || value === 'away') setMyVote(value);
-    });
-    return () => { current = false; };
-  }, [slug, user?.id]);
-
-  useEffect(() => {
-    if (!isSupabaseConfigured) return;
-
-    const load = async () => {
-      const row = await fetchCheerPollRow(slug);
-      if (!mountedRef.current || !row) return;
-      setPoll(parsePoll(row, seed));
+    ++cacheRevision.current;
+    ++readRevision.current;
+    publishVote({ voteBusy: true, voteError: null });
+    const payload = { type: 'cheer_vote' as const, slug, side, previousSide: previous, homeName: homeLabel, awayName: awayLabel };
+    const remember = async (queued: boolean) => {
+      if (!valid()) return false;
+      ++cacheRevision.current;
+      let storageError = false;
+      try { await AsyncStorage.setItem(voteKey(slug, actor.userId), side); } catch { storageError = true; }
+      if (!valid()) return false;
+      publishVote({ myVote: side, queued,
+        voteError: storageError ? 'Cheer accepted, but this device could not remember your choice.' : null });
+      return true;
     };
-
-    void load();
-
-    return subscribeCheerPoll(slug, (next) => {
-      if (!mountedRef.current) return;
-      setPoll(parsePoll(next, seed));
-    });
-  }, [seed, slug]);
-
-  const vote = useCallback(
-    async (side: CheerSide) => {
-      // Called by Soft-Wall's authorized resume; capture its resolved account synchronously.
-      const actor = offlineQueue.captureActor();
-      if (!actor) return false;
-      const previous = voteOwner.current === actor.userId ? myVote : null;
-      if (previous === side) return false;
-      ++voteRevision.current;
-      voteOwner.current = actor.userId;
-
-      setMyVote(side);
-      setPoll((current) => {
-        let home = current.home_votes;
-        let away = current.away_votes;
-        if (previous === 'home') home = Math.max(0, home - 1);
-        if (previous === 'away') away = Math.max(0, away - 1);
-        if (side === 'home') home += 1;
-        else away += 1;
-        return { ...current, home_votes: home, away_votes: away };
-      });
-      void AsyncStorage.setItem(voteKey(slug, actor.userId), side);
-
-      if (!isSupabaseConfigured) return true;
-
-      const payload = {
-        type: 'cheer_vote' as const,
-        slug,
-        side,
-        previousSide: previous,
-        homeName: homeLabel,
-        awayName: awayLabel,
-      };
-      if (!(await offlineQueue.isOnline())) {
-        await offlineQueue.enqueue(payload, actor);
-        return true;
-      }
-
+    const queue = async () => {
+      if (!valid()) return false;
+      await offlineQueue.enqueue(payload, actor);
+      return remember(true);
+    };
+    try {
+      if (!(await offlineQueue.isOnline())) return await queue();
+      if (!valid()) return false;
       let result;
       try {
         const client = await createOfflineActorClient(actor);
+        if (!valid()) return false;
         result = await castCheerVote({ slug, side, previousSide: previous, homeName: homeLabel, awayName: awayLabel }, client);
       } catch (error) {
-        if (isOfflineActorChanged(error) || !actor.isCurrent()) return true;
-        if (shouldQueueOffline(error instanceof Error ? error : null, offlineQueue.getIsConnected())) {
-          await offlineQueue.enqueue(payload, actor);
-          return true;
-        }
+        if (isOfflineActorChanged(error) || !valid()) return false;
+        const failure = error && typeof error === 'object' ? error as { code?: string; message?: string } : null;
+        if (!failure?.code && shouldQueueOffline(failure, offlineQueue.getIsConnected())) return await queue();
         throw error;
       }
-      if (!actor.isCurrent()) return true;
-      const { data, error } = result;
-
-      if (error && shouldQueueOffline(error, offlineQueue.getIsConnected())) {
-        await offlineQueue.enqueue(payload, actor);
-        return true;
+      if (!valid()) return false;
+      if (result.error) {
+        // A database refusal remains a refusal even if connectivity changes after its response.
+        if (!result.error.code && shouldQueueOffline(result.error, offlineQueue.getIsConnected())) return await queue();
+        throw new Error(VOTE_ERROR);
       }
-
-      if (error || !data || typeof data !== 'object') return true;
-      const row = data as Record<string, unknown>;
-      setPoll((current) => ({
-        ...current,
-        home_votes: Number(row.home_votes) || current.home_votes,
-        away_votes: Number(row.away_votes) || current.away_votes,
-      }));
+      if (!result.data || typeof result.data !== 'object') throw new Error(VOTE_ERROR);
+      const total = counts(result.data as Record<string, unknown>);
+      ++readRevision.current;
+      publishVote({ poll: { ...viewRef.current.view.poll, ...total }, status: 'ready', error: null });
+      if (!(await remember(false))) return false;
+      if (valid()) { try { onConfirmed?.(); } catch { /* Feedback cannot turn a confirmed vote into a failed write. */ } }
       return true;
-    },
-    [awayLabel, homeLabel, myVote, slug],
-  );
+    } catch {
+      if (valid()) publishVote({ voteError: VOTE_ERROR });
+      return false;
+    } finally {
+      if (flight.current === operation) {
+        flight.current = null;
+        publishVote({ voteBusy: false, ...(!actor.isCurrent() ? { voteError: VOTE_ERROR } : {}) }, true);
+      }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scope]);
 
-  return { poll, myVote, vote };
+  return { ...view, refresh, vote };
 }
 
 /**

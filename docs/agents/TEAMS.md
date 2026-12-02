@@ -346,6 +346,18 @@ Design produces the screen. The call names the surface. The agent edits that sur
 
 **Owner peek (2026-10-08):** the card behind a sideways swipe on a Highlight (`ReelOwnerPeek`, shell in `ReelPage`) uses Daylight card geometry; join/gift actions follow Kit jade tint (not gold). `HIGHLIGHTS` keeps the swipe gesture math and data; Design owns the card's look.
 
+**UX-27 desktop welcome (owner continuation):** existing ONBOARDING/AUTH presentation through DESIGN;600px left story/action stack and safe wideweb scroll only, original photo art/copy/handlers and native/narrow unchanged. Root outside native Agent/source plus independent VISUAL/ACCESSIBILITY function review recorded in [UX-27](UX-27.md); role/model/reporting pins and formal native/QA acceptance unchanged.
+
+**UX-26 web rail continuity (owner2026-11-30):** navigation left, game/community context right, no empty Local/paused Extras column/drawer. Existing Booster/disclosure moved once into left navigation; desktop1680shell/288rail/760feed, tablet640feed and phone/native/account rules retained. Actualsource/mounted/guest-brand and authenticatedpixel evidence separated in [UX-26](UX-26.md); existing web/HIGHLIGHTS/AUTH owner/model pins remain.
+
+**UX-25 welcome story (owner2026-11-30):** preserve the moving-image landing brand/story through explicit Sign in using the existing shared photo wall; other prompts retain contextual blur. Bound the measured short-screen account sheet without changing account/age/provider/keyboard/dock semantics. ONBOARDING/AUTH/DESIGN/MOTION existing ownership/pins remain; actual source/test/browser/native evidence is in [UX-25](UX-25.md).
+
+**UX-24 recovery continuation (2026-11-30):** compact recovery headings reuse SECTION_HEADING; existing light/dark recovery labels center/wrap in parent-bounded44pt controls without changing copy or fan/admin/Upload gates. [UX-24](UX-24.md) records actual two-source implementation, review/tests and missing visual/native evidence. Existing shared/HIGHLIGHTS ownership and model/reporting pins remain.
+
+**UX-23 local continuation (2026-11-30):** Profile section segments wrap as whole content-sized44pt controls with full labels; shared filter indicators use the existing live Reduce Motion preference without changing selection/haptics. Actual two-file outside-native exemption/source/test evidence is in [UX-23](UX-23.md); visual/device/release verdicts remain separate. Existing PROFILE/DESIGN/MOTION ownership and model/reporting pins remain unchanged.
+
+**UX-22 current local presentation (2026-11-30):** readable night guest preview/Daylight account gates; damped shared press feedback, disabled visual reset and fade-only tab entry; wrapping Activity/Spotlight identities/stats and48pt social fields. Actual native Agent implementation and independent source review are recorded in [UX-22](UX-22.md). All existing surface owners, handlers, model pins and domain authority remain; source/mounted/browser checks are not device or release acceptance.
+
 **UX-02 + Lovable coverage:** Shared menu/page primitives (`MENU_METRICS`, `MenuChrome`, `useSheetFrame`) plus `UI/Kit`. `CHECKOUT` owns donation review/payment; `UPLOAD` owns drafts/rights; `DESIGN` owns appearance; `ACCESSIBILITY` / `DEVICE_QA` verify actual device behavior. `DOCUMENTATION` maintains [MENU_STYLE_MAP.md](../engineering/MENU_STYLE_MAP.md) and synchronizes all team handoffs.
 
 ### Engineering team

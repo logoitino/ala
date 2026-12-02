@@ -1,4 +1,6 @@
-/** UX-13 readable shared type preserves every action and required notice. Readable recovery cards preserve truthful copy and fan/admin action boundaries; compact fan cards retain full text and targets. */
+/** UX-24 makes compact recovery headings distinct and keeps long action labels inside44pt parent-bounded controls.
+ * Supplied recovery copy, fan/admin conditions and original actions remain authoritative.
+ */
 import { type Href, useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -10,7 +12,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useViewerSport } from '@/hooks/useViewerSport';
 import type { AdminNavHref } from '@/lib/admin';
 import { FOCAL, TAB_ACCENTS } from '@/theme/motion';
-import { TYPE, figtree } from '@/theme/fonts';
+import { SECTION_HEADING, TYPE, figtree } from '@/theme/fonts';
 
 type EmptyStateProps = {
   kicker?: string;
@@ -70,6 +72,7 @@ export function EmptyState({
         <AnimatedButton
           haptic="medium"
           accessibilityLabel={actionLabel}
+          style={styles.actionHit}
           contentStyle={styles.primary}
           onPress={onAction}
         >
@@ -80,6 +83,7 @@ export function EmptyState({
         <AnimatedButton
           haptic="light"
           accessibilityLabel={adminLabel}
+          style={styles.actionHit}
           contentStyle={styles.admin}
           onPress={() => router.push(adminHref as Href)}
         >
@@ -92,7 +96,7 @@ export function EmptyState({
 
 const styles = StyleSheet.create({
   compactCard: { padding: 12, gap: 8, borderRadius: 16 },
-  compactTitle: { ...figtree('400'), ...TYPE.body },
+  compactTitle: { ...SECTION_HEADING },
   compactLede: { ...figtree('400'), ...TYPE.body,  },
   card: {
     alignSelf: 'stretch',
@@ -127,9 +131,11 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     maxWidth: 420,
   },
+  actionHit: { minHeight: 44, minWidth: 44, maxWidth: '100%' },
   primary: {
     marginTop: 4,
     minHeight: 44,
+    paddingVertical: 6,
     paddingHorizontal: space.lg,
     borderRadius: MENU_METRICS.controlRadius,
     backgroundColor: FOCAL.jadeInk,
@@ -137,12 +143,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   primaryLabel: {
+    maxWidth: '100%',
+    flexShrink: 1,
+    textAlign: 'center',
     color: colors.onAccent,
     ...TYPE.body,
     ...figtree('800'),
   },
   admin: {
     minHeight: MENU_METRICS.touchTarget,
+    paddingVertical: 6,
     paddingHorizontal: space.md,
     borderRadius: MENU_METRICS.controlRadius,
     backgroundColor: colors.surface,
@@ -152,6 +162,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   adminLabel: {
+    maxWidth: '100%',
+    flexShrink: 1,
+    textAlign: 'center',
     color: FOCAL.goldInk,
     ...TYPE.body,
     ...figtree('800'),

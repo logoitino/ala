@@ -51,11 +51,13 @@ export function CheerPollCard({
   homeLabel = DEFAULT_HOME,
   awayLabel = DEFAULT_AWAY,
 }: CheerPollCardProps) {
-  const { poll, myVote, vote } = useCheerPoll(slug, homeLabel, awayLabel);
+  const { poll, myVote, vote, status, error, refresh, voteBusy, voteError, queued } = useCheerPoll(slug, homeLabel, awayLabel);
   const { requireAuth } = useSoftWall();
   const rawTotal = poll.home_votes + poll.away_votes;
-  const homePct = rawTotal === 0 ? 50 : Math.round((poll.home_votes / rawTotal) * 100);
-  const awayPct = rawTotal === 0 ? 50 : 100 - homePct;
+  const known = status === 'ready' || status === 'missing';
+  const disabled = voteBusy || !known;
+  const homePct = !known || rawTotal === 0 ? 0 : Math.round((poll.home_votes / rawTotal) * 100);
+  const awayPct = !known || rawTotal === 0 ? 0 : 100 - homePct;
   const total = rawTotal;
   const leading: CheerSide | null = homePct === awayPct ? null : homePct > awayPct ? 'home' : 'away';
   const homeWidth = useSharedValue(0);
@@ -83,7 +85,7 @@ export function CheerPollCard({
   }));
 
   const handleVote = (side: CheerSide, event?: GestureResponderEvent) => {
-    if (myVote === side) return;
+    if (disabled || myVote === side) return;
     const x = event?.nativeEvent.locationX ?? 48;
     const y = event?.nativeEvent.locationY ?? 18;
     // One cheer per account (20261022130000): guests sign in first, then the vote lands; signed-in fans vote at once.
@@ -91,17 +93,17 @@ export function CheerPollCard({
   };
 
   const castVote = (side: CheerSide, x: number, y: number) => {
-    replayFromZero.current = true;
     telemetry.trackFeature('cheer_poll', 'local');
-    try {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {
-      // Web / simulator may not expose a haptics engine.
-    }
-    const id = floatSeq.current + 1;
-    floatSeq.current = id;
-    setFloats((current) => [...current, { id, side, x, y }]);
-    void vote(side);
+    void vote(side, () => {
+      replayFromZero.current = true;
+      try {
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
+      } catch {
+        // Web / simulator may not expose a haptics engine.
+      }
+      const id = ++floatSeq.current;
+      setFloats(current => [...current, { id, side, x, y }]);
+    });
   };
 
   const dropFloat = (id: number) => {
@@ -111,21 +113,32 @@ export function CheerPollCard({
   return (
     <View style={styles.card} accessibilityRole="summary" accessibilityLabel="Cheer poll">
       <View style={styles.top}>
-        <Text style={styles.kicker}>Live cheer poll</Text>
-        <View style={styles.livePill}>
+        <Text style={styles.kicker}>{status === 'ready' ? 'Live cheer poll' : 'Cheer poll'}</Text>
+        {status === 'ready' ? <View style={styles.livePill}>
           <View style={styles.liveDot} />
           <Text style={styles.liveLabel}>LIVE</Text>
-        </View>
-        <Text style={styles.voteCount}>{total.toLocaleString()} cheers</Text>
+        </View> : null}
+        <Text style={styles.voteCount}>{known ? `${total.toLocaleString()} cheers` : status === 'loading' ? 'Loading…' : 'Totals unavailable'}</Text>
       </View>
       <Text style={styles.title}>Who are you riding with?</Text>
       <Text style={styles.matchup}>
-        <Text style={styles.homeName}>{homeLabel}</Text>
+        <Text style={styles.homeName}>{poll.home_label}</Text>
         {'  vs  '}
-        <Text style={styles.awayName}>{awayLabel}</Text>
+        <Text style={styles.awayName}>{poll.away_label}</Text>
       </Text>
       <Text style={styles.policy}>{COMPLIANCE_POLL}</Text>
 
+      <View accessibilityLiveRegion="polite">
+        {status === 'missing' ? <Text style={styles.policy}>No cheers yet. Be the first to cheer.</Text> : null}
+        {status === 'unavailable' ? <View style={styles.recovery}>
+          <Text style={[styles.policy, styles.recoveryCopy]}>{error}</Text>
+          <AnimatedPressable disabled={voteBusy} onPress={() => { void refresh(); }} accessibilityLabel="Retry cheer totals" contentStyle={styles.retry}>
+            <Text style={styles.retryLabel}>Retry</Text>
+          </AnimatedPressable>
+        </View> : null}
+        {voteBusy ? <Text style={styles.policy}>Sending cheer…</Text> : queued ? <Text style={styles.policy}>Cheer saved on this device for offline delivery.</Text> : null}
+        {voteError ? <Text style={styles.policy}>{voteError}</Text> : null}
+      </View>
       <View
         style={styles.track}
         onLayout={(event) => setTrackW(event.nativeEvent.layout.width)}
@@ -140,8 +153,9 @@ export function CheerPollCard({
       <View style={styles.actions}>
         <TeamVoteButton
           side="home"
-          label={homeLabel}
-          pct={homePct}
+          label={poll.home_label}
+          pct={known ? homePct : null}
+          disabled={disabled}
           leading={leading === 'home'}
           selected={myVote === 'home'}
           floats={floats}
@@ -150,8 +164,9 @@ export function CheerPollCard({
         />
         <TeamVoteButton
           side="away"
-          label={awayLabel}
-          pct={awayPct}
+          label={poll.away_label}
+          pct={known ? awayPct : null}
+          disabled={disabled}
           leading={leading === 'away'}
           selected={myVote === 'away'}
           floats={floats}
@@ -169,15 +184,17 @@ function TeamVoteButton({
   pct,
   leading,
   selected,
+  disabled,
   floats,
   onDropFloat,
   onPress,
 }: {
   side: CheerSide;
   label: string;
-  pct: number;
+  pct: number | null;
   leading: boolean;
   selected: boolean;
+  disabled: boolean;
   floats: VoteFloat[];
   onDropFloat: (id: number) => void;
   onPress: (event: GestureResponderEvent) => void;
@@ -194,7 +211,8 @@ function TeamVoteButton({
       <AnimatedPressable
         haptic="none"
         scaleTo={0.94}
-        accessibilityLabel={`Cheer ${label}, ${pct}%`}
+        accessibilityLabel={`Cheer ${label}, ${pct === null ? 'totals unavailable' : `${pct}%`}`}
+        disabled={disabled}
         accessibilityState={{ selected }}
         onPress={onPress}
         contentStyle={[
@@ -213,7 +231,7 @@ function TeamVoteButton({
             <Text style={[styles.selectionLabel, side === 'home' ? styles.homeLabelOn : styles.awayLabelOn]}>Selected</Text>
           </View> : null}
         </View>
-        <Text style={[side === 'home' ? styles.homePct : styles.awayPct, leading && styles.pctLeading]}>{pct}%</Text>
+        <Text style={[side === 'home' ? styles.homePct : styles.awayPct, leading && styles.pctLeading]}>{pct === null ? '—' : `${pct}%`}</Text>
       </AnimatedPressable>
     </View>
   );
@@ -252,6 +270,10 @@ function CheerVoteFloat({ x, y, side, onDone }: { x: number; y: number; side: Ch
 }
 
 const styles = StyleSheet.create({
+  recovery: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  recoveryCopy: { flex: 1 },
+  retry: { minHeight: 44, minWidth: 64, justifyContent: 'center', alignItems: 'center', borderRadius: radii.md, borderWidth: 1, borderColor: FOCAL.jadeInk, paddingHorizontal: 12 },
+  retryLabel: { ...TYPE.body, color: FOCAL.jadeInk },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radii.lg,

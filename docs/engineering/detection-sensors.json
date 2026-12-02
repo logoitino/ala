@@ -523,6 +523,90 @@
       ],
       "limitation": "Local SQL, mounted routes and source checks only. Official Supabase security/changelog cached and reviewed25Nov; hosted SQL/config/Edge deployment and HTTP/browser/physical-device enforcement not verified. Public media URLs and rate limiting are separate; preview is a fixed current window, not a per-person lifetime quota.",
       "next": "AUTH with SUPPORT/SECURITY verifies the approved hosted migration/hook, direct HTTP denial and actual signed-in/guest device flows before release."
+    },
+    {
+      "id": "profile-crew-directory",
+      "area": "app",
+      "owner": "CREW",
+      "status": "partial",
+      "detects": "Local get_profile_crew_directory admission/privacy/search/page replay and client explicit crew.directory_unavailable / crew.directory_load_failed recovery. No passive name/search telemetry.",
+      "evidence": [
+        "docs/agents/PROFILE-CREW-01.md",
+        "apps/mobile/src/frontend/lib/__tests__/crewDirectory.test.ts"
+      ],
+      "limitation": "Hosted migration/API acceptance, real browser/Android scrolling and production signal delivery are not proven. Existing unfiltered Crew totals are not visible-member totals.",
+      "next": "PROFILE/CREW with SUPPORT and RLS/PRIVACY/DATA review current source; owner applies migration before native signed-in directory smoke; missing RPC must show unavailable rather than empty."
+    },
+    {
+      "id": "local-search-recovery",
+      "area": "app",
+      "owner": "SUPPORT",
+      "status": "partial",
+      "detects": "Invoked local source/mounted tests distinguish refused/malformed/network search from real zero matches, bind the current query/filter/actor and expose safe Retry. Legacy table fallback only for a missing RPC.",
+      "evidence": [
+        "docs/agents/REQUEST-AUDIT-01.md",
+        "apps/mobile/src/frontend/hooks/__tests__/useLocalSearch.test.tsx",
+        "apps/mobile/src/frontend/components/Local/__tests__/SearchRecovery.test.tsx"
+      ],
+      "limitation": "No passive query/name telemetry, hosted actor or direct API acceptance, browser keyboard/Android gestures or production delivery proof. Unit coverage is not a performance or full-app guarantee.",
+      "next": "SUPPORT with PROFILE/AUTH and Local source owner verifies configured two-account reads, current keyboard/search retries and API deployment."
+    },
+    {
+      "id": "local-poll-recovery",
+      "area": "app",
+      "owner": "POLLS",
+      "status": "partial",
+      "detects": "Invoked poll reliability tests cover genuine source counts, missing versus unavailable, current poll/actor reads and accepted vote versus denied/offline result.",
+      "evidence": [
+        "docs/agents/REQUEST-AUDIT-01.md",
+        "apps/mobile/src/frontend/hooks/__tests__/useCheerPoll.reliability.test.tsx",
+        "apps/mobile/src/frontend/components/Local/__tests__/CheerPollCard.test.tsx"
+      ],
+      "limitation": "Frozen source/review,50 focused local cases and final full local gate pass. Hosted vote/RLS/Realtime and physical phone color/gesture/queue delivery remain unverified. No new telemetry or background monitor.",
+      "next": "POLLS/SUPPORT/AUTH independently review frozen source and exercise approved staging rejection/retry, genuine zero, old poll/account replies and offline delivery."
+    },
+    {
+      "id": "staging-vendor-update",
+      "area": "tooling",
+      "owner": "RELEASE",
+      "status": "partial",
+      "detects": "Invoked Node policy/child tests and offline CLI verify fixed staging targets, refused options, native/build baselines, public preview config, child failure/cancel and noninteractive apply denial. Owner-run private receipts preserve per-step command results.",
+      "evidence": [
+        "scripts/__tests__/vendor-update.test.mjs",
+        "docs/agents/VENDOR-UPDATE-01.md",
+        "docs/engineering/VENDOR_UPDATES.md"
+      ],
+      "limitation": "No actual hosted migration/function/OTA/build executed in implementation turn. CLI command success is not SQL/RLS/Stripe/provider/phone/browser correctness; web host and schema-history readiness remain operator prerequisites. No passive alerts or monitoring.",
+      "next": "RELEASE/INFRASTRUCTURE/SUPPORT with owner review current committed plan, migration history and CLI logins; owner runs selected staging steps and records actual service/device smoke."
+    },
+    {
+      "id": "feed-preference-label-bounds",
+      "area": "data",
+      "owner": "HIGHLIGHTS",
+      "status": "partial",
+      "detects": "Local client tests and synthetic PostgreSQL replay reject oversized sport/school labels, malformed arrays and unauthorized writes; legacy preservation and explicit validation tested.",
+      "evidence": [
+        "apps/mobile/src/frontend/lib/__tests__/feedPrefs.bounds.test.ts",
+        "scripts/replay/feed-prefs-bounds.mjs",
+        "docs/agents/FEED-PREFS-BOUNDS-01.md"
+      ],
+      "limitation": "Owner-applied migration and hosted legacy-row review remain unverified; no runtime monitor or new collection.",
+      "next": "BACKEND/RLS_SECURITY and owner review legacy counts, apply and validate in staging; SUPPORT retains actual failures."
+    },
+    {
+      "id": "account-crew-following",
+      "area": "app",
+      "owner": "CREW",
+      "status": "partial",
+      "detects": "Local bounded RPC contract tests and synthetic account/legacy graph replay detect wrong actors, private-count fabrication, blocks, duplicate identities, missing deployment and incorrect uploader/feed entitlement.",
+      "evidence": [
+        "apps/mobile/src/frontend/lib/profileFollow.ts",
+        "apps/mobile/src/frontend/lib/__tests__/profileFollow.test.ts",
+        "scripts/replay/profile-account-crew.mjs",
+        "docs/agents/PROFILE-CREW-02.md"
+      ],
+      "limitation": "No runtime follow analytics, new push pipeline or hosted/device verification; full personal-data export integration remains pending.",
+      "next": "CREW with SUPPORT retains fixed read/write failures and owner applies reviewed SQL; PRIVACY_ENGINEERING reviews staff export/erasure before release."
     }
   ]
 }

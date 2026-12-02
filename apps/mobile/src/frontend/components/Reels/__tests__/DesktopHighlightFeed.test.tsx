@@ -3,6 +3,9 @@
  */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+let mockDesktopMode = 'desktop';
+jest.mock('@/hooks/useAppViewport', () => ({ useWebDesktopMode: () => mockDesktopMode }));
+import { StyleSheet } from 'react-native';
 import { DesktopHighlightFeed } from '@/components/Reels/DesktopHighlightFeed';
 import type { FeedReasonCode, HighlightClip } from '@/data/highlights';
 
@@ -113,6 +116,7 @@ const baseProps = () => ({
 
 describe('DesktopHighlightFeed', () => {
   beforeEach(() => {
+    mockDesktopMode = 'desktop';
     Object.keys(modalProps).forEach((key) => {
       delete (modalProps as Record<string, unknown>)[key];
     });
@@ -149,6 +153,18 @@ describe('DesktopHighlightFeed', () => {
     expect(tipPlayer).toHaveBeenCalled();
   });
 
+  it.each([['desktop', 760], ['tablet', 640], ['mobile', 640]])('uses the %s content width without changing selection or playback', async (mode, expectedWidth) => {
+    mockDesktopMode = String(mode);
+    const props = baseProps();
+    await render(<DesktopHighlightFeed {...props} />);
+    let scroll = screen.getByText('Highlights').parent;
+    while (scroll && !scroll.props.contentContainerStyle) scroll = scroll.parent;
+    expect(StyleSheet.flatten(scroll?.props.contentContainerStyle).maxWidth).toBe(expectedWidth);
+    await fireEvent.press(screen.getByTestId('desktop-feed-pill-Volleyball'));
+    expect(screen.queryByText('Sione')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Play Highlight: Malia play'));
+    expect(props.onPlayClip).toHaveBeenCalledWith('1');
+  });
   it('routes card play through onPlayClip', async () => {
     const onPlayClip = jest.fn();
     await render(

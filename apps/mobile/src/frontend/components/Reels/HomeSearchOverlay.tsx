@@ -77,7 +77,7 @@ export function HomeSearchOverlay({
   const needle = query.trim();
   const searching = needle.length > 1;
   const [kind, setKind] = useState<SearchKind>('all');
-  const { hits, loading } = useLocalSearch(open && searching && kind !== 'highlight' ? needle : '', 'athlete');
+  const { hits, loading, error, retry } = useLocalSearch(open && searching && kind !== 'highlight' ? needle : '', 'athlete');
   const { recent, remember, clearRecent } = useRecentLocalSearches();
   const reducedMotion = useReducedMotion();
   const translateY = useSharedValue(reducedMotion ? 0 : 28);
@@ -187,8 +187,10 @@ export function HomeSearchOverlay({
           showsVerticalScrollIndicator={false}
           initialNumToRender={8}
           style={!searching ? styles.recentBody : undefined}
+          ListHeaderComponent={searching && error ? <View accessibilityLiveRegion="polite"><Text style={styles.empty}>{error}</Text>
+            <AnimatedButton accessibilityLabel="Retry Home search" onPress={retry} contentStyle={styles.retry}><Text style={styles.rowTitle}>Retry</Text></AnimatedButton></View> : undefined}
           ListEmptyComponent={searching
-            ? (loading ? undefined : <Text style={styles.empty}>No clips or athletes match that yet.</Text>)
+            ? (loading || error ? undefined : <Text style={styles.empty}>No clips or athletes match that yet.</Text>)
             : (recent.length > 0
               ? <RecentSearchList items={recent} onSelect={onApplyQuery} onClear={() => void clearRecent()} />
               : <Text style={styles.empty}>Search clips, athletes, and schools.</Text>)}
@@ -218,6 +220,7 @@ export function HomeSearchOverlay({
 }
 
 const styles = StyleSheet.create({
+  retry: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', alignSelf: 'flex-start' },
   wrap: {
     ...StyleSheet.absoluteFill,
     zIndex: 40,

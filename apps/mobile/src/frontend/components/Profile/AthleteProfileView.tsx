@@ -1,6 +1,8 @@
-/** UX-21 puts playable Highlights first for visitors and enables the already-visible public photo preview.
+/** PROFILE-CREW-01 gives Crew a private member browser and routes owner community lists by account, not favorite player.
+ * UX-21 puts playable Highlights first for visitors and enables the already-visible public photo preview.
  * UX-19: Story / Highlights use the shared 16pt section heading, Story is a borderless 12pt card and Share is a compact
  * jade-mist control, so owner tools stop outweighing the profile.
+ * UX-23 wraps whole section controls by their content so small screens and larger text never force six equal slots.
  * UX-13 readable shared type preserves every action and required notice.
  * The public athlete page shown at /user/[id]: hero card, Aura trading card, crew and teammate badges, Rally,
  * filmer card, the viewer's "Learn {sport} with {name}" trivia card (QUIZ-03), and direct Highlights / Stats / Goals /
@@ -10,6 +12,7 @@
  * components (for example a Rally thank-you) jump to a specific clip in the Highlights tab.
  * Story names only the existing caller-visible authored text and social links in that same Highlights pane.
  * MULTISPORT-01: temporary sport chips select independent credentials/stats and recorded media; primary field art stays fixed.
+ * PROFILE-CREW-02 carries the actual public/own profile ID into account Crew controls.
  * R4-03 split (behaviour unchanged): the hero count row lives in `ProfileStatRow.tsx`, the Aura card sheet in `AuraCardFlipModal.tsx`.
  * @sideEffects Reads athlete, crew, school badge, leaderboard and reel data through hooks / lib.
  */
@@ -135,6 +138,7 @@ type AthleteProfileViewProps = {
   /** True only on the visitor route; a photo preview also needs a privacy-filtered source. */
   viewerProfile?: boolean;
   previewAvatar?: boolean;
+  subjectProfileId?: string;
   onAvatarUploaded?: (url: string) => void;
   /** Hide the nested stack title — back chevron on public `/user/[id]`. */
   onBack?: () => void;
@@ -206,6 +210,7 @@ export function AthleteProfileView({
   canEditAvatar = false,
   viewerProfile = false,
   previewAvatar = false,
+  subjectProfileId,
   onAvatarUploaded,
   onBack,
   headerRight,
@@ -464,6 +469,10 @@ export function AthleteProfileView({
             sekiCount={sekiPeak}
             flexCount={flexPeak}
             showCrew={live.profile.showCrew}
+            community={!athleteIdentity}
+            subjectProfileId={subjectProfileId ?? (!viewerProfile ? profile?.id : undefined)}
+            name={name}
+            onOpenAthlete={onOpenAthlete}
           />
         }
       />
@@ -703,13 +712,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  // One row for every section (icon over label) instead of wrapping Team onto its own line; still 44pt tall.
-  // Segmented control (2026-11 Lovable refresh): muted track, the chosen section lifts onto a white pill.
-  sectionNav: { flexDirection: 'row', gap: 2, padding: 4, borderRadius: 14, backgroundColor: FOCAL.mistSlate },
-  sectionItem: { minHeight: 44, flex: 1, minWidth: 0 },
-  sectionButton: { minHeight: 44, paddingHorizontal: 2, paddingVertical: 4, borderRadius: radii.sm, flexDirection: 'column', gap: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
+  // Content-sized segments wrap as whole controls instead of squeezing six labels into tiny equal slots.
+  // Keep the muted track, icon-over-label hierarchy and selected white surface.
+  sectionNav: { flexDirection: 'row', flexWrap: 'wrap', gap: 2, padding: 4, borderRadius: 14, backgroundColor: FOCAL.mistSlate },
+  sectionItem: { minHeight: 44, minWidth: 44, maxWidth: '100%', flexGrow: 1, flexShrink: 1, flexBasis: 'auto' },
+  sectionButton: { minHeight: 44, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radii.sm, flexDirection: 'column', gap: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
   sectionButtonOn: { minHeight: 44, backgroundColor: colors.surface, ...cardShadow },
-  sectionLabel: { color: colors.textMuted, ...TYPE.caption, ...figtree('800'), flexShrink: 1 },
+  sectionLabel: { color: colors.textMuted, ...TYPE.caption, ...figtree('800'), flexShrink: 1, maxWidth: '100%', textAlign: 'center' },
   sectionLabelOn: { color: colors.text },
   donateTagline: { ...TYPE.caption,  ...figtree('700'), color: colors.textMuted },
   quickActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'stretch' },

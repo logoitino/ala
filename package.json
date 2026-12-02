@@ -36,7 +36,7 @@
     "app:test:media": "node scripts/media-test-assets.mjs",
     "app:test:assets": "node --test scripts/__tests__/media-test-assets.test.mjs",
     "metro:test": "node --test scripts/__tests__/metro-request-abort.test.mjs",
-    "check": "pnpm ip:sync && pnpm ip:check && pnpm ip:test && pnpm typecheck && pnpm test && pnpm app:test:assets && pnpm metro:test && pnpm docs:check && pnpm docs:links && pnpm copy:check && pnpm life:bank:check && pnpm app:data-boundaries && pnpm comments:check && pnpm feature-admin:test && pnpm feature-admin:check && pnpm portal:test && pnpm data:map:check && pnpm code:unused && pnpm recovery:test && pnpm redundancy:test && pnpm detection:test && pnpm detection:check && pnpm agents:check && pnpm security:client-keys && pnpm security:no-ssn && pnpm infra:register:check && pnpm layers:check && pnpm exit:test && pnpm portability:test && pnpm security:infra:test && pnpm security:infra:check && pnpm exit:map:check && pnpm exit:sync ensure",
+    "check": "pnpm ip:sync && pnpm ip:check && pnpm ip:test && pnpm typecheck && pnpm test && pnpm app:test:assets && pnpm metro:test && pnpm docs:check && pnpm docs:links && pnpm copy:check && pnpm life:bank:check && pnpm app:data-boundaries && pnpm comments:check && pnpm feature-admin:test && pnpm feature-admin:check && pnpm portal:test && pnpm data:map:check && pnpm code:unused && pnpm recovery:test && pnpm redundancy:test && pnpm vendors:test && pnpm detection:test && pnpm detection:check && pnpm agents:check && pnpm security:client-keys && pnpm security:no-ssn && pnpm infra:register:check && pnpm layers:check && pnpm exit:test && pnpm portability:test && pnpm security:infra:test && pnpm security:infra:check && pnpm exit:map:check && pnpm exit:sync ensure",
     "feature-admin:check": "node scripts/check-feature-admin.mjs",
     "feature-admin:test": "node --test scripts/__tests__/check-feature-admin.test.mjs",
     "data:map": "node scripts/data-map.mjs",
@@ -77,7 +77,9 @@
     "security:infra:test": "node --test infrastructure/security/tests/*.test.mjs",
     "ip:sync": "node scripts/ip-docs.mjs",
     "ip:check": "node scripts/ip-docs.mjs --check",
-    "ip:test": "node --test scripts/__tests__/ip-docs.test.mjs"
+    "ip:test": "node --test scripts/__tests__/ip-docs.test.mjs",
+    "vendors:update": "node scripts/vendor-update.mjs",
+    "vendors:test": "node --test scripts/__tests__/vendor-update.test.mjs"
   },
   "pnpm": {
     "patchedDependencies": {

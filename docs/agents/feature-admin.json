@@ -3,6 +3,502 @@
   "version": 1,
   "features": [
     {
+      "id": "PROFILE-CREW-02",
+      "title": "Any-account Crew and explicit following feed ranking",
+      "owner": "Outside Codex root, PROFILE/CREW implementation responsibility",
+      "status": "app-ready",
+      "plannedAt": "2026-12-01T16:01:29.420Z",
+      "exemption": null,
+      "source": {
+        "description": "Private account-follow edges plus preserved legacy athlete follows, authenticated bounded summary/list/write/candidate-feed RPCs; only privacy-visible identities, no public Auth-ID or follower-behavior analytics.",
+        "paths": [
+          "apps/mobile/src/backend/db/schema.sql",
+          "docs/agents/PROFILE-CREW-02.md"
+        ]
+      },
+      "admin": {
+        "route": "/admin/people",
+        "actions": [
+          "Existing People privacy/blocking review and Features Profile pause; Support fixed-code retry/read/write ownership. No automatic graph reset or new account grants."
+        ],
+        "paths": [
+          "apps/mobile/src/frontend/lib/adminCoverage.ts",
+          "packages/shared-types/admin/expoDeskDirectory.ts"
+        ]
+      },
+      "report": {
+        "route": "/admin/support",
+        "metrics": [
+          "Reuse fixed-source failure routing and user feedback; no graph-wide audience totals or new behavior collection. Next Control map oversight uses same descriptors."
+        ],
+        "paths": [
+          "apps/mobile/src/frontend/lib/adminCoverage.ts",
+          "packages/shared-types/admin/expoDeskDirectory.ts",
+          "docs/agents/PROFILE-CREW-02.md"
+        ]
+      },
+      "disable": {
+        "strategy": "Existing Profile/runtime pause removes app controls; owner may revoke new RPC writes on emergency. Preserve relationships. Missing deployment yields explicit retry/unavailable, not invented counts. Personalization OFF disables feed bonuses.",
+        "paths": [
+          "docs/agents/PROFILE-CREW-02.md",
+          "apps/mobile/src/backend/db/schema.sql"
+        ]
+      },
+      "access": {
+        "roles": [
+          "Registered signed-in accounts subject to existing profile audiences and bilateral blocking"
+        ],
+        "deniedBehavior": "Guests/anonymous/closed/wrong actors cannot follow or enumerate graphs. Private lists stay private; self follows forbidden, explicit own removal allowed; no follow gives friendship/private access.",
+        "paths": [
+          "apps/mobile/src/backend/db/schema.sql",
+          "docs/agents/PROFILE-CREW-02.md"
+        ]
+      },
+      "app": {
+        "route": "/profile",
+        "paths": [
+          "apps/mobile/src/frontend/components/Profile/ProfileStatRow.tsx",
+          "apps/mobile/src/frontend/components/Profile/ProfileCrewSheet.tsx",
+          "apps/mobile/src/frontend/lib/profileFollow.ts",
+          "apps/mobile/app/(tabs)/index.tsx",
+          "apps/mobile/src/frontend/hooks/useProfileFollow.ts",
+          "apps/mobile/src/frontend/components/Profile/ProfileAccountCrewControls.tsx",
+          "apps/mobile/src/frontend/components/Profile/AccountProfileView.tsx",
+          "apps/mobile/app/(tabs)/user/[id].tsx",
+          "apps/mobile/src/frontend/data/highlights.ts"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T16:14:36.859Z",
+          "evidence": [
+            {
+              "path": "docs/agents/PROFILE-CREW-02.md",
+              "command": "node scripts/replay/profile-account-crew.mjs ../ala-pglite-0.5.9/package/dist; mobile jest profileFollow.test.ts; mobile typecheck; data-map generation; independent seven-file source review and root matching hash",
+              "result": "25 synthetic PostgreSQL cases and7 RPC client tests pass; mobile TypeScript and zero data-map rules pass. Independent operational review found no remaining concrete source issue after null-count/private-subscription/nullable-name corrections. Existing Expo/Next descriptors synchronized; owner apply, full personal-data export and device acceptance remain explicit."
+            }
+          ]
+        },
+        "app": {
+          "date": "2026-12-01T16:29:34.948Z",
+          "evidence": [
+            {
+              "path": "docs/agents/PROFILE-CREW-02.md",
+              "command": "Focused mobile ProfileStatRow/ProfileCrewSheet/ProfileAccountCrewControls/ranking tests; hook/AccountProfileView/Home/crewActor recovery tests; mobile typecheck; five PostgreSQL replay scripts; independent 19-file app review with root matching hashes",
+              "result": "26 initial profile/ranking and33 corrected hook/profile/Home/legacy recovery tests pass; prior photo/desktop regression suite passes; TypeScript and83 synthetic SQL cases pass. Final independent source/test hashes match with no remaining findings; frozen backend hashes unchanged. Any-account follow, numeric tabs/search/navigation, masked photo, actor expiry, old-reply discard, confirmed invalidation and personalization opt-out verified locally. Hosted SQL, actual current device/browser journeys and full own-data export remain pending; Full repository gate and217 separate portal tests passed2026-12-01T16:32:37.942Z; runtime/provider/device acceptance remains unverified."
+            },
+            {
+              "path": "docs/agents/PROFILE-CREW-02.md",
+              "command": "Mobile jest crewActor.test.ts; independent final fallback source/test review and root matching19-file fingerprint",
+              "result": "Observed final regression RED then all5 Crew actor cases PASS. Single confirmed-write invalidation now precedes potentially failed count refresh, after actor guard. Independent corrected review has no findings; root matches19-file hash 8290d827cceb0a9cd17cc2f06a0bc205281f401c1ceb9a229251d3433fa5353e. Final corrected-source full repository gate and217 portal tests passed2026-12-01T16:38:09.675Z; no runtime or hosted release claim."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "VENDOR-UPDATE-01",
+      "title": "Owner-run staging vendor update command",
+      "owner": "Outside Codex root, RELEASE/INFRASTRUCTURE tooling responsibility",
+      "status": "app-ready",
+      "plannedAt": "2026-12-01T02:58:30.230Z",
+      "exemption": null,
+      "source": {
+        "description": "Committed source, existing staging project/preview channel and private per-run statuses. No new app data or provider settings. Pure fixed command policy with fail-closed target and native compatibility guards.",
+        "paths": [
+          "scripts/vendor-update-policy.mjs",
+          "docs/engineering/VENDOR_UPDATES.md"
+        ]
+      },
+      "admin": {
+        "route": "/admin/support",
+        "actions": [
+          "Existing Support release ownership reviews owner-run deployment statuses and source/hash; Terminal owner explicitly applies SQL and deploys selected staging code. No app admin/Next writes added."
+        ],
+        "paths": [
+          "docs/engineering/VENDOR_UPDATES.md",
+          "scripts/vendor-update-policy.mjs"
+        ]
+      },
+      "report": {
+        "route": "/admin/support",
+        "metrics": [
+          "Private per-run command exit statuses and exact source commit; no customer metrics, logs, secrets or automatic hosted/phone success claim. Report stays local, not automatically ingested into Support."
+        ],
+        "paths": [
+          "docs/agents/VENDOR-UPDATE-01.md",
+          "docs/engineering/VENDOR_UPDATES.md"
+        ]
+      },
+      "disable": {
+        "strategy": "Default plan executes no provider commands. Owner cancels before apply/SQL prompt; failures stop later steps, retain earlier status and require explicit rerun. No automatic rollback of schema or public code.",
+        "paths": [
+          "scripts/vendor-update-policy.mjs",
+          "docs/engineering/VENDOR_UPDATES.md"
+        ]
+      },
+      "access": {
+        "roles": [
+          "Authenticated Terminal owner with staging provider permissions; private credentials remain in CLI credential store/environment."
+        ],
+        "deniedBehavior": "Fixed staging targets, clean reviewed commit, TTY confirmation, explicit migration review, CLI capability and preview/test env checks; production/webhook/secrets/config/role writes rejected.",
+        "paths": [
+          "scripts/vendor-update-policy.mjs",
+          "docs/engineering/VENDOR_UPDATES.md"
+        ]
+      },
+      "app": {
+        "route": "/admin/support",
+        "paths": [
+          "scripts/vendor-update.mjs"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T03:08:42.186Z",
+          "evidence": [
+            {
+              "path": "docs/agents/VENDOR-UPDATE-01.md",
+              "command": "node --test scripts/__tests__/vendor-update.test.mjs and independent read-only policy source review",
+              "result": "Six local policy cases pass; fixed target/options/test environment/native baseline/finished build guards accepted after wrong-project and incomplete baseline corrections. Runner and hosted acceptance are separate."
+            },
+            {
+              "path": "docs/agents/VENDOR-UPDATE-01.md",
+              "command": "Independent final five-file operational source review after correction plus node local policy/child/source tests",
+              "result": "Current fixed source SHA09e7fc... accepted with12cases pass; source/SQL/completion/child boundaries corrected and no provider execution. Original operational checkpoint preserved."
+            }
+          ]
+        },
+        "app": {
+          "date": "2026-12-01T04:24:49.729Z",
+          "evidence": [
+            {
+              "path": "docs/agents/VENDOR-UPDATE-01.md",
+              "command": "corepack pnpm vendors:update, vendors:test, and interactive dirty-checkout apply denial",
+              "result": "Actual offlineplan zero vendor calls,12Nodecases pass, dirtyinteractive apply safely refuses before provider/auth/state. Five-file source review accepted; final fullgate and actual owner hosted runs remain separate."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "UX-27",
+      "title": "Contained desktop welcome story and reachable actions",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T00:31:33Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Constrain the existing welcome story/action subtree to600px on wide web and give it safe-area-aware scrolling for short windows. Full-screen art/motion/current copy/actions and all narrow/native, seen/admin/provider behavior stay unchanged. No new data, permission, asset, dependency, role, route, business logic or API/token.",
+        "reviewedBy": "Independent outside native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb VISUAL/ACCESSIBILITY preimplementation review"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/",
+        "paths": [
+          "apps/mobile/src/frontend/components/Onboarding/WelcomeOverlay.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T00:31:33Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-27.md",
+              "command": "Independent one-app-file preimplementation desktop wrapper/sizing and overflow scope review",
+              "result": "Accepted on exact d031e63 source before implementation; original subtree, narrow/native path and account handlers required. Actual responsive/native/full release acceptance remains separate."
+            }
+          ]
+        },
+        "app": null
+      }
+    },
+    {
+      "id": "PROFILE-CREW-01",
+      "title": "Expanded profile photos and searchable Crew followers/following",
+      "owner": "Outside Codex root, PROFILE integration responsibility",
+      "status": "app-ready",
+      "plannedAt": "2026-11-30T22:45:54.620Z",
+      "exemption": null,
+      "source": {
+        "description": "Existing crew_follows account-to-athlete edges and privacy-filtered profiles/players. New bounded read-only list RPC with server account/admission, blocked/private audience checks; no new follow writes or general account follow graph. Explicit missing/deployment errors, no fake member data.",
+        "paths": [
+          "apps/mobile/src/backend/db/schema.sql",
+          "supabase/migrations/20261130235000_profile_crew_directory.sql",
+          "apps/mobile/src/frontend/lib/crewDirectory.ts"
+        ]
+      },
+      "admin": {
+        "route": "/admin/people",
+        "actions": [
+          "Reuse existing People privacy and block review, Athletes roster/photo correction and Features Profile/Crew visibility controls. New member browser is read-only; no new write desk."
+        ],
+        "paths": [
+          "apps/mobile/src/frontend/lib/adminCoverage.ts",
+          "packages/shared-types/admin/expoDeskDirectory.ts"
+        ]
+      },
+      "report": {
+        "route": "/coverage",
+        "metrics": [
+          "Read-only Crew list/photo control ownership in existing Product Control map; no new passive search/name telemetry or growth metric. Missing list RPC and read failure are explicit client recovery states. SUPPORT/PROFILE own source regression and owner deployment checks; no live sensor or hosted healthy claim."
+        ],
+        "paths": [
+          "packages/shared-types/admin/expoDeskDirectory.ts",
+          "docs/agents/PROFILE-CREW-01.md"
+        ]
+      },
+      "disable": {
+        "strategy": "Existing profile.showCrew hides list entry; buttons.crew governs follow mutation separately. Existing photo privacy controls photo visibility. Missing RPC returns unavailable with retry, never broader-table fallback. Roll back new read RPC execution grant/source only through reviewed owner migration; no existing follow deletion.",
+        "paths": [
+          "apps/mobile/src/frontend/lib/crewDirectory.ts",
+          "apps/mobile/src/backend/db/schema.sql"
+        ]
+      },
+      "access": {
+        "roles": [
+          "authenticated current account"
+        ],
+        "deniedBehavior": "No guest browsing, blocked relationships excluded, subject direction-specific Crew/Followers and Friends-list/Following audience honored; profile names/photos privacy filtered; only bounded returned fields, no auth IDs/email. Account/subject/tab changes invalidate pending list callbacks. Existing follow mutations unchanged.",
+        "paths": [
+          "apps/mobile/src/backend/db/schema.sql",
+          "apps/mobile/src/frontend/lib/crewDirectory.ts"
+        ]
+      },
+      "app": {
+        "route": "/profile",
+        "paths": [
+          "apps/mobile/src/frontend/components/Profile/ProfileAvatarPicker.tsx",
+          "apps/mobile/src/frontend/components/Profile/ProfileCrewSheet.tsx",
+          "apps/mobile/src/frontend/components/Profile/ProfileStatRow.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-11-30T22:53:48.140Z",
+          "evidence": [
+            {
+              "path": "docs/agents/PROFILE-CREW-01.md",
+              "command": "node scripts/replay/profile-crew-directory.mjs ../ala-pglite-0.5.9/package/dist; focused Crew client tests; independent source/admin-contract review",
+              "result": "18 actual local full-schema PGlite cases and3 client tests pass; typecheck0. Independent review confirms direction-specific audiences/name omission corrections and no remaining bounded source/admin-contract findings. Existing correction/control maps retained; hosted SQL and formal domain/release acceptance not verified."
+            }
+          ]
+        },
+        "app": {
+          "date": "2026-11-30T23:08:00.816Z",
+          "evidence": [
+            {
+              "path": "docs/agents/PROFILE-CREW-01.md",
+              "command": "Focused six profile/client Jest suites; mobile typecheck; independent six-source review and root fingerprint match",
+              "result": "58 focused tests pass, typecheck0. Source review has no remaining concrete findings after native dismissal acknowledgment correction; six-source fingerprint independently matched. Local metadata readiness only: hosted migration, real browser/Android/UIKit and formal domain/release checks remain open; final full gate follows."
+            },
+            {
+              "path": "docs/agents/PROFILE-CREW-01.md",
+              "command": "node scripts/detection.mjs --scan --state-dir \"$HOME/Library/Application Support/Tapuai/exit-source-tapuai-workspace-ala\"; gen-db-types --check",
+              "result": "Retained full pnpm check and217 portal tests pass, exit0 at2026-11-30T23:24:26.220Z; no skipped checks. Generated types current. Query-aware Crew fixture correction passes focused6 cases and independent review. Local source capture current for moved checkout; hosted migration, real browser/Android/UIKit and formal domain/release acceptance remain open."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "UX-26",
+      "title": "Complementary web rails and desktop content space",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-11-30T21:53:31Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Move existing Booster navigation and its web-checkout qualification to one left entry, leave Profile/Drip navigation left, and use the right only for existing eligible summaries. Hide empty desktop/tablet extras with one source-free visibility helper, preserve route/auth/data gates and drawer behavior, widen only desktop shell/rail/feed with tablet feed unchanged. No new source, data, permissions, role, dependency, token/API or business behavior.",
+        "reviewedBy": "Independent native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb DESIGN/ACCESSIBILITY preimplementation review"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/",
+        "paths": [
+          "apps/mobile/src/frontend/components/Common/DesktopLeftRail.tsx",
+          "apps/mobile/src/frontend/components/Common/DesktopRightRail.tsx",
+          "apps/mobile/src/frontend/components/Common/WebAppShell.tsx",
+          "apps/mobile/src/frontend/components/Reels/DesktopHighlightFeed.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-11-30T21:54:02Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-26.md",
+              "command": "Independent read-only four-module presentation scope and drawer/source/width boundary review",
+              "result": "Accepted before implementation on exact baseline hashes, preserving existing routes/disclosure/auth/source contracts and tablet640px feed. Current-source tests/pixels and release acceptance remain separate."
+            }
+          ]
+        },
+        "app": null
+      }
+    },
+    {
+      "id": "UX-25",
+      "title": "Welcome photo-story continuity and bounded account sheets",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-11-30T21:25:27Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Extract/reuse the current decorative welcome photo wall for explicit Sign in without new imagery, intent or auth behavior; retain only visual presentation through exit and cancel hidden/reduced animation. Correct the observed over-tall account sheet with numeric viewport/safe-area cap and shrinking body. Same copy, handlers, gates, dock, keyboard behavior and assets; no new data, permission, API/token or dependency.",
+        "reviewedBy": "Independent native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb DESIGN/ACCESSIBILITY/MOTION scope and measured-height review"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/",
+        "paths": [
+          "apps/mobile/src/frontend/components/Onboarding/WelcomeBackdrop.tsx",
+          "apps/mobile/src/frontend/components/Onboarding/WelcomeOverlay.tsx",
+          "apps/mobile/src/frontend/components/Auth/SoftWallModal.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-11-30T21:26:12Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-25.md",
+              "command": "Independent preimplementation photo-story extraction/visual-latch review and observed320x568 numeric-height scope expansion",
+              "result": "Presentation-only scope accepted before code; preserve imagery/story/auth semantics and bound the observed821px body/negative Close position. Actual browser/native/provider checks remain separate."
+            }
+          ]
+        },
+        "app": null
+      }
+    },
+    {
+      "id": "UX-24",
+      "title": "Readable recovery headings and parent-bounded actions",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-11-30T21:05:27Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Use the existing shared section heading in compact recovery cards and bound/full-center existing light and dark recovery action labels with44pt outer targets. All copy, fan/admin/Upload conditions, routes, callbacks, haptics and source contracts remain; no data, permission, feature, API/token or dependency.",
+        "reviewedBy": "Independent native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb in DESIGN/ACCESSIBILITY review functions"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/",
+        "paths": [
+          "apps/mobile/src/frontend/components/UI/EmptyState.tsx",
+          "apps/mobile/src/frontend/components/Reels/HomeFeedEmpty.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-11-30T21:05:59Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-24.md",
+              "command": "Independent read-only two-file preimplementation presentation exemption review",
+              "result": "Scope accepted on exact source hashes before implementation;44pt outer targets/full-copy wrapping and preserved conditions/handlers required. Actual pixel/native evidence remains separate."
+            }
+          ]
+        },
+        "app": null
+      }
+    },
+    {
+      "id": "UX-23",
+      "title": "Wrapping Profile sections and motion-aware filter indicators",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-11-30T20:45:24Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Wrap the existing Profile section controls by content without changing eligibility, order or panes; let the existing filter indicator settle immediately using the app's existing live Reduce Motion hook. No new data, permission, business behavior, collection, report, API, token or dependency.",
+        "reviewedBy": "Independent outside native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb in DESIGN/ACCESSIBILITY/MOTION review functions"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/profile",
+        "paths": [
+          "apps/mobile/src/frontend/components/Profile/AthleteProfileView.tsx",
+          "apps/mobile/src/frontend/components/UI/FilterPills.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-11-30T20:45:53Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-23.md",
+              "command": "Independent read-only two-module preimplementation presentation exemption review",
+              "result": "Both scopes accepted before implementation on current baseline hashes; existing live motion preference hook required for mounted toggle behavior. Source/regression/native checks remain separate."
+            }
+          ]
+        },
+        "app": null
+      }
+    },
+    {
+      "id": "UX-22",
+      "title": "Readable guest surfaces, quiet action motion and wrapping activity/board rows",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-11-30T19:15:05Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Correct existing guest-preview and setup-gate contrast using current tokens; damp existing button feedback and make tab entry fade-only; wrap existing sender names and board identity/stats/metrics; inherit the existing social field height. No new data, writes, permissions, collection, business behavior, provider, runtime flag or reporting duty.",
+        "reviewedBy": "Independent outside-session Agent, native session c020b689-b4a4-4a4a-b14f-673cc1c0bacb, DESIGN/ACCESSIBILITY/MOTION preimplementation functions"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/",
+        "paths": [
+          "apps/mobile/src/frontend/components/Auth/GuestHighlightsPreview.tsx",
+          "apps/mobile/src/frontend/components/Auth/GuestAccessBoundary.tsx",
+          "apps/mobile/src/frontend/components/UI/AnimatedButton.tsx",
+          "apps/mobile/src/frontend/components/TabScreen.tsx",
+          "apps/mobile/src/frontend/components/Activity/FriendRequestsCard.tsx",
+          "apps/mobile/src/frontend/components/Spotlight/LeaderboardsBoard.tsx",
+          "apps/mobile/src/frontend/components/Profile/EditProfileModal.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-11-30T19:15:43Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-22.md",
+              "command": "Independent read-only seven-module presentation exemption review against baseline 71920f0537e8; actual browser computed-style/contrast defect supplied",
+              "result": "Independent reviewer accepted the scoped presentation-only exemption before app edits; required preserved behavior and regression expectations recorded. No pinned-model, native, hosted or release acceptance."
+            }
+          ]
+        },
+        "app": null
+      }
+    },
+    {
       "id": "FEED-01",
       "title": "Interest-based Highlights Home feed (explicit picks; Phase 2/3 behind counsel flag)",
       "owner": "HIGHLIGHTS",

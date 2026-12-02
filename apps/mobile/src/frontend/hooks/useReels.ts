@@ -1,10 +1,10 @@
 /**
  * Loads the Highlights clips with loading / error state and a manual `refresh`.
  * Wraps `fetchReels` (lib/reels.ts); shows a readable message when Supabase env vars are missing and ignores
- * results from superseded or unmounted reads. Reads keep caption receipts confirmed while pending.
+ * results from superseded, outgoing-session or unmounted reads. Caption receipts survive pending reads.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 
 import { fetchReels, type ReelHype } from '@/lib/reels';
 import { applyReelCaptionChange, subscribeReelCaptionChanges, trackReelCaptionRead } from '@/lib/postCaptions';
@@ -14,43 +14,64 @@ import type { ReelWithPlayer } from '@/types/database';
 const CONFIG_ERROR =
   'Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY to .env.local, then restart Expo.';
 
-export function useReels() {
+type ReelReadScope = { enabled?: boolean; scopeKey?: number | string | null; isCurrent?: () => boolean };
+
+/**
+ * @purpose Reload Highlights when the caller's session changes; never publish outgoing account results.
+ * @param options Optional caller-owned session lifetime and read eligibility. Omitted for legacy consumers.
+ * @returns Current-scope clips, loading/error state and guarded refresh/update callbacks.
+ * @sideEffects Reads the existing authorized reels_feed through fetchReels; listens for caption changes.
+ */
+export function useReels({ enabled = true, scopeKey, isCurrent }: ReelReadScope = {}) {
+  const scopeRef = useRef({ enabled, scopeKey, isCurrent });
+  if (scopeRef.current.enabled !== enabled || scopeRef.current.scopeKey !== scopeKey || scopeRef.current.isCurrent !== isCurrent) {
+    // Invalidate during render: an outgoing result must not publish while effect cleanup is waiting.
+    scopeRef.current = { enabled, scopeKey, isCurrent };
+  }
+  const scope = scopeRef.current;
   const mountedRef = useRef(true);
   const activeRead = useRef<ReturnType<typeof trackReelCaptionRead> | null>(null);
-  const [reels, setReels] = useState<ReelWithPlayer[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [state, setState] = useState({ scope, reels: [] as ReelWithPlayer[], loading: enabled, error: null as string | null });
+  const scopeCurrent = useCallback(() => mountedRef.current && scopeRef.current === scope
+    && scope.enabled && (!scope.isCurrent || scope.isCurrent()), [scope]);
+  const setReels = useCallback<Dispatch<SetStateAction<ReelWithPlayer[]>>>((update) => {
+    if (!scopeCurrent()) return;
+    setState(previous => {
+      if (!scopeCurrent()) return previous;
+      const rows = previous.scope === scope ? previous.reels : [];
+      return { ...previous, scope, reels: typeof update === 'function' ? update(rows) : update };
+    });
+  }, [scope, scopeCurrent]);
 
   const refresh = useCallback(async () => {
-    if (!mountedRef.current) return;
+    if (!scopeCurrent()) return;
     activeRead.current?.close();
     activeRead.current = null;
-    setLoading(true);
-    setError(null);
+    setState(previous => scopeCurrent()
+      ? { scope, reels: previous.scope === scope ? previous.reels : [], loading: true, error: null } : previous);
 
     if (!isSupabaseConfigured) {
-      setReels([]);
-      setError(CONFIG_ERROR);
-      setLoading(false);
+      setState({ scope, reels: [], loading: false, error: CONFIG_ERROR });
       return;
     }
 
     const read = trackReelCaptionRead();
     activeRead.current = read;
-    const current = () => mountedRef.current && activeRead.current === read;
+    const current = () => scopeCurrent() && activeRead.current === read;
     try {
       const rows = await fetchReels();
       if (current()) setReels(read.reconcile(rows));
     } catch (caught) {
-      if (current()) setError(caught instanceof Error ? caught.message : 'Could not load uploaded clips.');
+      if (current()) setState(previous => scopeCurrent()
+        ? { ...previous, error: caught instanceof Error ? caught.message : 'Could not load uploaded clips.' } : previous);
     } finally {
       read.close();
       if (current()) {
         activeRead.current = null;
-        setLoading(false);
+        setState(previous => scopeCurrent() ? { ...previous, loading: false } : previous);
       }
     }
-  }, []);
+  }, [scope, scopeCurrent, setReels]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -63,7 +84,7 @@ export function useReels() {
   }, [refresh]);
 
   useEffect(() => subscribeReelCaptionChanges(change =>
-    setReels(rows => applyReelCaptionChange(rows, change))), []);
+    setReels(rows => applyReelCaptionChange(rows, change))), [setReels]);
 
   const applyReelHype = useCallback((reelId: string, hype: ReelHype) => {
     setReels((current) =>
@@ -79,7 +100,7 @@ export function useReels() {
           : reel,
       ),
     );
-  }, []);
+  }, [setReels]);
 
   const applyReelTips = useCallback((reelId: string, addCents: number) => {
     setReels((current) =>
@@ -89,7 +110,9 @@ export function useReels() {
           : reel,
       ),
     );
-  }, []);
+  }, [setReels]);
 
-  return { reels, loading, error, refresh, setReels, applyReelHype, applyReelTips };
+  const visible = enabled && scopeRef.current === state.scope && (!isCurrent || isCurrent());
+  return { reels: visible ? state.reels : [], loading: enabled && (!visible || state.loading),
+    error: visible ? state.error : null, refresh, setReels, applyReelHype, applyReelTips };
 }

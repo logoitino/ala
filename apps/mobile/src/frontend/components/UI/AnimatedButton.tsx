@@ -1,5 +1,7 @@
-/** Shared action feedback respects OS Reduce Motion without changing actions or haptics. */
-import { type ReactNode } from 'react';
+/** UX-22 keeps press feedback quiet and resets interrupted feedback when an action becomes unavailable.
+ * OS Reduce Motion, hit areas, explicit scale overrides, actions and haptics retain their existing contracts.
+ */
+import { useEffect, type ReactNode } from 'react';
 import {
   Pressable,
   type AccessibilityRole,
@@ -7,9 +9,9 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { impactPress, type PressHaptic } from '@/lib/haptics';
-import { SPRING_BOUNCE } from '@/theme/motion';
+import { SPRING_SHEET } from '@/theme/motion';
 
 type AnimatedButtonProps = {
   children: ReactNode;
@@ -37,7 +39,7 @@ export function AnimatedButton({
   onPress,
   disabled = false,
   haptic = 'light',
-  scaleTo = 0.95,
+  scaleTo = 0.97,
   style,
   contentStyle,
   accessibilityRole = 'button',
@@ -47,6 +49,15 @@ export function AnimatedButton({
   const reduceMotion = useReducedMotion();
   const scale = useSharedValue(1);
   const opacity = useSharedValue(1);
+  // A pending action can disable itself before pressOut. Do not leave its label faded or shrunken.
+  useEffect(() => {
+    if (disabled || reduceMotion) {
+      cancelAnimation(scale);
+      cancelAnimation(opacity);
+      scale.value = 1;
+      opacity.value = 1;
+    }
+  }, [disabled, opacity, reduceMotion, scale]);
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
     opacity: opacity.value,
@@ -61,12 +72,14 @@ export function AnimatedButton({
       aria-disabled={disabled}
       disabled={disabled}
       onPressIn={() => {
-        scale.value = reduceMotion ? 1 : withSpring(scaleTo, SPRING_BOUNCE);
-        opacity.value = reduceMotion ? 0.82 : withSpring(0.82, SPRING_BOUNCE);
+        if (disabled) return;
+        scale.value = reduceMotion ? 1 : withSpring(scaleTo, SPRING_SHEET);
+        opacity.value = reduceMotion ? 0.82 : withSpring(0.82, SPRING_SHEET);
       }}
       onPressOut={() => {
-        scale.value = reduceMotion ? 1 : withSpring(1, SPRING_BOUNCE);
-        opacity.value = reduceMotion ? 1 : withSpring(1, SPRING_BOUNCE);
+        if (disabled) { scale.value = 1; opacity.value = 1; return; }
+        scale.value = reduceMotion ? 1 : withSpring(1, SPRING_SHEET);
+        opacity.value = reduceMotion ? 1 : withSpring(1, SPRING_SHEET);
       }}
       onPress={(event) => {
         if (disabled) return;

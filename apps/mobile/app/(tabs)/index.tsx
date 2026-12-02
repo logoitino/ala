@@ -1,3 +1,4 @@
+/** PROFILE-CREW-02 refreshes only actor/candidate-bound author signals after explicit following changes. */
 /**
  * Athlete discovery fills the shell behind the floating dock, with measured unobstructed chrome.
  * UX-13: private Crew/gift markers, refreshes and delayed navigation stay within the account lifetime.
@@ -47,7 +48,6 @@ import { FOCAL, SPRING_SHEET } from '@/theme/motion';
 import { FeedPicksSheet } from '@/components/Reels/FeedPicksSheet';
 import { useWebDesktopMode } from '@/hooks/useAppViewport';
 import {
-  HIGHLIGHT_CLIPS,
   HIGHLIGHT_FEED_BEYOND,
   HIGHLIGHT_FEED_HOME,
   homePagerClips,
@@ -74,6 +74,8 @@ import { useSurfaceUsage } from '@/hooks/useSurfaceUsage';
 import { isAuraUuid } from '@/lib/aura';
 import { offlineQueue } from '@/services/OfflineQueue';
 import { fetchSquadAthleteIds } from '@/lib/crew';
+import { fetchCrewFeedReelIds, subscribeProfileFollowChanges } from '@/lib/profileFollow';
+import { createOfflineActorClient } from '@/lib/offlineActor';
 import { playerFromReel, readHiddenReelIds, reelHiddenForUser, reelToClip } from '@/lib/reels';
 import { decideGuestDesktopPlay, guestBrowseNeedsAccount } from '@/data/guestBrowse';
 import { userProfileHref } from '@/lib/navigation';
@@ -108,6 +110,7 @@ export default function HighlightsTab() {
   /** Last free desktop clip id for guests (mirrors guestAllowedIndex on the phone pager). */
   const guestAllowedClipId = useRef<string | null>(null);
   const [desktopPlayClipId, setDesktopPlayClipId] = useState<string | null>(null);
+  const desktopWelcomeStarted = useRef(false);
   const { user, profile, loading: authLoading, isGuest, isSessionCurrent } = useAuth();
   const accountScope = useRef({ userId: user?.id, guard: isSessionCurrent, epoch: 0, mounted: true });
   if (accountScope.current.userId !== user?.id || accountScope.current.guard !== isSessionCurrent) {
@@ -129,7 +132,9 @@ export default function HighlightsTab() {
   const { requireAuth, visible: accountSheetOpen } = useSoftWall();
   const { subscribeUploaded, openUpload } = useUploadSheet();
   const { players, applyBackerCount } = useRoster();
-  const { reels, refresh, loading: reelsLoading, error: reelsError, setReels, applyReelHype, applyReelTips } = useReels();
+  const { reels, refresh, loading: reelsLoading, error: reelsError, setReels, applyReelHype, applyReelTips } = useReels({
+    enabled: !authLoading && !isGuest, scopeKey: accountEpoch, isCurrent: accountCurrent,
+  });
   const { receipts } = useFanTipHistory();
   const feedPrefs = useFeedPrefs();
   const liveGame = useLiveGame();
@@ -165,6 +170,10 @@ export default function HighlightsTab() {
   const [pendingClipId, setPendingClipId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [crewRevision, setCrewRevision] = useState(0);
+  useEffect(() => subscribeProfileFollowChanges(id => {
+    if (id === user?.id && accountCurrent()) setCrewRevision(value => value + 1);
+  }), [user?.id, accountCurrent]);
   const [crewState, setCrewState] = useState<{ epoch: number; ids: Set<string> }>({ epoch: accountEpoch, ids: new Set() });
   const crewIds = useMemo(() => crewState.epoch === accountEpoch ? crewState.ids : new Set<string>(), [crewState, accountEpoch]);
   const setCrewIds = (ids: Set<string>) => { if (accountCurrent()) setCrewState({ epoch: accountEpoch, ids }); };
@@ -217,34 +226,55 @@ export default function HighlightsTab() {
     return () => {
       active = false;
     };
-  }, [user?.id, accountEpoch, accountCurrent]);
+  }, [user?.id, accountEpoch, accountCurrent, crewRevision]);
 
   const clips = useMemo<FeedItem[]>(() => {
     const uploaded = reels.map((reel) => {
       const player = playerFromReel(reel, players);
       return { clip: reelToClip(reel, player), player };
     });
-    const seeded = HIGHLIGHT_CLIPS.map((clip, index) => ({
-      clip,
-      player:
-        players.find((item) => item.name.toLowerCase() === clip.athleteName.toLowerCase()) ??
-        players[index % Math.max(players.length, 1)] ??
-        null,
-    }));
-    return homePagerClips(uploaded, seeded).filter((item) => {
+    // Member Home contains real playable posts. Blank sample athletes cannot stand in for a feed.
+    return homePagerClips(uploaded, []).filter((item) => {
       const uploadedReel = reels.find((reel) => reel.id === item.clip.id);
       return !reelHiddenForUser(uploadedReel ?? { id: item.clip.id }, user?.id, hiddenIds);
     });
   }, [hiddenIds, players, reels, user?.id]);
 
+  // Signals belong to this account, exact candidate set and confirmed follow revision during render.
+  const crewCandidates = useMemo(() => clips.slice(0, 200).map(item => item.clip.id), [clips]);
+  const crewCandidateKey = JSON.stringify(crewCandidates);
+  const crewSignalKey = `${accountEpoch}/${crewRevision}/${crewCandidateKey}/${feedPrefs.prefs.personalizationOn}`;
+  const [crewFeedState, setCrewFeedState] = useState<{ key: string; ids: Set<string> }>({ key: '', ids: new Set() });
+  const crewReelIds = useMemo(() => !isGuest && feedPrefs.prefs.personalizationOn && crewFeedState.key === crewSignalKey
+    ? crewFeedState.ids : new Set<string>(), [isGuest, feedPrefs.prefs.personalizationOn, crewFeedState, crewSignalKey]);
+  useEffect(() => {
+    let active = true;
+    if (isGuest || !user?.id || !feedPrefs.prefs.personalizationOn || !crewCandidates.length) return;
+    const actor = offlineQueue.captureActor(user.id);
+    void (async () => {
+      try {
+        if (!actor) throw new Error('Account changed');
+        const client = await createOfflineActorClient(actor);
+        if (!active || !accountCurrent() || !actor.isCurrent()) return;
+        const ids = await fetchCrewFeedReelIds(crewCandidates, client);
+        if (active && accountCurrent() && actor.isCurrent()) setCrewFeedState({ key: crewSignalKey, ids: new Set(ids) });
+      } catch {
+        // Ranking remains available with explicit picks/legacy Crew, without inventing an author signal.
+        if (active && accountCurrent()) setCrewFeedState({ key: crewSignalKey, ids: new Set() });
+      }
+    })();
+    return () => { active = false; };
+  }, [crewSignalKey, isGuest, user?.id, accountCurrent]);
+
   const homeContext = useMemo(
     () => ({
       crewIds,
+      crewReelIds,
       school: profile?.team?.name?.trim() || '',
       prefs: isGuest ? null : feedPrefs.prefs,
       implicit: isGuest ? null : feedPrefs.implicit,
     }),
-    [crewIds, feedPrefs.implicit, feedPrefs.prefs, isGuest, profile?.team?.name],
+    [crewIds, crewReelIds, feedPrefs.implicit, feedPrefs.prefs, isGuest, profile?.team?.name],
   );
 
   const pickSportOptions = useMemo(() => {
@@ -311,19 +341,33 @@ export default function HighlightsTab() {
   const welcomePlayback = launchedFromWelcome && feedFilter === 'home';
   const rankedFeed = useMemo(() => pinFeedOrder(feedOrder, clips), [clips, feedOrder]);
   // Existing moderation and rank order still own the feed. Move only a public video ahead at entry.
-  const firstPublic = useMemo(() => welcomePlayback
+  const firstPublic = useMemo(() => feedFilter === 'home'
     ? (rankedFeed.find(({ clip }) => !isClipVaultOnly(clip) && !isPhotoStory(clip) && clip.videoUrl.trim())
       ?? rankedFeed.find(({ clip }) => !isClipVaultOnly(clip) && isPhotoStory(clip)))
-    : undefined, [rankedFeed, welcomePlayback]);
+    : undefined, [rankedFeed, feedFilter]);
   const feed = useMemo(() => firstPublic && rankedFeed[0] !== firstPublic
     ? [firstPublic, ...rankedFeed.filter(item => item !== firstPublic)]
     : rankedFeed, [firstPublic, rankedFeed]);
-  const welcomeStatus = welcomePlayback && (!cacheReady || !clientFeed || (!useDesktopCards && !pageHeight) || (reelsLoading && !reels.length))
+  const welcomeStatus = feedFilter === 'home' && (authLoading || !cacheReady || !clientFeed || (!useDesktopCards && !pageHeight) || (reelsLoading && !reels.length))
     ? 'loading'
-    : welcomePlayback && !firstPublic
-      ? (reelsError ? 'unavailable' : 'empty')
+    : feedFilter === 'home' && (!feed.length || (isGuest && welcomePlayback && !firstPublic))
+      ? (reelsError ? 'unavailable'
+        : reels.length > 0 && reels.every(row => reelHiddenForUser(row, user?.id, hiddenIds)) ? 'hidden' : 'empty')
       : null;
   const retryWelcome = () => { if (!reelsLoading) void refresh(); };
+
+  const previousPlaybackEpoch = useRef(accountEpoch);
+  useEffect(() => {
+    if (previousPlaybackEpoch.current === accountEpoch) return;
+    previousPlaybackEpoch.current = accountEpoch;
+    desktopWelcomeStarted.current = false;
+    setFeedFilter('home');
+    setActiveIndex(0);
+    setPendingClipId(null);
+    setDesktopPlayClipId(null);
+    pagerY.value = 0;
+    listRef.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [accountEpoch, pagerY]);
 
   /** Pill badges: "All 24" / "Seki 8" reads as a promise about what is behind the tab. */
   const feedCounts = useMemo<Record<HighlightFeedFilter, number>>(
@@ -440,7 +484,6 @@ export default function HighlightsTab() {
     [accountSheetOpen, isGuest, requireAuth],
   );
 
-  const desktopWelcomeStarted = useRef(false);
   useEffect(() => {
     if (!useDesktopCards || !homeFocused || authLoading || welcomeStatus || !firstPublic || desktopWelcomeStarted.current) return;
     desktopWelcomeStarted.current = true;
@@ -635,6 +678,7 @@ export default function HighlightsTab() {
       if (!accountCurrent()) return;
       setCrewIds(new Set(ids));
       setRankEpoch((value) => value + 1);
+      setCrewRevision(value => value + 1);
     } catch (error) {
       if (accountCurrent()) console.warn('Home refresh could not finish.', error instanceof Error ? error.message : 'Request failed');
     } finally {
@@ -865,6 +909,7 @@ export default function HighlightsTab() {
                         ? null
                         : whyThisClipLine(feedReasons.get(item.clip.id) ?? [], {
                             athleteName: item.player?.name ?? item.clip.athleteName,
+                            authorName: item.clip.filmedBy,
                             sport: item.clip.sport,
                             school: item.player?.school_name ?? item.clip.school,
                           })

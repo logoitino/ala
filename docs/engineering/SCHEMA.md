@@ -2189,3 +2189,29 @@ credential mutation remains rejected. No new guardian or verification authority.
 The prepared `20261125180000_guest_account_access.sql` is identical to the canonical suffix. New `account_browsing_allowed()`, `guest_highlights_preview()` and `enforce_registered_api_account()` helpers restrict account APIs; `caller_not_age_blocked()` now also denies signed/managed anonymous-auth identities. Existing effective non-guest grants are preserved before anon/PUBLIC public-schema table/sequence/function privileges are removed. Runtime SELECT and four helper RPCs remain public; RLS account-read restrictions and Storage objects restrictive ALL policy preserve original path/owner/privacy rules. Creator default PUBLIC function EXECUTE is revoked globally.
 
 The preview returns id/title/video URL/date only, maximum three, from visible free unflagged/nonremoved attested videos. Confirmed/no-tag eligibility uses raw reels because the view hides pending tags. No arguments, paging, paid/photo media or account fields. Authenticator pre-request hook installs only after preflight refuses unrelated or database-specific blank overrides. [Guest access](GUEST_ACCESS.md) records SQL replays and hosted apply/HTTP/Storage acceptance gaps. Public media URLs remain public; no new table/bucket/visitor quota is introduced.
+
+
+## Profile Crew read directory — PROFILE-CREW-01 (local, 2026-11-30)
+
+`get_profile_crew_directory` has six arguments: `target_profile_id uuid default null`, `target_athlete_id uuid default null`, `direction text default 'followers'`, `search_query text default ''`, `page_offset integer default 0`, and `page_size integer default 30`. It is a stable security-definer read with an empty search path over the existing account-to-athlete graph. JSON contains `status` (ready/private/unavailable), `rows` and `has_more`; each row contains only `profile_id`, `player_id`, `name`, `username` and `avatar_url`. It returns no Auth user ids or emails and performs no writes.
+
+A current registered, age-eligible account with a resolved viewer profile is required; anonymous admission is rejected. Missing subjects, profile/athlete mismatches and ambiguous linked profiles are unavailable; subject age, hidden-search access and privacy can produce private. Followers uses the subject’s Crew audience; Following uses its Friends-list audience. Bilateral viewer/subject/member blocks and member age/private/search restrictions are applied before literal search or pagination. Claimed identities use the privacy-filtered public name, falling back to a nonblank public username; nameless identities are omitted instead of exposing a private name. An unclaimed Following roster athlete can use its visible roster name without inventing an account or photo.
+
+Search trims/lowercases at most 64 literal characters (`%`/`_` are not wildcards). Server page size clamps to 1–50; offsets outside 0–5,000 return unavailable. Stable filtered ordering and one extra eligible row determine `has_more`, which is false when a next-page offset would exceed 5,000. Existing aggregate graph counts remain separate from this caller-visible directory. Local execute grants target authenticated/service roles and deny anon/PUBLIC; those written grants do not establish hosted application. No edge RLS, graph writes, Storage or provider changes are introduced.
+
+Migration [20261130235000_profile_crew_directory.sql](../../supabase/migrations/20261130235000_profile_crew_directory.sql) is appended to canonical schema but **unapplied**; the registered-account browsing migration is a prerequisite. Authorized owner/operator application and hosted actor checks remain separate. Root reports 18 actual full-schema PGlite cases passed, including reapplication; no hosted/browser/native acceptance follows. See the [migration record](../../supabase/migrations/README.md#privacy-filtered-profile-crew-directory--profile-crew-01) and [PROFILE-CREW-01](../agents/PROFILE-CREW-01.md) for current integration evidence and remaining checks.
+
+## Any-account Crew (PROFILE-CREW-02, unapplied)
+
+`account_follows` stores private follower/target profile IDs and creation time,
+with no app raw-table grants and cascading physical profile deletion. Existing
+athlete edges/notifications stay in `crew_follows`. `set_profile_follow` is an
+idempotent registered-actor writer; `get_profile_follow_summary` returns visible
+counts (capped5000), cap flags and the actor's own following state.
+`get_profile_crew_directory` retains privacy-filtered literal search/stable pages
+while merging real account/athlete edges without duplicate identities.
+`get_my_crew_feed_reel_ids` projects only bounded candidate reel IDs whose followed
+author and entitlement-masked media are visible. Private invoker helpers live
+in `profile_crew_private` (`subject_visible`, `member_visible`, `visible_rows`);
+API roles cannot execute them directly. New SQL is not hosted-applied; complete
+own-data export integration and formal/device acceptance remain pending.

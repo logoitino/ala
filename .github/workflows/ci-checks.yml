@@ -1,3 +1,4 @@
+# Any-account Crew and label-bound replays join the pinned synthetic PostgreSQL gate; no hosted data.
 name: Tapuai Team Quality Checks
 
 on:
@@ -110,6 +111,10 @@ jobs:
           node scripts/replay/life-playbook-replay.mjs /tmp/pglite/package/dist
           node scripts/replay/fresh-questions-replay.mjs /tmp/pglite/package/dist
           node scripts/replay/post-caption-edits-replay.mjs /tmp/pglite/package/dist
+          # Crew directory access/search regressions use the same pinned local engine; no hosted account data.
+          node scripts/replay/profile-crew-directory.mjs /tmp/pglite/package/dist
+          node scripts/replay/feed-prefs-bounds.mjs /tmp/pglite/package/dist
+          node scripts/replay/profile-account-crew.mjs /tmp/pglite/package/dist
 
       - name: Engineering Support detection catalog and scanner regression checks
         run: pnpm detection:test && pnpm detection:check

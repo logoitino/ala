@@ -1,6 +1,6 @@
 {
-  "planVersion": "ab3abfdf5977",
-  "contentHash": "ab3abfdf597703ba5e0b864ddeaab007dbc51926b277edb6ace54121c41b9119",
+  "planVersion": "62c15e784d76",
+  "contentHash": "62c15e784d76f044a2c627a361948ceed149a1baf1e5ca3a934d1a2e0f4ab329",
   "signals": {
     "edgeFunctions": [
       "create-payment-intent",
@@ -29,8 +29,8 @@
       "game_events",
       "games"
     ],
-    "latestMigration": "20261125180000_guest_account_access.sql",
-    "migrationsCount": 60,
+    "latestMigration": "20261201160120_profile_account_crew.sql",
+    "migrationsCount": 63,
     "easProfiles": [
       "development",
       "preview",
@@ -43,5 +43,5 @@
     ],
     "agentCount": 116
   },
-  "at": "2026-11-25T20:13:31.982Z"
+  "at": "2026-12-01T16:29:44.533Z"
 }
