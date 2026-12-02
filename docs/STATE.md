@@ -178,7 +178,7 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
 
 ## 4. Recent changes (rolling — newest first)
 
-- **2026-12-01 — PR #66 Codex P2:** Account Follow/Unfollow honors `buttons.crew` while counts stay on `profile.showCrew`; unclaimed-athlete Crew sheets pass `onOpenProfile` so fan followers open. Focused Profile tests updated. Follow-up: coerce `accessibilityState.selected` to boolean for mobile typecheck.
+- **2026-12-01 — PR #66 Codex P2:** Account Follow/Unfollow honors `buttons.crew` while counts stay on `profile.showCrew`; unclaimed-athlete Crew sheets pass `onOpenProfile` so fan followers open. Focused Profile tests updated. Follow-up: coerce `accessibilityState.selected` to boolean for mobile typecheck; refresh IP packet and acknowledge exit map for CI.
 
 - **2026-12-01 — Consolidate `codex/fan-welcome-search` onto `main`:** Merged latest main into the feature branch (conflict resolution + regenerated data/exit/IP maps). Single PR lands Crew / welcome / search / vendor-update work.
 

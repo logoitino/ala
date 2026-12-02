@@ -10,6 +10,14 @@ An announcement is a notice, not a review or an approval. Do not edit tool-writt
 
 <!-- entries below, newest first -->
 
+## 2026-12-02 · plan `990522a23cd1` → `2bed10216742` · announced by cursor/fan-welcome-search-pr66-ci
+
+App at announcement: commit `e1607291df5119cf7c6c6837602e607b564ac056`, source `2bed10216742c3f0e5930aea2051ed70883eb4177416f789ed8ab91107b7d8b2`, app 1.0.0, latest migration `20261201160120_profile_account_crew.sql`.
+
+- **Source/configuration content fingerprints** — added `apps/mobile/src/frontend/components/Profile/ProfileAccountCrewControls.tsx 72d6fa5ca25b51bcd644ac6bd06ebe2a0c4642a5d0ab070e8422845472386609`, `apps/mobile/src/frontend/components/Profile/ProfileStatRow.tsx ab9f2dc0bd5b1ef41ade0953f0a63b264fafea89ba8ea22c5b1796fa31903125`, `apps/mobile/src/frontend/components/Profile/__tests__/ProfileAccountCrewControls.test.tsx beec7587127f4a5e1c5d9626d0646887313fbe48dfccc3cfabc0b8d12e4a4850`, `apps/mobile/src/frontend/components/Profile/__tests__/ProfileStatRow.test.tsx c361ee8d59976e25ce818357ecceb61638971da78b87596f0ac69680dae6e696`, `apps/mobile/src/frontend/lib/adminCoverage.ts ada07619352e0218bd7d0425f386430b935d356ddd3e109ec0833e7f88b9afb4`, `packages/shared-types/admin/supportTopology.json cfb0161aa204d13dd1c66b3f7b898859201f784a99c3bd265671d288e0524032`; removed `apps/mobile/src/frontend/components/Profile/ProfileAccountCrewControls.tsx 7198825467a2f49d372d88bad3d487636f2497ba1ee4511f717b17142acf8d9b`, `apps/mobile/src/frontend/components/Profile/ProfileStatRow.tsx 10b152801ff91da23668b2b90741802717b68c01d514a46fe056b375ae97feda`, `apps/mobile/src/frontend/components/Profile/__tests__/ProfileAccountCrewControls.test.tsx db635ef766cf103e326d957a2bcdf0a25c237481e3747a98e0662371c1cc3868`, `apps/mobile/src/frontend/components/Profile/__tests__/ProfileStatRow.test.tsx 2e3e8bc841eaa00cb178043a7ddd22c8124d4af92d66a77b68300fc216863daf`, `apps/mobile/src/frontend/lib/adminCoverage.ts 9ea00b2d180da786d3aea2711f2562debbe62624820320e726aa885d4b34edbf`, `packages/shared-types/admin/supportTopology.json 92c543968d8bf855a34527f957ecc3950295ef8b672bb0827952e8cec4904e03`. Notify: `REDUNDANCY_LEAD`, `EXIT_CLOUD`, `EXIT_DATABASE`, `EXIT_SERVICES`, `EXIT_SYNC`, `INFRA_SECURITY`, `RECOVERY`, `RECOVERY_SECURITY`, `RLS_SECURITY`, `SECURITY`, `SESSION_SECURITY`, `SUPPLY_CHAIN_SECURITY`, `THREAT_DETECTION`.
+
+**Review status:** notified; each named agent reviews its part against the exit map and records the result below this line in its next task.
+
 ## 2026-12-02 · plan `c0e2f4a5c66d` → `990522a23cd1` · announced by cursor/fan-welcome-search-merge
 
 App at announcement: commit `4859a62e158dc77d7814e6760b94c7d98a917353` + 14 uncommitted file(s), source `990522a23cd15a60e494763cbf68aa2e1074f7d7e6dfe60742d8f5945aeafc66`, app 1.0.0, latest migration `20261201160120_profile_account_crew.sql`.
