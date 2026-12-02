@@ -21,7 +21,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useUploadSheet } from '@/context/UploadSheetContext';
 import { useAppRuntime } from '@/context/AppRuntimeContext';
 import { useFanDockSoftened, useFanNavigation, useMeasureFanDock } from '@/context/FanNavigationContext';
-import { useNotificationInbox } from '@/hooks/useNotifications';
+import { useNotificationUnreadBadge } from '@/hooks/useNotifications';
 import { useReduceTransparency } from '@/hooks/useReduceTransparency';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { impactPress } from '@/lib/haptics';
@@ -128,9 +128,8 @@ export function FanTabBar({ state, emitter, navigateToTab, insets }: BottomTabBa
   const { openUpload } = useUploadSheet();
   const { live } = useAppRuntime();
   const { user, isGuest } = useAuth();
-  // Inbox unread only — live games stay on Home/Local; trivia stays on the QUIZ tab / Sport Quiz page.
-  const inbox = useNotificationInbox(Boolean(live.tabs.activity && user?.id && !isGuest && !user.is_anonymous));
-  const activityUnread = inbox.page?.unreadCount ?? 0;
+  // Shared inbox unread only — live games stay on Home/Local; trivia stays on the QUIZ tab / Sport Quiz page.
+  const activityUnread = useNotificationUnreadBadge(Boolean(live.tabs.activity && user?.id && !isGuest && !user.is_anonymous));
   const slots = useRef<Record<string, { x: number; width: number }>>({});
   const placed = useRef(false);
   const indicatorX = useSharedValue(0);

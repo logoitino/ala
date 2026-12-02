@@ -15,7 +15,7 @@ jest.mock('@expo/vector-icons/Ionicons', () => 'Ionicons');
 jest.mock('expo-blur',()=>{const {View:MockView}=jest.requireActual('react-native');return {BlurView:(p:object)=><MockView testID="fan-dock-blur" {...p}/>};});
 jest.mock('@/context/AppRuntimeContext',()=>({useAppRuntime:()=>({live:mockLive})}));
 jest.mock('@/context/AuthContext',()=>({useAuth:()=>({user:{id:'fan-1'},isGuest:false})}));
-jest.mock('@/hooks/useNotifications',()=>({useNotificationInbox:()=>({page:{unreadCount:mockUnread,items:[],cutoff:'c',nextCursor:null},archived:false,loading:false,busy:false,error:null,notice:null})}));
+jest.mock('@/hooks/useNotifications',()=>({useNotificationUnreadBadge:()=>mockUnread}));
 jest.mock('@/context/UploadSheetContext',()=>({useUploadSheet:()=>({openUpload:mockUpload})}));
 jest.mock('@/context/FanNavigationContext',()=>({useFanNavigation:()=>({restore:mockRestore}),useFanDockSoftened:()=>mockSoftened,useMeasureFanDock:()=>mockMeasure}));
 jest.mock('@/hooks/useReduceTransparency',()=>({useReduceTransparency:()=>mockReduceTransparency}));

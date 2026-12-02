@@ -183,7 +183,7 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
 
 ## 4. Recent changes (rolling — newest first)
 
-- **2026-12-01 — Home density + hype halo (local):** Seki/Aura/Flex selected rings stay inside the chip so Android no longer clips the glow. Highlights keeps live score on Home, rivalry/Cheer on Local (not stacked while live), trivia as a tucked QUIZ tab, and Activity shows an unread inbox badge — not every prompt is a notification. Presentation chrome; no new data path.
+- **2026-12-01 — Home density + hype halo (local):** Seki/Aura/Flex selected rings stay inside the chip so Android no longer clips the glow. Highlights keeps live score on Home, rivalry/Cheer on Local (not stacked while live), trivia as a tucked QUIZ tab, and Activity shows a shared inbox unread badge (mutations + foreground refresh keep the dock honest) — not every prompt is a notification. Presentation chrome; no new data path.
 
 - **2026-12-01 — Android QR bundle break (local):** `react-native-qrcode-svg` always imports LogoSVG → `react-native-svg/css` → css-tree → source-map → Node `url`, which fails native Metro. Stub that CSS entry on android/ios only (`metro-stubs/react-native-svg-css.js`); web unchanged. We never pass `logoSVG`. Android `expo export` succeeds. Expo 58.1 bump deferred. [metro.config.js](../apps/mobile/metro.config.js).
 

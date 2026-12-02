@@ -1,14 +1,22 @@
 /**
  * Recipient notification settings and bounded inbox. A complete Auth/view lifetime owns every
  * request and displayed value, so returning to the same user never revives outgoing work.
- * @sideEffects Only lib/notifications RPCs and fixed safe failure observations; no email sends.
+ * Successful inbox pages also publish unread into the shared dock badge store.
+ * @sideEffects Only lib/notifications RPCs, the shared unread store, and fixed safe failure observations; no email sends.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import { NOTIFICATION_CATEGORY_IDS, type NotificationPreferences, type NotificationAvailability,
   type NotificationInboxPage, type NotificationChannel, type NotificationCategoryId } from '@tapuai/shared-types/notifications';
 import { useAuth } from '@/context/AuthContext';
 import { fetchNotificationPreferences, fetchNotificationAvailability, saveNotificationPreferences, fetchNotificationInbox,
   setNotificationRead, setNotificationArchived, markAllNotificationsRead, notificationErrorText } from '@/lib/notifications';
+import {
+  clearNotificationUnreadCount,
+  peekNotificationUnreadCount,
+  publishNotificationUnreadCount,
+  subscribeNotificationUnreadCount,
+} from '@/lib/notificationUnread';
 import { TelemetryManager } from '@/services/TelemetryManager';
 
 const alwaysCurrent = () => true;
@@ -110,7 +118,10 @@ export function useNotificationInbox(enabled = true) {
   const fetchPage = async (archived: boolean, cursor: string | null, current: () => boolean) => {
     if (!current()) return;
     const page = await fetchNotificationInbox({ archived, cursor });
-    if (current()) setState(current => current?.owner === life ? { ...current, page, archived, loading: false } : current);
+    if (!current()) return;
+    // Archived pages still carry the active-inbox unread; keep the dock badge honest after mark-read.
+    publishNotificationUnreadCount(life.id, page.unreadCount);
+    setState(current => current?.owner === life ? { ...current, page, archived, loading: false } : current);
   };
   const run = async (work: (current: () => boolean) => Promise<void>, options: { archived?: boolean; reset?: boolean } = {}) => {
     if (!life.current() || life.flight) return;
@@ -170,4 +181,55 @@ export function useNotificationInbox(enabled = true) {
   return { page: shown?.page ?? null, archived: shown?.archived ?? false, loading: shown?.loading ?? (life.enabled && life.guard()),
     busy: shown?.busy ?? false, error: shown?.error ?? null, notice: shown?.notice ?? null,
     reload, nextPage, showArchived, setRead, setArchived, markAllRead, openItem };
+}
+
+/**
+ * @purpose Activity dock unread only — shares counts with inbox mutations; never invents live-score or quiz badges.
+ * @param enabled When false (guest / Activity off), clears this account’s badge and skips fetches.
+ * @returns Non-negative unread count for the current recipient, or 0 when unavailable.
+ * @sideEffects One inbox-count fetch on lifetime start and again when the app returns to foreground; listens to the shared unread store.
+ */
+export function useNotificationUnreadBadge(enabled = true): number {
+  const life = useRecipientLifetime(enabled);
+  const [count, setCount] = useState(() => (life.enabled ? peekNotificationUnreadCount(life.id) ?? 0 : 0));
+  const flight = useRef(false);
+
+  const apply = useCallback((ownerId: string, next: number | null) => {
+    if (ownerId !== life.id || !life.current()) return;
+    setCount(next == null ? 0 : Math.max(0, Math.floor(next)));
+  }, [life]);
+
+  const refresh = useCallback(async () => {
+    if (!life.current() || flight.current) return;
+    flight.current = true;
+    const current = captureOperation(life);
+    try {
+      const page = await fetchNotificationInbox({ archived: false, cursor: null });
+      if (!current()) return;
+      publishNotificationUnreadCount(life.id, page.unreadCount);
+      setCount(page.unreadCount);
+    } catch {
+      // Keep the last confirmed badge; Activity owns the unavailable notice.
+    } finally {
+      if (current()) flight.current = false;
+    }
+  }, [life]);
+
+  useEffect(() => {
+    if (!life.enabled) {
+      if (life.id) clearNotificationUnreadCount(life.id);
+      setCount(0);
+      return;
+    }
+    const seed = peekNotificationUnreadCount(life.id);
+    if (seed != null) setCount(seed);
+    const stop = subscribeNotificationUnreadCount(apply);
+    void refresh();
+    const app = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refresh();
+    });
+    return () => { stop(); app.remove(); };
+  }, [life, apply, refresh]);
+
+  return life.enabled && life.guard() ? count : 0;
 }
