@@ -85,4 +85,22 @@ config.resolver.extraNodeModules = {
 };
 config.resolver.disableHierarchicalLookup = true;
 
+/**
+ * `react-native-qrcode-svg` → LogoSVG → `react-native-svg/css` → css-tree → source-map → Node `url`.
+ * That chain breaks Android/iOS bundles (no Node stdlib). Stub the CSS entry on native only;
+ * web keeps the real module. We never pass `logoSVG`, so LocalSvg is unused on device.
+ */
+const nativeSvgCssStub = path.resolve(projectRoot, 'metro-stubs/react-native-svg-css.js');
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (
+    moduleName === 'react-native-svg/css' &&
+    platform !== 'web' &&
+    fs.existsSync(nativeSvgCssStub)
+  ) {
+    return { type: 'sourceFile', filePath: nativeSvgCssStub };
+  }
+  // Metro passes the stock resolver on context — do not recurse into this override.
+  return context.resolveRequest(context, moduleName, platform);
+};
+
 module.exports = config;

@@ -1,5 +1,5 @@
 {
- "planVersion": "2bed10216742",
+ "planVersion": "484ec04815ec",
  "inventory": {
   "schemas": [
    "fan_zone_private",
@@ -1702,7 +1702,8 @@
    "apps/mobile/babel.config.js f43f812de30f292f7cd567d2ea34ec08d93410fbbecac8f6a17c1a82880a594c",
    "apps/mobile/eas.json ea81c9bf4471559a37c648263752e196e0b7c5b8c55e782fd5a4d9f968631a08",
    "apps/mobile/jest.setup.js 7505db3cbb2ec990f950c191bcdb03f1e1423861aa52b397adb02035f550e270",
-   "apps/mobile/metro.config.js 16035cd2ccda5daf12ec2f26f6a593baa50b170fd0b10d1dd0ff7e8ea72c361e",
+   "apps/mobile/metro-stubs/react-native-svg-css.js ef1f2f488aa59bd1855fd5e0e7a6fd4b0cf41574066c38eff262fe643f24ecd6",
+   "apps/mobile/metro.config.js ef0fce9ede83a6e097961e52b7804b0be394cebb0b4d67978f6398ee536e28b1",
    "apps/mobile/package.json f9197512e476ab13c7912639909c49926342e68e347dc4d3ceddb9a881ef1ba3",
    "apps/mobile/plugins/withGradleLowMemory.js 83fcbfea49957d1bcb81a3255ed23b29f4b6abfd3aeb8e8bc2b760b1b87e6a1e",
    "apps/mobile/plugins/withStripeDisableSPM.js 8dc1f6cc6d92028f650a6bec12314ea75dff7b1a1651d4392215c7feaaf9747b",
@@ -2712,7 +2713,7 @@
    "infrastructure/terraform/azure/variables.tf 222c6760976e2fd315e888f093c432278b7950a30e16a6d29d727267d5c10901",
    "infrastructure/terraform/azure/versions.tf c08663049560d0230464c562c62a6a73687b9441bf5b349961288e92ed6936f0",
    "infrastructure/terraform/cloud-init.yml 679b43051113e498f07384c18cec354edc0476668ddca0d7acc9d12582d96f33",
-   "package.json 62d420ecbce3994a1b3842c3f91c3f4bcbaa768f4fdb3c72295dfd2b4df34551",
+   "package.json 697bd9906948d7fbefb09ea57bcf74c1926445abe527f2999bfbe37c6c37bb58",
    "packages/shared-types/admin/adminMfa.ts 6b67c8581ca0a2324c111cd56e4d31d2771d5f4ee2d9610e630efad342302ac9",
    "packages/shared-types/admin/analytics.ts eea060b3e447b6572ea1c6d31594542c720ba48c1bd508b7513500ab164e8898",
    "packages/shared-types/admin/analyticsCatalog.ts 01fdfb40b2c6ced520078e7a53f875c52f14e090b1a20c8ebca7866d02f5dd0f",
@@ -2766,6 +2767,7 @@
    "scripts/__tests__/media-storage-lineage.test.mjs d465c55ed585f4159c235b4237c6f4b3188fb096cdfcce8985e1c90fef7edd8c",
    "scripts/__tests__/media-test-assets.test.mjs 6269cda1929abe1479ccc417326a75a93011ce24b3d4cdd4c100b3e4357d719b",
    "scripts/__tests__/metro-request-abort.test.mjs d7e4cf96e7fde0833554d6cd75ef24fba6c0972d9d1cc533d74d53f0d85733d6",
+   "scripts/__tests__/metro-svg-css-stub.test.mjs 3412f2487f820ebfe3c4d44faf00fc95ff7b3c48131a270bbd4281b874a1b6c5",
    "scripts/__tests__/recovery-capsule.test.mjs 180d57a66dd8b63ce916bac41b754c1796356790845580da9f6b2b84ed55f15d",
    "scripts/__tests__/sql-functions.test.mjs 740a6c466f00b779ad9db32bdfb6b40202aab779edb9d49b61878331958ee2c9",
    "scripts/__tests__/vendor-update.test.mjs 6c984ecd6aeb93e91c06de4e05f4ad7a72f64c01c44a866a561774034245b47d",
