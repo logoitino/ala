@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   body: { ...figtree('400'), marginTop: 6, marginBottom: 12, color: colors.textMuted, ...TYPE.body,  },
   row: {
 
-    minHeight: 56,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,

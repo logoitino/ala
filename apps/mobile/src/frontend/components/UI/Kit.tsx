@@ -39,8 +39,8 @@ const BUTTON_INK: Record<KitButtonVariant, string> = {
 
 const BUTTON_SIZE: Record<KitButtonSize, { box: ViewStyle; label: TextStyle }> = {
   sm: { box: { minHeight: 44, paddingHorizontal: 10, borderRadius: radii.sm }, label: { ...TYPE.button } },
-  md: { box: { minHeight: 44, paddingHorizontal: 14, borderRadius: KIT.controlRadius }, label: { ...TYPE.button } },
-  lg: { box: { minHeight: 48, paddingHorizontal: 16, borderRadius: KIT.controlRadius }, label: { ...TYPE.section } },
+  md: { box: { minHeight: 44, paddingHorizontal: 12, borderRadius: KIT.controlRadius }, label: { ...TYPE.button } },
+  lg: { box: { minHeight: 48, paddingHorizontal: 12, borderRadius: KIT.controlRadius }, label: { ...TYPE.section } },
 };
 
 /**

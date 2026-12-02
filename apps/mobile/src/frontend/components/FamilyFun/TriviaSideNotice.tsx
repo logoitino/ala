@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
   panel: {
     width: CARD - HANG,
     gap: 8,
-    paddingVertical: 14,
+    paddingVertical: 12,
     paddingLeft: 12,
     paddingRight: 14,
     backgroundColor: FOCAL.electricGold,

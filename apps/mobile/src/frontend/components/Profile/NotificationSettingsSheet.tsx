@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   error: { ...figtree('400'), color: colors.danger, ...TYPE.body,  },
   notice: { ...figtree('400'), color: colors.text, ...TYPE.body,  },
   choiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  choice: { minHeight: 44, flexGrow: 1, paddingHorizontal: 12, paddingVertical: 10, flexDirection: 'row', alignItems: 'center',
+  choice: { minHeight: 44, flexGrow: 1, paddingHorizontal: 12, paddingVertical: 8, flexDirection: 'row', alignItems: 'center',
     gap: 12, borderWidth: 1, borderColor: colors.border, borderRadius: MENU_METRICS.controlRadius, backgroundColor: colors.background },
   choiceOn: { minHeight: 44, borderColor: colors.text, backgroundColor: FOCAL.mistJade },
   choiceLabel: { flex: 1, minWidth: 0, color: colors.text, ...TYPE.body,  ...figtree('700') },

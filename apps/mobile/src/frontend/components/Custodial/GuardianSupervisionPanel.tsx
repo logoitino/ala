@@ -409,7 +409,7 @@ function GuardianPanelBody({ ownerId, current }: { ownerId: string | null; curre
 
 const styles = StyleSheet.create({
   summaryHit: { minHeight: 44, justifyContent: 'center' },
-  card: { gap: 10, padding: 16, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  card: { gap: 10, padding: 12, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   kicker: { ...TYPE.caption, ...figtree('800'), letterSpacing: 1.2, color: colors.textMuted, textTransform: 'uppercase' },
   title: { ...TYPE.title, ...figtree('800'), color: colors.text },
   section: { marginTop: 6, ...TYPE.section, ...figtree('800'), color: colors.text },
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
   chipLabelOn: { color: colors.onAccent },
   input: { ...figtree('400'), minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, ...TYPE.section, letterSpacing: 2, color: colors.text },
   grow: { flex: 1 },
-  action: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
+  action: { minHeight: 44, paddingHorizontal: 12, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
   actionLabel: { ...TYPE.body, ...figtree('800'), color: colors.onAccent },
   off: { opacity: 0.5 },
   note: { ...figtree('400'), ...TYPE.body, color: colors.text },

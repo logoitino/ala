@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
   sheet: { backgroundColor: colors.surface, borderRadius: MENU_METRICS.sheetRadius, overflow: 'hidden', maxHeight: '78%' },
   heading: { flexDirection: 'row', alignItems: 'center', padding: 10, gap: 8 },
   title: { flex: 1, ...TYPE.title, ...figtree('800'), color: colors.text },
-  body: { padding: 14, gap: 10 }, entry: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 10, gap: 4 },
+  body: { padding: 12, gap: 10 }, entry: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 10, gap: 4 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   button: { minHeight: 44, padding: 10, justifyContent: 'center', borderRadius: 12 },
   label: { color: colors.text, ...TYPE.body, ...figtree('700') }, link: { color: colors.primary, ...TYPE.body, ...figtree('700') },

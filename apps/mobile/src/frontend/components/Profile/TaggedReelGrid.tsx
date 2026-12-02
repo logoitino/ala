@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
   empty: { ...figtree('400'),
     color: colors.onVideoMuted,
     ...TYPE.body,
-    paddingVertical: 24,
+    paddingVertical: 16,
     textAlign: 'center',
   },
   pressed: { minHeight: 44,

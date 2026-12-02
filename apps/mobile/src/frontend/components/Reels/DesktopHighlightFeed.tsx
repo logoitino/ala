@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   },
   pill: {
     minHeight: 44,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     borderRadius: 999,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,

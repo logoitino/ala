@@ -257,8 +257,8 @@ export default function BoosterHomeScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    padding: 16,
-    gap: 14,
+    padding: 12,
+    gap: 12,
   },
   csv: {
     minHeight: 120,
@@ -273,8 +273,8 @@ const styles = StyleSheet.create({
   primary: {
     backgroundColor: colors.primary,
     borderRadius: KIT.controlRadius,
-    minHeight: 52,
-    paddingVertical: 14,
+    minHeight: 48,
+    paddingVertical: 12,
     alignItems: 'center',
     justifyContent: 'center',
     ...KIT.shadowSoft,

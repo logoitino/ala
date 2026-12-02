@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
     backgroundColor: FOCAL.jadeInk,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
   },
   donateLabel: {
     color: colors.onAccent,
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   reaction: {
-    minHeight: 52,
+    minHeight: 48,
     borderRadius: radii.md,
     borderWidth: 1.5,
     borderColor: colors.border,

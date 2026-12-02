@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: NEON_JADE,
-    padding: 14,
+    padding: 12,
     gap: 10,
   },
   kicker: {
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     color: colors.text,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 8,
     ...TYPE.body,
     ...figtree('600'),
   },

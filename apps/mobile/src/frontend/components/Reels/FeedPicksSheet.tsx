@@ -283,10 +283,10 @@ export function FeedPicksSheet({
 }
 
 const styles = StyleSheet.create({
-  workspaceRoot: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, paddingTop: 24, paddingBottom: 24 },
+  workspaceRoot: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingTop: 24, paddingBottom: 24 },
   workspaceSheet: { width: '100%', maxWidth: 760, marginHorizontal: 0, borderRadius: MENU_METRICS.sheetRadius },
   workspaceScroll: { maxHeight: undefined, flexShrink: 1 },
-  workspaceColumns: { flexDirection: 'row', gap: 20, alignItems: 'flex-start' },
+  workspaceColumns: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
   workspaceColumn: { flex: 1, minWidth: 0, gap: 8 },
   workspaceMenu: { maxHeight: 240 },
   workspaceCategories: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
   workspacePrimary: { backgroundColor: colors.primary },
   workspaceTitle: { ...TYPE.title, ...figtree('800') },
   workspaceBody: { ...TYPE.body, ...figtree('400') },
-  workspaceRowLabel: { ...TYPE.body, ...figtree('600'), paddingVertical: 10 },
+  workspaceRowLabel: { ...TYPE.body, ...figtree('600'), paddingVertical: 8 },
   root: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(8,16,28,0.45)' },
   backdrop: { ...StyleSheet.absoluteFill },
   sheet: {
@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   scroll: { maxHeight: 440, flexShrink: 1, minHeight: 0 },
-  scrollContent: { paddingHorizontal: 20, paddingBottom: 12, gap: 8 },
+  scrollContent: { paddingHorizontal: 14, paddingBottom: 12, gap: 8 },
   fieldLabel: {
     marginTop: 8,
     color: colors.textMuted,
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
   menuListContent: { paddingVertical: 4 },
   menuRow: {
     minHeight: 44,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
   menuRail: { gap: 8, paddingVertical: 2, paddingRight: 4 },
   railChip: {
     minHeight: 44,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     borderRadius: MENU_METRICS.controlRadius,
     borderWidth: 1,
     borderColor: colors.border,
@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
   railChipLabelOn: { color: FOCAL.jadeInk },
   hint: { color: colors.textMuted, fontSize: 13, lineHeight: 18, fontWeight: '600' },
   error: { color: colors.danger, fontSize: 13, marginTop: 8 },
-  actions: { flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 8 },
+  actions: { flexDirection: 'row', gap: 10, paddingHorizontal: 14, paddingTop: 8 },
   secondary: {
     flex: 1,
     minHeight: 48,

@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
 import { Dimensions, StyleSheet } from 'react-native';
 import { ProfileMenuSheet } from '../ProfileMenuSheet';
-import { space } from '@/constants/theme';
+// UX-42: native sheet dock keeps its pre-density 6pt bottom clearance plus safe inset.
 const originalDimensions = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
 let mockInsets = { top: 24, bottom: 34, left: 0, right: 0 };
 let mockSettle: (() => void) | undefined;
@@ -25,8 +25,8 @@ it('subtracts the actual dock padding and has no forced list floor in a short vi
   Dimensions.set({ window: { width: 320, height: 320, scale: 1, fontScale: 1 }, screen: { width: 320, height: 320, scale: 1, fontScale: 1 } });
   await render(<ProfileMenuSheet visible onClose={jest.fn()} items={[{ id: 'nested', label: 'Existing nested action', onPress: jest.fn() }]} />);
   const parts = menuParts();
-  expect(parts.sheet.maxHeight).toBe(320 - 24 - (34 + space.xs) - 16);
-  expect(parts.list.maxHeight).toBe(Math.max(0, Math.min(320 * 0.52, 320 - 24 - (34 + space.xs) - 210)));
+  expect(parts.sheet.maxHeight).toBe(320 - 24 - (34 + 6) - 16);
+  expect(parts.list.maxHeight).toBe(Math.max(0, Math.min(320 * 0.52, 320 - 24 - (34 + 6) - 210)));
   expect(parts.list).toMatchObject({ flexShrink: 1, minHeight: 0 });
   expect(screen.getAllByRole('button', { name: 'Close' }).length).toBeGreaterThanOrEqual(1);
 });

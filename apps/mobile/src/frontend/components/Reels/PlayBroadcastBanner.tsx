@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     borderWidth: 1.5,
     borderColor: FOCAL.electricGold,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingRight: 36,
     paddingVertical: 12,
   },

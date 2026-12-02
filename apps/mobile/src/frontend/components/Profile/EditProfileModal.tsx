@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.background,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     ...TYPE.body,
     ...figtree('700'),
     color: colors.text,
@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
     ...TYPE.body,
     ...figtree('800'),
     color: colors.text,
-    marginTop: 14,
+    marginTop: 12,
   },
   sectionHint: {
     ...TYPE.caption,

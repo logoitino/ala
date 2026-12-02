@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
   qrStage: {
     alignSelf: 'center',
     marginVertical: 8,
-    padding: 14,
+    padding: 12,
   },
   qrGlow: {
     ...StyleSheet.absoluteFill,

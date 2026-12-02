@@ -196,16 +196,16 @@ function DetailRow({
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 14,
     paddingTop: 12,
-    gap: 24,
+    gap: 16,
     paddingBottom: 16,
   },
   missing: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
+    padding: 16,
     gap: 10,
   },
   missingTitle: {
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
   retryButton: {
     marginTop: 8,
     paddingVertical: 12,
-    paddingHorizontal: 18,
+    paddingHorizontal: 12,
     borderRadius: radii.md,
     backgroundColor: colors.deepGreen,
   },
@@ -231,8 +231,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   giveButton: {
-    paddingVertical: 14,
-    paddingHorizontal: 18,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
     borderRadius: radii.md,
     backgroundColor: colors.deepGreen,
     alignItems: 'center',
@@ -279,14 +279,14 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     ...cardShadow,
   },
   detailRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 14,
+    paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },

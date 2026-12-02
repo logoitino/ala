@@ -653,7 +653,7 @@ export function AthleteProfileView({
 
 const styles = StyleSheet.create({
   sportPicker: { gap: 6, paddingVertical: 4 }, sportChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  sportChip: { maxWidth: '100%', minHeight: 44, paddingHorizontal: 14, paddingVertical: 6, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', gap: 6, alignItems: 'center' },
+  sportChip: { maxWidth: '100%', minHeight: 44, paddingHorizontal: 12, paddingVertical: 6, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', gap: 6, alignItems: 'center' },
   sportChipOn: { minHeight: 44, backgroundColor: colors.text, borderColor: colors.text },
   sportLabel: { color: colors.text, ...TYPE.body, ...figtree('700'), flexShrink: 1 }, sportLabelOn: { color: colors.background, ...TYPE.body, ...figtree('700'), flexShrink: 1 },
   root: {
@@ -794,6 +794,6 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     ...TYPE.body,
     textAlign: 'center',
-    paddingVertical: 18,
+    paddingVertical: 12,
   },
 });

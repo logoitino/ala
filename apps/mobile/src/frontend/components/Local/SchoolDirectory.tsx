@@ -176,15 +176,15 @@ export function SchoolDirectory() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { flexGrow: 1, width: '100%', maxWidth: 760, alignSelf: 'center', padding: 16, gap: 12 },
+  content: { flexGrow: 1, width: '100%', maxWidth: 760, alignSelf: 'center', padding: 12, gap: 12 },
   back: { alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: colors.surface, borderRadius: KIT.controlRadius },
-  hero: { padding: 16, gap: 8, backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.border, borderTopWidth: 3, borderTopColor: FOCAL.jadeInk },
+  hero: { padding: 12, gap: 8, backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.border, borderTopWidth: 3, borderTopColor: FOCAL.jadeInk },
   contextNote: { padding: 10, borderRadius: 12, backgroundColor: colors.surface },
   rowPressed: { backgroundColor: FOCAL.mistJade },
   title: { ...TYPE.title, ...DISPLAY_TEXT, color: colors.text }, body: { ...TYPE.body, ...figtree('400'), color: colors.text },
   caption: { ...TYPE.caption, ...figtree('400'), color: colors.textMuted, flexShrink: 1 }, section: { ...TYPE.section, ...figtree('700'), color: colors.text },
-  searchRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }, input: { ...TYPE.body, ...figtree('400'), color: colors.text, flexGrow: 1, flexBasis: 160, minWidth: 0, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: KIT.controlRadius, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: colors.surface },
+  searchRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }, input: { ...TYPE.body, ...figtree('400'), color: colors.text, flexGrow: 1, flexBasis: 160, minWidth: 0, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: KIT.controlRadius, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: colors.surface },
   tools: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }, loading: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: 12, backgroundColor: colors.surface },
   list: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radii.md, overflow: 'hidden' }, row: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 10, padding: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  rowText: { flex: 1, minWidth: 0, gap: 3 }, rowTitle: { ...TYPE.body, ...figtree('700'), color: colors.text }, message: { padding: 14, gap: 10, borderRadius: radii.md, backgroundColor: colors.surface },
+  rowText: { flex: 1, minWidth: 0, gap: 3 }, rowTitle: { ...TYPE.body, ...figtree('700'), color: colors.text }, message: { padding: 12, gap: 10, borderRadius: radii.md, backgroundColor: colors.surface },
 });

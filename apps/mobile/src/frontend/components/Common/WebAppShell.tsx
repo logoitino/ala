@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     height: '100%',
     backgroundColor: colors.background,
   },
-  drawerHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  drawerHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   drawerTitle: { flex: 1, minWidth: 0, ...TYPE.section, ...figtree('800'), color: colors.text },
   drawerClose: {
     alignSelf: 'flex-end',

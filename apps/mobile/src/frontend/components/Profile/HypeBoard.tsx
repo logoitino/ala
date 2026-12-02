@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.gold,
-    padding: 14,
+    padding: 12,
     gap: 10,
   },
   kicker: {
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   cell: {
     backgroundColor: colors.background,
     borderRadius: radii.md,
-    paddingVertical: 10,
+    paddingVertical: 8,
     paddingHorizontal: 6,
     alignItems: 'center',
     gap: 2,

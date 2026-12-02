@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
   primary: {
     minHeight: 54,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 8,
     borderRadius: MENU_METRICS.controlRadius,
     backgroundColor: colors.primary,
     alignItems: 'center',
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
   ghost: {
     minHeight: 48,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 8,
     borderRadius: MENU_METRICS.controlRadius,
     borderWidth: 1,
     borderColor: colors.border,
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
   },
   overlay: {
     backgroundColor: 'rgba(15,20,22,0.92)',
-    padding: 28,
+    padding: 18,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 12,

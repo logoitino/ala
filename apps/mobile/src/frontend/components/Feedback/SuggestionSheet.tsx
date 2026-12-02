@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     color: colors.text,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 8,
     ...TYPE.body,
     ...figtree('600'),
     textAlignVertical: 'top',

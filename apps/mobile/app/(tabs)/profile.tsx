@@ -619,7 +619,7 @@ export default function MyHubTab() {
 
 const styles = StyleSheet.create({
   content: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingTop: 4,
     // TabScreen reserves the measured floating dock; only this small scroll inset is needed here.
     paddingBottom: 10,

@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 16,
+    padding: 12,
     gap: 8,
   },
   badgeRow: {
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.deepGreen,
-    paddingVertical: 14,
+    paddingVertical: 12,
     gap: 4,
   },
   code: {
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   },
   button: {
     borderRadius: radii.pill,
-    paddingVertical: 10,
+    paddingVertical: 8,
     alignItems: 'center',
     backgroundColor: colors.deepGreen,
   },

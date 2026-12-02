@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: MENU_METRICS.controlRadius,
     backgroundColor: colors.deepGreen,
-    paddingVertical: 14,
+    paddingVertical: 12,
     marginTop: 4,
   },
   primaryText: {
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 10,
+    paddingVertical: 8,
   },
   cancelText: {
     ...TYPE.body,

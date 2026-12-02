@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     link: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
     linkText: { ...figtree('400'), color: colors.textMuted, ...TYPE.button, textDecorationLine: 'underline' },
     backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.35)' },
-    sheet: { gap: 10, padding: 20, paddingBottom: 28, borderTopLeftRadius: radii.lg, borderTopRightRadius: radii.lg, backgroundColor: colors.surface },
+    sheet: { gap: 10, padding: 14, paddingBottom: 28, borderTopLeftRadius: radii.lg, borderTopRightRadius: radii.lg, backgroundColor: colors.surface },
     title: { ...TYPE.title, ...figtree('800'), color: colors.text },
     hint: { ...figtree('400'), ...TYPE.body, color: colors.textMuted },
     outcome: { ...TYPE.body, ...figtree('600'), color: colors.text },

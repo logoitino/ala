@@ -199,7 +199,7 @@ export function FunFactShare({ variant = 'settings', onSkip, onHidden }: {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 10, padding: 14, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  wrap: { gap: 10, padding: 12, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   title: { ...TYPE.section, ...figtree('800'), color: colors.text },
   copy: { ...figtree('400'), ...TYPE.body,  color: colors.textMuted },
   section: { ...TYPE.body, ...figtree('800'), color: colors.text },

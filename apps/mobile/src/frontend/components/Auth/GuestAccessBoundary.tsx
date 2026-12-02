@@ -50,8 +50,8 @@ export function GuestAccessBoundary({ children, authCallback = false, previewEna
   </View>;
 }
 const styles = StyleSheet.create({
-  loading: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: FOCAL.backgroundBase },
-  card: { width: '100%', maxWidth: 460, gap: 16, alignItems: 'center' },
+  loading: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 16, backgroundColor: FOCAL.backgroundBase },
+  card: { width: '100%', maxWidth: 460, gap: 12, alignItems: 'center' },
   title: { ...TYPE.title, ...figtree('800'), color: FOCAL.ink, textAlign: 'center' },
   body: { ...TYPE.body, ...figtree('400'), color: colors.textMuted, textAlign: 'center' },
   primary: { width: '100%', minHeight: 48, padding: 12, borderRadius: 14, backgroundColor: FOCAL.jadeInk, justifyContent: 'center', alignItems: 'center' },

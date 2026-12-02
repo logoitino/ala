@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 16,
+    padding: 12,
     gap: 8,
   },
   kicker: {
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   button: {
     flex: 1,
     borderRadius: radii.pill,
-    paddingVertical: 10,
+    paddingVertical: 8,
     alignItems: 'center',
   },
   decline: {

@@ -367,7 +367,7 @@ function UserAthleteProfileScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingTop: 4,
     // The shell already clears the measured fan dock, including enlarged navigation labels.
     paddingBottom: 10,
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 20,
+    padding: 14,
     gap: 8,
   },
   missingTitle: {
@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
   retry: {
     marginTop: 6,
     minHeight: 44,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     borderRadius: radii.md,
     backgroundColor: colors.primary,
     alignItems: 'center',

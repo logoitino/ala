@@ -1,5 +1,9 @@
 <!-- Dated release copy records preserve older financial terminology as history. -->
 
+## 2026-12-02 — Tighter spacing across screens (UX-42, local)
+
+- Panels, cards, sheets and section gaps use a denser, social-app rhythm on phone, small phone and web; buttons stay at least 44pt and landing/video/media styling is unchanged.
+
 ## 2026-12-02 — Compact uploader-first Highlights attribution (UX-41, local)
 
 - Highlights, profile playback and desktop cards show the uploader account first with a two-line caption, confirmed-only athlete Featuring and full details behind **more**; the empty "Not tagged yet" and public "Tag pending" labels are gone.

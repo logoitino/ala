@@ -104,7 +104,7 @@ export function PrivacySettingsSheet(props: { visible: boolean; onClose: () => v
 /** Only the explicit web frame reads shared sheet geometry; native retains its original dependencies. */
 function WorkspacePrivacyPanel({ children, style }: { children?: ReactNode; style?: StyleProp<ViewStyle> }) {
   const frame = useSheetFrame();
-  return <View style={[style, frame.card, { marginBottom: 24 }]}>{children}</View>;
+  return <View style={[style, frame.card, { marginBottom: 16 }]}>{children}</View>;
 }
 
 function OwnedPrivacySettingsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
@@ -475,7 +475,7 @@ function OwnedPrivacySettingsSheet({ visible, onClose }: { visible: boolean; onC
 
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.35)' },
-  sheet: { maxHeight: '92%', padding: 16, paddingBottom: 22, borderTopLeftRadius: 20, borderTopRightRadius: 20, backgroundColor: colors.surface, overflow: 'hidden', gap: 6 },
+  sheet: { maxHeight: '92%', padding: 12, paddingBottom: 22, borderTopLeftRadius: 20, borderTopRightRadius: 20, backgroundColor: colors.surface, overflow: 'hidden', gap: 6 },
   kicker: { ...TYPE.caption, ...figtree('800'), letterSpacing: 1.2, color: colors.textMuted, textTransform: 'uppercase' },
   title: { ...TYPE.title, ...figtree('800'), color: colors.text },
   scroll: { flexGrow: 0 },
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
   blockRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   grow: { flex: 1 },
   code: { ...TYPE.title, ...figtree('800'), letterSpacing: 4, color: colors.text },
-  small: { minHeight: 44, paddingHorizontal: 14, borderRadius: 16, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start', backgroundColor: colors.primary },
+  small: { minHeight: 44, paddingHorizontal: 12, borderRadius: 16, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start', backgroundColor: colors.primary },
   smallLabel: { ...TYPE.body, ...figtree('800'), color: colors.onAccent },
   error: { ...figtree('400'), ...TYPE.caption, color: colors.danger },
   notice: { ...figtree('400'), ...TYPE.caption, color: colors.text },

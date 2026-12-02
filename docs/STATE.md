@@ -1,7 +1,7 @@
 <!-- Current local implementation and observed readiness; hosted activation requires original evidence. -->
 # STATE — read this first
 
-**Last updated:** 2026-12-02 — UX-41 compact uploader-first Highlights attribution (full gate 390 suites/3710 tests + 217 portal exit0); earlier: VAULT-02 local metadata library implemented: independent server-only creator/viewer records, defaultoff/billingmediafalse, scopedcollection/audience/pin/editor andadminreadiness/pause.30SQLVault+123existing assertions,91focused tests/typecheck andindependentreviews passed; finalfullgate388mobile suites3688tests+217portal passedliteralexit0 at2026-12-02T15:11:37Z. Existingone-timeExclusive rightsunchanged, no hostedSQL/newbilling/mediaplayback/price. Actualwide/320unavailable panel verified; populated/editor/native/AT separate. SameDaylight/sharedcontrols/reducedmotion, originalcheckout preserved.
+**Last updated:** 2026-12-02 — UX-42 tighter spacing across fan screens; earlier UX-41 compact uploader-first Highlights attribution (full gate 390 suites/3710 tests + 217 portal exit0); earlier: VAULT-02 local metadata library implemented: independent server-only creator/viewer records, defaultoff/billingmediafalse, scopedcollection/audience/pin/editor andadminreadiness/pause.30SQLVault+123existing assertions,91focused tests/typecheck andindependentreviews passed; finalfullgate388mobile suites3688tests+217portal passedliteralexit0 at2026-12-02T15:11:37Z. Existingone-timeExclusive rightsunchanged, no hostedSQL/newbilling/mediaplayback/price. Actualwide/320unavailable panel verified; populated/editor/native/AT separate. SameDaylight/sharedcontrols/reducedmotion, originalcheckout preserved.
 
 This is the living state of Tapua'i Sports (`ala-sports`). Other docs describe how things *should* work; this file is **where the project is right now**.
 
@@ -177,6 +177,8 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
 ---
 
 ## 4. Recent changes (rolling — newest first)
+
+- **2026-12-02 — UX-42 tighter social-style spacing:** shared space tokens and a bounded literal padding/gap/margin and oversized tile-floor pass across fan screens (≥44 targets kept; Admin/Operator/landing/video overlay/media and functional dock clearances excluded). Presentation only. [UX-42](agents/UX-42.md).
 
 - **2026-12-02 — UX-41 compact uploader-first Highlights:** shared ReelAttribution (feed/profile pager/desktop) shows current-viewer uploader (neutral icon, minimized alias, profile link) + 2-line caption + confirmed-only Featuring; details sheet holds full copy, roster/school/Aura and existing Props recognition. No "Not tagged yet"/public "Tag pending". Identity via existing get_public_profiles only with captured actor + current list-read guard, positive self/friend/stranger (private stranger suppressed), ≤50×4 serial, no avatar/legacy fallback; unproven → unlinked "Account unavailable". Featuring requires raw confirmed + exact player ID. Gifts/tags/Props/reactions/Vault unchanged; no SQL. Independent final ACCEPT; 127 focused tests and full gate 390/3710 + 217 portal exit0. Jev not reached (.env absent). [UX-41](agents/UX-41.md).
 

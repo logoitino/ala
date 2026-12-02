@@ -108,12 +108,12 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   button: {
-    minHeight: 68,
+    minHeight: 52,
     borderRadius: KIT.controlRadius,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,
-    paddingVertical: 10,
+    paddingVertical: 8,
     borderWidth: 2,
   },
   copy: {

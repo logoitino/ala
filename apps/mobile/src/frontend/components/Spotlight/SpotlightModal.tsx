@@ -264,7 +264,7 @@ function SpotlightVideo({ uri }: { uri: string }) {
 
 const styles = StyleSheet.create({
   bodyScroll: { flex: 1, minHeight: 0 },
-  bodyContent: { flexGrow: 1, justifyContent: 'space-evenly', gap: 16, paddingBottom: 12 },
+  bodyContent: { flexGrow: 1, justifyContent: 'space-evenly', gap: 12, paddingBottom: 12 },
   root: {
     flex: 1,
     backgroundColor: FOCAL.videoBase,
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
     maxWidth: 440,
     alignSelf: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
+    paddingHorizontal: 14,
   },
   badgeWrap: {
     alignSelf: 'center',
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
     borderColor: FOCAL.neonJade,
     borderRadius: 999,
     backgroundColor: colors.videoScrim,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingVertical: 8,
   },
   badgeLabel: {
@@ -438,7 +438,7 @@ const styles = StyleSheet.create({
     backgroundColor: FOCAL.neonJade,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
   },
   primaryLabel: {
     color: FOCAL.ink,
@@ -453,7 +453,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.videoScrimSoft,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
   },
   secondaryLabel: {
     color: colors.onVideo,

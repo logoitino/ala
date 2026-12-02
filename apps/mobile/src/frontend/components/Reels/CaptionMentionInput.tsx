@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   tip: { borderRadius: radii.pill, backgroundColor: FOCAL.mistJade, paddingHorizontal: 8, paddingVertical: 2 },
   tipText: { ...figtree('700'), ...TYPE.caption, color: FOCAL.jadeInk },
   input: {
-    ...figtree('400'), ...TYPE.body, color: colors.text, minHeight: 72, paddingHorizontal: 10, paddingTop: 10,
+    ...figtree('400'), ...TYPE.body, color: colors.text, minHeight: 52, paddingHorizontal: 10, paddingTop: 10,
     textAlignVertical: 'top', borderWidth: 1, borderColor: colors.border, borderRadius: MENU_METRICS.controlRadius, backgroundColor: colors.surface,
   },
   counter: { ...figtree('400'), ...TYPE.caption, textAlign: 'right', color: colors.textMuted, marginTop: -2 },

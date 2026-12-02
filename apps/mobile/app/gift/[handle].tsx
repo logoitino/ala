@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   wrap: {
     flexGrow: 1,
     paddingBottom: 20,
-    paddingHorizontal: 22,
+    paddingHorizontal: 16,
     paddingTop: 24,
     gap: 12,
   },
@@ -182,13 +182,13 @@ const styles = StyleSheet.create({
     borderTopWidth: 3,
     borderTopColor: FOCAL.jadeInk,
     backgroundColor: colors.surface,
-    padding: 18,
+    padding: 12,
     gap: 10,
   },
   programRow: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    gap: 14,
+    gap: 12,
   },
   programId: {
     flex: 1,

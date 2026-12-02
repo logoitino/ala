@@ -508,7 +508,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 1120,
     alignSelf: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingTop: 8,
     gap: 8,
   },
@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   content: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingTop: 12,
     paddingBottom: 24,
   },
@@ -650,7 +650,7 @@ const styles = StyleSheet.create({
   },
   empty: {
     gap: 6,
-    paddingVertical: 20,
+    paddingVertical: 14,
     alignItems: 'center',
   },
   emptyTitle: {
@@ -661,7 +661,7 @@ const styles = StyleSheet.create({
   retry: {
     marginTop: 6,
     minHeight: 44,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     borderRadius: radii.md,
     backgroundColor: colors.deepGreen,
     alignItems: 'center',

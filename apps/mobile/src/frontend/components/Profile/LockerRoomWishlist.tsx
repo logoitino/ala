@@ -617,7 +617,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: FOCAL.jadeInk,
     backgroundColor: 'rgba(0,230,118,0.16)',
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingVertical: 8,
   },
   unlockBadgeLabel: {
@@ -636,7 +636,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     minHeight: 48,
     minWidth: 170,
-    paddingHorizontal: 20,
+    paddingHorizontal: 14,
     borderRadius: radii.md,
     backgroundColor: FOCAL.neonJade,
     alignItems: 'center',

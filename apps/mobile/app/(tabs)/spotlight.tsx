@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   boot: {
-    minHeight: 72,
+    minHeight: 52,
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.sm,

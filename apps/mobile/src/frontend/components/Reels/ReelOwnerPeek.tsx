@@ -510,14 +510,14 @@ const styles = StyleSheet.create({
   hero: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 12,
     paddingHorizontal: 12,
     paddingTop: 4,
     paddingBottom: 10,
   },
   heroCompact: {
     gap: 12,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingBottom: 8,
   },
   body: {
@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
   },
   bodyCompact: {
     gap: 6,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingTop: 8,
     paddingBottom: 8,
   },
@@ -746,7 +746,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10,
+    paddingVertical: 8,
     paddingHorizontal: 4,
     borderRadius: MENU_METRICS.controlRadius,
     backgroundColor: colors.surface,

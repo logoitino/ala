@@ -183,14 +183,14 @@ export default function ParentHomeScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    padding: 16,
-    gap: 14,
+    padding: 12,
+    gap: 12,
   },
   list: {
     gap: 10,
   },
   athlete: {
-    gap: 14,
+    gap: 12,
   },
   share: {
     minHeight: 48,
@@ -198,8 +198,8 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     borderColor: colors.deepGreen,
     backgroundColor: colors.accentSoft,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     gap: 2,
   },
   shareLabel: {
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     minHeight: 40,
     justifyContent: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingVertical: 8,
   },
   chipOn: {

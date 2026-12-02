@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.border,
-    paddingVertical: 10,
+    paddingVertical: 8,
     paddingHorizontal: 10,
     gap: 4,
   },
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: 10,
-    paddingVertical: 10,
+    paddingVertical: 8,
     gap: 4,
   },
   logTop: {

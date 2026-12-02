@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
   wrap: {
     alignItems: 'center',
     gap: 8,
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingTop: 20,
     paddingBottom: 18,
     borderRadius: radii.lg,
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
     flexBasis: 90,
     gap: 4,
     paddingHorizontal: 10,
-    paddingVertical: 10,
+    paddingVertical: 8,
     borderRadius: radii.sm,
     backgroundColor: FOCAL.mistJade,
   },
@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     borderWidth: 0,
     borderRadius: 14,
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
   },
   flipLabel: {
     ...TYPE.body,

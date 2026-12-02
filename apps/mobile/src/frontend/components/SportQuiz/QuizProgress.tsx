@@ -114,8 +114,8 @@ const styles = StyleSheet.create({
     fill: { height: '100%', borderRadius: 4 },
     medalWrap: { alignItems: 'center' },
     // Minimums keep the medal compact; scaled numbers and captions can expand instead of clipping.
-    medal: { minWidth: 72, minHeight: 72, padding: 10, borderRadius: 36, borderWidth: 2, borderColor: FOCAL.electricGold, backgroundColor: FOCAL.mistGold, alignItems: 'center', justifyContent: 'center' },
-    medalCompact: { minWidth: 60, minHeight: 60, padding: 8 },
+    medal: { minWidth: 72, minHeight: 52, padding: 10, borderRadius: 36, borderWidth: 2, borderColor: FOCAL.electricGold, backgroundColor: FOCAL.mistGold, alignItems: 'center', justifyContent: 'center' },
+    medalCompact: { minWidth: 60, minHeight: 48, padding: 8 },
     medalNumber: { ...TYPE.display, ...DISPLAY_TEXT, color: FOCAL.goldInk, fontVariant: ['tabular-nums'] },
     medalNumberCompact: { ...TYPE.title },
     medalCaption: { ...TYPE.caption, ...figtree('700'), color: FOCAL.goldInk },

@@ -5,7 +5,7 @@ import { useRef } from 'react';
 import * as Motion from 'react-native-reanimated';
 import { TipCheckout } from '@/components/TipCheckout';
 import { MaloTipModal } from '@/components/TipSheetModal';
-import { space } from '@/constants/theme';
+// UX-42: native sheet dock keeps its pre-density 6pt bottom clearance plus safe inset.
 const original={window:Dimensions.get('window'),screen:Dimensions.get('screen')};
 const mockPay=jest.fn();
 jest.mock('@/hooks/useTipCheckout',()=>({useTipCheckout:()=>({startCheckout:mockPay,busy:false})}));
@@ -24,7 +24,7 @@ it.each([320,568,1000])('caps only the gift popup to available height, window=%s
  await render(<MaloTipModal player={player} onClose={jest.fn()}/>);
  let card=screen.getByText('Give to Fixture Recipient').parent;
  while(card&&typeof StyleSheet.flatten(card.props.style)?.maxHeight!=='number')card=card.parent;
- const available=Math.max(0,height-24-(34+space.xs)-16);
+ const available=Math.max(0,height-24-(34+6)-16);
  expect(StyleSheet.flatten(card?.props.style)).toMatchObject({maxHeight:available,height:Math.min(720,available)});
  expect(mockPay).not.toHaveBeenCalled();
 });
@@ -35,7 +35,7 @@ it('keeps one checkout and exact Review draft through normal/short/large-text/no
  for(const [height,fontScale]of[[320,1],[844,2],[844,1]]){
   await act(async()=>windowSize(height,fontScale));await view.rerender(<MaloTipModal player={player} onClose={jest.fn()}/>);
   expect(screen.getAllByLabelText('Send a gift · Pay $5.00')).toHaveLength(1);expect(screen.getByText('Your gift to Fixture Recipient')).toBeTruthy();
-  const short=height-24-(34+space.xs)-16<480||fontScale>1.3;
+  const short=height-24-(34+6)-16<480||fontScale>1.3;
   expect(screen.getByTestId('gift-parent-scroll').props.scrollEnabled).toBe(short);
   expect(screen.getByTestId('gift-page-scroll').props.scrollEnabled).toBe(!short);
  }
@@ -61,7 +61,7 @@ it('keeps exact Review copy and a bounded wrapping Pay label without starting pa
  await fireEvent.press(screen.getByLabelText('$5, +50 Aura Points ⚡'));
  await fireEvent.press(screen.getByLabelText('Next'));await fireEvent.press(screen.getByLabelText('Next'));
  const button=screen.getByLabelText('Send a gift · Pay $5.00');
- expect(StyleSheet.flatten(button.props.style)).toMatchObject({minWidth:0,minHeight:52,maxWidth:'100%'});
+ expect(StyleSheet.flatten(button.props.style)).toMatchObject({minWidth:0,minHeight:48,maxWidth:'100%'});
  const label=screen.getByText('Send a gift · Pay $5.00');
  expect(StyleSheet.flatten(label.props.style)).toMatchObject({minWidth:0,flexShrink:1,textAlign:'center'});
  expect(label.props.numberOfLines).toBeUndefined();

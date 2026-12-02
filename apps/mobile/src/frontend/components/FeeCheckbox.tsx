@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
     gap: 12,
     backgroundColor: colors.accentSoft,
     borderRadius: radii.md,
-    padding: 14,
+    padding: 12,
   },
   checkbox: {
     marginTop: 2,

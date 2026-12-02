@@ -130,7 +130,7 @@ function SchoolConfirmBody({ token }: { token: string }) {
 
 const styles = StyleSheet.create({
   content: {
-    padding: 16,
+    padding: 12,
     gap: 12,
   },
   panel: {
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 16,
+    padding: 12,
     gap: 8,
   },
   kicker: {
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: radii.md,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 8,
     color: colors.text,
     fontSize: 16,
   },
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontSize: 14,
     textAlign: 'center',
-    paddingVertical: 24,
+    paddingVertical: 16,
   },
   done: {
     color: colors.deepGreen,

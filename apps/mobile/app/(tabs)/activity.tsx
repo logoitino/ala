@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   boot: {
-    paddingVertical: 24,
+    paddingVertical: 16,
     alignItems: 'center',
   },
   row: {

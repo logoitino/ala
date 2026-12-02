@@ -144,12 +144,12 @@ function VaultEditor({editor,owned,busy,canSave,onClose,onReload,onLibrary,onCol
 }
 const styles=StyleSheet.create({
   choice:{minHeight:44,maxWidth:'100%',paddingHorizontal:12,paddingVertical:9,borderRadius:radii.md,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface,justifyContent:'center'},choiceSelected:{backgroundColor:FOCAL.mistJade,borderColor:colors.primary},
-  panel:{gap:14,padding:16,borderRadius:radii.lg,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,width:'100%',maxWidth:960,alignSelf:'center'},
+  panel:{gap:12,padding:12,borderRadius:radii.lg,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,width:'100%',maxWidth:960,alignSelf:'center'},
   heading:{flexDirection:'row',gap:12,alignItems:'flex-start'},icon:{padding:10,borderRadius:14,backgroundColor:FOCAL.mistJade},grow:{flex:1,minWidth:0},
   title:{...TYPE.title,...figtree('800'),color:colors.text},section:{...TYPE.section,...figtree('700'),color:colors.text},body:{...TYPE.body,...figtree('400'),color:colors.textMuted},hint:{...TYPE.caption,...figtree('400'),color:colors.textMuted},label:{...TYPE.body,...figtree('700'),color:colors.text},
   notice:{padding:12,borderRadius:radii.md,backgroundColor:FOCAL.mistSlate},stack:{gap:12},choices:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'center'},
   planRow:{flexDirection:'row',flexWrap:'wrap',gap:12},plan:{flexGrow:1,flexBasis:220,minWidth:0,padding:12,gap:8,borderRadius:radii.md,backgroundColor:FOCAL.mistJade},
-  empty:{gap:8,padding:16,borderWidth:1,borderColor:colors.border,borderRadius:radii.md,backgroundColor:FOCAL.mistSlate},collection:{padding:14,gap:10,borderRadius:radii.lg,borderWidth:1,borderLeftWidth:3,borderColor:colors.border,backgroundColor:colors.surface},item:{flexDirection:'row',gap:8,alignItems:'center',flexWrap:'wrap'},
+  empty:{gap:8,padding:12,borderWidth:1,borderColor:colors.border,borderRadius:radii.md,backgroundColor:FOCAL.mistSlate},collection:{padding:12,gap:10,borderRadius:radii.lg,borderWidth:1,borderLeftWidth:3,borderColor:colors.border,backgroundColor:colors.surface},item:{flexDirection:'row',gap:8,alignItems:'center',flexWrap:'wrap'},
   success:{...TYPE.body,...figtree('600'),color:colors.primary},error:{...TYPE.body,...figtree('500'),color:colors.danger},
   modal:{flex:1,justifyContent:'flex-end',backgroundColor:colors.videoScrimSoft},editor:{gap:10,flexShrink:1,minHeight:0,backgroundColor:colors.surface},editorScroll:{flexGrow:0,flexShrink:1,minHeight:0},editorContent:{gap:12,paddingBottom:12},input:{minHeight:48,borderWidth:1,borderColor:colors.border,borderRadius:radii.md,padding:12,...TYPE.body,...figtree('400'),color:colors.text,backgroundColor:FOCAL.mistSlate},multiline:{minHeight:100,textAlignVertical:'top'},
 });

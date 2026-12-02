@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: MENU_METRICS.controlRadius,
     backgroundColor: colors.background,
-    padding: 14,
+    padding: 12,
     gap: 8,
   },
   sectionTitle: {

@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   },
   emptyPrimary: {
     minHeight: 44,
-    paddingHorizontal: 20,
+    paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 999,
     flexDirection: 'row',
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   },
   emptySecondary: {
     minHeight: 44,
-    paddingHorizontal: 18,
+    paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 999,
     justifyContent: 'center',

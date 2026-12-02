@@ -206,13 +206,13 @@ export default function AthleteHomeScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    padding: 16,
-    gap: 16,
+    padding: 12,
+    gap: 12,
   },
   hero: {
     backgroundColor: colors.videoSurface,
     borderRadius: KIT.heroRadius,
-    padding: 20,
+    padding: 14,
     gap: 6,
   },
   heroKicker: {
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: KIT.controlRadius,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     minHeight: 48,
     fontSize: 16,
     color: colors.text,

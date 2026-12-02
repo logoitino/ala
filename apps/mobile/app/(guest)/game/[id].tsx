@@ -287,13 +287,13 @@ export default function GameOverviewScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingTop: 8,
     paddingBottom: 36,
-    gap: 14,
+    gap: 12,
   },
   feed: {
-    gap: 14,
+    gap: 12,
   },
   rosterBlock: {
     gap: 12,
@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    paddingHorizontal: 24,
+    paddingHorizontal: 16,
   },
   statusText: {
     fontSize: 14,
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
   retryButton: {
     marginTop: 8,
     paddingVertical: 12,
-    paddingHorizontal: 18,
+    paddingHorizontal: 12,
     borderRadius: radii.md,
     backgroundColor: colors.deepGreen,
   },

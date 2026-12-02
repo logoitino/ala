@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   sheet: {
     backgroundColor: colors.surface,
     borderRadius: radii.lg,
-    padding: 20,
+    padding: 14,
     gap: 10,
   },
   title: {

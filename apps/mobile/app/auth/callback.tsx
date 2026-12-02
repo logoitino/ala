@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 12,
-    padding: 24,
+    padding: 16,
     backgroundColor: colors.background,
   },
   copy: {
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
   },
   button: {
     minHeight: 48,
-    paddingHorizontal: 24,
+    paddingHorizontal: 16,
     borderRadius: 12,
     backgroundColor: colors.primary,
     alignItems: 'center',

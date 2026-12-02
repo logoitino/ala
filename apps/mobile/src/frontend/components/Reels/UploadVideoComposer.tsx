@@ -363,7 +363,7 @@ export function UploadVideoComposer(p: Props) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  sheet: { flex: 1, width: '100%', justifyContent: 'center', backgroundColor: colors.background, paddingHorizontal: 14 },
+  sheet: { flex: 1, width: '100%', justifyContent: 'center', backgroundColor: colors.background, paddingHorizontal: 12 },
   menu: { width: '100%', maxWidth: 420, maxHeight: '100%', alignSelf: 'center' },
   scroll: { flexGrow: 0, flexShrink: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingBottom: 8 },
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
   title: { ...figtree('800'), color: colors.text, ...TYPE.title, textAlign: 'center' },
   body: { gap: 10, paddingBottom: 12 },
   studio: {
-    alignItems: 'center', gap: 6, paddingVertical: 14, paddingHorizontal: 12, overflow: 'hidden',
+    alignItems: 'center', gap: 6, paddingVertical: 12, paddingHorizontal: 12, overflow: 'hidden',
     borderRadius: MENU_METRICS.cardRadius, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface,
   },
   // Soft jade wash behind the hero icon: decoration only, hidden from touch and screen readers.

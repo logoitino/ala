@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.primary,
-    padding: 16,
+    padding: 12,
     gap: 10,
     ...cardShadow,
   },
@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
 
   },
   connectBtn: {
-    minHeight: 52,
+    minHeight: 48,
     borderRadius: radii.md,
         backgroundColor: colors.primary,
     alignItems: 'center',
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     ...figtree('800'),
   },
   manageBtn: {
-    minHeight: 52,
+    minHeight: 48,
     borderRadius: radii.md,
     borderWidth: 1.5,
     borderColor: colors.primary,

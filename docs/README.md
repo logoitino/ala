@@ -288,6 +288,7 @@ with these files.
 - [UX-16 compact fan navigation](agents/UX-16.md) — bounded bottom dock and Search/Home/Beyond/Local density, preserved touch/font/clearance contracts and actual local verification.
 - [UX-17 existing school/team directory](agents/UX-17.md) — bounded roster browsing, optional pending selection, distinct Local polls and verified admin-first handling.
 - [UX-18 tighter navigation and Activity panels](agents/UX-18.md) — Android owner feedback, compact spacing and decoration with readable text and preserved actions.
+- [UX-42 tighter social-style spacing](agents/UX-42.md) — shared token and per-screen padding/gap/tile-floor tightening across fan screens; touch targets, dock clearances and media/landing styling preserved.
 - [UX-41 compact Highlights attribution](agents/UX-41.md) — uploader-first account row, two-line caption, confirmed-only Featuring and details sheet; bounded existing-RPC identity read with privacy and lifetime guards.
 - [VAULT-02 independent memberships and library](agents/VAULT-02.md) — default-off creator/per-Vault viewer authority and collection/audience foundation; new billing and protected playback remain inactive.
 - [UX-40 Highlights-only Filmer panel](agents/UX-40.md) — the existing own/public athlete cards follow the Highlights section; new Vault subscription authority requires a separate model decision.

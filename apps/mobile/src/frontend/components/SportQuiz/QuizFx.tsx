@@ -154,7 +154,7 @@ export function QuizSoundToggle() {
 }
 
 const styles = StyleSheet.create({
-    stage: { minHeight: 56, borderRadius: radii.lg, borderWidth: 1, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 10 },
+    stage: { minHeight: 48, borderRadius: radii.lg, borderWidth: 1, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 8 },
     stageCompact: { minHeight: 44, paddingVertical: 8, paddingHorizontal: 10 },
     kickerRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1, maxWidth: '100%' },
     emoji: { fontSize: 26 },

@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
     color: colors.onAccent,
   },
   boot: {
-    minHeight: 80,
+    minHeight: 56,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: space.md,
-    paddingVertical: 10,
+    paddingVertical: 8,
     borderRadius: radii.lg,
     backgroundColor: colors.surface,
     ...cardShadow,
@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
   // #1 gets the dark "athlete of the week" card; gold marks the award, never body text on light.
   rowFirst: {
     backgroundColor: colors.videoSurface,
-    paddingVertical: 14,
+    paddingVertical: 12,
   },
   rank: {
     width: 36,

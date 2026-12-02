@@ -190,16 +190,16 @@ export default function SponsorHomeScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    padding: 16,
-    gap: 14,
+    padding: 12,
+    gap: 12,
   },
   input: {
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: KIT.controlRadius,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     minHeight: 48,
-    paddingVertical: 10,
+    paddingVertical: 8,
     fontSize: 15,
     color: colors.text,
     backgroundColor: colors.background,
@@ -207,8 +207,8 @@ const styles = StyleSheet.create({
   primary: {
     backgroundColor: colors.primary,
     borderRadius: KIT.controlRadius,
-    minHeight: 52,
-    paddingVertical: 14,
+    minHeight: 48,
+    paddingVertical: 12,
     alignItems: 'center',
     justifyContent: 'center',
     ...KIT.shadowSoft,
@@ -216,8 +216,8 @@ const styles = StyleSheet.create({
   secondary: {
     backgroundColor: colors.accentSoft,
     borderRadius: KIT.controlRadius,
-    minHeight: 52,
-    paddingVertical: 14,
+    minHeight: 48,
+    paddingVertical: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },

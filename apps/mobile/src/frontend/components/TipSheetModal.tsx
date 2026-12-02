@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: FOCAL.neonJade,
     backgroundColor: FOCAL.mistJade,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingVertical: 12,
     overflow: 'hidden',
   },

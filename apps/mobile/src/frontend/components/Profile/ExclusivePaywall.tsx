@@ -59,8 +59,8 @@ const styles = StyleSheet.create({
   banner: {
     backgroundColor: colors.videoSurface,
     borderRadius: KIT.heroRadius,
-    paddingVertical: 28,
-    paddingHorizontal: 20,
+    paddingVertical: 18,
+    paddingHorizontal: 14,
     gap: 10,
     alignItems: 'center',
   },
@@ -101,12 +101,12 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
   },
   button: {
-    minHeight: 52,
+    minHeight: 48,
     borderRadius: KIT.controlRadius,
     backgroundColor: colors.electricGold,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     ...KIT.shadowSoft,
   },
   buttonLabel: {

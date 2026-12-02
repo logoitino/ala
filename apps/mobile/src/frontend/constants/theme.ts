@@ -138,12 +138,13 @@ export const radii = {
  * Shared padding rhythm for fan cards, sheets, and empty states.
  * 2026-11-08 density pass: ~12% tighter than the Nov 5 Lovable values (was 8/12/16/20/24).
  */
+/** UX-42 social density: tighter shared rhythm; touch targets stay governed by MENU_METRICS.touchTarget. */
 export const space = {
-  xs: 6,
-  sm: 10,
-  md: 14,
-  lg: 16,
-  xl: 20,
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 12,
+  xl: 16,
 };
 
 /**

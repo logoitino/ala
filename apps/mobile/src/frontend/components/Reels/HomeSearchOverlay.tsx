@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 14,
+    padding: 12,
     gap: 10,
     marginBottom: 12,
   },
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   row: {
-    minHeight: 52,
+    minHeight: 48,
     borderRadius: MENU_METRICS.controlRadius,
     backgroundColor: colors.background,
     borderWidth: 1,

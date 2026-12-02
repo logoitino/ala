@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 16,
+    padding: 12,
     gap: 8,
   },
   name: {
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: radii.md,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 8,
     color: colors.text,
     ...TYPE.title,
     ...figtree('700'),
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flex: 1,
     borderRadius: radii.pill,
-    paddingVertical: 10,
+    paddingVertical: 8,
     alignItems: 'center',
   },
   decline: {

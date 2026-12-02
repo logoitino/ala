@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     minHeight: 44,
     paddingVertical: 8,
-    paddingHorizontal: 18,
+    paddingHorizontal: 12,
     borderRadius: radii.md,
     backgroundColor: colors.deepGreen,
     alignItems: 'center',

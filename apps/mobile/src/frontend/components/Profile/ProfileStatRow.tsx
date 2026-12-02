@@ -230,7 +230,7 @@ function TeammatesBadge({
 const styles = StyleSheet.create({
   statRow: {
     flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'flex-start',
-    width: '100%', maxWidth: 720, gap: 12, paddingTop: 12,
+    width: '100%', maxWidth: 720, gap: 8, paddingTop: 8,
     borderTopWidth: 1, borderTopColor: 'rgba(15,20,22,0.08)',
   },
   reactionGroup: { flexDirection: 'row', gap: 8, flexGrow: 1, flexShrink: 1, flexBasis: 180, maxWidth: 260 },
@@ -240,8 +240,8 @@ const styles = StyleSheet.create({
   recoveryText: { ...TYPE.caption, ...figtree('500'), color: colors.textMuted, flexGrow: 1, flexShrink: 1, flexBasis: 160 },
   retry: { minWidth: 44, minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
   stat: {
-    flex: 1, minWidth: 44, minHeight: 64, maxWidth: 126, alignItems: 'center', justifyContent: 'center',
-    gap: 2, paddingHorizontal: 8, paddingVertical: 10, borderRadius: 14, backgroundColor: FOCAL.mistSlate,
+    flex: 1, minWidth: 44, minHeight: 48, maxWidth: 126, alignItems: 'center', justifyContent: 'center',
+    gap: 0, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 14, backgroundColor: FOCAL.mistSlate,
   },
   statValue: { ...figtree('400'),
     ...SCOREBOARD_DIGITS,
@@ -361,8 +361,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: FOCAL.ember,
     backgroundColor: FOCAL.mistEmber,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
   teammatesBadgeCompact: {
     paddingHorizontal: 10,

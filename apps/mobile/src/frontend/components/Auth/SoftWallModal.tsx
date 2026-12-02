@@ -451,7 +451,7 @@ const styles = StyleSheet.create({
   providerBtn: {
     borderRadius: KIT.controlRadius,
     paddingVertical: 8,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 48,
@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accentSoft,
     borderRadius: 12,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 8,
   },
   reassureLabel: {
     flex: 1,
@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: KIT.controlRadius,
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     minHeight: 50,
     ...TYPE.body,
     ...figtree('600'),

@@ -21,11 +21,11 @@ const recordedGame: Game = {
 };
 
 describe('GameCard scoreboard', () => {
-  it('uses the shared white panel and roomier spacing without changing the real scoreboard or single action', async () => {
+  it('uses the shared white panel and UX-42 compact spacing without changing the real scoreboard or single action', async () => {
     await render(<GameCard game={recordedGame} onPress={jest.fn()} />);
     let card=screen.getByText('North Valley Timberwolves').parent;
     while(card&&!StyleSheet.flatten(card.props.style)?.backgroundColor) card=card.parent;
-    expect(StyleSheet.flatten(card?.props.style)).toEqual(expect.objectContaining({backgroundColor:colors.surface,padding:16,gap:10}));
+    expect(StyleSheet.flatten(card?.props.style)).toEqual(expect.objectContaining({backgroundColor:colors.surface,padding:12,gap:10}));
     expect(screen.getByText('72')).toBeTruthy(); expect(screen.getByText('68')).toBeTruthy();
     expect(screen.getByText('Live')).toBeTruthy(); expect(screen.getAllByRole('button')).toHaveLength(1);
   });

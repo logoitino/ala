@@ -89,7 +89,7 @@ describe('CheerPollCard (compact)', () => {
       const choice = screen.getByLabelText(`Cheer ${name}, ${pct}`);
       const label = within(choice).getByText(name);
       const surface = choiceSurface(label);
-      expect(surface).toEqual(expect.objectContaining({ minHeight: 80, flexDirection: 'column' }));
+      expect(surface).toEqual(expect.objectContaining({ minHeight: 56, flexDirection: 'column' }));
       expect(label.props.numberOfLines).toBeUndefined();
       const share = within(choice).getByText(pct);
       expect(StyleSheet.flatten(share.props.style).fontSize).toBeGreaterThanOrEqual(24);

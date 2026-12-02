@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radii.lg,
     minHeight: 44,
-    padding: 16,
+    padding: 12,
     gap: 10,
     ...cardShadow,
   },

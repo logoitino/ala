@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     borderWidth: 1.5,
     borderColor: colors.primary,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingRight: 36,
     paddingVertical: 12,
     gap: 2,

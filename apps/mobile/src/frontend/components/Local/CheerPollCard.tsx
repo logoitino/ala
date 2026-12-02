@@ -292,9 +292,9 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     ...cardShadow,
   },
-  header: { backgroundColor: colors.videoSurface, padding: 16, gap: 8, borderTopLeftRadius: radii.lg, borderTopRightRadius: radii.lg, overflow: 'hidden' },
+  header: { backgroundColor: colors.videoSurface, padding: 12, gap: 8, borderTopLeftRadius: radii.lg, borderTopRightRadius: radii.lg, overflow: 'hidden' },
   headerArt: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
-  body: { backgroundColor: colors.surface, padding: 16, gap: 12, borderBottomLeftRadius: radii.lg, borderBottomRightRadius: radii.lg },
+  body: { backgroundColor: colors.surface, padding: 12, gap: 12, borderBottomLeftRadius: radii.lg, borderBottomRightRadius: radii.lg },
   top: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
     overflow: 'visible',
   },
   teamBtn: {
-    minHeight: 80,
+    minHeight: 56,
     flexDirection: 'column',
     borderRadius: radii.md,
     borderWidth: 2,

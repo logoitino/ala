@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   sheetRoot: {
     flex: 1,
     justifyContent: 'center',
-    padding: 24,
+    padding: 16,
     backgroundColor: 'rgba(15,20,22,0.45)',
   },
   sheet: {
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderRadius: MENU_METRICS.sheetRadius,
     borderTopWidth: 6,
-    padding: 20,
+    padding: 14,
     gap: 10,
     alignItems: 'center',
   },

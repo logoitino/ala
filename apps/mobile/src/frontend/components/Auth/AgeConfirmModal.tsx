@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 44,
-    paddingVertical: 10,
+    paddingVertical: 8,
   },
   laterLabel: {
     color: colors.textMuted,

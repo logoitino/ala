@@ -37,19 +37,19 @@ export function useSheetFrame(): SheetFrame {
   if (presentation === 'web-workspace' && Platform.OS === 'web' && window.width >= 820) {
     return {
       dock: { width: '100%', paddingHorizontal: Math.max(24, (window.width - 760) / 2), paddingBottom: 24 },
-      card: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: 24,
-        paddingTop: 12, paddingBottom: 20, borderRadius: MENU_METRICS.sheetRadius,
+      card: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: 16,
+        paddingTop: 10, paddingBottom: 14, borderRadius: MENU_METRICS.sheetRadius,
         borderWidth: 1, borderColor: colors.border, ...cardShadow, overflow: 'hidden' },
     };
   }
   const compact = width < 360;
-  const side = width >= SHEET_MAX + 32 ? (width - SHEET_MAX) / 2 : compact ? 10 : space.sm;
+  const side = width >= SHEET_MAX + 32 ? (width - SHEET_MAX) / 2 : 10; // UX-42 keeps the pre-density dock gutter (functional clearance).
 
   return {
     dock: {
       width: '100%',
       paddingHorizontal: side,
-      paddingBottom: space.xs + insets.bottom,
+      paddingBottom: 6 + insets.bottom,
     },
     card: {
       width: '100%',

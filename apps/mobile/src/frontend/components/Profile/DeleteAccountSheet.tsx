@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   backdrop: { ...StyleSheet.absoluteFill },
   sheet: {
     maxHeight: '88%',
-    padding: 16,
+    padding: 12,
     paddingBottom: 22,
     borderTopLeftRadius: KIT.sheetRadius,
     borderTopRightRadius: KIT.sheetRadius,

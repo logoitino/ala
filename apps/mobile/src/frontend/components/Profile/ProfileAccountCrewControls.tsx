@@ -64,7 +64,7 @@ export function ProfileAccountCrewControls({ profileId, name }: { profileId: str
 const styles = StyleSheet.create({
   group: { width: '100%', maxWidth: 360, minWidth: 0, gap: 6 },
   metrics: { flexDirection: 'row', gap: 8, alignItems: 'stretch' },
-  count: { flex: 1, minWidth: 44, minHeight: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 10,
+  count: { flex: 1, minWidth: 44, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 8,
     borderRadius: 14, borderWidth: 1, borderColor: colors.border, gap: 2 },
   crew: { backgroundColor: FOCAL.mistJade, borderColor: 'rgba(11,110,79,0.16)' },
   squad: { backgroundColor: FOCAL.mistSlate },
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   recoveryText: { ...TYPE.caption, ...figtree('500'), color: colors.textMuted, flexGrow: 1, flexShrink: 1, flexBasis: 160 },
   retry: { minWidth: 44, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 8 },
   action: { minHeight: 44, maxWidth: '100%', alignSelf: 'flex-start', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center',
-    gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, backgroundColor: FOCAL.jadeInk },
+    gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: FOCAL.jadeInk },
   actionOn: { backgroundColor: FOCAL.mistJade },
   actionText: { ...TYPE.caption, ...figtree('800'), color: FOCAL.jadeInk, flexShrink: 1 },
   onAccent: { color: colors.onAccent },

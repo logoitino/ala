@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   noteLabel: { color: colors.textMuted, ...TYPE.caption, ...figtree('700') },
   note: { ...figtree('400'), color: colors.text, ...TYPE.body,  },
   hint: { ...figtree('400'), color: colors.textMuted, ...TYPE.caption,  },
-  button: { alignSelf: 'flex-start', minHeight: 44, minWidth: 44, paddingHorizontal: 16, paddingVertical: 10, marginTop: 4, borderRadius: radii.md, backgroundColor: colors.deepGreen, justifyContent: 'center' },
+  button: { alignSelf: 'flex-start', minHeight: 44, minWidth: 44, paddingHorizontal: 12, paddingVertical: 8, marginTop: 4, borderRadius: radii.md, backgroundColor: colors.deepGreen, justifyContent: 'center' },
   buttonLabel: { color: colors.onAccent, ...TYPE.button, ...figtree('700') },
   dimmed: { opacity: 0.6 },
   error: { ...figtree('400'), color: colors.danger, ...TYPE.body,  },

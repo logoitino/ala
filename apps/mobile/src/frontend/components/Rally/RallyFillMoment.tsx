@@ -76,8 +76,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 14,
-    paddingHorizontal: 28,
+    gap: 12,
+    paddingHorizontal: 18,
     backgroundColor: 'rgba(8, 18, 14, 0.92)',
   },
   kicker: {
@@ -103,8 +103,8 @@ const styles = StyleSheet.create({
     marginTop: 8,
     backgroundColor: FOCAL.neonJade,
     borderRadius: radii.pill,
-    paddingHorizontal: 22,
-    paddingVertical: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
   primaryText: {
     color: colors.deepGreen,
@@ -114,8 +114,8 @@ const styles = StyleSheet.create({
   secondary: {
     minHeight: 44,
     justifyContent: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 16,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
   },
   secondaryText: {
     color: '#FFFFFF',

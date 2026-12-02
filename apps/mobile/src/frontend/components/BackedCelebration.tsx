@@ -128,8 +128,8 @@ const styles = StyleSheet.create({
   toast: {
     backgroundColor: colors.primary,
     borderRadius: radii.md,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     minHeight: 40,
     justifyContent: 'center',
   },
@@ -173,9 +173,9 @@ const styles = StyleSheet.create({
   },
   button: {
     marginTop: 8,
-    minHeight: 52,
+    minHeight: 48,
     minWidth: 180,
-    paddingHorizontal: 22,
+    paddingHorizontal: 16,
     borderRadius: radii.md,
     backgroundColor: colors.accent,
     alignItems: 'center',

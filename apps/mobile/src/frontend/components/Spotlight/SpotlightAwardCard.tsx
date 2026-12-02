@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   card: {
-    minHeight: 80,
+    minHeight: 56,
     borderRadius: radii.lg,
     borderWidth: 1.5,
     borderColor: FOCAL.electricGold,

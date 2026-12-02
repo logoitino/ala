@@ -85,7 +85,7 @@ export function PlayNavBar({ onBeforeLeave }: { onBeforeLeave?: () => void }) {
 const styles = StyleSheet.create({
   wrap: { width: '100%', borderTopWidth: 1, borderTopColor: colors.border },
   bar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', minHeight: 58, paddingHorizontal: 4, paddingTop: 4 },
-  hit: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minWidth: 44, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2, paddingVertical: 6 },
+  hit: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minWidth: 44, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2, paddingVertical: 6 },
   // Whole destinations wrap to another row when scaled labels need space; actions stay pinned.
   label: { ...TYPE.caption, ...figtree('700'), maxWidth: '100%', flexShrink: 1, color: colors.textMuted, textAlign: 'center' },
   fabHit: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },

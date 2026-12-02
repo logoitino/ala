@@ -578,7 +578,7 @@ export function RoleSwitcherModal({ visible, onClose }: RoleSwitcherModalProps) 
 
 const styles = StyleSheet.create({
   rosterChoice: { gap: 8 },
-  rosterAction: { minHeight: 44, borderRadius: MENU_METRICS.controlRadius, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.background, paddingHorizontal: 12, paddingVertical: 10, gap: 4 },
+  rosterAction: { minHeight: 44, borderRadius: MENU_METRICS.controlRadius, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.background, paddingHorizontal: 12, paddingVertical: 8, gap: 4 },
   rosterActionText: { ...TYPE.body, ...figtree('700'), color: colors.text },
   rosterHint: { ...TYPE.body, ...figtree('400'), color: colors.textMuted },
   rosterSelected: { borderColor: colors.primary, backgroundColor: colors.accentSoft },
@@ -652,7 +652,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 14,
+    padding: 12,
     gap: 8,
   },
   cardOn: {
@@ -800,7 +800,7 @@ const styles = StyleSheet.create({
     color: colors.onAccent,
   },
   applyBtn: {
-    minHeight: 52,
+    minHeight: 48,
     borderRadius: MENU_METRICS.controlRadius,
     backgroundColor: colors.primary,
     alignItems: 'center',

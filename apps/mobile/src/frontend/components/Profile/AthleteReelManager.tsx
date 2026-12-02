@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
     ...figtree('600'),
   },
   toggleBtn: {
-    minHeight: 52,
+    minHeight: 48,
     borderRadius: MENU_METRICS.controlRadius,
     backgroundColor: FOCAL.neonJade,
     alignItems: 'center',
@@ -411,7 +411,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   flashBtn: {
-    minHeight: 52,
+    minHeight: 48,
     borderRadius: MENU_METRICS.controlRadius,
     backgroundColor: 'rgba(0,230,118,0.16)',
     borderWidth: 1,
