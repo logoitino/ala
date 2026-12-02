@@ -1,7 +1,8 @@
 /** Synthetic RPC fixtures prove owner lifetime and confirmed state; they do not exercise RLS or email. */
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { makeDefaultNotificationPreferences, makeDefaultNotificationConfig, type NotificationInboxPage } from '@tapuai/shared-types/notifications';
-import { useNotificationInbox, useNotificationSettings } from '../useNotifications';
+import { useNotificationInbox, useNotificationSettings, useNotificationUnreadBadge } from '../useNotifications';
+import { clearNotificationUnreadCount, peekNotificationUnreadCount, subscribeNotificationUnreadCount } from '@/lib/notificationUnread';
 
 const A = '11111111-1111-4111-8111-111111111111';
 const B = '22222222-2222-4222-8222-222222222222';
@@ -23,7 +24,10 @@ function deferred<T>() { let resolve!: (value: T) => void; const promise = new P
 const page = (overrides: Partial<NotificationInboxPage> = {}): NotificationInboxPage => ({ items: [{ id: ITEM, category: 'account', title: 'Welcome', body: 'Your account',
   createdAt: '2026-10-21T00:00:00Z', readAt: null, archivedAt: null, href: '/profile' }], unreadCount: 1, cutoff: CUT, nextCursor: null, ...overrides });
 beforeEach(() => {
-  jest.clearAllMocks(); mockAuth = auth(); mockPrefs.mockResolvedValue(makeDefaultNotificationPreferences()); mockAvailability.mockResolvedValue(makeDefaultNotificationConfig());
+  jest.clearAllMocks();
+  clearNotificationUnreadCount(A);
+  clearNotificationUnreadCount(B);
+  mockAuth = auth(); mockPrefs.mockResolvedValue(makeDefaultNotificationPreferences()); mockAvailability.mockResolvedValue(makeDefaultNotificationConfig());
   mockSave.mockImplementation(async value => ({ ...value, revision: value.revision + 1 })); mockInbox.mockResolvedValue(page());
   mockRead.mockResolvedValue(undefined); mockArchive.mockResolvedValue(undefined); mockAll.mockResolvedValue(1);
 });
@@ -151,5 +155,23 @@ describe('notification inbox', () => {
     const hook = await inbox(); const navigate = jest.fn(); hook.result.current.openItem(NEXT, navigate); expect(navigate).not.toHaveBeenCalled();
     hook.result.current.openItem(ITEM, navigate); expect(navigate).toHaveBeenCalledWith('/profile'); const old = hook.result.current.openItem;
     mockAuth = auth(B); await hook.rerender({}); navigate.mockClear(); old(ITEM, navigate); expect(navigate).not.toHaveBeenCalled();
+  });
+  it('publishes unread so a separate dock badge tracks mark-read without inventing counts', async () => {
+    const seen: number[] = [];
+    const stop = subscribeNotificationUnreadCount((ownerId, count) => {
+      if (ownerId === A && count != null) seen.push(count);
+    });
+    const hook = await inbox();
+    expect(peekNotificationUnreadCount(A)).toBe(1);
+    const badge = await renderHook(() => useNotificationUnreadBadge(true));
+    await waitFor(() => expect(badge.result.current).toBe(1));
+    mockInbox.mockResolvedValue(page({ unreadCount: 0 }));
+    await act(async () => { await hook.result.current.setRead(ITEM, true); });
+    await waitFor(() => expect(badge.result.current).toBe(0));
+    expect(peekNotificationUnreadCount(A)).toBe(0);
+    expect(seen).toContain(1);
+    expect(seen).toContain(0);
+    stop();
+    await badge.unmount();
   });
 });

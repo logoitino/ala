@@ -27,6 +27,7 @@ import { WelcomeHighlightsStage } from '@/components/Onboarding/WelcomeHighlight
 import { isClipVaultOnly } from '@/data/exclusive';
 import { FanSearchField } from '@/components/UI/FanSearchField';
 import { RivalryWeekBanner } from '@/components/Local/RivalryWeekBanner';
+import { gameScoreboardStatus } from '@/components/Local/gamePresentation';
 import { RallyMeter } from '@/components/Rally/RallyMeter';
 import { LiveMatchBanner } from '@/components/Reels/LiveMatchBanner';
 import { ReelCard } from '@/components/Reels/ReelCard';
@@ -947,8 +948,9 @@ export default function HighlightsTab() {
           style={[styles.topChrome, { paddingTop: Math.max(insets.top, 8) }]}
           onLayout={(event) => setChromeHeight(event.nativeEvent.layout.height)}
         >
-          {runtime.layouts.liveMatches ? <LiveMatchBanner live={liveGame} playToasts={false} /> : null}
-          {runtime.layouts.cheerPolls ? (
+          {runtime.layouts.liveMatches ? <LiveMatchBanner live={liveGame} playToasts={false} compact /> : null}
+          {/* Cheer now belongs on Local / polls. Do not stack it on Home while a live scoreboard is already up. */}
+          {runtime.layouts.cheerPolls && !(runtime.layouts.liveMatches && liveGame.game && gameScoreboardStatus(liveGame.game).isLive) ? (
             <RivalryWeekBanner game={liveGame.game} onOpen={() => trackFeature('rivalry_week')} />
           ) : null}
           <RallyMeter
@@ -1000,7 +1002,10 @@ export default function HighlightsTab() {
             )}
           </View>
           {feed.length > 0 ? beyondDiscoveryLink : null}
-          <SlangGuideBanner />
+          {/* Tip chip stays on Home (not Activity). Hide while live score already owns the top strip. */}
+          <SlangGuideBanner
+            suppressed={Boolean(runtime.layouts.liveMatches && liveGame.game && gameScoreboardStatus(liveGame.game).isLive)}
+          />
           {extrasReady ? <FamilyFunDiscovery surface="home" /> : null}
         </View> : null}
         {searchOpen && runtime.layouts.homeSearch ? <HomeSearchOverlay

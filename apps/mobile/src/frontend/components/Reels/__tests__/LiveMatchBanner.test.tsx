@@ -73,4 +73,9 @@ describe('LiveMatchBanner recorded scoreboard', () => {
     expect(screen.queryByText('99')).toBeNull();
     expect(screen.queryByText('Q2 · 4:59')).toBeNull();
   });
+  it('renders a one-line Home scoreboard without inventing Activity notification rows', async () => {
+    await render(<LiveMatchBanner live={snapshot(game)} compact />);
+    expect(screen.getByText('North Valley 7 · 0 South Ridge')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Live, Q2 · 4:59.*North Valley 7 against South Ridge 0/ })).toBeTruthy();
+  });
 });

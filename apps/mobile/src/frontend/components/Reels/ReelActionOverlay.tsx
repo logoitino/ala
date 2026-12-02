@@ -5,6 +5,8 @@
  * Selecting springs the rail chip up a little. Clearing dips it, then the fill drains.
  * UX-13 aligns existing readable type and wrapping without changing any action or notice.
  * UX-21 keeps reaction stories off the identity block because the existing rail already owns those actions.
+ * Selected hype ring is a layout border on the chip shell (no absolute glow); rail is inset with `right`/`left`
+ * so Highlights page overflow:hidden cannot shear Seki / Aura / Flex.
  */
 
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -127,8 +129,7 @@ export function ReelActionOverlay({
   const jade = FOCAL.neonJade;
   const ink = FOCAL.videoBase;
   const [auraBurst, setAuraBurst] = useState<{ x: number; y: number; key: number } | null>(null);
-  const railFrame = useRef({ x: 0, y: 0, width: 56 });
-  const railScrollY = useRef(0);
+  const railFrame = useRef({ x: 0, y: 0, width: 72 });
 
   const railNodes = rail.railOrder.map((id) => {
     if (id === 'seki' || id === 'aura' || id === 'flex') {
@@ -147,8 +148,9 @@ export function ReelActionOverlay({
           disabled={reacting || !onReact}
           ink={ink}
           onAuraBurst={(chipY) => setAuraBurst({
+            // Burst is painted outside the rail column so page overflow clipping cannot shear it.
             x: railFrame.current.x + railFrame.current.width / 2 - 110,
-            y: railFrame.current.y + chipY - railScrollY.current + 24 - 110,
+            y: railFrame.current.y + chipY + 24 - 110,
             key: Date.now(),
           })}
           onPress={() => onReact?.(reaction.id)}
@@ -298,14 +300,17 @@ export function ReelActionOverlay({
     </View>
   );
 
-  const railCol = <ScrollView
-    style={styles.railScroll}
-    contentContainerStyle={styles.rail}
-    nestedScrollEnabled
-    onLayout={({ nativeEvent }) => { railFrame.current = nativeEvent.layout; }}
-    onScroll={({ nativeEvent }) => { railScrollY.current = nativeEvent.contentOffset.y; }}
-    scrollEventThrottle={16}
-  >{railNodes}</ScrollView>;
+  const railOnLeft = rail.railSide === 'left';
+  // Absolute rail with a hard inset from the page edge — flex+padding still let Highlights overflow:hidden shear rings.
+  const railCol = (
+    <View
+      collapsable={false}
+      style={[styles.rail, railOnLeft ? styles.railLeft : styles.railRight]}
+      onLayout={({ nativeEvent }) => { railFrame.current = nativeEvent.layout; }}
+    >
+      {railNodes}
+    </View>
+  );
 
   return (
     <View
@@ -313,14 +318,13 @@ export function ReelActionOverlay({
       style={[
         styles.wrap,
         rail.namePlacement === 'top' && styles.wrapTop,
-        rail.railSide === 'left' && styles.wrapFlip,
       ]}
       accessibilityLabel={`${athleteName} highlight`}
     >
       {copy}
       {railCol}
       {auraBurst ? (
-        // Effects live beside the scroll viewport so its clipping cannot cut off the Aura burst.
+        // Effects live beside the rail so page overflow clipping cannot cut off the Aura burst.
         <View pointerEvents="none" style={[styles.burstLayer, { left: auraBurst.x, top: auraBurst.y }]}>
           <HypeBurst key={auraBurst.key} kind="aura" scale={1.35} onDone={() => setAuraBurst(null)} />
         </View>
@@ -333,34 +337,9 @@ export function ReelActionOverlay({
 // then turns back. Aura is the only chip with the full burst; Flex just lights up.
 const SEKI_BALL = '🏈';
 
-const HALO_RINGS = [
-  { size: 58, opacity: 0.16 },
-  { size: 52, opacity: 0.28 },
-  { size: 48, opacity: 0.4 },
-] as const;
-
-/** Soft selected glow, painted in rings so the rail cannot clip a shadow against the circle. */
-function HypeHalo({ kind, color }: { kind: PlayReactionId; color: string }) {
-  return (
-    <View pointerEvents="none" testID={`hype-halo-${kind}`} style={styles.haloSlot}>
-      {HALO_RINGS.map((ring) => (
-        <View
-          key={ring.size}
-          style={{
-            position: 'absolute',
-            width: ring.size,
-            height: ring.size,
-            borderRadius: ring.size / 2,
-            backgroundColor: color,
-            opacity: ring.opacity,
-            top: (48 - ring.size) / 2,
-            left: (48 - ring.size) / 2,
-          }}
-        />
-      ))}
-    </View>
-  );
-}
+/** Outer shell includes the selected ring in layout — nothing paints outside this box. */
+const CHIP_SIZE = 52;
+const RING = 3;
 
 function ReactionChip({
   kind,
@@ -406,13 +385,14 @@ function ReactionChip({
     transform: [{ scale: ballPop.value }, { rotate: `${ballSpin.value}deg` }],
   }));
 
+  // Scale only the emoji — scaling the whole chip draws past ReelPage overflow:hidden and shears the ring.
   const settleStyle = useAnimatedStyle(() => ({ transform: [{ scale: settle.value }] }));
 
   const fire = () => {
     if (disabled) return;
     if (!reduceMotion) {
       if (!selected) {
-        settle.value = withSequence(withTiming(1.08, { duration: 90 }), withSpring(1, SPRING_BOUNCE));
+        settle.value = withSequence(withTiming(1.12, { duration: 90 }), withSpring(1, SPRING_BOUNCE));
         if (kind === 'aura') {
           rise.value = 0;
           fade.value = 1;
@@ -433,14 +413,26 @@ function ReactionChip({
   };
 
   return (
-    <Animated.View style={[styles.chipWrap, settleStyle]} onLayout={({ nativeEvent }) => { chipY.current = nativeEvent.layout.y; }}>
+    <View style={styles.chipWrap} onLayout={({ nativeEvent }) => { chipY.current = nativeEvent.layout.y; }}>
       {kind === 'aura' ? (
         <Animated.Text pointerEvents="none" style={[styles.plusOne, { color: fx.color }, shoutStyle]}>
           {fx.shout}
         </Animated.Text>
       ) : null}
-      <View style={styles.face}>
-        {selected ? <HypeHalo kind={kind} color={fx.color} /> : null}
+      {/*
+        Selected ring is a layout border on the shell (not an absolute glow). Absolute/soft rings
+        always got sheared by Highlights page overflow:hidden at the right edge.
+      */}
+      <View
+        collapsable={false}
+        testID={selected ? `hype-halo-${kind}` : undefined}
+        style={[
+          styles.reactShell,
+          selected
+            ? { borderColor: fx.color, backgroundColor: `${fx.color}55` }
+            : { borderColor: `${fx.color}99`, backgroundColor: 'transparent' },
+        ]}
+      >
         <AnimatedPressable
           accessibilityLabel={selected ? `Remove ${label}` : `${label} ${count}`}
           accessibilityState={{ disabled, selected }}
@@ -452,28 +444,28 @@ function ReactionChip({
             styles.react,
             selected
               ? { backgroundColor: fx.color, borderWidth: 0 }
-              : { borderColor: `${fx.color}99` },
+              : { backgroundColor: 'rgba(244,247,245,0.14)' },
             disabled && !selected && styles.disabled,
           ]}
         >
-        <View style={styles.emojiSlot}>
-          <Animated.Text style={[styles.reactEmoji, kind === 'seki' && handStyle]}>{emoji}</Animated.Text>
-          {kind === 'seki' ? (
-            <Animated.Text
-              pointerEvents="none"
-              accessibilityElementsHidden
-              importantForAccessibility="no"
-              style={[styles.reactEmoji, styles.ballEmoji, ballStyle]}
-            >
-              {SEKI_BALL}
-            </Animated.Text>
-          ) : null}
-        </View>
-        <Text style={[styles.reactCount, selected && { color: ink }]}>{formatCompactCount(count)}</Text>
-      </AnimatedPressable>
+          <Animated.View style={[styles.emojiSlot, settleStyle]}>
+            <Animated.Text style={[styles.reactEmoji, kind === 'seki' && handStyle]}>{emoji}</Animated.Text>
+            {kind === 'seki' ? (
+              <Animated.Text
+                pointerEvents="none"
+                accessibilityElementsHidden
+                importantForAccessibility="no"
+                style={[styles.reactEmoji, styles.ballEmoji, ballStyle]}
+              >
+                {SEKI_BALL}
+              </Animated.Text>
+            ) : null}
+          </Animated.View>
+          <Text style={[styles.reactCount, selected && { color: ink }]}>{formatCompactCount(count)}</Text>
+        </AnimatedPressable>
       </View>
       <Text style={[styles.reactLabel, selected && { color: fx.color }]}>{label}</Text>
-    </Animated.View>
+    </View>
   );
 }
 
@@ -481,25 +473,19 @@ const styles = StyleSheet.create({
   wrap: {
     ...StyleSheet.absoluteFill,
     justifyContent: 'flex-end',
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    paddingHorizontal: 12,
-    paddingBottom: 4,
-    gap: 10,
     overflow: 'visible',
   },
   wrapTop: {
     justifyContent: 'flex-start',
     paddingTop: 12,
   },
-  wrapFlip: {
-    flexDirection: 'row-reverse',
-  },
   copy: {
-    flex: 1,
-    minWidth: 0,
+    width: '100%',
     maxHeight: '100%',
-    flexGrow: 1,
+    // Leave a clear lane for the absolute rail so captions never sit under the chips.
+    paddingLeft: 12,
+    paddingRight: CHIP_SIZE + 28,
+    paddingBottom: 4,
   },
   copyScroll: { maxHeight: '100%', flexGrow: 0 },
   // When text grows, scroll inside the available clip area instead of covering the scoreboard.
@@ -600,22 +586,26 @@ const styles = StyleSheet.create({
     textShadowRadius: 4,
   },
   rail: {
-    gap: 6,
+    position: 'absolute',
+    bottom: 4,
+    gap: 8,
     alignItems: 'center',
-    minWidth: 56,
+    width: CHIP_SIZE,
     paddingVertical: 6,
+    zIndex: 3,
   },
-  railScroll: { maxHeight: '100%', flexGrow: 0, flexShrink: 0, minWidth: 56, maxWidth: '42%' },
+  railRight: {
+    right: 16,
+  },
+  railLeft: {
+    left: 16,
+  },
   chipWrap: {
-    minWidth: 56,
-    maxWidth: '100%',
+    width: CHIP_SIZE,
     alignItems: 'center',
-    overflow: 'visible',
     zIndex: 2,
   },
   burstLayer: {
-    // Deliberately much wider than the 56pt chip so the burst can clear the button.
-    // `chipWrap`/`wrap` both set overflow:'visible' so this is allowed to spill.
     position: 'absolute',
     width: 220,
     height: 220,
@@ -634,34 +624,21 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 4,
   },
-  // Decorative halo stays small; content grows vertically with accessible text sizing.
-  face: {
-    minWidth: 48,
-    maxWidth: '100%',
-    minHeight: 48,
+  // Layout-owned ring shell: border is inside CHIP_SIZE, so page overflow cannot cut it.
+  reactShell: {
+    width: CHIP_SIZE,
+    height: CHIP_SIZE,
+    borderRadius: CHIP_SIZE / 2,
+    borderWidth: RING,
+    padding: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  haloSlot: {
-    position: 'absolute',
-    width: 48,
-    height: 48,
-    top: '50%',
-    left: '50%',
-    marginTop: -24,
-    marginLeft: -24,
-  },
   // Glass rail buttons (2026-11 Lovable refresh): translucent light over the clip, neon when chosen.
   react: {
-    minWidth: 44,
-    maxWidth: '100%',
-    minHeight: 44,
-    paddingHorizontal: 4,
-    paddingVertical: 3,
-    borderRadius: 22,
-    backgroundColor: 'rgba(244,247,245,0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(244,247,245,0.22)',
+    width: '100%',
+    height: '100%',
+    borderRadius: (CHIP_SIZE - RING * 2 - 4) / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },

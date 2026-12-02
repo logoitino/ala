@@ -1,7 +1,7 @@
 <!-- Current local implementation and observed readiness; hosted activation requires original evidence. -->
 # STATE — read this first
 
-**Last updated:** 2026-12-01 — Android Metro: stub `react-native-svg/css` so Share & Give QR does not pull Node `url`.
+**Last updated:** 2026-12-01 — Hype rings are layout borders on an inset rail (no absolute glow); Home live/slang compact; Activity inbox badge.
 
 This is the living state of Tapua'i Sports (`ala-sports`). Other docs describe how things *should* work; this file is **where the project is right now**.
 
@@ -182,6 +182,8 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
 ---
 
 ## 4. Recent changes (rolling — newest first)
+
+- **2026-12-01 — Home density + hype halo (local):** Seki/Aura/Flex selected ring is a layout border on the chip (no absolute/soft glow past the box); rail pinned with `right:16` so Highlights `overflow:hidden` cannot shear it. One-line live score, slang tip hides while live, rivalry on Local, tucked QUIZ, Activity inbox badge only. Presentation chrome; no new data path.
 
 - **2026-12-01 — Android QR bundle break (local):** `react-native-qrcode-svg` always imports LogoSVG → `react-native-svg/css` → css-tree → source-map → Node `url`, which fails native Metro. Stub that CSS entry on android/ios only (`metro-stubs/react-native-svg-css.js`); web unchanged. We never pass `logoSVG`. Android `expo export` succeeds. Expo 58.1 bump deferred. [metro.config.js](../apps/mobile/metro.config.js).
 

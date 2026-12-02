@@ -10,6 +10,38 @@ An announcement is a notice, not a review or an approval. Do not edit tool-writt
 
 <!-- entries below, newest first -->
 
+## 2026-12-02 · plan `c0e030f11ef3` → `5e58eff17d7a` · announced by cursor/hype-glow-home-density-9a86
+
+App at announcement: commit `2ac936460d689e0cf8716241e1b5bfba835a5811` + 1 uncommitted file(s), source `5e58eff17d7ab15f31f5e716279c559219ac778997ede49f5089f94a38e9b65a`, app 1.0.0, latest migration `20261201160120_profile_account_crew.sql`.
+
+- **Source/configuration content fingerprints** — added `apps/mobile/src/frontend/components/Reels/ReelActionOverlay.tsx 0d599c8a6d844857197e70862090aa6c4d4433d4e54ef71651937a3c23a4f1c1`; removed `apps/mobile/src/frontend/components/Reels/ReelActionOverlay.tsx 34a7907fd0a7472190c492bba4fcfe9d75f2eed309b577a3d4cacf1ca343fc60`. Notify: `REDUNDANCY_LEAD`, `EXIT_CLOUD`, `EXIT_DATABASE`, `EXIT_SERVICES`, `EXIT_SYNC`, `INFRA_SECURITY`, `RECOVERY`, `RECOVERY_SECURITY`, `RLS_SECURITY`, `SECURITY`, `SESSION_SECURITY`, `SUPPLY_CHAIN_SECURITY`, `THREAT_DETECTION`.
+
+**Review status:** notified; each named agent reviews its part against the exit map and records the result below this line in its next task.
+
+## 2026-12-02 · plan `4802c0d3e0bb` → `c0e030f11ef3` · announced by cursor/hype-glow-home-density-9a86
+
+App at announcement: commit `a6b529ceb345f9aa0ddaa7c035a705a6562eb494` + 1 uncommitted file(s), source `c0e030f11ef3f42b8cd53e68eb9837e252e6e73435c867fcee7aa70227f82c33`, app 1.0.0, latest migration `20261201160120_profile_account_crew.sql`.
+
+- **Source/configuration content fingerprints** — added `apps/mobile/src/frontend/components/Reels/ReelActionOverlay.tsx 34a7907fd0a7472190c492bba4fcfe9d75f2eed309b577a3d4cacf1ca343fc60`; removed `apps/mobile/src/frontend/components/Reels/ReelActionOverlay.tsx b4ddfbbea575ae84389300daad81939f115848bf727ac67ebf22963418823595`. Notify: `REDUNDANCY_LEAD`, `EXIT_CLOUD`, `EXIT_DATABASE`, `EXIT_SERVICES`, `EXIT_SYNC`, `INFRA_SECURITY`, `RECOVERY`, `RECOVERY_SECURITY`, `RLS_SECURITY`, `SECURITY`, `SESSION_SECURITY`, `SUPPLY_CHAIN_SECURITY`, `THREAT_DETECTION`.
+
+**Review status:** notified; each named agent reviews its part against the exit map and records the result below this line in its next task.
+
+## 2026-12-02 · plan `7266e4e9b19b` → `4802c0d3e0bb` · announced by cursor/hype-glow-home-density-9a86
+
+App at announcement: commit `90d539f8a86f09799a1c8c29448ff7ef88070e8f` + 4 uncommitted file(s), source `4802c0d3e0bb1d6378d0cb41fcff165ecd5b90071c06b5f6a0cbaba93b762b02`, app 1.0.0, latest migration `20261201160120_profile_account_crew.sql`.
+
+- **Source/configuration content fingerprints** — added `apps/mobile/app/(tabs)/index.tsx 64a3b3487ed922bfab4d57fee0531260b148c6fa9048dd0b43f9b09874d14f7e`, `apps/mobile/src/frontend/components/Onboarding/SlangGuideBanner.tsx 01c6ea27e2e81330ed830e974dae3a68bff1273fa6166d964aa229f7962ed2a5`, `apps/mobile/src/frontend/components/Reels/LiveMatchBanner.tsx 736f0334282baae3bba5f98034e719cccf437bf733322f98c51f84848bd5faf5`, `apps/mobile/src/frontend/components/Reels/__tests__/LiveMatchBanner.test.tsx ab106eac6246794526cd93ed64524e410d01765e6c073abbb458b586feb3776d`; removed `apps/mobile/app/(tabs)/index.tsx dfa25134a8adb7db9535f73579e4490820055647eff5e7f26ddfabeac4059f7d`, `apps/mobile/src/frontend/components/Onboarding/SlangGuideBanner.tsx 1caede589c2c0813e3a51d4bbcf1c52c1c1c71fa07abe782142f07a9832e6a9a`, `apps/mobile/src/frontend/components/Reels/LiveMatchBanner.tsx 0dd9270d5501b6662ad5a64762b564a8908a2582b0024def0f43cc5c0979bfcc`, `apps/mobile/src/frontend/components/Reels/__tests__/LiveMatchBanner.test.tsx afcaa2f987d08f84e41820e082069292251b98766b0e47e1ff518461de5f8988`. Notify: `REDUNDANCY_LEAD`, `EXIT_CLOUD`, `EXIT_DATABASE`, `EXIT_SERVICES`, `EXIT_SYNC`, `INFRA_SECURITY`, `RECOVERY`, `RECOVERY_SECURITY`, `RLS_SECURITY`, `SECURITY`, `SESSION_SECURITY`, `SUPPLY_CHAIN_SECURITY`, `THREAT_DETECTION`.
+
+**Review status:** notified; each named agent reviews its part against the exit map and records the result below this line in its next task.
+
+## 2026-12-02 · plan `484ec04815ec` → `7266e4e9b19b` · announced by cursor/hype-glow-home-density-9a86
+
+App at announcement: commit `79915064c0fa157abb7e1753ed5e42eb4d01b6ea` + 2 uncommitted file(s), source `7266e4e9b19be509dc1aba7d5b5b7b89288b81e8d66d2c9b5dab9c43e985e29a`, app 1.0.0, latest migration `20261201160120_profile_account_crew.sql`.
+
+- **Source/configuration content fingerprints** — added `apps/mobile/app/(tabs)/index.tsx dfa25134a8adb7db9535f73579e4490820055647eff5e7f26ddfabeac4059f7d`, `apps/mobile/src/frontend/components/FamilyFun/TriviaSideNotice.tsx ffbd2b141202f07a5495eeff9be33671d0e580eb5263e8f81d903d401922033f`, `apps/mobile/src/frontend/components/FamilyFun/__tests__/FamilyFunDiscoveryFan.test.tsx 91480b06c8dc29a4b2b11bb4b53f2c298f83602b065921cbb741909dafe0d555`, `apps/mobile/src/frontend/components/Reels/ReelActionOverlay.tsx b4ddfbbea575ae84389300daad81939f115848bf727ac67ebf22963418823595`, `apps/mobile/src/frontend/components/UI/FanTabBar.tsx f92c3625423f50af26dae2f6d74cc43baf000a70c209d00877c4bd93e490727c`, `apps/mobile/src/frontend/components/UI/__tests__/FanTabBar.test.tsx bffd4bdcdc5b9834c8783f781c1060fa278bc7bba0de2b729c0b1c02ef0ccf23`, `apps/mobile/src/frontend/hooks/__tests__/useNotifications.test.tsx c031bba424894691fc4d19fe99e93f338e598281dbfb3207fb70ef2c83e072fb`, `apps/mobile/src/frontend/hooks/useNotifications.ts 86c4f83b71bde2e386d6a53db47714ef49ea6b3221dcb6679954fecd6f73bca7`, `apps/mobile/src/frontend/lib/notificationUnread.ts 1c91edb777c5c6138c12ac2d1c444a20616605bfc776cfee26cb7dc89efdf310`; removed `apps/mobile/app/(tabs)/index.tsx f5307dfd73b5a499871956c65864a4e6b7d1f4aa2b0bc62f030032222dbe48e4`, `apps/mobile/src/frontend/components/FamilyFun/TriviaSideNotice.tsx 000cdba18146802257be64ff4dcc656eddc35492267178f5603ab1d39eb4f7af`, `apps/mobile/src/frontend/components/FamilyFun/__tests__/FamilyFunDiscoveryFan.test.tsx 28c8beea2133b71d2987c1d888be3a15fe511ebe9bcb343ba75ee564c20e4527`, `apps/mobile/src/frontend/components/Reels/ReelActionOverlay.tsx 051ae1f36a460c158fe6791c60e1d4826d6ba01234275b80bd0fc6df46fcfb1f`, `apps/mobile/src/frontend/components/UI/FanTabBar.tsx c90631c9899d7c3e478dfe5160eab9a1cead2e33bb90ee42a90f9fc1b5b48f3a`, `apps/mobile/src/frontend/components/UI/__tests__/FanTabBar.test.tsx 6472ce7f9c825135807a434d7cb857d114ceb5edf63ff8090f9475c1c5c9a984`, `apps/mobile/src/frontend/hooks/__tests__/useNotifications.test.tsx 7a9c0fb9bc9bc434dddac5cdcc5cbf3d752b98ee23d879b01e5f409074302cb4`, `apps/mobile/src/frontend/hooks/useNotifications.ts 7288cc5e8f94120e62d00a69e3f3da5cdb58d8a4625ef8b1e7b5a892e3e9be5e`. Notify: `REDUNDANCY_LEAD`, `EXIT_CLOUD`, `EXIT_DATABASE`, `EXIT_SERVICES`, `EXIT_SYNC`, `INFRA_SECURITY`, `RECOVERY`, `RECOVERY_SECURITY`, `RLS_SECURITY`, `SECURITY`, `SESSION_SECURITY`, `SUPPLY_CHAIN_SECURITY`, `THREAT_DETECTION`.
+
+**Review status:** notified; each named agent reviews its part against the exit map and records the result below this line in its next task.
+
 ## 2026-12-02 · plan `2bed10216742` → `484ec04815ec` · announced by cursor/fix-qrcode-svg-css-9a86
 
 App at announcement: commit `23ad1af3bb6779249a7ec277a881e58d14f21fd4` + 4 uncommitted file(s), source `484ec04815eca8682433211c0f72164eeb7eacb11d53ab920141f5ffe5ca6267`, app 1.0.0, latest migration `20261201160120_profile_account_crew.sql`.

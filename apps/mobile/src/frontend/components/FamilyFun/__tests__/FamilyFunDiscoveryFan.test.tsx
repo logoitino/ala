@@ -131,6 +131,7 @@ it('home offers the local trivia demo when quiz SQL is not switched on', async (
   // Wider than the happy-path mock so PostgREST missing-function errors can be returned.
   (mockClient as { rpc: (fn: string, args: unknown) => Promise<RpcReply> }).rpc = missingQuizRpc;
   await render(<FamilyFunDiscovery surface="home" />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Open Sport Pop Quiz' }));
   expect(await screen.findByText(/Trivia demo/)).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Play trivia' }));
   expect(mockPush).toHaveBeenCalledWith('/dev/trivia-preview');
@@ -141,6 +142,7 @@ it('home Play opens this week’s round', async () => {
   mockClient.quiz = weekly;
   mockClient.handler = async () => weekly;
   await render(<FamilyFunDiscovery surface="home" />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Open Sport Pop Quiz' }));
   await fireEvent.press(await screen.findByRole('button', { name: 'Play trivia' }));
   expect(mockPush).toHaveBeenCalledWith('/sport-quiz?play=1');
 });
