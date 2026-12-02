@@ -2011,6 +2011,13 @@
       "decision": "keep",
       "reason": "Owner removed the web left-rail Crew list. Retain the existing tested shortcut API/type without a runtime caller; deleting the underlying follow helper is outside this presentation change.",
       "status": "kept"
+    },
+    {
+      "file": "apps/mobile/src/frontend/components/Reels/AccountTagField.tsx",
+      "name": "AccountTagField",
+      "decision": "keep",
+      "reason": "Replaced in the Highlight composer by caption @ tagging (UPLOAD-STUDIO-01); kept until the owner approves archiving it or reusing it in Beyond.",
+      "status": "kept"
     }
   ],
   "archived": [

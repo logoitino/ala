@@ -80,6 +80,12 @@ Added offline `pnpm vendors:update` planning and explicit owner-run staging depl
 
 - Allow the support scanner to use Ala’s explicit private source-sync folder, preserving the other checkout’s state.
 - Retain the requested folder in private scan evidence and keep partial scans visibly incomplete. Existing default commands and hosted/device limits are retained.
+## 2026-11-25 — Easier Highlight upload and @ tagging (local)
+
+- The upload screen opens with big Record now and Camera roll tiles and shows the limits first: up to 45 seconds, under 8 MB, up to 10 photos for a story.
+- A picked clip shows how many of its 45 seconds it uses. Oversized clips that cannot be shrunk on the device are stopped right away instead of at Publish.
+- Type @ in the caption to tag the athlete in the clip or mention up to three accounts. Mentions show after each person confirms.
+- Long-press your own post on your profile to edit its description. [UPLOAD-STUDIO-01](docs/agents/UPLOAD-STUDIO-01.md).
 
 ## 2026-11-25 — Account-required browsing (local)
 

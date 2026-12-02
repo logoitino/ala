@@ -293,6 +293,7 @@ with these files.
 - [UX-23 Profile fit and motion-aware filters](agents/UX-23.md) — whole-control section wrapping and live Reduce Motion indicator handling; source/visual/device evidence distinguished.
 - [UX-22 readable surfaces and consistent motion](agents/UX-22.md) — source-bound guest contrast, action/tab motion, wrapping Activity/Spotlight rows and standard profile fields; native acceptance remains separate.
 - [UX-21 public profile and video presentation](agents/UX-21.md) — open a visible profile photo and give Highlights more room.
+- [UPLOAD-STUDIO-01 upload studio and @ tagging](agents/UPLOAD-STUDIO-01.md) — upload start screen with limits, @ caption tagging and profile-grid caption editing.
 - [POST-EDIT-01 caption editing](agents/POST-EDIT-01.md) — ownership, moderation and local verification.
 - [UX-20 compact Activity panels](agents/UX-20.md) — tighter Notifications and gift rows with local verification and device follow-up.
 - [UX-19 compact, consistent fan tabs](agents/UX-19.md) — one heading style, compact panels and a frosted navigation bar across the five fan tabs; text stays 14/12.
