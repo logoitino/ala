@@ -1274,7 +1274,7 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `buttons.MONETIZATION_TIPS_ENABLED` | `@/components/FeeCheckbox.tsx`, `@/components/Reels/ReelActionOverlay.tsx`, `@/components/TipCheckout.tsx`, `@/hooks/useTipCheckout.ts` |
 | `buttons.more` | `@/components/Reels/ReelActionOverlay.tsx` |
 | `buttons.subscribe` | `@/components/Profile/AthleteProfileView.tsx`, `@/components/Reels/ReelActionOverlay.tsx` |
-| `buttons.crew` | `@/components/Profile/ProfileStatRow.tsx`, `@/components/Reels/ReelActionOverlay.tsx` |
+| `buttons.crew` | `@/components/Profile/ProfileAccountCrewControls.tsx`, `@/components/Profile/ProfileStatRow.tsx`, `@/components/Reels/ReelActionOverlay.tsx` |
 | `buttons.vault` | `@/components/Profile/AthleteProfileView.tsx`, `@/components/Profile/AthleteReelManager.tsx`, `@/components/Reels/ReelActionOverlay.tsx` |
 | `buttons.flashUnlock` | `@/components/Profile/AthleteReelManager.tsx`, `@/components/Reels/ReelActionOverlay.tsx` |
 | `buttons.suggest` | `apps/mobile/app/(tabs)/profile.tsx`, `@/components/Reels/ReelActionOverlay.tsx`, `@/components/Reels/ReelCard.tsx` |
@@ -1296,7 +1296,7 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `layouts.coachLevel` | `@/components/BeyondGame/BeyondGameComposer.tsx`, `@/components/Reels/ReelCard.tsx`, `@/components/Reels/UploadVideoModal.tsx` |
 | `layouts.telemetrySmoothness` | `apps/mobile/app/_layout.tsx`, `@/hooks/useScreenMountTime.ts`, `@/services/TelemetryManager.ts` |
 | `profile.showCard` | `apps/mobile/app/(tabs)/profile.tsx`, `@/components/Profile/AthleteProfileView.tsx` |
-| `profile.showCrew` | `@/components/Profile/AccountProfileView.tsx`, `@/components/Profile/AthleteProfileView.tsx` |
+| `profile.showCrew` | `@/components/Profile/AccountProfileView.tsx`, `@/components/Profile/AthleteProfileView.tsx`, `@/components/Profile/ProfileAccountCrewControls.tsx` |
 | `profile.showStats` | `@/components/Profile/AthleteProfileView.tsx` |
 | `profile.showVault` | `@/components/Profile/AthleteProfileView.tsx` |
 | `profile.actionsOnTop` | `@/components/Profile/AthleteProfileView.tsx` |

@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useRouter } from 'expo-router';
 import Reanimated, {
   useAnimatedStyle,
   useSharedValue,
@@ -64,6 +65,7 @@ export function ProfileStatRow({
   const { profile, user, isGuest, isSessionCurrent } = useAuth();
   const { live } = useAppRuntime();
   const { requireAuth } = useSoftWall();
+  const router = useRouter();
   const crew = useCrew(community || subjectProfileId ? undefined : player.id);
   const subject = community ? { profileId: subjectProfileId } : { athleteId: player.id };
   const identity = `${user?.id ?? 'guest'}/${community ? 'profile' : 'athlete'}:${community ? subjectProfileId ?? '' : player.id}`;
@@ -141,7 +143,13 @@ export function ProfileStatRow({
     </View>
     <ProfileCrewSheet visible={Boolean(showCrew && open?.scope === scope && user?.id && !isGuest && (isSessionCurrent?.() ?? true))}
       subject={subject} name={name ?? player.name} initialDirection={open?.direction ?? 'followers'} community={community}
-      onClose={() => { if (lifetime.current === scope) setOpen(null); }} onOpenAthlete={onOpenAthlete} />
+      onClose={() => { if (lifetime.current === scope) setOpen(null); }}
+      onOpenAthlete={onOpenAthlete}
+      onOpenProfile={(id) => {
+        if (!(isSessionCurrent?.() ?? true)) return;
+        router.push({ pathname: '/user/[id]', params: { id, kind: 'profile' } });
+      }}
+    />
     </>
   );
 }

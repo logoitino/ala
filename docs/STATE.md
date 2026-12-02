@@ -1,7 +1,7 @@
 <!-- Current local implementation and observed readiness; hosted activation requires original evidence. -->
 # STATE — read this first
 
-**Last updated:** 2026-12-01 — consolidating `codex/fan-welcome-search` into `main` (PROFILE-CREW-02 any-account Crew app/source checkpoint verified after admin-first gate; photo/popup/fan navigation and explicit followed-uploader ranking implemented locally.83 SQL cases, corrected recovery tests and independent review pass; full repository gate and217 portal tests pass. New migration, full own-data export and hosted/device acceptance pending.
+**Last updated:** 2026-12-01 — PR #66 review: gate account Follow on `buttons.crew`; profile-nav in unclaimed Crew lists (PROFILE-CREW-02 any-account Crew app/source checkpoint verified after admin-first gate; photo/popup/fan navigation and explicit followed-uploader ranking implemented locally.83 SQL cases, corrected recovery tests and independent review pass; full repository gate and217 portal tests pass. New migration, full own-data export and hosted/device acceptance pending.
 
 This is the living state of Tapua'i Sports (`ala-sports`). Other docs describe how things *should* work; this file is **where the project is right now**.
 
@@ -177,6 +177,8 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
 ---
 
 ## 4. Recent changes (rolling — newest first)
+
+- **2026-12-01 — PR #66 Codex P2:** Account Follow/Unfollow honors `buttons.crew` while counts stay on `profile.showCrew`; unclaimed-athlete Crew sheets pass `onOpenProfile` so fan followers open. Focused Profile tests updated.
 
 - **2026-12-01 — Consolidate `codex/fan-welcome-search` onto `main`:** Merged latest main into the feature branch (conflict resolution + regenerated data/exit/IP maps). Single PR lands Crew / welcome / search / vendor-update work.
 
