@@ -41,8 +41,3 @@ export function subscribeNotificationUnreadCount(listener: Listener): () => void
   listeners.add(listener);
   return () => { listeners.delete(listener); };
 }
-
-/** Test-only: empty the session map between cases. */
-export function resetNotificationUnreadCountsForTests(): void {
-  counts.clear();
-}

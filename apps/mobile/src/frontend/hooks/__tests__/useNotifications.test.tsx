@@ -2,7 +2,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { makeDefaultNotificationPreferences, makeDefaultNotificationConfig, type NotificationInboxPage } from '@tapuai/shared-types/notifications';
 import { useNotificationInbox, useNotificationSettings, useNotificationUnreadBadge } from '../useNotifications';
-import { peekNotificationUnreadCount, resetNotificationUnreadCountsForTests, subscribeNotificationUnreadCount } from '@/lib/notificationUnread';
+import { clearNotificationUnreadCount, peekNotificationUnreadCount, subscribeNotificationUnreadCount } from '@/lib/notificationUnread';
 
 const A = '11111111-1111-4111-8111-111111111111';
 const B = '22222222-2222-4222-8222-222222222222';
@@ -24,7 +24,10 @@ function deferred<T>() { let resolve!: (value: T) => void; const promise = new P
 const page = (overrides: Partial<NotificationInboxPage> = {}): NotificationInboxPage => ({ items: [{ id: ITEM, category: 'account', title: 'Welcome', body: 'Your account',
   createdAt: '2026-10-21T00:00:00Z', readAt: null, archivedAt: null, href: '/profile' }], unreadCount: 1, cutoff: CUT, nextCursor: null, ...overrides });
 beforeEach(() => {
-  jest.clearAllMocks(); resetNotificationUnreadCountsForTests(); mockAuth = auth(); mockPrefs.mockResolvedValue(makeDefaultNotificationPreferences()); mockAvailability.mockResolvedValue(makeDefaultNotificationConfig());
+  jest.clearAllMocks();
+  clearNotificationUnreadCount(A);
+  clearNotificationUnreadCount(B);
+  mockAuth = auth(); mockPrefs.mockResolvedValue(makeDefaultNotificationPreferences()); mockAvailability.mockResolvedValue(makeDefaultNotificationConfig());
   mockSave.mockImplementation(async value => ({ ...value, revision: value.revision + 1 })); mockInbox.mockResolvedValue(page());
   mockRead.mockResolvedValue(undefined); mockArchive.mockResolvedValue(undefined); mockAll.mockResolvedValue(1);
 });
