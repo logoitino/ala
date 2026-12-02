@@ -1,11 +1,14 @@
 /**
+ * UX-41 shows minimized current-viewer uploader identity first; confirmed athlete context is secondary.
  * UX-32 keeps Cheer text/count readable on its mist surface without changing reactions or gift/play behavior.
  * Lovable-outline desktop Highlight card (WEB-DESKTOP-01 Phase 4): poster, title, Why this clip,
  * Cheer (Seki) and Send a gift. Real clips only — no SAMPLE placeholders in the live app.
  * UX-13 aligns existing readable type and wrapping without changing any action or notice.
  * UX-21 uses a compact title/play decoration while allowing the real identity and school to wrap.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { router } from 'expo-router';
+import { ReelAttribution } from '@/components/Reels/ReelAttribution';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
@@ -56,15 +59,15 @@ export function DesktopHighlightCard({
   onTip,
   onReelHypeChange,
 }: DesktopHighlightCardProps) {
-  const { user } = useAuth();
+  const { user, isSessionCurrent } = useAuth();
   const { requireAuth } = useSoftWall();
-  const athlete = player?.name?.trim() || clip.athleteName;
-  const school = (player?.school_name || clip.school || '').trim();
+  const athlete = clip.tagConfirmed === true && player?.id && player.id === clip.playerId ? player.name.trim() : '';
+  const school = athlete ? (player?.school_name || clip.school || '').trim() : '';
   const sport = (clip.sport || '').trim();
   const meta = [sport, school].filter(Boolean).join(' · ');
   const poster = clip.coverUrl?.trim() || null;
-  const initial = (athlete[0] || '?').toUpperCase();
-  const title = clip.tag?.trim() || `${athlete} Highlight`;
+  const title = clip.tag?.trim() || 'Highlight';
+  const latestClip = useRef(clip); latestClip.current = clip;
 
   const [cheered, setCheered] = useState(false);
   const [sekiCount, setSekiCount] = useState(clip.sekiCount ?? 0);
@@ -168,28 +171,12 @@ export function DesktopHighlightCard({
   }, [requireAuth, runCheer]);
 
   return (
-    <View style={styles.card} accessibilityRole="summary" accessibilityLabel={`${athlete}. ${title}`}>
-      <Pressable
-        onPress={onOpenProfile}
-        disabled={!onOpenProfile}
-        accessibilityRole={onOpenProfile ? 'link' : undefined}
-        accessibilityLabel={onOpenProfile ? `Open ${athlete} profile` : undefined}
-        style={styles.header}
-      >
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{initial}</Text>
-        </View>
-        <View style={styles.headerText}>
-          <Text style={styles.name}>
-            {athlete}
-          </Text>
-          {meta ? (
-            <Text style={styles.meta}>
-              {meta}
-            </Text>
-          ) : null}
-        </View>
-      </Pressable>
+    <View style={styles.card} accessibilityRole="summary" accessibilityLabel={`Highlight. ${title}`}>
+      <View style={styles.header}>
+        <ReelAttribution reelId={clip.id} tone="page" uploader={clip.uploader} viewerUserId={user?.id} sessionCurrent={isSessionCurrent}
+          onOpenUploader={(profileId)=>{const current=latestClip.current.uploader;if(current?.profileId===profileId&&current.viewerUserId===user?.id&&current.isCurrent()&&(!isSessionCurrent||isSessionCurrent()))router.push({pathname:'/user/[id]',params:{id:profileId,kind:'profile'}});}}
+          athleteName={athlete||undefined} onOpenAthlete={athlete?onOpenProfile:undefined} caption={title} context={meta||undefined}/>
+      </View>
 
       <Pressable
         onPress={onPlay}
@@ -208,7 +195,6 @@ export function DesktopHighlightCard({
       </Pressable>
 
       <View style={styles.body}>
-        <Text style={styles.title}>{title}</Text>
         {whyThisClip ? (
           <Text style={styles.why}>
             <Text style={styles.whyLabel}>Why this clip: </Text>

@@ -109,10 +109,16 @@ export function sameReelCardProps(prev: ReelCardProps, next: ReelCardProps): boo
     a.flashUnlockUntil !== b.flashUnlockUntil ||
     a.category !== b.category ||
     a.tagStatus !== b.tagStatus ||
+    a.tagConfirmed !== b.tagConfirmed ||
     a.playerId !== b.playerId ||
     a.gameId !== b.gameId ||
     a.sekiPlay !== b.sekiPlay ||
     a.filmedBy !== b.filmedBy ||
+    a.uploader?.profileId !== b.uploader?.profileId ||
+    a.uploader?.label !== b.uploader?.label ||
+    a.uploader?.username !== b.uploader?.username ||
+    a.uploader?.viewerUserId !== b.uploader?.viewerUserId ||
+    a.uploader?.isCurrent !== b.uploader?.isCurrent ||
     a.uploadedBy !== b.uploadedBy ||
     a.mediaType !== b.mediaType ||
     a.photoCount !== b.photoCount ||

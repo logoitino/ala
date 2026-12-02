@@ -13,7 +13,7 @@ Owned by `DATA_GOVERNANCE` (lead) with `DATA_LINEAGE` (this map) and `CODE_HYGIE
 | Feature switches read by the fan app | 42 of 42 |
 | Database functions | 644 (285 used by hand, 64 trigger functions) |
 | Tables reached by at least one screen or server route | 130 of 136 |
-| Code files that read or write the database | 91 |
+| Code files that read or write the database | 92 |
 | Exported symbols nothing imports | 49 (0 proposed for archive, 49 kept on purpose) |
 | Operational data exports | 36 |
 | Rule failures | 0 |
@@ -1609,7 +1609,7 @@ Published app switches an admin can flip (Features and Look desks). Each must be
 | `get_player_rallies` | `RALLY` | `@/lib/rallies.ts` | — | `rallies` |
 | `get_profile_crew_directory` | `CREW` | By hand: PROFILE-CREW-01 read-only authenticated bounded Followers/Following on existing account-to-athlete edges; subject direction-specific Crew/Followers and Friends-list/Following audience, bilateral blocks and member privacy before search/pages; only public name/photo/profile/player IDs. No auth IDs/email, raw edge fallback, write or query logging. PROFILE-CREW-02 adds private any-account edges, preserves legacy athlete sources and deduplicates later claims; same privacy/search/page contract. | — | `players`, `profiles` |
 | `get_profile_follow_summary` | `CREW` | By hand: Current registered actor reads same visible Followers/Following population; each count capped5000 with explicit capped flag, denied count unknown; own relation does not unlock private lists. Manual client provenance: apps/mobile/src/frontend/lib/profileFollow.ts checked local RPC wrapper, consumed by actor-scoped Profile/Home; parser may show By hand, see PROTOCOL-FLOW-01 actual source trace. | — | `account_follows`, `crew_follows`, `profiles` |
-| `get_public_profiles` | `PROFILE` | `@/lib/privacy.ts`, `@/lib/profileFollow.ts` | — | `profiles_public` |
+| `get_public_profiles` | `PROFILE` | `@/lib/privacy.ts`, `@/lib/profileFollow.ts`, `@/lib/reelAuthors.ts` | — | `profiles_public` |
 | `get_received_malo` | `LEDGER` | `@/lib/donationHistory.ts` | — | `company_revenue_logs`, `players`, `profiles` +1 more |
 | `get_reel_account_tags` | `PROFILE` | `@/lib/accountTags.ts` | — | `profiles`, `reel_account_tags`, `reels` |
 | `get_school_confirmation_queue` | `ATHLETE_VERIFICATION` | `@/lib/schoolConfirm.ts` | — | `school_confirmers`, `schools_and_teams`, `verification_requests` |

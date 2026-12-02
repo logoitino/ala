@@ -10885,7 +10885,8 @@
       "owner": "PROFILE",
       "callers": [
         "apps/mobile/src/frontend/lib/privacy.ts",
-        "apps/mobile/src/frontend/lib/profileFollow.ts"
+        "apps/mobile/src/frontend/lib/profileFollow.ts",
+        "apps/mobile/src/frontend/lib/reelAuthors.ts"
       ],
       "manual": null,
       "writes": [],

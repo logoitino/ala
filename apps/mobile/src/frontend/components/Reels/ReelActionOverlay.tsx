@@ -1,5 +1,6 @@
 /**
  * UX-35 gives allthree selected halos actual scroll-viewport gutters; counts, gestures and vote/burst rules stay unchanged.
+ * UX-41 renders the current-viewer uploader first with confirmed athlete context and full copy only in its details sheet.
  * Highlights overlay on top of each clip: athlete name and school, "Filmed by" credit, caption, and the right-hand
  * rail (Seki / Aura / Flex / give / more). Photo stories add the current photo's description above the name.
  * Only Aura plays a burst; Seki swaps its emoji briefly; Flex lights up.
@@ -22,10 +23,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useRef, useState } from 'react';
 
-import { SportIcon } from '@/components/UI/SportIcon';
+import { ReelAttribution } from '@/components/Reels/ReelAttribution';
+import type { ReelUploader } from '@/lib/reelAuthors';
 import { HypeBurst } from '@/components/Effects/HypeBurst';
 import { AnimatedPressable } from '@/components/UI/AnimatedPressable';
-import { HapticPressable as Pressable } from '@/components/UI/HapticPressable';
 import { colors, SCOREBOARD_DIGITS } from '@/constants/theme';
 import { formatCompactCount } from '@/lib/hype';
 import { formatTipDollars, type ReelHype } from '@/lib/reels';
@@ -44,6 +45,12 @@ export const REEL_REACTIONS = [
 
 type ReelActionOverlayProps = {
   athleteName: string;
+  reelId?: string;
+  uploader?: ReelUploader|null;
+  viewerUserId?: string;
+  active?: boolean;
+  sessionCurrent?:()=>boolean;
+  onOpenUploader?:(id:string)=>void;
   sport?: string | null;
   /**
    * The athlete tag's state (PRIV-01): an approved tag shows a solid ✓ chip, a pending one a grey dashed "Tag
@@ -94,7 +101,7 @@ type ReelActionOverlayProps = {
  */
 export function ReelActionOverlay({
   athleteName,
-  sport,
+  reelId='',uploader,viewerUserId,active,sessionCurrent,onOpenUploader,
   tagState,
   schoolName,
   jerseyNumber,
@@ -121,6 +128,8 @@ export function ReelActionOverlay({
   onReact,
   onOpenMore,
 }: ReelActionOverlayProps) {
+  // Appearance now follows account-first identity; confirmed athlete context moves into compact/details copy.
+  void auraColor; void auraGlow;
   const { live } = useAppRuntime();
   const reactions = REEL_REACTIONS.filter((reaction) => live.buttons[reaction.id]);
   const rail = live.highlights;
@@ -209,95 +218,13 @@ export function ReelActionOverlay({
     typeof jerseyNumber === 'number' && Number.isFinite(jerseyNumber) && jerseyNumber >= 0 ? `#${jerseyNumber}` : '',
     position?.trim() || '',
   ].filter(Boolean).join(' · ');
-  const copy = (
-    <View style={styles.copy}>
-      <ScrollView style={styles.copyScroll} contentContainerStyle={styles.copyContent} nestedScrollEnabled>
-        {storyNote ? (
-          <Text style={styles.storyNote} numberOfLines={4}>
-            {storyNote}
-          </Text>
-        ) : null}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Open ${athleteName} profile, ${auraLabel}${rosterDetails ? `, ${rosterDetails}` : ''}`}
-          accessibilityState={{ disabled: !canOpenAthlete || !onOpenAthlete }}
-          disabled={!canOpenAthlete || !onOpenAthlete}
-          onPress={onOpenAthlete}
-          style={({ pressed }) => [
-            styles.athleteHit,
-            {
-              borderColor: auraColor,
-              shadowColor: auraColor,
-              ...Platform.select({
-                web: auraGlow ? { boxShadow: `0 0 10px ${auraGlow}` } : {},
-                default: {},
-              }),
-            },
-            pressed && styles.pressed,
-            (!canOpenAthlete || !onOpenAthlete) && styles.disabled,
-          ]}
-        >
-          <SportIcon sport={sport} color={FOCAL.neonJade} size={18} />
-          <Text style={styles.athleteName}>
-            {athleteName}
-          </Text>
-        </Pressable>
-        {tagState ? (
-          <View style={[styles.tagChip, tagState === 'approved' ? styles.tagChipApproved : styles.tagChipPending]}
-            accessibilityLabel={tagState === 'approved' ? `${athleteName} approved this tag` : 'Tag waiting for the athlete to approve'}>
-            <Text style={[styles.tagChipLabel, tagState === 'pending' && styles.tagChipLabelPending]}>
-              {tagState === 'approved' ? '✓ Tagged' : 'Tag pending'}
-            </Text>
-          </View>
-        ) : null}
-        {rosterDetails ? <Text style={styles.rosterDetails} numberOfLines={2}>{rosterDetails}</Text> : null}
-        {rail.showSchool && schoolName ? (
-          <Text style={styles.school}>
-            {schoolName}
-          </Text>
-        ) : null}
-        {whyThisClip ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Why this clip: ${whyThisClip}`}
-            haptic="selection"
-            hitSlop={6}
-            style={styles.whyHit}
-            onPress={() => undefined}
-          >
-            <Text style={styles.whyLine} numberOfLines={2}>
-              {whyThisClip}
-            </Text>
-          </Pressable>
-        ) : null}
-        {filmedBy ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Filmed by ${filmedBy}. Open filmer`}
-            disabled={!onOpenFilmer}
-            haptic="selection"
-            hitSlop={6}
-            style={styles.filmerHit}
-            onPress={onOpenFilmer}
-          >
-            <Text style={styles.filmedBy} numberOfLines={1}>
-              🎥 Filmed by {filmedBy}
-            </Text>
-          </Pressable>
-        ) : null}
-        {withAccounts ? (
-          <Text style={styles.caption} numberOfLines={1}>
-            With {withAccounts}
-          </Text>
-        ) : null}
-        {rail.showCaption && caption ? (
-          <Text style={styles.caption} numberOfLines={2}>
-            {caption}
-          </Text>
-        ) : null}
-      </ScrollView>
-    </View>
-  );
+  const context = [tagState==='approved' ? [rosterDetails,rail.showSchool?schoolName:'',auraLabel].filter(Boolean).join(' · ') : '',whyThisClip].filter(Boolean).join('\n');
+  const copy = <View style={styles.copy}>
+    <ReelAttribution reelId={reelId} uploader={uploader} viewerUserId={viewerUserId} active={active} sessionCurrent={sessionCurrent} onOpenUploader={onOpenUploader}
+      athleteName={tagState==='approved'?athleteName:undefined} onOpenAthlete={canOpenAthlete?onOpenAthlete:undefined}
+      caption={rail.showCaption?caption:undefined} storyNote={storyNote} context={context} withAccounts={withAccounts}
+      onOpenRecognition={filmedBy?onOpenFilmer:undefined}/>
+  </View>;
 
   const railCol = <ScrollView
     testID="reaction-rail-scroll"

@@ -11,13 +11,13 @@ Nothing here is provisioned, priced or approved; cloud spend and cutover remain 
 
 | Fact | Current |
 | --- | --- |
-| Exit plan version (what the app uses on Supabase) | `522f6325a1bb` |
-| Last announced plan | `522f6325a1bb` — up to date |
+| Exit plan version (what the app uses on Supabase) | `768583b260bf` |
+| Last announced plan | `768583b260bf` — up to date |
 | Mobile app version / runtime | 1.0.0 / {"policy":"appVersion"}; Expo SDK ~58.0.14 |
 | Packages | `@tapuai/mobile@1.0.0`, `@tapuai/admin-portal@1.0.0`, `@tapuai/shared-types@1.0.0` |
 | Latest migration | `20261201231000_vault_library_foundation.sql` (64 files) |
 | Canonical schema hash | `e3549fc046f9a97c05e6272d195db8534c1d6b41788b9140fbd1c85886664f84` (`schema.sql`) |
-| Complete source/configuration content hash | `522f6325a1bb1623b5299b87b79764645e0a6e245bd639b878f02c15e64b54e6` across 1536 files |
+| Complete source/configuration content hash | `768583b260bfe2c15c3eec94fc6206bc64837335028f4e9619c44155db9191c7` across 1540 files |
 | Informational readiness planning note | local-drill, recorded for plan `14b092e40835` (**stale**: the app changed since), app source `99b03be48749814f`, commit `2f26caaf1c23` + uncommitted changes, by Claude Code session (owner-run) |
 
 Live view (commit, branch, uncommitted files, app source hash, open notices, GO / NO-GO): `pnpm exit:status`.
@@ -163,7 +163,7 @@ Counts come from static statements in `schema.sql` and the source; the live data
 
 ### SDK callsite coverage
 
-AST callsites: 971; literal targets: 489; explicit owner-review candidates: 218.
+AST callsites: 972; literal targets: 490; explicit owner-review candidates: 218.
 The complete machine inventory (`node scripts/exit-map.mjs --json`) records each detected callsite path, line, column,
 operation and literal target. Dynamic arguments and unresolved client origins require owner review. Syntax inspection
 does not prove runtime/provider coverage; overloads, dynamic SQL and deployed drift require live catalog parity.

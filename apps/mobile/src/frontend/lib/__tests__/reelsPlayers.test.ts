@@ -51,6 +51,14 @@ describe('clip athletes without the players embed', () => {
     expect(clip.school).toBe('');
     expect(reelToClip({ ...tagged, sport: undefined }, null).sport).toBeNull();
   });
+  it('UX-41: only an exact raw confirmed status proves public athlete attribution', () => {
+    const athlete = { id: 'p1', name: 'Rostered' } as Player;
+    const base = { ...row('t', 'p1') } as ReelWithPlayer;
+    expect(reelToClip(base, athlete).tagConfirmed).toBe(false);
+    expect(reelToClip({ ...base, tag_status: 'legacy' } as ReelWithPlayer, athlete).tagConfirmed).toBe(false);
+    expect(reelToClip({ ...base, tag_status: 'pending' }, athlete).tagConfirmed).toBe(false);
+    expect(reelToClip({ ...base, tag_status: 'confirmed' }, athlete).tagConfirmed).toBe(true);
+  });
   it('never asks reels_feed to embed players and attaches them from one players read', async () => {
     mockReelSelect.mockReturnValue({ data: [row('a', 'p1'), row('b', 'p1'), row('c', null)], error: null, status: 200 });
     mockPlayerIn.mockReturnValue({ data: [{ id: 'p1', name: 'Mele Tupou' }], error: null });

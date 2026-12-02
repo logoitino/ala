@@ -59,7 +59,7 @@ export function useReels({ enabled = true, scopeKey, isCurrent }: ReelReadScope 
     activeRead.current = read;
     const current = () => scopeCurrent() && activeRead.current === read;
     try {
-      const rows = await fetchReels();
+      const rows = await fetchReels(current);
       if (current()) setReels(read.reconcile(rows));
     } catch (caught) {
       if (current()) setState(previous => scopeCurrent()

@@ -1,11 +1,14 @@
 /** UX-35 checks selected-halo geometry and measured burst placement while preserving reaction actions.
- * Compact clip identity keeps the real reaction rail, roster context and tag states without duplicate story pills. */
+ * Compact clip identity keeps the real reaction rail; UX-41 places permitted detail copy in one bounded sheet. */
 import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { ReelActionOverlay } from '@/components/Reels/ReelActionOverlay';
 
 jest.mock('@/lib/haptics', () => ({ impactPress: jest.fn() }));
+// Details are a real modal; these fixed frame values keep this overlay suite independent of an app provider.
+jest.mock('@/hooks/useSheetFrame', () => ({ useSheetFrame: () => ({ dock: { paddingBottom: 12 }, card: { padding: 12 } }) }));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('@/components/Effects/HypeBurst', () => {
   const { Text } = jest.requireActual('react-native');
   return { HypeBurst: ({ kind }: { kind: string }) => <Text>{`burst:${kind}`}</Text> };
@@ -82,23 +85,27 @@ describe('ReelActionOverlay hype chips', () => {
     expect(onReact.mock.calls.map(([kind]) => kind)).toEqual(['seki', 'flex']);
   });
 
-  it('shows the current photo description above the name for a photo story (UX-05)', async () => {
+  it('keeps the current photo description in details instead of enlarging the overlay (UX-41)', async () => {
     await render(<ReelActionOverlay athleteName="Sione" caption="Service day" storyNote="Packing food boxes" auraColor="#00E676" auraLabel="Rising" hype={hype} />);
+    expect(screen.queryByText('Packing food boxes')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('More about this Highlight'));
     expect(screen.getByText('Packing food boxes')).toBeTruthy();
   });
 
-  it('shows who filmed the clip when a fan posted it', async () => {
-    await render(<ReelActionOverlay athleteName="Sione" filmedBy="hawksmom" auraColor="#00E676" auraLabel="Rising" hype={hype} />);
-    expect(screen.getByText('🎥 Filmed by hawksmom')).toBeTruthy();
+  it('moves existing uploader recognition behind details and never presents it as the account identity', async () => {
+    const recognition=jest.fn();
+    await render(<ReelActionOverlay athleteName="Sione" filmedBy="hawksmom" onOpenFilmer={recognition} auraColor="#00E676" auraLabel="Rising" hype={hype} />);
+    expect(screen.queryByText(/Filmed by/)).toBeNull();expect(screen.getByText('Account unavailable')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('More about this Highlight'));await fireEvent.press(screen.getByLabelText('View uploader recognition'));expect(recognition).toHaveBeenCalledTimes(1);
   });
-  it('includes jersey zero and real position in profile context without inventing missing fields', async () => {
+  it('places confirmed roster context in details and opens only the confirmed athlete', async () => {
     const onOpenAthlete = jest.fn();
-    const view = await render(<ReelActionOverlay athleteName="Sione Tui" jerseyNumber={0} position="Point guard" auraColor="#00E676" auraLabel="Rising" hype={hype} canOpenAthlete onOpenAthlete={onOpenAthlete} />);
-    expect(screen.getByText('#0 · Point guard')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Open Sione Tui profile, Rising, #0 · Point guard'));
+    const view = await render(<ReelActionOverlay athleteName="Sione Tui" tagState="approved" jerseyNumber={0} position="Point guard" auraColor="#00E676" auraLabel="Rising" hype={hype} canOpenAthlete onOpenAthlete={onOpenAthlete} />);
+    await fireEvent.press(screen.getByLabelText('Featuring Sione Tui. Open athlete'));
     expect(onOpenAthlete).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByLabelText('More about this Highlight'));expect(screen.getByText('#0 · Point guard · Rising')).toBeTruthy();
     await view.rerender(<ReelActionOverlay athleteName="Sione Tui" auraColor="#00E676" auraLabel="Rising" hype={hype} />);
-    expect(screen.queryByText('#0 · Point guard')).toBeNull();
+    expect(screen.queryByText(/Point guard/)).toBeNull();expect(screen.queryByText('Featuring Sione Tui')).toBeNull();
   });
 });
 
@@ -142,15 +149,12 @@ describe('selected glow clearance (UX-35)',()=>{
 
 describe('tag state chip (PRIV-01)', () => {
   const hype = { seki_count: 0, aura_count: 0, flex_count: 0, total_tips_cents: 0 };
-  it('tells an approved tag from a pending one, and shows nothing without a state', async () => {
+  it('shows only confirmed athlete context and no public tag workflow state (UX-41)', async () => {
     const view = await render(<ReelActionOverlay athleteName="Sione" tagState="approved" auraColor="#00E676" auraLabel="Rising" hype={hype} />);
-    expect(screen.getByText('✓ Tagged')).toBeTruthy();
-    expect(screen.getByLabelText('Sione approved this tag')).toBeTruthy();
+    expect(screen.getByText('Featuring Sione')).toBeTruthy();
+    expect(screen.queryByText(/Tagged|Tag pending|Not tagged/)).toBeNull();
     await view.rerender(<ReelActionOverlay athleteName="Sione" tagState="pending" auraColor="#00E676" auraLabel="Rising" hype={hype} />);
-    expect(screen.getByText('Tag pending')).toBeTruthy();
-    expect(screen.getByLabelText('Tag waiting for the athlete to approve')).toBeTruthy();
-    await view.rerender(<ReelActionOverlay athleteName="Sione" auraColor="#00E676" auraLabel="Rising" hype={hype} />);
-    expect(screen.queryByText('Tag pending')).toBeNull();
-    expect(screen.queryByText('✓ Tagged')).toBeNull();
+    expect(screen.queryByText('Featuring Sione')).toBeNull();
+    expect(screen.queryByText(/Tag pending|approve/)).toBeNull();
   });
 });

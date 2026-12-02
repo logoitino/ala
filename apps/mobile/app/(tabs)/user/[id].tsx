@@ -155,7 +155,7 @@ function UserAthleteProfileScreen() {
       read = trackReelCaptionRead();
       captionRead.current = read;
       const [tagged, verification, publicProfileRow] = await Promise.all([
-        fetchReelsForPlayer(playerId), fetchPlayerVerification(playerId, nextPlayer.name),
+        fetchReelsForPlayer(playerId, current), fetchPlayerVerification(playerId, nextPlayer.name),
         fetchPublicProfileForPlayer(playerId),
       ]);
       if (!current()) return;

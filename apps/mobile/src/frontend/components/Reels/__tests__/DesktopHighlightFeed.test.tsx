@@ -171,15 +171,17 @@ describe('DesktopHighlightFeed', () => {
     expect(screen.getByText('Highlights')).toBeTruthy();
     expect(screen.getByTestId('desktop-feed-pill-All')).toBeTruthy();
     expect(screen.getByTestId('desktop-feed-pill-Volleyball')).toBeTruthy();
-    expect(screen.getByText('Malia')).toBeTruthy();
-    expect(screen.getByText('Sione')).toBeTruthy();
+    // UX-41: unconfirmed fixture players are captions, not account identities.
+    expect(screen.getByText('Malia play')).toBeTruthy();
+    expect(screen.getByText('Sione play')).toBeTruthy();
+    expect(screen.getAllByText('Account unavailable')).toHaveLength(2);
     expect(screen.getByText(/Why this clip/)).toBeTruthy();
 
     await act(async () => {
       fireEvent.press(screen.getByTestId('desktop-feed-pill-Volleyball'));
     });
-    expect(screen.getByText('Malia')).toBeTruthy();
-    expect(screen.queryByText('Sione')).toBeNull();
+    expect(screen.getByText('Malia play')).toBeTruthy();
+    expect(screen.queryByText('Sione play')).toBeNull();
 
     await act(async () => {
       fireEvent.press(screen.getAllByLabelText('Send a gift')[0]);
@@ -195,7 +197,7 @@ describe('DesktopHighlightFeed', () => {
     while (scroll && !scroll.props.contentContainerStyle) scroll = scroll.parent;
     expect(StyleSheet.flatten(scroll?.props.contentContainerStyle).maxWidth).toBe(expectedWidth);
     await fireEvent.press(screen.getByTestId('desktop-feed-pill-Volleyball'));
-    expect(screen.queryByText('Sione')).toBeNull();
+    expect(screen.queryByText('Sione play')).toBeNull();
     await fireEvent.press(screen.getByLabelText('Play Highlight: Malia play'));
     expect(props.onPlayClip).toHaveBeenCalledWith('1');
   });

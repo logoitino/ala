@@ -157,8 +157,12 @@ export type HighlightClip = {
   flashUnlockUntil?: string | null;
   /** `reels.tag_status` — pending tags do not elect Player of the Week. */
   tagStatus?: 'pending' | 'confirmed' | 'rejected';
+  /** UX-41 exact raw server confirmation; legacy normalized tagStatus never proves public Featuring. */
+  tagConfirmed?: boolean;
   /** `reels.uploaded_by` — fan who posted the clip (may differ from the tagged athlete). */
   uploadedBy?: string | null;
+  /** Client-only minimized, current-viewer uploader identity; absent is not replaced with legacy credit. */
+  uploader?: import('@/lib/reelAuthors').ReelUploader | null;
   /** `reels.view_count` via `reels_feed` — counted views (see `VIEW_PLAY_MS`). Undefined until the SQL is applied. */
   viewCount?: number;
   /** Fan who filmed and posted the clip, when that is not the athlete (`reels_feed.uploader_name`). */

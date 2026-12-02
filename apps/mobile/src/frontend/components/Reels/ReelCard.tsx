@@ -1,5 +1,6 @@
 /**
  * One full-screen Highlights clip: video player, hype rail (Seki / Aura / Flex), donate button, save, report,
+ * UX-41 passes only current-viewer uploader identity; public athlete approval status no longer appears in compact feed copy.
  * owner peek, "Filmed by" credit and the live play banner. Media fills the page behind the dock;
  * the measured bottom inset moves only caption/reaction chrome.
  * `ReelCard` is a thin wrapper that passes identity-stable callbacks to the memoised `ReelCardImpl`; keep that
@@ -15,7 +16,7 @@
 
 import { fetchReelAccountTags } from '@/lib/accountTags';
 import { createOfflineActorClient, isOfflineActorChanged } from '@/lib/offlineActor';
-import { useIsFocused } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Platform, Share, Text, View, type ViewInstance } from 'react-native';
 import { BlurTargetView, BlurView } from 'expo-blur';
@@ -751,8 +752,14 @@ function ReelCardImpl({
       <View pointerEvents="box-none" style={[styles.actionsLayer, { top: overlayInsetTop, bottom: overlayInsetBottom }]}>
         <ReelActionOverlay
           athleteName={playerName}
+          reelId={clip.id}
+          uploader={clip.uploader}
+          viewerUserId={user?.id}
+          active={isFocused}
+          sessionCurrent={isSessionCurrent}
+          onOpenUploader={(profileId)=>{if(isFocused&&clip.uploader?.profileId===profileId&&clip.uploader.viewerUserId===user?.id&&clip.uploader.isCurrent()&&(!isSessionCurrent||isSessionCurrent()))router.push({pathname:'/user/[id]',params:{id:profileId,kind:'profile'}});}}
           sport={clip.sport}
-          tagState={clip.tagStatus === 'pending' ? 'pending' : clip.playerId && clip.tagStatus !== 'rejected' ? 'approved' : undefined}
+          tagState={clip.tagConfirmed === true && clip.playerId && player?.id === clip.playerId ? 'approved' : undefined}
           schoolName={schoolName}
           jerseyNumber={player?.jersey_number}
           position={player?.position}

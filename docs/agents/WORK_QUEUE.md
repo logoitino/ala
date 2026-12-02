@@ -1,6 +1,10 @@
 <!-- Current priorities and dated task evidence; queue assignments do not authorize hosted operations or release. -->
 # Specialist work queue
 
+## UX-41 — compact Highlights attribution (owner2026-12-02)
+
+Root outside native Agent (HIGHLIGHTS/FULLSTACK/DESIGN) with independent c020b689. Uploader-first shared attribution, confirmed-only Featuring, details sheet; bounded existing-RPC identity read with actor+read guards. Evidence/limits [UX-41](UX-41.md); no SQL/reward/gift/tag-approval change.
+
 ## Vault library — VAULT-02 (owner2026-12-01)
 
 Root outside native Agent owns reviewed two-membership metadata library and cohesive app/web presentation. Backend child9ff8b1ed owns new migration/canonical append/replay; independent c020b689 reviews Data/Security/Billing and SDK/admin before participant work. Source/admin beforefan, defaultoff/no newbilling/mediaissuer, legacyone-time purchases untouched. Collections/audiences/pin/currentoperating flags andownrecovery preservethreeauthorities. [VAULT-02](VAULT-02.md) exactcontract/evidence/rollout gaps:30Vault/123schema assertions,91focused tests/typecheck andfull388mobile3688+217portal passedexit0at2026-12-02T15:11:37Z. Frozen source/SDK/admin/UI andwide/320errorstate reviews accepted; localclaimsreleased, populated/editor/native/AT/hosted/billingmediaactivation separate. No hosted SQL/sharedpush/payment.

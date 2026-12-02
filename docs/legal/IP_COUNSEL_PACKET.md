@@ -11,9 +11,9 @@ This packet contains source fingerprints and supplied investigation notes. It is
 
 ## 1. Current source and open work
 
-- Inventory SHA-256: `cf340197f1df641544311e256532f24a43994fdcd5275e3e1092f3f85565f6de`
+- Inventory SHA-256: `51cf9e67f7742fe9327f90eca0a1169c378716435842dcbdb5c30123bb1b8029`
 - Register SHA-256: `86a11d86b776757dd362bc03cdfc5c8e88d1c7a862e65db85ba00dd7c6073a71`
-- Safe source/manifest files monitored: 1309. Git-tracked and non-ignored untracked source; excluded files require separate human review.
+- Safe source/manifest files monitored: 1313. Git-tracked and non-ignored untracked source; excluded files require separate human review.
 - Investigation candidates: 3; missing engineering reviews: 3; stale engineering reviews: 0.
 - Rights categories awaiting counsel review: 7.
 - Supplied filing receipts: 0. Receipt entries require independent verification; no legal status is inferred.
@@ -23,7 +23,7 @@ A changed inventory requires Documentation/feature-owner review for new capabili
 
 | Monitored area | Files |
 | --- | --- |
-| apps/ | 1134 |
+| apps/ | 1138 |
 | packages/ | 37 |
 | supabase/ | 135 |
 
@@ -35,7 +35,7 @@ These candidates are questions to investigate. None has an established novelty, 
 
 **Feature owner:** HIGHLIGHTS with ACCOUNT\_TAGS / PRIVACY\_ENGINEERING
 
-Candidate source SHA-256: `439a74ac3d41cec438008a10987ff68cd314cdee83519f46112af5bfac2c68f9`
+Candidate source SHA-256: `11b4c499859c0194fbb9a1a83102a41d1d9290f4d9e69284f223c235c4246018`
 
 **Review state:** No engineering review supplied.
 
@@ -53,7 +53,7 @@ Candidate source SHA-256: `439a74ac3d41cec438008a10987ff68cd314cdee83519f46112af
 
 | Source / reading reference | SHA-256 |
 | --- | --- |
-| [apps/mobile/src/frontend/lib/reels.ts](../../apps/mobile/src/frontend/lib/reels.ts) | `67216fd01e027a12ebea27b0ed1dd345efc499d77446ce44aa7ff04a788a5947` |
+| [apps/mobile/src/frontend/lib/reels.ts](../../apps/mobile/src/frontend/lib/reels.ts) | `f9394d3059213450a985c6c895a8bb08005031341cf309c4a5ea0e6d5adadcd9` |
 | [apps/mobile/src/frontend/lib/privacy.ts](../../apps/mobile/src/frontend/lib/privacy.ts) | `7a8d8ffb55251199ca46dbebc0a9d34bb8ef0b160aeb5e45c9b710a9c9d91350` |
 | [apps/mobile/src/backend/db/schema.sql](../../apps/mobile/src/backend/db/schema.sql) | `e3549fc046f9a97c05e6272d195db8534c1d6b41788b9140fbd1c85886664f84` |
 | [docs/engineering/design/PROFILE\_PRIVACY\_DESIGN.md](../../docs/engineering/design/PROFILE_PRIVACY_DESIGN.md) | `2cd42389d6492030f1bf9ff40f47c1b085cdf01bc6ebc7f0cecdf17bdabe8168` |

@@ -12,6 +12,8 @@
  * @sideEffects `reels`, `reel_hype_votes` and related RPCs; AsyncStorage for local hides and the peek hint.
  */
 
+import { attachReelAuthors, type ReelUploader } from '@/lib/reelAuthors';
+import { offlineQueue } from '@/services/OfflineQueue';
 import { assertCurrent, createOfflineActorClient, isOfflineActorChanged, type OfflineActor, type OfflineActorClient } from '@/lib/offlineActor';
 import { isMissingColumn, isMissingFunction } from '@/lib/dbErrors';
 import * as Linking from 'expo-linking';
@@ -171,6 +173,10 @@ export function reelToClip(reel: Reel, player: Player | null): HighlightClip {
     flashUnlockUntil: reel.flash_unlock_until ?? null,
     tagStatus: reel.tag_status === 'pending' || reel.tag_status === 'rejected' ? reel.tag_status : 'confirmed',
     uploadedBy: reel.uploaded_by ?? null,
+    tagConfirmed: reel.tag_status === 'confirmed',
+    uploader: (reel as Reel & {uploader?:ReelUploader|null}).uploader?.profileId===reel.uploaded_by
+      && typeof (reel as Reel & {uploader?:ReelUploader|null}).uploader?.isCurrent==='function'
+      ? (reel as Reel & {uploader?:ReelUploader|null}).uploader : null,
     viewCount: typeof reel.view_count === 'number' ? Math.max(0, reel.view_count) : undefined,
     filmedBy: filmerCredit(reel, player),
     mediaType: media.mediaType,
@@ -339,7 +345,7 @@ export async function resolvePlaybackUrl(videoUrl: string | null | undefined, st
   return resolveVideoMediaUrl(videoUrl, storage);
 }
 
-type ReelQueryContext = { actor: OfflineActor; client: OfflineActorClient; storage: MediaStorageAdapter };
+type ReelQueryContext = { actor: OfflineActor; client: OfflineActorClient; storage: MediaStorageAdapter; readCurrent?: () => boolean };
 function checkReelRead(context?: ReelQueryContext) { if (context) assertCurrent(context.actor); }
 
 async function withPlaybackUrls(rows: ReelWithPlayer[], context?: ReelQueryContext): Promise<ReelWithPlayer[]> {
@@ -430,21 +436,29 @@ const REEL_TIERS: Array<{ columns: string; keep: (row: Reel) => boolean }> = [
 async function queryReels(playerId?: string, uploaderProfileId?: string, context?: ReelQueryContext): Promise<ReelWithPlayer[]> {
   for (const tier of REEL_TIERS) {
     const result = await selectReels(tier.columns, playerId, uploaderProfileId, context);
-    if (!result.error) return playable(await attachPlayers(rowsFromQuery<Reel>(result.data).filter(tier.keep), context), context);
+    if (!result.error) return attachReelAuthors(await playable(await attachPlayers(rowsFromQuery<Reel>(result.data).filter(tier.keep), context), context),context,context?.readCurrent);
   }
   const basicResult = await selectReels(REEL_COLUMNS_BASIC, playerId, uploaderProfileId, context);
   if (basicResult.error) throw new Error(basicResult.error.message);
-  return playable(await attachPlayers(rowsFromQuery<Reel>(basicResult.data).filter((row) => Boolean(row.video_url)), context), context);
+  return attachReelAuthors(await playable(await attachPlayers(rowsFromQuery<Reel>(basicResult.data).filter((row) => Boolean(row.video_url)), context), context),context,context?.readCurrent);
 }
 
-export async function fetchReels(): Promise<ReelWithPlayer[]> {
+/** UX-41 binds account and the caller's current list read; callers without that guard receive no uploader identity. */
+async function currentReelRead(readCurrent?:()=>boolean):Promise<ReelQueryContext|undefined>{
+  const actor=readCurrent?offlineQueue.captureActor():null;if(!actor||!readCurrent?.())return undefined;
+  assertCurrent(actor);const client=await createOfflineActorClient(actor);assertCurrent(actor);
+  return {actor,client,storage:createSupabaseMediaStorage(client),readCurrent};
+}
+export async function fetchReels(readCurrent?: () => boolean): Promise<ReelWithPlayer[]> {
   if (!isSupabaseConfigured) return [];
-  return supportSignals.runWithRecovery({ feature: 'highlights', category: 'data', operation: 'read' }, () => queryReels());
+  const context=await currentReelRead(readCurrent);
+  return supportSignals.runWithRecovery({ feature: 'highlights', category: 'data', operation: 'read' }, () => queryReels(undefined,undefined,context));
 }
 
-export async function fetchReelsForPlayer(playerId: string): Promise<ReelWithPlayer[]> {
+export async function fetchReelsForPlayer(playerId: string, readCurrent?: () => boolean): Promise<ReelWithPlayer[]> {
   if (!isSupabaseConfigured || !playerId) return [];
-  return queryReels(playerId);
+  const context=await currentReelRead(readCurrent);
+  return queryReels(playerId,undefined,context);
 }
 
 /**
@@ -452,13 +466,13 @@ export async function fetchReelsForPlayer(playerId: string): Promise<ReelWithPla
  * @param profileId Canonical profiles.id (not Auth user.id); UUID validation protects the combined filter.
  * @sideEffects Reads only the authorized reels_feed and existing playback/athlete resolvers; no attribution writes.
  */
-export async function fetchReelsForProfile(profileId: string, playerId: string | undefined, actor: OfflineActor): Promise<ReelWithPlayer[]> {
+export async function fetchReelsForProfile(profileId: string, playerId: string | undefined, actor: OfflineActor, readCurrent: () => boolean = actor.isCurrent): Promise<ReelWithPlayer[]> {
   if (!isSupabaseConfigured || !isReelUuid(profileId)) return [];
   assertCurrent(actor);
   const client = await createOfflineActorClient(actor);
   assertCurrent(actor);
   return queryReels(playerId && isReelUuid(playerId) ? playerId : undefined, profileId,
-    { actor, client, storage: createSupabaseMediaStorage(client) });
+    { actor, client, storage: createSupabaseMediaStorage(client), readCurrent });
 }
 
 function asCount(value: unknown, fallback: number): number {

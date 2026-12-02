@@ -1,5 +1,10 @@
 <!-- Dated release copy records preserve older financial terminology as history. -->
 
+## 2026-12-02 — Compact uploader-first Highlights attribution (UX-41, local)
+
+- Highlights, profile playback and desktop cards show the uploader account first with a two-line caption, confirmed-only athlete Featuring and full details behind **more**; the empty "Not tagged yet" and public "Tag pending" labels are gone.
+- Uploader identity uses the existing viewer-scoped profile RPC with account/request fences and strict relationship/privacy filtering; otherwise "Account unavailable". No photos, schema, reward, gift or tag-approval change.
+
 ## 2026-12-02 — Vault library metadata foundation (VAULT-02, local)
 
 - Independent finite creator/per-Vault viewer membership records, default-off library settings, bounded collections/audiences and exact-owned clip metadata; no client paid grant or media issuer.
