@@ -1,5 +1,5 @@
 {
- "planVersion": "7266e4e9b19b",
+ "planVersion": "4802c0d3e0bb",
  "inventory": {
   "schemas": [
    "fan_zone_private",
@@ -1646,7 +1646,7 @@
    "apps/mobile/app/(tabs)/athlete/_layout.tsx cd1b594efd4f856981fb7c61ade58e3d5804d8c656afcd7320fcd0c5291953e8",
    "apps/mobile/app/(tabs)/beyond.tsx 396de53b060320efa9c09d60efbb3876b32fc250bf5515304c43c07ea216e86a",
    "apps/mobile/app/(tabs)/drip.tsx cfe88a41af0f870a65080ac230d1eab268c0effd4ee320a755ea4eedab5eaf62",
-   "apps/mobile/app/(tabs)/index.tsx dfa25134a8adb7db9535f73579e4490820055647eff5e7f26ddfabeac4059f7d",
+   "apps/mobile/app/(tabs)/index.tsx 64a3b3487ed922bfab4d57fee0531260b148c6fa9048dd0b43f9b09874d14f7e",
    "apps/mobile/app/(tabs)/local/_layout.tsx 89edc6c59945b3a3593765e0da9ef1f2a111bb4bcdd8de70fa2a6d2e3dd67ff7",
    "apps/mobile/app/(tabs)/local/directory.tsx 5612db99603f8c8fd55d11c5327ab94d0d55d5476c5d9e16d16f98fb60c71612",
    "apps/mobile/app/(tabs)/local/game/[id].tsx e0adfdd8c363e16fd6ad4b4e91dd9c2a11854e65bb24345441208b5625b7e9f6",
@@ -1983,7 +1983,7 @@
    "apps/mobile/src/frontend/components/Local/__tests__/SchoolDirectory.test.tsx 95186df04bc502ce0532a7a76acefecc23a8d319525995440c6f384dc04312aa",
    "apps/mobile/src/frontend/components/Local/__tests__/SearchRecovery.test.tsx edf80167b82f7f7df76b0fc16276a5989b42eda2069bbfb2b36a9862bcfb3b1f",
    "apps/mobile/src/frontend/components/Local/gamePresentation.ts 250e6ffde7c0a55f17bf69fb0641bbf31a65e149142550d625468108a9ccdd02",
-   "apps/mobile/src/frontend/components/Onboarding/SlangGuideBanner.tsx 1caede589c2c0813e3a51d4bbcf1c52c1c1c71fa07abe782142f07a9832e6a9a",
+   "apps/mobile/src/frontend/components/Onboarding/SlangGuideBanner.tsx 01c6ea27e2e81330ed830e974dae3a68bff1273fa6166d964aa229f7962ed2a5",
    "apps/mobile/src/frontend/components/Onboarding/WelcomeBackdrop.tsx 770289bb151f363deb793163729997d7ccc97c3e0ab01f2e37615eb46b18c8c3",
    "apps/mobile/src/frontend/components/Onboarding/WelcomeHighlightsStage.tsx cea9046d67bf53605120f78f9ee1f0b27a095229b49ac79069460930e548e814",
    "apps/mobile/src/frontend/components/Onboarding/WelcomeOverlay.tsx b96b829b941dcf54d397a4d3ef054bd317fdd32d1fe56ddf58dd32ba9c702204",
@@ -2089,7 +2089,7 @@
    "apps/mobile/src/frontend/components/Reels/HomeFeedSwitch.tsx 97389b62ffa629642066da784192625057155fb2baf2692c42b327a920e420c4",
    "apps/mobile/src/frontend/components/Reels/HomeSearchOverlay.tsx dec0d7744ff6e4361bb75c47e4c799ee373e3cf054dac3732f109c97a5f82241",
    "apps/mobile/src/frontend/components/Reels/HypeStoryPills.tsx 70298d6ea3f2f8d324ff6590b5136c62dd940d4278fc500de2877bb611133f8e",
-   "apps/mobile/src/frontend/components/Reels/LiveMatchBanner.tsx 0dd9270d5501b6662ad5a64762b564a8908a2582b0024def0f43cc5c0979bfcc",
+   "apps/mobile/src/frontend/components/Reels/LiveMatchBanner.tsx 736f0334282baae3bba5f98034e719cccf437bf733322f98c51f84848bd5faf5",
    "apps/mobile/src/frontend/components/Reels/PhotoStoryMedia.tsx 5aae9d980b63168655ada99fc51c0a44c14c2b6ef0cd1c1fda7baaf0c479eefa",
    "apps/mobile/src/frontend/components/Reels/PhotoStoryPicker.tsx fccd0c4f0022f664805051e2e97b462d71a2cb3a481fe0563d11d3a7c47da2fb",
    "apps/mobile/src/frontend/components/Reels/PlayBroadcastBanner.tsx 5cc003f0bca0fd02b08d1e0aa737ea49c386faa8a65549c6eee1426025357db0",
@@ -2113,7 +2113,7 @@
    "apps/mobile/src/frontend/components/Reels/__tests__/FeedPicksSheet.test.tsx 49c4d38f09135831d9ee162184cc16666beaff9da462d55fb32bdf0134a1b18b",
    "apps/mobile/src/frontend/components/Reels/__tests__/HighlightPickerModal.test.tsx fe000c1ab13dbef6556064e1d4b7fa827155d7a3457ddd6341624e7ff69178ae",
    "apps/mobile/src/frontend/components/Reels/__tests__/HomeFeedEmpty.test.tsx c65cbb7a3ddf657267cf0ddd6ecad18e225b164ab2fb2056fad1302fbcc17e4c",
-   "apps/mobile/src/frontend/components/Reels/__tests__/LiveMatchBanner.test.tsx afcaa2f987d08f84e41820e082069292251b98766b0e47e1ff518461de5f8988",
+   "apps/mobile/src/frontend/components/Reels/__tests__/LiveMatchBanner.test.tsx ab106eac6246794526cd93ed64524e410d01765e6c073abbb458b586feb3776d",
    "apps/mobile/src/frontend/components/Reels/__tests__/PhotoStoryMedia.test.tsx 63143c74e34c11abf3abf7b4b308ee18a51ce36b9bbe821d989f7ba26d321dda",
    "apps/mobile/src/frontend/components/Reels/__tests__/ReelActionOverlay.test.tsx eaad85587b502ba08078d76ebbdaa69334a8ca85b34f97a16b7d19c1bf161f90",
    "apps/mobile/src/frontend/components/Reels/__tests__/ReelCard.photoStory.test.tsx e794e7dd8bd245596c8d6d628c0ddf1fa2d9f4a9ffe40b8a783748de3ab22a79",

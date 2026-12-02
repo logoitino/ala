@@ -10,6 +10,14 @@ An announcement is a notice, not a review or an approval. Do not edit tool-writt
 
 <!-- entries below, newest first -->
 
+## 2026-12-02 · plan `7266e4e9b19b` → `4802c0d3e0bb` · announced by cursor/hype-glow-home-density-9a86
+
+App at announcement: commit `90d539f8a86f09799a1c8c29448ff7ef88070e8f` + 4 uncommitted file(s), source `4802c0d3e0bb1d6378d0cb41fcff165ecd5b90071c06b5f6a0cbaba93b762b02`, app 1.0.0, latest migration `20261201160120_profile_account_crew.sql`.
+
+- **Source/configuration content fingerprints** — added `apps/mobile/app/(tabs)/index.tsx 64a3b3487ed922bfab4d57fee0531260b148c6fa9048dd0b43f9b09874d14f7e`, `apps/mobile/src/frontend/components/Onboarding/SlangGuideBanner.tsx 01c6ea27e2e81330ed830e974dae3a68bff1273fa6166d964aa229f7962ed2a5`, `apps/mobile/src/frontend/components/Reels/LiveMatchBanner.tsx 736f0334282baae3bba5f98034e719cccf437bf733322f98c51f84848bd5faf5`, `apps/mobile/src/frontend/components/Reels/__tests__/LiveMatchBanner.test.tsx ab106eac6246794526cd93ed64524e410d01765e6c073abbb458b586feb3776d`; removed `apps/mobile/app/(tabs)/index.tsx dfa25134a8adb7db9535f73579e4490820055647eff5e7f26ddfabeac4059f7d`, `apps/mobile/src/frontend/components/Onboarding/SlangGuideBanner.tsx 1caede589c2c0813e3a51d4bbcf1c52c1c1c71fa07abe782142f07a9832e6a9a`, `apps/mobile/src/frontend/components/Reels/LiveMatchBanner.tsx 0dd9270d5501b6662ad5a64762b564a8908a2582b0024def0f43cc5c0979bfcc`, `apps/mobile/src/frontend/components/Reels/__tests__/LiveMatchBanner.test.tsx afcaa2f987d08f84e41820e082069292251b98766b0e47e1ff518461de5f8988`. Notify: `REDUNDANCY_LEAD`, `EXIT_CLOUD`, `EXIT_DATABASE`, `EXIT_SERVICES`, `EXIT_SYNC`, `INFRA_SECURITY`, `RECOVERY`, `RECOVERY_SECURITY`, `RLS_SECURITY`, `SECURITY`, `SESSION_SECURITY`, `SUPPLY_CHAIN_SECURITY`, `THREAT_DETECTION`.
+
+**Review status:** notified; each named agent reviews its part against the exit map and records the result below this line in its next task.
+
 ## 2026-12-02 · plan `484ec04815ec` → `7266e4e9b19b` · announced by cursor/hype-glow-home-density-9a86
 
 App at announcement: commit `79915064c0fa157abb7e1753ed5e42eb4d01b6ea` + 2 uncommitted file(s), source `7266e4e9b19be509dc1aba7d5b5b7b89288b81e8d66d2c9b5dab9c43e985e29a`, app 1.0.0, latest migration `20261201160120_profile_account_crew.sql`.

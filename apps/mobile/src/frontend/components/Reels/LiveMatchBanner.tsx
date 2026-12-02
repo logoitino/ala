@@ -33,6 +33,8 @@ type LiveMatchBannerProps = {
   gameId?: string | null;
   overlay?: boolean;
   playToasts?: boolean;
+  /** Single-line scoreboard for Home so live does not dominate the Highlights chrome. */
+  compact?: boolean;
   /** Parent-owned `useLiveGame()` snapshot so the Reel feed does not open a second Realtime channel. */
   live?: ReturnType<typeof useLiveGame>;
 };
@@ -47,6 +49,7 @@ const TOAST_MS = 2200;
  * @param gameId Optional `games.id`. When omitted, `useLiveGame` follows the featured live match.
  * @param overlay Absolutely positions over highlight video.
  * @param playToasts When false, skip the postgres play toast (Reel uses `ReelCard` Broadcast banners).
+ * @param compact Home single-line scoreboard; full two-row card stays the default elsewhere.
  * @param live Optional parent snapshot; when set, this banner does not open its own Realtime channel.
  * @returns Compact live banner plus an optional play-by-play toast, both swipe-up dismissible. Tap the scoreboard to open the Local game.
  * @sideEffects `useLiveGame` Realtime unless `live` is passed; `Haptics.notificationAsync(Success)` when a play lands; Light impact on banner dismiss; `feature_tap` live_banner on open.
@@ -55,6 +58,7 @@ export function LiveMatchBanner({
   gameId,
   overlay = false,
   playToasts = true,
+  compact = false,
   live: liveFromParent,
 }: LiveMatchBannerProps) {
   const router = useRouter();
@@ -170,25 +174,43 @@ export function LiveMatchBanner({
             setIsDismissed(true);
           }}
         >
-          <View style={styles.badge}>
-            <View style={styles.metaRow}>
-              <SportIcon sport={game.sport} color={colors.primary} size={16} />
-              <View style={styles.liveChip}>
-                <Animated.View style={[styles.pulse, !isLive && styles.pulseIdle, pulseStyle]} />
-                <Text style={[styles.liveLabel, !isLive && styles.idleLabel]}>{status.label}</Text>
-              </View>
-              <Text style={styles.quarter}>{status.detail || game.sport?.trim() || 'Game day'}</Text>
-            </View>
-            <Animated.View style={[styles.scoreboard, scoreStyle]}>
-              <View style={styles.teamRow}>
-                <Text style={styles.matchup}>{homeTeam}</Text>
-                <Text style={styles.scoreline}>{homeDisplay}</Text>
-              </View>
-              <View style={styles.teamRow}>
-                <Text style={styles.matchup} numberOfLines={1} ellipsizeMode="tail">{awayTeam}</Text>
-                <Text style={styles.scoreline}>{awayDisplay}</Text>
-              </View>
-            </Animated.View>
+          <View style={[styles.badge, compact && styles.badgeCompact]}>
+            {compact ? (
+              <Animated.View style={[styles.compactRow, scoreStyle]}>
+                <SportIcon sport={game.sport} color={colors.primary} size={14} />
+                <View style={styles.liveChip}>
+                  <Animated.View style={[styles.pulse, !isLive && styles.pulseIdle, pulseStyle]} />
+                  <Text style={[styles.liveLabel, !isLive && styles.idleLabel]}>{status.label}</Text>
+                </View>
+                <Text style={styles.quarter} numberOfLines={1}>
+                  {status.detail || game.sport?.trim() || 'Game day'}
+                </Text>
+                <Text style={styles.compactScore} numberOfLines={1}>
+                  {homeTeam} {homeDisplay} · {awayDisplay} {awayTeam}
+                </Text>
+              </Animated.View>
+            ) : (
+              <>
+                <View style={styles.metaRow}>
+                  <SportIcon sport={game.sport} color={colors.primary} size={16} />
+                  <View style={styles.liveChip}>
+                    <Animated.View style={[styles.pulse, !isLive && styles.pulseIdle, pulseStyle]} />
+                    <Text style={[styles.liveLabel, !isLive && styles.idleLabel]}>{status.label}</Text>
+                  </View>
+                  <Text style={styles.quarter}>{status.detail || game.sport?.trim() || 'Game day'}</Text>
+                </View>
+                <Animated.View style={[styles.scoreboard, scoreStyle]}>
+                  <View style={styles.teamRow}>
+                    <Text style={styles.matchup}>{homeTeam}</Text>
+                    <Text style={styles.scoreline}>{homeDisplay}</Text>
+                  </View>
+                  <View style={styles.teamRow}>
+                    <Text style={styles.matchup} numberOfLines={1} ellipsizeMode="tail">{awayTeam}</Text>
+                    <Text style={styles.scoreline}>{awayDisplay}</Text>
+                  </View>
+                </Animated.View>
+              </>
+            )}
           </View>
         </SwipeableBannerWrapper>
       )}
@@ -257,6 +279,28 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     gap: 4,
     ...cardShadow,
+  },
+  badgeCompact: {
+    borderRadius: radii.md,
+    paddingVertical: 5,
+    paddingHorizontal: 8,
+    paddingRight: 32,
+    gap: 0,
+  },
+  compactRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    width: '100%',
+  },
+  compactScore: {
+    flex: 1,
+    minWidth: 0,
+    color: colors.text,
+    ...TYPE.caption,
+    ...figtree('800'),
+    fontVariant: ['tabular-nums'],
+    textAlign: 'right',
   },
   metaRow: {
     flexDirection: 'row',

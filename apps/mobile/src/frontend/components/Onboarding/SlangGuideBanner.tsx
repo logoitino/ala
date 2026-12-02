@@ -1,4 +1,6 @@
-/** UX-13 readable shared type preserves every action and required notice. Existing athlete support screen/helper: visible money copy names personal gifts; identifiers and financial behavior stay unchanged. */
+/** UX-13 readable shared type preserves every action and required notice. Existing athlete support screen/helper: visible money copy names personal gifts; identifiers and financial behavior stay unchanged.
+ * Home density: one compact tip chip (not a card stack); dismiss stays local — this is not an Activity inbox row.
+ */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -14,14 +16,17 @@ const STORAGE_KEY = 'tapuai.slangGuideDismissed';
 
 type SlangGuideBannerProps = {
   overlay?: boolean;
+  /** When true, hide so live score / rivalry are not stacked with this tip. */
+  suppressed?: boolean;
 };
 
 /**
  * @purpose Home Mālo / Seki explainer. Copy and visibility come from Look / Features (`copy.slangLine`, `layouts.slangGuide`).
  * @param overlay When true, sits over Highlights chrome instead of in the feed header.
+ * @param suppressed Parent hides the tip while a live scoreboard already owns the top chrome.
  * @sideEffects AsyncStorage dismiss key; `feature_tap` slang.
  */
-export function SlangGuideBanner({ overlay = false }: SlangGuideBannerProps) {
+export function SlangGuideBanner({ overlay = false, suppressed = false }: SlangGuideBannerProps) {
   const insets = useSafeAreaInsets();
   const { live } = useAppRuntime();
   const [visible, setVisible] = useState(false);
@@ -47,7 +52,7 @@ export function SlangGuideBanner({ overlay = false }: SlangGuideBannerProps) {
     void AsyncStorage.setItem(STORAGE_KEY, '1');
   };
 
-  if (!visible || !live.layouts.slangGuide) return null;
+  if (suppressed || !visible || !live.layouts.slangGuide) return null;
 
   return (
     <View
@@ -58,7 +63,9 @@ export function SlangGuideBanner({ overlay = false }: SlangGuideBannerProps) {
       ]}
     >
       <View style={styles.banner} accessibilityRole="summary" accessibilityLabel={copy}>
-        <Text style={styles.copy}>{copy}</Text>
+        <Text style={styles.copy} numberOfLines={2}>
+          {copy}
+        </Text>
         <AnimatedButton
           haptic="selection"
           accessibilityLabel="Dismiss slang guide"
@@ -82,30 +89,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   inline: {
-    paddingHorizontal: 16,
-    paddingTop: 8,
+    paddingHorizontal: 0,
+    paddingTop: 4,
   },
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    backgroundColor: FOCAL.mistGold,
-    borderRadius: radii.md,
-    borderWidth: 1.5,
+    gap: 8,
+    backgroundColor: 'rgba(255, 248, 225, 0.92)',
+    borderRadius: radii.sm,
+    borderWidth: 1,
     borderColor: FOCAL.electricGold,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
   },
   copy: {
     flex: 1,
     color: colors.text,
-    ...TYPE.body,
-
+    ...TYPE.caption,
     ...figtree('700'),
   },
   dismiss: {
-    minHeight: 44,
-    paddingHorizontal: 12,
+    minHeight: 32,
+    minWidth: 44,
+    paddingHorizontal: 10,
     borderRadius: radii.sm,
     backgroundColor: FOCAL.goldInk,
     alignItems: 'center',

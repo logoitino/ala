@@ -1,7 +1,7 @@
 <!-- Current local implementation and observed readiness; hosted activation requires original evidence. -->
 # STATE — read this first
 
-**Last updated:** 2026-12-01 — Home chrome: fix clipped Seki/Aura/Flex halos; tuck QUIZ; Activity unread badge; skip Rivalry stack over live score.
+**Last updated:** 2026-12-01 — Home chrome: compact live score + slang tip; Activity badge for inbox only; unclip hype halos.
 
 This is the living state of Tapua'i Sports (`ala-sports`). Other docs describe how things *should* work; this file is **where the project is right now**.
 
@@ -183,7 +183,7 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
 
 ## 4. Recent changes (rolling — newest first)
 
-- **2026-12-01 — Home density + hype halo (local):** Seki/Aura/Flex selected rings stay inside the chip so Android no longer clips the glow. Highlights keeps live score on Home, rivalry/Cheer on Local (not stacked while live), trivia as a tucked QUIZ tab, and Activity shows a shared inbox unread badge (mutations + foreground refresh keep the dock honest) — not every prompt is a notification. Presentation chrome; no new data path.
+- **2026-12-01 — Home density + hype halo (local):** Seki/Aura/Flex selected rings stay inside the chip so Android no longer clips the glow. Highlights uses a one-line live score, hides the slang tip while live, rivalry/Cheer on Local (not stacked while live), trivia as a tucked QUIZ tab, and Activity shows a shared inbox unread badge only — slang/live/quiz are not invented as Activity rows. Presentation chrome; no new data path.
 
 - **2026-12-01 — Android QR bundle break (local):** `react-native-qrcode-svg` always imports LogoSVG → `react-native-svg/css` → css-tree → source-map → Node `url`, which fails native Metro. Stub that CSS entry on android/ios only (`metro-stubs/react-native-svg-css.js`); web unchanged. We never pass `logoSVG`. Android `expo export` succeeds. Expo 58.1 bump deferred. [metro.config.js](../apps/mobile/metro.config.js).
 

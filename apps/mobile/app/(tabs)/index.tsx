@@ -948,7 +948,7 @@ export default function HighlightsTab() {
           style={[styles.topChrome, { paddingTop: Math.max(insets.top, 8) }]}
           onLayout={(event) => setChromeHeight(event.nativeEvent.layout.height)}
         >
-          {runtime.layouts.liveMatches ? <LiveMatchBanner live={liveGame} playToasts={false} /> : null}
+          {runtime.layouts.liveMatches ? <LiveMatchBanner live={liveGame} playToasts={false} compact /> : null}
           {/* Cheer now belongs on Local / polls. Do not stack it on Home while a live scoreboard is already up. */}
           {runtime.layouts.cheerPolls && !(runtime.layouts.liveMatches && liveGame.game && gameScoreboardStatus(liveGame.game).isLive) ? (
             <RivalryWeekBanner game={liveGame.game} onOpen={() => trackFeature('rivalry_week')} />
@@ -1002,7 +1002,10 @@ export default function HighlightsTab() {
             )}
           </View>
           {feed.length > 0 ? beyondDiscoveryLink : null}
-          <SlangGuideBanner />
+          {/* Tip chip stays on Home (not Activity). Hide while live score already owns the top strip. */}
+          <SlangGuideBanner
+            suppressed={Boolean(runtime.layouts.liveMatches && liveGame.game && gameScoreboardStatus(liveGame.game).isLive)}
+          />
           {extrasReady ? <FamilyFunDiscovery surface="home" /> : null}
         </View> : null}
         {searchOpen && runtime.layouts.homeSearch ? <HomeSearchOverlay
