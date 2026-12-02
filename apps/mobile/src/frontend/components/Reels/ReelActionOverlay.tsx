@@ -643,7 +643,7 @@ const styles = StyleSheet.create({
     overflow: 'visible',
   },
   haloSlot: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
