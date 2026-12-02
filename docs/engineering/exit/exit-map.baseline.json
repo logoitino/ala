@@ -1,5 +1,5 @@
 {
- "planVersion": "4802c0d3e0bb",
+ "planVersion": "c0e030f11ef3",
  "inventory": {
   "schemas": [
    "fan_zone_private",
@@ -2095,7 +2095,7 @@
    "apps/mobile/src/frontend/components/Reels/PlayBroadcastBanner.tsx 5cc003f0bca0fd02b08d1e0aa737ea49c386faa8a65549c6eee1426025357db0",
    "apps/mobile/src/frontend/components/Reels/PostDescriptionEditor.tsx fec4bc14d39eb7dadfb15d46c54d87ea827aaa64cbb69eb30b5754dc5eaa7ed1",
    "apps/mobile/src/frontend/components/Reels/README.md caf9f229aa71e72b8eeb60476346c0016788deba5e4e3e606553dc29bb7b7b3a",
-   "apps/mobile/src/frontend/components/Reels/ReelActionOverlay.tsx b4ddfbbea575ae84389300daad81939f115848bf727ac67ebf22963418823595",
+   "apps/mobile/src/frontend/components/Reels/ReelActionOverlay.tsx 34a7907fd0a7472190c492bba4fcfe9d75f2eed309b577a3d4cacf1ca343fc60",
    "apps/mobile/src/frontend/components/Reels/ReelCard.tsx e6e97c93541a616dcf32c358a166211b7a99170f8fe3fe6ddc858f4a3def65e6",
    "apps/mobile/src/frontend/components/Reels/ReelCardStyles.ts fcef336b97fafc9b14856060fb3cf245b6561945360a3099ebdb27293ba96282",
    "apps/mobile/src/frontend/components/Reels/ReelMoreSheet.tsx 4fb2237838f8bb462c7de7d452eb3143e031962b983492d1217d7987c72686ca",

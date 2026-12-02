@@ -5,6 +5,7 @@
  * Selecting springs the rail chip up a little. Clearing dips it, then the fill drains.
  * UX-13 aligns existing readable type and wrapping without changing any action or notice.
  * UX-21 keeps reaction stories off the identity block because the existing rail already owns those actions.
+ * Hype halo rings stay inside a padded face (no rail ScrollView) so Highlights page overflow cannot shear them.
  */
 
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -127,8 +128,7 @@ export function ReelActionOverlay({
   const jade = FOCAL.neonJade;
   const ink = FOCAL.videoBase;
   const [auraBurst, setAuraBurst] = useState<{ x: number; y: number; key: number } | null>(null);
-  const railFrame = useRef({ x: 0, y: 0, width: 56 });
-  const railScrollY = useRef(0);
+  const railFrame = useRef({ x: 0, y: 0, width: 72 });
 
   const railNodes = rail.railOrder.map((id) => {
     if (id === 'seki' || id === 'aura' || id === 'flex') {
@@ -147,8 +147,9 @@ export function ReelActionOverlay({
           disabled={reacting || !onReact}
           ink={ink}
           onAuraBurst={(chipY) => setAuraBurst({
+            // Burst is painted outside the rail column so page overflow clipping cannot shear it.
             x: railFrame.current.x + railFrame.current.width / 2 - 110,
-            y: railFrame.current.y + chipY - railScrollY.current + 24 - 110,
+            y: railFrame.current.y + chipY + 24 - 110,
             key: Date.now(),
           })}
           onPress={() => onReact?.(reaction.id)}
@@ -298,17 +299,16 @@ export function ReelActionOverlay({
     </View>
   );
 
-  const railCol = <ScrollView
-    style={styles.railScroll}
-    contentContainerStyle={styles.rail}
-    nestedScrollEnabled
-    // Android ScrollViews clip by default; keep the selected halo inside the content width instead.
-    removeClippedSubviews={false}
-    showsVerticalScrollIndicator={false}
-    onLayout={({ nativeEvent }) => { railFrame.current = nativeEvent.layout; }}
-    onScroll={({ nativeEvent }) => { railScrollY.current = nativeEvent.contentOffset.y; }}
-    scrollEventThrottle={16}
-  >{railNodes}</ScrollView>;
+  // Plain View — ScrollView clips children on Android even with overflow:'visible', which sheared the rings.
+  const railCol = (
+    <View
+      collapsable={false}
+      style={styles.rail}
+      onLayout={({ nativeEvent }) => { railFrame.current = nativeEvent.layout; }}
+    >
+      {railNodes}
+    </View>
+  );
 
   return (
     <View
@@ -336,36 +336,20 @@ export function ReelActionOverlay({
 // then turns back. Aura is the only chip with the full burst; Flex just lights up.
 const SEKI_BALL = '🏈';
 
-/**
- * Rings stay inside the 56pt chip face. Larger absolute rings were clipped by the rail
- * ScrollView and the right screen edge (Android especially), so Seki/Aura/Flex looked cut off.
- */
-const HALO_RINGS = [
-  { size: 52, opacity: 0.14 },
-  { size: 46, opacity: 0.24 },
-  { size: 40, opacity: 0.36 },
-] as const;
-const HALO_BOX = 56;
+/** Pressable face diameter. Halo lives in the pad around it so ReelPage overflow:hidden cannot shear the ring. */
+const CHIP_SIZE = 48;
+const HALO_PAD = 6;
+const FACE_SIZE = CHIP_SIZE + HALO_PAD * 2;
 
-/** Soft selected glow, painted in rings that fit inside the chip so the rail cannot clip them. */
+/**
+ * Soft selected glow as inset rings inside FACE_SIZE — never larger than the face layout box,
+ * so parent overflow clipping (Highlights page) cannot cut the right edge.
+ */
 function HypeHalo({ kind, color }: { kind: PlayReactionId; color: string }) {
   return (
-    <View pointerEvents="none" testID={`hype-halo-${kind}`} style={styles.haloSlot}>
-      {HALO_RINGS.map((ring) => (
-        <View
-          key={ring.size}
-          style={{
-            position: 'absolute',
-            width: ring.size,
-            height: ring.size,
-            borderRadius: ring.size / 2,
-            backgroundColor: color,
-            opacity: ring.opacity,
-            top: (HALO_BOX - ring.size) / 2,
-            left: (HALO_BOX - ring.size) / 2,
-          }}
-        />
-      ))}
+    <View pointerEvents="none" testID={`hype-halo-${kind}`} collapsable={false} style={styles.haloSlot}>
+      <View style={[styles.haloRing, styles.haloOuter, { borderColor: color }]} />
+      <View style={[styles.haloRing, styles.haloMid, { backgroundColor: color }]} />
     </View>
   );
 }
@@ -447,7 +431,7 @@ function ReactionChip({
           {fx.shout}
         </Animated.Text>
       ) : null}
-      <View style={styles.face}>
+      <View style={styles.face} collapsable={false}>
         {selected ? <HypeHalo kind={kind} color={fx.color} /> : null}
         <AnimatedPressable
           accessibilityLabel={selected ? `Remove ${label}` : `${label} ${count}`}
@@ -460,7 +444,7 @@ function ReactionChip({
             styles.react,
             selected
               ? { backgroundColor: fx.color, borderWidth: 0 }
-              : { borderColor: `${fx.color}99` },
+              : { borderColor: `${fx.color}99`, borderWidth: 1.5 },
             disabled && !selected && styles.disabled,
           ]}
         >
@@ -491,9 +475,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     flexDirection: 'row',
     alignItems: 'flex-end',
-    // Extra right inset so selected halos clear the screen edge (rail sits on this side).
+    // Keep the whole FACE_SIZE chip (button + halo pad) inside ReelPage's overflow:hidden.
     paddingLeft: 12,
-    paddingRight: 16,
+    paddingRight: 20,
     paddingBottom: 4,
     gap: 10,
     overflow: 'visible',
@@ -505,7 +489,7 @@ const styles = StyleSheet.create({
   wrapFlip: {
     flexDirection: 'row-reverse',
     // Rail is on the left in this Look mode — keep the halo inset on that outer edge.
-    paddingLeft: 16,
+    paddingLeft: 20,
     paddingRight: 12,
   },
   copy: {
@@ -613,24 +597,25 @@ const styles = StyleSheet.create({
     textShadowRadius: 4,
   },
   rail: {
-    gap: 6,
+    gap: 8,
     alignItems: 'center',
-    minWidth: 64,
+    width: FACE_SIZE + 8,
+    maxWidth: '42%',
     paddingVertical: 6,
     paddingHorizontal: 4,
     overflow: 'visible',
+    flexGrow: 0,
+    flexShrink: 0,
   },
-  railScroll: { maxHeight: '100%', flexGrow: 0, flexShrink: 0, minWidth: 64, maxWidth: '42%', overflow: 'visible' },
   chipWrap: {
-    minWidth: 64,
+    width: FACE_SIZE + 8,
     maxWidth: '100%',
     alignItems: 'center',
     overflow: 'visible',
     zIndex: 2,
   },
   burstLayer: {
-    // Deliberately much wider than the 56pt chip so the burst can clear the button.
-    // `chipWrap`/`wrap` both set overflow:'visible' so this is allowed to spill.
+    // Wider than the chip; painted as a sibling of the rail so page clipping shears less of the burst.
     position: 'absolute',
     width: 220,
     height: 220,
@@ -649,31 +634,40 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 4,
   },
-  // Decorative halo stays inside the chip; content grows vertically with accessible text sizing.
+  // Face owns halo + button. Halo never draws outside this box.
   face: {
-    minWidth: HALO_BOX,
-    maxWidth: '100%',
-    minHeight: HALO_BOX,
+    width: FACE_SIZE,
+    height: FACE_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'visible',
+  },
+  haloSlot: {
+    ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  haloSlot: {
+  haloRing: {
     position: 'absolute',
-    width: HALO_BOX,
-    height: HALO_BOX,
-    top: '50%',
-    left: '50%',
-    marginTop: -(HALO_BOX / 2),
-    marginLeft: -(HALO_BOX / 2),
+  },
+  haloOuter: {
+    width: FACE_SIZE,
+    height: FACE_SIZE,
+    borderRadius: FACE_SIZE / 2,
+    borderWidth: 2,
+    opacity: 0.55,
+  },
+  haloMid: {
+    width: CHIP_SIZE + 4,
+    height: CHIP_SIZE + 4,
+    borderRadius: (CHIP_SIZE + 4) / 2,
+    opacity: 0.22,
   },
   // Glass rail buttons (2026-11 Lovable refresh): translucent light over the clip, neon when chosen.
   react: {
-    minWidth: 44,
-    maxWidth: '100%',
-    minHeight: 44,
-    paddingHorizontal: 4,
-    paddingVertical: 3,
-    borderRadius: 22,
+    width: CHIP_SIZE,
+    height: CHIP_SIZE,
+    borderRadius: CHIP_SIZE / 2,
     backgroundColor: 'rgba(244,247,245,0.14)',
     borderWidth: 1,
     borderColor: 'rgba(244,247,245,0.22)',

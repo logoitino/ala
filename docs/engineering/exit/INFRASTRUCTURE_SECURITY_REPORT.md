@@ -7,9 +7,9 @@ No providers contacted; operationalAcceptance=false; readyToCutOver=false.
 
 ## Source binding
 
-- Safe source SHA256: `4802c0d3e0bb1d6378d0cb41fcff165ecd5b90071c06b5f6a0cbaba93b762b02` (1507 files).
+- Safe source SHA256: `c0e030f11ef3f42b8cd53e68eb9837e252e6e73435c867fcee7aa70227f82c33` (1507 files).
 - Security metadata SHA256: `4ed5b6244f4b0a4f4c76d79e8589a9a9ae34a2be63efdbd9107d07acebcf956f` (12 files).
-- Combined binding: `92d22eb87a9d7510f8ee56dfbd69d1a5b286f056a8627caf78c665267abf0517`.
+- Combined binding: `66f4d1c2e96a36feeb5fde148380e7af5ee46d11f97706a9808a224a4fcc7bac`.
 - Unresolved SDK syntax candidates: 207; their owners still need semantic review.
 
 Scope is registered services/components and governed safe source, not unknown shadow systems or live cloud observations.

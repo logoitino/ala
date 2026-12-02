@@ -10,6 +10,14 @@ An announcement is a notice, not a review or an approval. Do not edit tool-writt
 
 <!-- entries below, newest first -->
 
+## 2026-12-02 · plan `4802c0d3e0bb` → `c0e030f11ef3` · announced by cursor/hype-glow-home-density-9a86
+
+App at announcement: commit `a6b529ceb345f9aa0ddaa7c035a705a6562eb494` + 1 uncommitted file(s), source `c0e030f11ef3f42b8cd53e68eb9837e252e6e73435c867fcee7aa70227f82c33`, app 1.0.0, latest migration `20261201160120_profile_account_crew.sql`.
+
+- **Source/configuration content fingerprints** — added `apps/mobile/src/frontend/components/Reels/ReelActionOverlay.tsx 34a7907fd0a7472190c492bba4fcfe9d75f2eed309b577a3d4cacf1ca343fc60`; removed `apps/mobile/src/frontend/components/Reels/ReelActionOverlay.tsx b4ddfbbea575ae84389300daad81939f115848bf727ac67ebf22963418823595`. Notify: `REDUNDANCY_LEAD`, `EXIT_CLOUD`, `EXIT_DATABASE`, `EXIT_SERVICES`, `EXIT_SYNC`, `INFRA_SECURITY`, `RECOVERY`, `RECOVERY_SECURITY`, `RLS_SECURITY`, `SECURITY`, `SESSION_SECURITY`, `SUPPLY_CHAIN_SECURITY`, `THREAT_DETECTION`.
+
+**Review status:** notified; each named agent reviews its part against the exit map and records the result below this line in its next task.
+
 ## 2026-12-02 · plan `7266e4e9b19b` → `4802c0d3e0bb` · announced by cursor/hype-glow-home-density-9a86
 
 App at announcement: commit `90d539f8a86f09799a1c8c29448ff7ef88070e8f` + 4 uncommitted file(s), source `4802c0d3e0bb1d6378d0cb41fcff165ecd5b90071c06b5f6a0cbaba93b762b02`, app 1.0.0, latest migration `20261201160120_profile_account_crew.sql`.
