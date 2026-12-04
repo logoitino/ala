@@ -226,3 +226,153 @@ onboarding `28aea2ba5315837cb443ede3fa160b485c577feeaea8072789a395542b0cece0`;
 tester `aeeff9d78d0bba3de337a3992d64ddb1baefe7bc2f7ec25801f70e511a2d984a`.
 Local documentation links, copy and scoped whitespace checks pass; no full `pnpm check`,
 CI run or hosted/device acceptance is inferred from these scoped commands.
+
+
+## 7. Upload compression follow-up — 2026-12-01 (proposal)
+
+Owner asks to plan high-quality video/image compression by building on existing
+work. This section is a source review and proposed implementation sequence, not
+approval to enable a provider, raise limits, collect telemetry, install dependencies,
+apply SQL or publish media. Balanced quality/smaller uploads is the provisional
+recommendation pending owner preference. Root outside Codex performed the review;
+existing UPLOAD → HIGHLIGHTS → CTO and Data/Security/QA/domain authority remain.
+
+### Existing foundation and verified gaps
+
+| Resource | Current source | Gap to address |
+| --- | --- | --- |
+| Highlight admission | data/media.ts:45 seconds,8,388,608 bytes after preparation; camera/library share duration normalization | Client duration/MIME/byte declarations do not establish server admission. December2 native prepared/original videos are metadata-checked before bounded read-only FileHandle reads with offset/EOF validation (UPLOAD-RETURN-01 local); web retains its post-ArrayBuffer cap. Larger-cap/file-backed transport and native acceptance remain open. |
+| Native video encoder | MediaUploadService.compressHighlight; installed react-native-compressor2.0.3; manual1,200,000bit/s and maxSize1080 | Both installed native implementations bound the longest edge. Portrait9:16 is about608×1080, not1080×1920. Fixed rate does not adapt to sports motion/source/duration. |
+| Web/Expo Go | No native Nitro compressor; returns original URI | Failure also returns original URI. HighlightPickerModal still sets compressed=true; this is attempted preparation, not verified encoding. Native changes cannot make Expo Go encode. |
+| Story photos | Up to10; native longest-edge1600 JPEG quality0.85; byte sanitizer removes original metadata and retains necessary orientation | Web/Expo Go rely on picker behavior, not verified output resizing; fallback unsupported PNG/HEIC is refused by the JPEG parser. No uniform output byte budget. |
+| Avatar | Crop1:1, picker quality0.85, exact owner/value save readback | No explicit resize, byte budget or shared metadata sanitation in avatar upload; extension/MIME/actual format need alignment. |
+| Upload transport | Actor-bound MediaStorageAdapter; single-shot upload attempts with existing public-bucket fallback and synthetic stage progress | No actual byte progress, resumable upload or native encoding cancellation wired through this flow. |
+| Existing roadmap | SCALE-02, this plan§3, Hosting brief§11/GROWTH-01 | Resumable/idempotent jobs, verified processing/ready states and adaptive playback remain unbuilt. Mux/Bunny/Cloudflare are candidates, not selected hosts. |
+
+Installed native source inspection confirms aspect-preserving longest-edge scaling
+and frame-rate normalization up to60fps. These are code capabilities, not real
+Android/iOS encoding or quality measurements. Local public-upload policies/physical
+cleanup/provider readiness are not revalidated by this planning review.
+
+The8MiB/45s budget allows only about1.49Mbit/s TOTAL including audio/container.
+At2Mbit/s, video alone is11.25MB over45s. Compression cannot promise unchanged
+fast-motion1080p quality under the current cap. Retain the cap during the first
+local experiment; any higher limit needs measured storage/delivery cost, server
+admission, abuse/retention controls and owner authorization. Long videos/live stay off.
+
+### Options and recommendation
+
+1. **Recommended first:** improve the existing preparation service and measure it.
+   Lowest new operating cost, preserves existing paths/actor rules, supports a
+   real native development/preview binary; web has an explicit capability path.
+2. **Next SCALE-02 experiment:** managed direct resumable upload plus server
+   transcoding/adaptive playback. Best route to uniform web/native processing and
+   network-adaptive delivery; needs vendor costs/processor terms, private upload,
+   verified events, cleanup/access and admin handling. It does not recover the
+   bandwidth already spent uploading an original, so source-side preparation remains useful.
+3. Keep current fixed settings unchanged. Simplest immediate operation, but retains
+   silent fallback, misleading1080p/compressed labels and single-shot retry limits.
+
+Do not build a custom transcoding/CDN subsystem on Supabase Storage. Keep database,
+Auth and photos on their existing service while evaluating video independently.
+
+### Proposed first implementation slice
+
+Reuse Clip → Details → Review and the existing service; no extra setup wizard.
+
+- Inspect duration, dimensions, source format/frame rate and local file size before
+  loading a large buffer. Preserve aspect/rotation and existing45s eligibility.
+- Replace the boolean completion claim with a typed preparation result that
+  distinguishes encoded, already suitable, unavailable and failed. Probe actual
+  output; no double encode, no larger-output substitution and no unsafe raw fallback.
+  A smaller original may be retained only if its format/size/privacy checks pass.
+- Choose bitrate from duration/byte budget and a measured quality tier, reserving
+  audio/container headroom. Keep fps appropriate to fast motion (test30/60), never
+  upscale low-resolution originals; make HDR→SDR/color behavior explicit and tested.
+- Benchmark portrait/landscape720-class (1280 longest edge),1080-class (1920 longest
+  edge) and a lower-data candidate. These are trial candidates, not enabled presets
+  or guaranteed quality. Full-length8MiB clips may require lower resolution/quality.
+- Story photos retain1600px/0.85 as the starting candidate. Evaluate1024px square
+  avatar output and explicit per-image byte limits; use a compatible web image
+  encoder when needed. Remove metadata after conversion, preserve orientation/color,
+  validate actual format and match MIME/extension. Exact new limits require approval.
+- Show one simple sequence: Preparing → Uploading → Publishing. Report measured
+  encoding/transfer progress where available; do not invent percentages or estimate
+  completion as guaranteed. Preserve draft/caption/tags/rights on recoverable failure.
+- Wire real encoder cancellation and temporary-file cleanup. Current-account/clip
+  guards apply across every await. Cancellation/signout cannot publish stale work;
+  temporary outputs have a defined cleanup policy and contain no new public data.
+- Expo Go must clearly retain its supported-file behavior; native encoding tests
+  require a dev/preview build. Web video codec conversion is a separate capability
+  choice, not falsely supplied by the native package or a renamed file.
+
+The first slice remains local and retains current byte/duration limits. Server
+validation, private staging and resumable jobs are separate required rollout work;
+local preparation alone cannot certify secure uploads or safe publication.
+
+### Following slice: reliable upload and managed delivery
+
+Reuse the actor-bound adapter boundary but explicitly extend its transport/job
+contract after Data/admin-first review. Native file-backed/chunked upload and web
+File/Blob upload should avoid a whole large original in JS memory. Resume a stable
+owner-bound operation; verify received bytes/checksums and authoritative file
+codec/duration/size. Retries reuse identifiers, final publication is idempotent,
+unknown replies are checked and expired/canceled/removed work cannot become ready.
+
+Use existing Expo Content/moderation and Health/Support desks for pending/encoding/
+uploading/failed/ready/cleanup states, pause/quotas and safe failures. Next portal
+reads shared oversight only. No signed URLs, tokens, EXIF or raw private paths in
+logs. New durable jobs/exports/provider callbacks need registered ownership,
+retention/erasure and authentic duplicate/out-of-order-event tests before app-ready.
+
+### Acceptance and stop criteria
+
+Use synthetic or owner-authorized samples:8/30/45s fast action, faces/jersey numbers,
+low light, portrait/landscape/rotated footage,4K sources,30/60fps, iPhone HEVC/HDR,
+Android MP4 and browser uploads. Photos cover JPEG/HEIC/PNG, large camera images,
+rotation, captions/text,1/10-photo stories and metadata fixtures.
+
+Record original/output bytes, decoded dimensions/codec/fps/duration, encode time,
+peak memory, thermal/battery observations, upload failure/retry and actual playback.
+Compare the same samples to today's output. Proposed success: no larger output,
+no rejected/over-cap/unsupported file dispatched, no stale-account publication,
+no metadata leak in accepted image output, and visible fast-motion/detail quality
+accepted on real devices. Target at least40% median byte reduction for qualifying
+high-resolution originals, but treat it as an experiment goal, not a promise for
+already-small files. Set device/time/thermal budgets with the lead before coding.
+
+Interrupt encode/upload, switch account, background/reopen, lose network, duplicate
+publish and inject missing/failed encoder/output. Verify cancel, draft recovery,
+physical temporary cleanup, real server admission and eventual original/rendition
+removal. Stop or revise any preset that smears action/jersey text, changes color,
+drops audio/sync, inflates files, overwhelms phones or silently publishes raw bytes.
+Mocked callbacks/unit tests are not proof of device encoding or server enforcement.
+
+### Decision and next owners
+
+UPLOAD/HIGHLIGHTS own preparation; PHOTO_STORIES/PROFILE own image consumers.
+STORAGE/BACKEND/API with Security/Data own admission/resume/private lifecycle;
+PLAYBACK/DEVICE_QA/QA own real decoding/motion/network acceptance. Growth/Capacity,
+Infrastructure/Cost Operations/Finance compare equivalent measured quotes and
+retention/operations; owner selects a provider and any larger upload allowance.
+DOCUMENTATION/VP reconcile source/status/handoff; actual execution/acceptance must
+have receipts. Before implementation enroll any new job/operational capability in
+SCALE-02's admin-first contract, obtain exact scope/domain reviews and verify the
+required checkpoint. Current planning adds no new collector, schema or API.
+
+Jev was attempted with a public options-only brief through the existing wrapper:
+exit1, missing dotenv, before scoring. No score or vendor recommendation is invented.
+Source review is current at HEAD835c59d; no media uploaded or code implemented.
+
+Planning validation: docs:links passes390 active documents and whitespace checks
+pass for the proposal. Required full pnpm check was attempted and stopped at
+concurrent UX-30 MenuChrome.test.tsx nullable screen.root type errors (exit2),
+before a full test run. No media source/configuration changed by this task; no
+new encoding/device/network/provider test or full-green claim. Preserve the
+concurrent menu assignment; this proposal does not fix or accept its source.
+
+Outside guest_access_review independently accepted the bounded planning/source
+accuracy after correcting one Minor wording finding: public uploads can attempt
+both reels and game_highlights, so transport is single-shot attempts with fallback,
+not one guaranteed request. No Important findings; no independent device/test/
+provider execution or formal department signoff claimed. Implementation stays proposed.

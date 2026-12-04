@@ -1,8 +1,10 @@
 /** QUIZ-03 visible journeys with the real screen, hooks and SDK validators: a round of five with Next and its private
+ * QUIZ-UX-01 deliberately navigates to groups/progress before testing their existing handlers.
  * summary, a short round, leaving during an explanation, groups (create / join / refusal / page / remove by
  * member_ref) and the badge shelf toggle plus season recap. Database responses are synthetic. */
-import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { AppState, Share } from 'react-native';
+import {SportQuizPreparation} from '@/components/SportQuiz/SportQuizPreparation';
 import { SportQuizScreen } from '@/components/SportQuiz/SportQuizScreen';
 import { TRIVIA_JOIN_REFUSED } from '@/hooks/useTriviaGroups';
 import { quizHistory } from '@/lib/__fixtures__/timedSportQuizFixtures';
@@ -50,6 +52,7 @@ function server({ planned = 5, mine = myGroups(), page = groupPage(), join = 'jo
 }
 beforeEach(() => { jest.clearAllMocks(); mockNonce = 0; mockClient.calls = []; Object.defineProperty(AppState, 'currentState', { configurable: true, value: 'active' }); jest.spyOn(AppState, 'addEventListener').mockImplementation(() => ({ remove: jest.fn() })); });
 afterEach(() => jest.restoreAllMocks());
+async function openSection(name: string) {await fireEvent.press(await screen.findByRole('button', {name}));}
 async function prepare(sport = 'Basketball') {
     await fireEvent.press(await screen.findByRole('button', { name: `Choose ${sport}` }));
     await fireEvent.press(screen.getByRole('checkbox', { name: 'I understand the trivia notice' }));
@@ -81,7 +84,7 @@ it('plays a round of five: Question 2 of 5, true/false buttons, Next, and a priv
     expect(screen.getByRole('button', { name: 'False' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Answer 1:/ })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'True' }));
-    expect(await screen.findByText('Not quite. Here’s the fact:')).toBeTruthy();
+    expect(await screen.findByText('Incorrect answer')).toBeTruthy();
     for (const position of [3, 4, 5]) {
         await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
         expect(await screen.findByText(`Question ${position} of 5`)).toBeTruthy();
@@ -91,7 +94,7 @@ it('plays a round of five: Question 2 of 5, true/false buttons, Next, and a priv
     expect(await screen.findByText('Round complete')).toBeTruthy();
     expect(screen.getByText('You learned 5 new facts')).toBeTruthy();
     expect(screen.getByText('Question 1: right')).toBeTruthy();
-    expect(screen.getByText('Question 2: not quite')).toBeTruthy();
+    expect(screen.getByText('Question 2: incorrect')).toBeTruthy();
     // Never a score, speed or rank.
     expect(screen.queryByText(/\d+\s*(\/|out of)\s*5|seconds to answer|\brank(ed|ing)?\b|your score/i)).toBeNull();
     expect(calls('quiz_next').map(c => c.args.p_expected_position)).toEqual([1, 2, 3, 4]);
@@ -138,7 +141,7 @@ it('preselects the athlete’s sport from the profile card link', async () => {
 it('creates a group from preset names only and shows the code once with Share and the safety line', async () => {
     const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' } as never);
     mockClient.handler = server();
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('Play together');
     expect(await screen.findByText('You’re not in a group yet.')).toBeTruthy();
     expect(screen.queryByPlaceholderText(/name/i)).toBeNull();
     expect(screen.getByRole('button', { name: 'Make group' })).toBeDisabled();
@@ -153,7 +156,7 @@ it('creates a group from preset names only and shows the code once with Share an
 
 it('join by code: a refusal shows the single ordinary message; a join opens the group page', async () => {
     mockClient.handler = server({ join: 'refused' });
-    const view = await render(<SportQuizScreen/>);
+    const view = await render(<SportQuizScreen/>); await openSection('Play together'); await openSection('Play together');
     await fireEvent.changeText(await screen.findByLabelText('Group code'), 'zzzz-9999');
     await fireEvent.press(screen.getByRole('button', { name: 'Join group' }));
     expect(await screen.findByText(TRIVIA_JOIN_REFUSED)).toBeTruthy();
@@ -161,7 +164,7 @@ it('join by code: a refusal shows the single ordinary message; a join opens the 
     await view.unmount();
     mockClient.calls = [];
     mockClient.handler = server({ join: 'joined' });
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('Play together');
     await fireEvent.changeText(await screen.findByLabelText('Group code'), 'ABCD2345');
     await fireEvent.press(screen.getByRole('button', { name: 'Join group' }));
     expect(await screen.findByText(/You’re in!/)).toBeTruthy();
@@ -173,7 +176,7 @@ it('join by code: a refusal shows the single ordinary message; a join opens the 
 it('group page: played marks and group totals only, totals hidden when null, remove uses member_ref', async () => {
     const mine = myGroups([{ group_id: 'group-a', name_key: 'family', theme_sport: null, is_owner: true, members: 2, played_this_week: true, everyone_played: false }]);
     mockClient.handler = server({ mine });
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('Play together');
     await fireEvent.press(await screen.findByRole('button', { name: 'Open Family group' }));
     expect(await screen.findByText('Lani (you) · made the group')).toBeTruthy();
     expect(screen.getByText('1 of 2 played this week')).toBeTruthy();
@@ -195,7 +198,7 @@ it('group page shows group fact totals and Everyone played! only when the backen
     const mine = myGroups([{ group_id: 'group-a', name_key: 'family', theme_sport: 'Basketball', is_owner: false, members: 3, played_this_week: true, everyone_played: true }]);
     const page = groupPage({ theme_sport: 'Basketball', everyone_played: true, totals: { members: 3, played_this_week: 3, facts_this_week: 10, facts_this_season: 25 } }, false);
     mockClient.handler = server({ mine, page });
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('Play together');
     await fireEvent.press(await screen.findByRole('button', { name: 'Open Family group' }));
     expect(await screen.findByText('Everyone played this week!')).toBeTruthy();
     expect(screen.getByText('Together you learned 10+ facts this week')).toBeTruthy();
@@ -208,7 +211,7 @@ it('group page shows group fact totals and Everyone played! only when the backen
 it('group round starts with quiz_group_start from the group page and uses the same round UI', async () => {
     const mine = myGroups([{ group_id: 'group-a', name_key: 'family', theme_sport: null, is_owner: true, members: 2, played_this_week: false, everyone_played: false }]);
     mockClient.handler = server({ mine });
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('Play together');
     await fireEvent.press(await screen.findByRole('button', { name: 'Open Family group' }));
     await fireEvent.press(await screen.findByRole('button', { name: 'Play this week’s group round' }));
     expect(screen.getByText('Family group round')).toBeTruthy();
@@ -221,7 +224,7 @@ it('group round starts with quiz_group_start from the group page and uses the sa
 
 it('badge shelf toggles one badge to groups and shows the private season recap', async () => {
     mockClient.handler = server();
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('My progress');
     const toggle = await screen.findByRole('switch', { name: 'Show Trivia Explorer to my groups' });
     expect(toggle.props.accessibilityState).toMatchObject({ checked: false });
     expect(screen.getByRole('switch', { name: 'Show Basketball Explorer to my groups' }).props.accessibilityState).toMatchObject({ checked: true });
@@ -233,4 +236,39 @@ it('badge shelf toggles one badge to groups and shows the private season recap',
     expect(screen.getByText('Rugby: 2 facts')).toBeTruthy();
     expect(screen.getByText(/Only you can see this/)).toBeTruthy();
     expect(within(screen.getByText('Basketball: 5 facts').parent!.parent!).queryByText(/rank|score/i)).toBeNull();
+});
+
+
+it('Back traverses group preparation, group page, groups and personal topics without spending a round', async()=>{
+ const mine=myGroups([{group_id:'group-a',name_key:'family',theme_sport:null,is_owner:true,members:2,played_this_week:false,everyone_played:false}]);
+ mockClient.handler=server({mine});await render(<SportQuizScreen/>);await openSection('Play together');
+ await fireEvent.press(await screen.findByRole('button',{name:'Open Family group'}));
+ await fireEvent.press(await screen.findByRole('button',{name:'Play this week’s group round'}));
+ expect(screen.getByRole('button',{name:'Start group round'})).toBeTruthy();
+ await fireEvent.press(screen.getByRole('button',{name:'Back'}));
+ expect(screen.queryByRole('button',{name:'Start group round'})).toBeNull();
+ expect(screen.getByRole('button',{name:'Play this week’s group round'})).toBeTruthy();
+ await fireEvent.press(screen.getByRole('button',{name:'Back'}));
+ expect(await screen.findByRole('button',{name:'Open Family group'})).toBeTruthy();
+ await fireEvent.press(screen.getByRole('button',{name:'Back'}));
+ expect(screen.getByRole('button',{name:'Start trivia'})).toBeTruthy();
+ expect(calls('quiz_start')).toHaveLength(0);expect(calls('quiz_group_start')).toHaveLength(0);expect(mockRouter.back).not.toHaveBeenCalled();
+});
+
+
+it('a retained group Start cannot launch after cancelling its preparation',async()=>{
+ const mine=myGroups([{group_id:'group-a',name_key:'family',theme_sport:null,is_owner:true,members:2,played_this_week:false,everyone_played:false}]);
+ mockClient.handler=server({mine});await render(<SportQuizScreen/>);await openSection('Play together');
+ await fireEvent.press(await screen.findByRole('button',{name:'Open Family group'}));
+ await fireEvent.press(await screen.findByRole('button',{name:'Play this week’s group round'}));
+ await fireEvent.press(screen.getByRole('checkbox',{name:'I understand the trivia notice'}));
+ const control=screen.getByRole('button',{name:'Start group round'});
+ let owner: typeof control.unstable_fiber | null = control.unstable_fiber;
+ while(owner && owner.type !== SportQuizPreparation) owner=owner.return;
+ const oldStart=owner?.memoizedProps.onStart;
+ expect(oldStart).toEqual(expect.any(Function));
+ await fireEvent.press(screen.getByRole('button',{name:'Not now'}));
+ await act(()=>oldStart('sport',null,30));
+ expect(calls('quiz_group_start')).toHaveLength(0);expect(calls('quiz_preferences')).toHaveLength(0);
+ expect(screen.getByRole('button',{name:'Play this week’s group round'})).toBeTruthy();
 });

@@ -6,7 +6,8 @@
  * light tap cue; the reveal shows a rotating game-day kicker (confetti and a glow for a right answer, an encouraging
  * line and a soft wiggle for "not quite", "Whistle!" when time runs out); the explanation slides in and Next bounces
  * gently; the summary celebrates everyone who answered at least one question, right or wrong. Every effect has text
- * beside it, the plain verdicts and announcements are unchanged, and no effect delays an answer, Next or End.
+ * beside it, and no effect delays an answer, Next or End. Missed choices remain visible with a red X and explicit
+ * Incorrect label beside the green correct answer; reveal and recap never imply the revealed answer was the choice.
  * QUIZ-05 (design §6.13): a fun fact (server topic 'athlete') shows "Fun fact: {first name}" and, after the reveal, the
  * athlete's card; a fun fact that no longer passes the server's check says "This fun fact isn’t available anymore."
  * with no answer, explanation, cheer or card. After a reveal, "Report a problem with this question" opens the reasons
@@ -17,7 +18,7 @@ import { useEffect, useRef, type RefObject } from 'react';
 import { AccessibilityInfo, findNodeHandle, Platform, StyleSheet, Text, View, type TextInstance, type ViewInstance } from 'react-native';
 import { addUserAura } from '@/lib/aura';
 import type { TimedQuizRoundState } from '@/hooks/useTimedSportQuizRound';
-import type { TimedQuizResult } from '@shared/timedSportQuiz';
+import type { TimedQuizQuestion, TimedQuizResult } from '@shared/timedSportQuiz';
 import type { QuizCue } from '@/lib/quizSound';
 import { colors, radii } from '@/constants/theme';
 import { FOCAL, JADE_BORDER_GLOW } from '@/theme/motion';
@@ -56,7 +57,7 @@ function verdict(result: TimedQuizResult | null): string {
     if (result.item_status === 'fact_unavailable') return FUN_FACT_UNAVAILABLE;
     if (result.item_status === 'void') return 'We corrected this question, so it’s not part of your round.';
     if (result.answered_option === null) return result.item_status === 'ended' ? 'Not answered before the round ended.' : 'Time ran out on this one.';
-    return result.was_correct ? 'That’s right!' : 'Not quite. Here’s the fact:';
+    return result.was_correct ? 'That’s right!' : 'Incorrect answer';
 }
 /** How a closed question turned out, for the kicker, the cue and the wiggle. Corrected or round-ended items get none. */
 type Reveal = 'correct' | 'notQuite' | 'timeUp';
@@ -77,6 +78,33 @@ export function RevealBanner({ reveal, sport, seed }: { reveal: Reveal; sport: s
 /** @purpose Facts learned = answered, uncorrected questions. Shared by the summary and its tests. */
 export function factsLearned(round: Pick<TimedQuizRoundState, 'entries'>): number {
     return round.entries.filter(e => e.result.answered_option !== null && e.result.item_status !== 'void' && e.result.item_status !== 'fact_unavailable').length;
+}
+
+/** Keep submitted and correct choices distinct in both reveal and recap. These are the adapter's shown positions,
+ * never stored indices or a locally guessed verdict. Corrected/unavailable items cannot expose graded choices. */
+function AnswerFeedback({ question, result, glow = false }: { question: TimedQuizQuestion | null; result: TimedQuizResult | null; glow?: boolean }) {
+    if (!question || !result || result.item_status === 'void' || result.item_status === 'fact_unavailable') return null;
+    const optionAt = (index: number | null) => index !== null && Number.isInteger(index) && index >= 0 && index < question.options.length ? question.options[index] : null;
+    const picked = optionAt(result.answered_option);
+    const correct = optionAt(result.correct_option);
+    const missed = picked !== null && result.was_correct === false;
+    const heading = picked !== null && result.was_correct === true ? 'Your answer · Correct' : 'Correct answer';
+    return <View style={{ gap: 8 }}>
+        {missed ? <View testID="quiz-incorrect-answer" accessible accessibilityLabel={`Your answer · Incorrect: ${picked}`} style={[styles.answerChip, styles.incorrectChip]}>
+            <Text aria-hidden importantForAccessibility="no" allowFontScaling={false} style={[styles.answerCheck, styles.incorrectText]}>✕</Text>
+            <View style={styles.answerCopy}>
+                <Text style={[styles.answerLabel, styles.incorrectText]}>Your answer · Incorrect</Text>
+                <Text style={styles.answerText}>{picked}</Text>
+            </View>
+        </View> : null}
+        {correct !== null ? <View testID={glow ? 'quiz-answer-glow' : 'quiz-correct-answer'} accessible accessibilityLabel={`${heading}: ${correct}`} style={[styles.answerChip, glow && JADE_BORDER_GLOW]}>
+            <Text aria-hidden importantForAccessibility="no" allowFontScaling={false} style={styles.answerCheck}>✓</Text>
+            <View style={styles.answerCopy}>
+                <Text style={styles.answerLabel}>{heading}</Text>
+                <Text style={styles.answerText}>{correct}</Text>
+            </View>
+        </View> : null}
+    </View>;
 }
 
 /** @purpose The live item, its explanation step and the end-of-round summary, all driven by the round hook. */
@@ -127,9 +155,11 @@ export function SportQuizRound({ round, busy, reports = null, auraUserId = null 
             <Text accessibilityLiveRegion="polite" style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}>{note ?? ''}</Text>
             {trueFalse
                 ? <View style={{ flexDirection: 'row', gap: 8 }}>{live.question.options.map((option, index) => <PopIn key={`${item?.position}-${index}`} delay={80 + index * 70} style={{ flex: 1, minWidth: 0 }}>
-                    <QuizButton big label={option} selected={round.pendingAnswer?.option === index} disabled={busy || !!round.pendingAnswer} onPress={() => pick(index)}/></PopIn>)}</View>
+                    <QuizButton big label={round.pendingAnswer?.option === index ? `Your choice: ${option}` : option} disabled={busy || !!round.pendingAnswer} onPress={() => pick(index)}/></PopIn>)}</View>
                 : live.question.options.map((option, index) => <PopIn key={`${item?.position}-${index}`} delay={80 + index * 70}>
-                    <QuizButton big label={`Answer ${index + 1}: ${option}`} selected={round.pendingAnswer?.option === index} disabled={busy || !!round.pendingAnswer} onPress={() => pick(index)}/></PopIn>)}
+                    {/* A selected-button check means a choice elsewhere; here it could imply a correct answer before confirmation. */}
+                    <QuizButton big label={round.pendingAnswer?.option === index ? `Your choice: ${option}` : `Answer ${index + 1}: ${option}`} disabled={busy || !!round.pendingAnswer} onPress={() => pick(index)}/></PopIn>)}
+            {round.pendingAnswer && !round.pendingAnswer.uncertain ? <Text accessibilityLiveRegion="polite" style={styles.body}>Checking your answer…</Text> : null}
             {round.pendingAnswer?.uncertain ? <><Text style={styles.body}>{`You picked: ${live.question.options[round.pendingAnswer.option]}. We couldn’t confirm it yet.`}</Text><QuizButton label="Retry this answer" disabled={busy} onPress={() => { if (round.pendingAnswer)
                 void round.answer(round.pendingAnswer.option); }}/></> : null}
         </View>;
@@ -143,22 +173,17 @@ export function SportQuizRound({ round, busy, reports = null, auraUserId = null 
         const shown = revealOf(between.result);
         const gone = factUnavailable(between.result);
         const fact = isFunFact(between.question);
-        const hasAnswer = !gone && !!between.result && !!between.question && between.result.correct_option < between.question.options.length;
         return <PopIn key={`between-${between.position}`} from="right" style={{ gap: 10 }}>
             <Text accessibilityRole="header" style={styles.progress}>{`Question ${between.position} of ${between.planned}`}</Text>
             <QuestionDots planned={between.planned} done={between.position}/>
             {fact ? <FunFactHeader question={between.question}/> : null}
-            {shown ? <RevealBanner reveal={shown} sport={fact ? null : between.question?.sport} seed={between.position}/> : null}
             {between.question && !gone ? <Text style={styles.note}>{between.question.prompt}</Text> : null}
             <Wiggle active={shown === 'notQuite'}>
-                <Text accessibilityLiveRegion="polite" style={styles.section}>{verdict(between.result)}</Text>
+                <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[styles.section, shown === 'notQuite' && styles.incorrectText, shown === 'correct' && styles.correctText]}>{verdict(between.result)}</Text>
             </Wiggle>
+            <AnswerFeedback question={between.question} result={between.result} glow={shown === 'correct'}/>
+            {shown ? <RevealBanner reveal={shown} sport={fact ? null : between.question?.sport} seed={between.position}/> : null}
             {shown === 'correct' ? <Text style={styles.body}>5 Aura added to your card.</Text> : null}
-            {/* The right answer is highlighted with a border and a check mark (not colour alone); it glows after a right answer. */}
-            {hasAnswer ? <View testID={shown === 'correct' ? 'quiz-answer-glow' : undefined} style={[styles.answerChip, shown === 'correct' && JADE_BORDER_GLOW]}>
-                <Text aria-hidden style={styles.answerCheck}>✓</Text>
-                <Text style={styles.answerText}>{`Answer: ${between.question!.options[between.result!.correct_option]}`}</Text>
-            </View> : null}
             {between.result && !gone ? <PopIn delay={140} from="right" style={styles.factCard}><Text style={styles.body}>{between.result.explanation}</Text></PopIn> : null}
             {fact && !gone ? <FunFactAthleteCard card={between.result?.fun_fact}/> : null}
             {!gone && between.result && between.result.item_status !== 'void' && reportable(between.question, reports) ? <QuestionReportLink question={between.question} reports={reports!}/> : null}
@@ -213,10 +238,11 @@ export function SportQuizRoundSummary({ round, reports = null, nextWeekLine = 'T
             const tone = gone ? styles.qGone : entry.result.answered_option === null ? styles.qOpen : entry.result.item_status === 'void' ? styles.qVoid : entry.result.was_correct ? styles.qRight : styles.qMiss;
             const chip = gone ? styles.chipGone : entry.result.answered_option === null ? styles.chipOpen : entry.result.item_status === 'void' ? styles.chipVoid : entry.result.was_correct ? styles.chipRight : styles.chipMiss;
             return <PopIn key={entry.position} delay={260 + index * 40} style={[styles.qCard, tone]}>
-                <Text style={[styles.qTitle, chip]}>{`Question ${entry.position}: ${gone ? 'not available' : entry.result.answered_option === null ? 'not answered' : entry.result.item_status === 'void' ? 'corrected' : entry.result.was_correct ? 'right' : 'not quite'}`}</Text>
+                <Text style={[styles.qTitle, chip]}>{`Question ${entry.position}: ${gone ? 'not available' : entry.result.answered_option === null ? 'not answered' : entry.result.item_status === 'void' ? 'corrected' : entry.result.was_correct ? 'right' : 'incorrect'}`}</Text>
                 {fact && !gone ? <FunFactHeader question={entry.question}/> : null}
                 {gone ? <Text style={styles.body}>{FUN_FACT_UNAVAILABLE}</Text> : <>
                     {entry.question ? <Text style={styles.qPrompt}>{entry.question.prompt}</Text> : null}
+                    <AnswerFeedback question={entry.question} result={entry.result}/>
                     <Text style={styles.qExplain}>{entry.result.explanation}</Text>
                     {fact ? <FunFactAthleteCard card={entry.result.fun_fact}/> : null}
                     {entry.result.item_status !== 'void' && reportable(entry.question, reports) ? <QuestionReportLink question={entry.question} reports={reports!}/> : null}
@@ -238,7 +264,12 @@ const styles = StyleSheet.create({
     warmClock: { ...TYPE.section, ...figtree('900'), color: FOCAL.goldInk, fontVariant: ['tabular-nums'] },
     answerChip: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: radii.md, borderWidth: 1, borderColor: FOCAL.jadeInk, backgroundColor: FOCAL.mistJade },
     answerCheck: { ...TYPE.section, ...figtree('900'), color: FOCAL.jadeInk },
+    answerCopy: { flex: 1, minWidth: 0, gap: 2 },
+    answerLabel: { ...TYPE.caption, ...figtree('800'), color: FOCAL.jadeInk },
     answerText: { ...TYPE.body, ...figtree('700'), flexShrink: 1, color: colors.text },
+    incorrectChip: { borderColor: FOCAL.emberInk, backgroundColor: FOCAL.mistEmber },
+    incorrectText: { color: FOCAL.emberInk },
+    correctText: { color: FOCAL.jadeInk },
     factCard: { padding: 12, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
     summary: { gap: 8 },
     summaryTop: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
@@ -249,13 +280,13 @@ const styles = StyleSheet.create({
     nextWeek: { ...TYPE.body, ...figtree('600'), color: FOCAL.violetInk },
     qCard: { gap: 4, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1 },
     qRight: { backgroundColor: FOCAL.mistJade, borderColor: FOCAL.neonJade },
-    qMiss: { backgroundColor: FOCAL.mistGold, borderColor: FOCAL.electricGold },
+    qMiss: { backgroundColor: FOCAL.mistEmber, borderColor: FOCAL.emberInk },
     qOpen: { backgroundColor: FOCAL.mistCyan, borderColor: FOCAL.islandCyan },
     qVoid: { backgroundColor: FOCAL.mistViolet, borderColor: FOCAL.electricViolet },
     qGone: { backgroundColor: FOCAL.mistSlate, borderColor: colors.border },
     qTitle: { ...TYPE.caption, ...figtree('800'), alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
     chipRight: { backgroundColor: FOCAL.neonJade, color: FOCAL.ink },
-    chipMiss: { backgroundColor: FOCAL.electricGold, color: FOCAL.ink },
+    chipMiss: { backgroundColor: FOCAL.emberInk, color: '#FFFFFF' },
     chipOpen: { backgroundColor: FOCAL.islandCyan, color: FOCAL.ink },
     chipVoid: { backgroundColor: FOCAL.electricViolet, color: '#F7F6F2' },
     chipGone: { backgroundColor: FOCAL.mistSlate, color: colors.text },

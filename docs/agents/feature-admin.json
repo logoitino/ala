@@ -3,6 +3,362 @@
   "version": 1,
   "features": [
     {
+      "id": "QUIZ-UX-01",
+      "title": "Playful quiz discovery and section navigation",
+      "owner": "POLLS",
+      "status": "app-ready",
+      "plannedAt": "2026-12-02T17:00:22Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Organize existing optional trivia into source-authorized idle sections and compact topic/timing cards; contextual navigation cancels unstarted intent and retains all live/pending/terminal/recovery/withdrawal controls. Preserve exact server topics, notices, quota, rewards, hooks, registered account and existing handlers. No new gameplay/backend/export/permission/provider/dependency/collector or hosted action. Existing preparation exposure events may repeat on genuine revisits.",
+        "reviewedBy": "Independent outside Codex guest_access_review pre-code navigation/source/privacy/accessible scope review 2026-12-02"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/sport-quiz",
+        "paths": [
+          "apps/mobile/src/frontend/components/SportQuiz/SportQuizScreen.tsx",
+          "apps/mobile/src/frontend/components/SportQuiz/SportQuizPreparation.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-02T17:00:22Z",
+          "evidence": [
+            {
+              "path": "docs/agents/QUIZ-UX-01.md",
+              "command": "Independent pre-code presentation/source/navigation exemption review",
+              "result": "Accepted bounded existing quiz presentation with explicit intent invalidation, recovery visibility, source eligibility, account identity and accessibility constraints; no native/provider/release approval."
+            }
+          ]
+        },
+        "app": {
+          "date": "2026-12-02T17:17:54Z",
+          "evidence": [
+            {
+              "path": "docs/agents/QUIZ-UX-01.md",
+              "command": "16 component/hook suites194 tests, mobile typecheck and independent exact five-file source/operational review",
+              "result": "Passed local mounted/synthetic-source flow and corrected retained-Start/local-Back/web-selection cases; independent source review has no remaining concrete findings. Physical/browser/AT/provider release acceptance remains separate; full repository gate follows."
+            },
+            {
+              "path": "docs/agents/QUIZ-UX-01.md",
+              "command": "Full pnpm check retained via detection:scan --only quality-gate,2026-12-02T17:20:24.418Z\u201317:24:14.191Z",
+              "result": "Passed exit0 including all mobile tests/both typechecks/217 portal tests and required source/security/documentation gates; independent final five-file hash f472d9df30fe19c3e0482bf41153f327cc85c0e18024d0317b5647648f9930a2 unchanged. Current browser/native/AT/hosted acceptance remains open."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "UX-37",
+      "title": "App and web visual continuation",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T21:08:13Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Fan-heading decorative mist within the existing field, contained earned-tier Profile Aura panel, readable bounded Schools hierarchy/pressed feedback, live reduced-motion cleanup for existing SheetRise, and a separately reviewed selected web-link mist fill for contrast. Preserve all runtime canvas/copy, role layouts, data/actions/permissions/tier/identity/progress/search/paging/payment and child lifetimes; no new dependency, provider, or publication.",
+        "reviewedBy": "Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb DESIGN/MOTION/Schools source review21:08:58Z and selected-link extension21:17:01Z"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/profile",
+        "paths": [
+          "apps/mobile/src/frontend/components/ScreenHeading.tsx",
+          "apps/mobile/src/frontend/components/Profile/ProfileHeroAvatar.tsx",
+          "apps/mobile/src/frontend/components/Local/SchoolDirectory.tsx",
+          "apps/mobile/src/frontend/components/UI/SheetRise.tsx",
+          "apps/mobile/src/frontend/components/Common/DesktopLeftRail.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T21:08:58Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-37.md",
+              "command": "Independent four-module visual/motion and unchanged source-authority pre-code review",
+              "result": "Accepted bounded presentation scope; shared fan headings/popup consumers and explicit Profile/Schools coverage. No all-screen native/AT/release or data/financial approval."
+            }
+          ]
+        },
+        "app": null
+      }
+    },
+    {
+      "id": "UX-36",
+      "title": "Profile Crew Squad and Riding clarity",
+      "owner": "PROFILE",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T20:44:13Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Preserve Riding as Flex reactions per owner clarification; use Crew incoming and existing Squad outgoing social labels in profile counts/member tabs/search. Compact bounded wrapping metrics and paired social panels with separate neutral recovery. Keep all values, internal directions, hooks, privacy/paging/actor/toggle/self/disabled semantics; no new data, permissions, dependency or hosted write.",
+        "reviewedBy": "Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb PROFILE/CREW/VOICE source review"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/profile",
+        "paths": [
+          "apps/mobile/src/frontend/components/Profile/ProfileStatRow.tsx",
+          "apps/mobile/src/frontend/components/Profile/ProfileAccountCrewControls.tsx",
+          "apps/mobile/src/frontend/components/Profile/ProfileCrewSheet.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T20:44:13Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-36.md",
+              "command": "Shared profile count meaning, owner clarification and presentation-only review",
+              "result": "Crew incoming/Squad outgoing; Riding remains Flex. All graph directions/values/privacy and toggles unchanged; compact layout/copy only, no native/AT/hosted certification."
+            }
+          ]
+        },
+        "app": null
+      }
+    },
+    {
+      "id": "UX-35",
+      "title": "Aura Flex Seki reaction glow clearance",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T20:11:44Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Give the existing selected reaction halos breathing room inside their bounded scroll viewport:72pt minimum rail,8pt horizontal and12pt vertical padding; preserve halo rings,56/44pt hit boxes, max42percent, rail order/sides and all vote/count/reward/disabled/gesture/burst/payment behavior. No global overflow override, new data, permission, provider or dependency.",
+        "reviewedBy": "Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb HIGHLIGHTS/AURA/MOTION source review20:12:54Z"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/",
+        "paths": [
+          "apps/mobile/src/frontend/components/Reels/ReelActionOverlay.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T20:12:54Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-35.md",
+              "command": "Independent reaction-halo viewport and unchanged action pre-code review",
+              "result": "Accepted on835c59d exact source hash:58pt selected rings can be clipped by56pt viewport.72pt/gutters repair only, measured burst anchors and unchanged callbacks required; no native motion maximum/pixel certification."
+            }
+          ]
+        },
+        "app": null
+      }
+    },
+    {
+      "id": "UX-34",
+      "title": "Shared profile photo viewer polish",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T19:47:14Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Polish the existing eligible profile-photo preview with one shared night gallery frame, bounded uncut image, quiet decorative halos, entrance and two bounded pulses, live Reduce Motion cancellation, reachable Close/full name and existing owner Change action. Preserve Picker account/photo eligibility, displayed URI, errors, upload actor, modal/dismiss/edit handoff; no new photo access, fields, permissions, provider, dependency or release.",
+        "reviewedBy": "Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb UX/MOTION/PRIVACY-source review19:48:24Z"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/profile",
+        "paths": [
+          "apps/mobile/src/frontend/components/Profile/ProfileAvatarPicker.tsx",
+          "apps/mobile/src/frontend/components/Profile/ProfilePhotoViewer.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T19:48:24Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-34.md",
+              "command": "Independent shared photo viewer presentation and unchanged preview-eligibility review",
+              "result": "Approved Picker extraction before implementation on835c59d; compact/large Hero, Account and Crew share eligible source. No privacy gate, actor, upload/edit handoff changes or native/AT certification."
+            }
+          ]
+        },
+        "app": null
+      }
+    },
+    {
+      "id": "UX-33",
+      "title": "Open UI acceptance and giving viewport constraints",
+      "owner": "DESIGN/CHECKOUT",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T19:05:04Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Actual available web/accessibility checks plus source-confirmed giving popup height and Pay label constraints. A reproduced568x320 zero-height Review body requires an approved short/large-text single-scroll fallback: stable outer host and same checkout instance preserve Review/draft/paid/busy/recipient refs across mode changes. Keep normal/inline fixed navigation, all copy/steps/locks/pay/dismiss callbacks; no new data, role, permissions, assets, provider operation or release.",
+        "reviewedBy": "Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb giving/source preflight and observed-short-fit expansion19:24:57Z"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/",
+        "paths": [
+          "apps/mobile/src/frontend/components/TipSheetModal.tsx",
+          "apps/mobile/src/frontend/components/TipCheckout.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T19:07:24Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-33.md",
+              "command": "Independent exact two-file giving presentation constraints and no-transaction boundary review",
+              "result": "Approved before edits on835c59d source hashes, actualdockheight budget onlypopup and bounded unchanged Pay copy. No auth bypass, native/device/provider/financial release or all-state visual acceptance."
+            }
+          ]
+        },
+        "app": null
+      }
+    },
+    {
+      "id": "UX-32",
+      "title": "Named-surface visual coherence loop",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T18:49:09Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Source-reviewed Highlight Cheer contrast, dormant Profile badge decoration, interrupted Quiz button visuals, Silver sponsor text and Booster Verify target. Preserve all media/gameplay/tier roles, counts/callbacks/auth/timers/quotes/payment/verification authority; giving geometry is reviewed and deferred. No new data, permission, role, asset, API, dependency or hosted mutation. Source/mounted coverage is not all-screen/device certification.",
+        "reviewedBy": "Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb UX/MOTION/contrast/source review"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/",
+        "paths": [
+          "apps/mobile/src/frontend/components/Reels/DesktopHighlightCard.tsx",
+          "apps/mobile/src/frontend/components/Profile/ProfileStatRow.tsx",
+          "apps/mobile/src/frontend/components/SportQuiz/QuizButton.tsx",
+          "apps/mobile/src/frontend/components/Local/SponsorshipModal.tsx",
+          "apps/mobile/app/(booster)/booster/index.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T18:49:25Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-32.md",
+              "command": "Independent exact five-file preimplementation presentation and named-surface coverage review",
+              "result": "Accepted on835c59d scoped hashes before app edits; no TipCheckout/TipSheetModal geometry, transaction, votes or changed verification behavior. Runtime/AT/native/formal financial QA remains separate."
+            }
+          ]
+        },
+        "app": null
+      }
+    },
+    {
+      "id": "UX-31",
+      "title": "Shared shape, colour and live motion coherence",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T18:24:33Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Use existing live motion preference for primary button and sheet handle feedback, preserving normal tuning/callbacks/thresholds; align default Picks radius with shared20 and white Save ink with existing darkjade. No new data, role, permissions, assets, API, dependency, provider or business rules. Intentional media/award/tier styling remains; no global theme publication or every-screen visual certification.",
+        "reviewedBy": "Independent outside native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb source/UX/MOTION review"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/profile",
+        "paths": [
+          "apps/mobile/src/frontend/components/UI/AnimatedButton.tsx",
+          "apps/mobile/src/frontend/components/UI/SheetHandle.tsx",
+          "apps/mobile/src/frontend/components/Reels/FeedPicksSheet.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T18:24:33Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-31.md",
+              "command": "Independent three-file preimplementation shape/color/live-motion and unchanged action review",
+              "result": "Accepted on835c59d baseline before app edits, including known Save contrast and20pt radius. Source/mounted verification does not grant native/AT/OSmotion/full visual or release acceptance."
+            }
+          ]
+        },
+        "app": null
+      }
+    },
+    {
+      "id": "UX-30",
+      "title": "Iterative popup and menu coherence",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T17:59:45Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Bounded in-session review/fix/verify of shared press feedback and progress labels, full school labels in Picks and Profile menu viewport/list budget. Existing motion preference input only; preserve normal motion tuning, handlers/haptics/disabled meaning, stage/privacy/rights/vote/account/quote data, exact draft/save and deferred dismissal flow. No unattended automation, new assets/dependency/schema/permission/role/API or hosted operation. Native/full state acceptance stays separate.",
+        "reviewedBy": "Independent outside native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb source/UX/ACCESSIBILITY review"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/profile",
+        "paths": [
+          "apps/mobile/src/frontend/components/UI/AnimatedPressable.tsx",
+          "apps/mobile/src/frontend/components/UI/MenuChrome.tsx",
+          "apps/mobile/src/frontend/components/Reels/FeedPicksSheet.tsx",
+          "apps/mobile/src/frontend/components/Profile/ProfileMenuSheet.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T18:03:28Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-30.md",
+              "command": "Independent exact four-file shared/consumer presentation scope and two-pass stop criterion review",
+              "result": "Accepted before code on4859a62 scoped hashes; Profile actualdock cap/listfloor removal, Picks full labels, motion/cancel/lateredge and stage-width semantics preserved. No runtime/native/AT/payment-rights or all-screen visual approval."
+            }
+          ]
+        },
+        "app": null
+      }
+    },
+    {
       "id": "UX-29",
       "title": "App-wide canvas and recovery consistency",
       "owner": "DESIGN",
@@ -13,18 +369,30 @@
         "reason": "Normalize actual source-level drift after app-wide route inventory: Receipts explicitjade, desktop feed inherits existing canvas and uses runtime ink for unchanged title/home-only empty copy, paused surface inherits existing parent with its same opaque recovery card. Local/Game feedback restoration already approved separately. No global theme publication, new palette/API/asset/data/role/permission/route, business or provider behavior; explicit/night/award/gameplay surfaces and source callbacks remain.",
         "reviewedBy": "Independent outside native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb source/UX/ACCESSIBILITY review"
       },
-      "source": null, "admin": null, "report": null, "disable": null, "access": null,
-      "app": { "route": "/", "paths": [
-        "apps/mobile/app/(tabs)/receipts.tsx",
-        "apps/mobile/src/frontend/components/Reels/DesktopHighlightFeed.tsx",
-        "apps/mobile/src/frontend/components/RuntimePaused.tsx"
-      ] },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/",
+        "paths": [
+          "apps/mobile/app/(tabs)/receipts.tsx",
+          "apps/mobile/src/frontend/components/Reels/DesktopHighlightFeed.tsx",
+          "apps/mobile/src/frontend/components/RuntimePaused.tsx"
+        ]
+      },
       "readiness": {
-        "admin": { "date": "2026-12-01T17:24:36Z", "evidence": [{
-          "path": "docs/agents/UX-29.md",
-          "command": "Independent exact three-file preimplementation canvas/text/receipts scope and preserved callback review",
-          "result": "Approved before edits on4859a62 exact source: parentcanvas/inheritedrecovery, runtime-aware desktoptext with darkphone unchanged and receipts-onlyjade. ExistingSharedHeading/defaults/source/gates stay; actual all-screen/AT/native/formal acceptance not established."
-        }] },
+        "admin": {
+          "date": "2026-12-01T17:24:36Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-29.md",
+              "command": "Independent exact three-file preimplementation canvas/text/receipts scope and preserved callback review",
+              "result": "Approved before edits on4859a62 exact source: parentcanvas/inheritedrecovery, runtime-aware desktoptext with darkphone unchanged and receipts-onlyjade. ExistingSharedHeading/defaults/source/gates stay; actual all-screen/AT/native/formal acceptance not established."
+            }
+          ]
+        },
         "app": null
       }
     },
@@ -39,18 +407,30 @@
         "reason": "Use measured Local inner width for a two-column web card grid with stable order/native and large-text fallback; scoped cyan wash, night generic-field poll intro and larger separated name/percentage choices. GameCard changes only background/padding/gap. Same live-score/vote totals, status, policy, recovery, auth/gates, sources, routes, haptics and float lifetimes; no new record, permission, role, schema/API/token, provider action, asset or dependency.",
         "reviewedBy": "Independent outside native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb UX/ACCESSIBILITY/POLLS presentation review"
       },
-      "source": null, "admin": null, "report": null, "disable": null, "access": null,
-      "app": { "route": "/local", "paths": [
-        "apps/mobile/app/(tabs)/local/index.tsx",
-        "apps/mobile/src/frontend/components/Local/CheerPollCard.tsx",
-        "apps/mobile/src/frontend/components/Local/GameCard.tsx"
-      ] },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/local",
+        "paths": [
+          "apps/mobile/app/(tabs)/local/index.tsx",
+          "apps/mobile/src/frontend/components/Local/CheerPollCard.tsx",
+          "apps/mobile/src/frontend/components/Local/GameCard.tsx"
+        ]
+      },
       "readiness": {
-        "admin": { "date": "2026-12-01T16:55:23Z", "evidence": [{
-          "path": "docs/agents/UX-28.md",
-          "command": "Independent exact three-file presentation/background/sizing scope and source-semantics boundary review",
-          "result": "Accepted before code on4859a62 baseline; actual measured2columns/no third/orphan stretch, full policy/Selected/true states, decorative noninterception and unchanged source/vote authority required. Rendered/AT/native/formal release remain separately unverified."
-        }] },
+        "admin": {
+          "date": "2026-12-01T16:55:23Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-28.md",
+              "command": "Independent exact three-file presentation/background/sizing scope and source-semantics boundary review",
+              "result": "Accepted before code on4859a62 baseline; actual measured2columns/no third/orphan stretch, full policy/Selected/true states, decorative noninterception and unchanged source/vote authority required. Rendered/AT/native/formal release remain separately unverified."
+            }
+          ]
+        },
         "app": null
       }
     },
@@ -3942,6 +4322,113 @@
               "path": "docs/agents/COORD-01.md",
               "command": "corepack pnpm run check --state-dir \"$HOME/Library/Application Support/Tapuai/exit-source-documents-ala\"; corepack pnpm detection:scan",
               "result": "25Nov20:17:55Z full checkout-scoped repository check passes346mobile suites3246tests,217portal and all required gates. Private sourceCurrenttrue, cutoverfalse. Retained scanner quality fails only known default sync-state mismatch; portal217pass,no skips. Independent source review corrected fourImportant and Minor realtime issue; latesthelperreview no new findings. Formal matrix/hosted/browser/device acceptance pending."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "BOOSTER-DETAIL-01",
+      "title": "All-booster details and published business links",
+      "owner": "SPONSOR_ADS",
+      "status": "app-ready",
+      "plannedAt": "2026-12-01T22:31:26.893Z",
+      "exemption": null,
+      "source": {
+        "description": "Existing active sponsorship rows with nullable explicitly published public business website/email/phone and canonical profiles.id account mapping. No private contact autofill, AuthUID/name inference, fake paid/delivery claims or dynamic URL fetch. Current source/deployment errors remain unknown; sample rows are labeled and have no real account/contact/share actions. Current published catalog labels apply consistently.",
+        "paths": [
+          "apps/mobile/src/backend/db/schema.sql",
+          "apps/mobile/src/frontend/lib/sponsorships.ts",
+          "apps/mobile/src/frontend/hooks/useSponsorships.ts",
+          "apps/mobile/src/frontend/lib/boosterDetails.ts"
+        ]
+      },
+      "admin": {
+        "route": "/admin/boosters",
+        "actions": [
+          "Review and explicitly publish public business contact and website fields; validate or clear them before saving.",
+          "Map a canonical existing account explicitly, preserve private-profile projection and clear mapping on profile deletion.",
+          "Confirm exact stored fields after save; pause/remove a listing and invalidate open detail actions. Existing paid purchase, amount and role authority remain."
+        ],
+        "paths": [
+          "apps/mobile/src/frontend/components/Admin/BoostersTool.tsx",
+          "apps/mobile/src/frontend/lib/adminCatalog.ts",
+          "apps/mobile/src/backend/db/schema.sql"
+        ]
+      },
+      "report": {
+        "route": "/coverage",
+        "metrics": [
+          "Existing Local source/control-map oversight points to Boosters/Polls correction desks. Detail/link/share controls deliberately collect no new click/contact/user payload, ad conversion or revenue metric; hub.boosters remains aggregate pane visits only. Source mapping does not prove migration deployment or business verification. Complete coverage rows and corrective desk links are available in the existing control map."
+        ],
+        "paths": [
+          "apps/mobile/src/frontend/lib/adminCoverage.ts",
+          "packages/shared-types/admin/expoDeskDirectory.ts",
+          "apps/admin-portal/app/(protected)/coverage/page.tsx"
+        ]
+      },
+      "disable": {
+        "strategy": "Existing tabs.local route guard remains; no independent detail flag. Pausing/removing the active sponsorship invalidates its open sheet and retained callbacks; clearing public fields removes the corresponding action. Poll browse obeys layouts.cheerPolls. Missing migration is unavailable for new-field writes; old nullable rows continue basic detail. No hosted pause/publish is performed by this change. Pause only hides the Ala listing; existing public SELECT retains stored contact fields until explicit clearing.",
+        "paths": [
+          "apps/mobile/src/frontend/hooks/useSponsorships.ts",
+          "apps/mobile/src/frontend/components/Admin/BoostersTool.tsx",
+          "apps/mobile/src/frontend/lib/adminCoverage.ts"
+        ]
+      },
+      "access": {
+        "roles": [
+          "registered accounts admitted by the existing Local role boundary",
+          "admin"
+        ],
+        "deniedBehavior": "Account-required web/native browsing stays in place. Only existing admin/trusted server can set public contact/profile fields at SQL boundary, including raw INSERT; legacy member sponsorship INSERT with null new fields remains. FK deletion clears a mapping. Public account link opens existing privacy/age/block-aware account route; publishing a link grants no private access. Demo rows have no account/contact/share action. Safe HTTPS destinations and encoded bounded mailto/tel only on explicit user activation.",
+        "paths": [
+          "apps/mobile/src/backend/db/schema.sql",
+          "apps/mobile/src/frontend/lib/boosterDetails.ts",
+          "apps/mobile/src/frontend/components/Auth/GuestAccessBoundary.tsx",
+          "apps/mobile/src/frontend/context/RoleGate.tsx"
+        ]
+      },
+      "app": {
+        "route": "/local",
+        "paths": [
+          "apps/mobile/app/(tabs)/local/index.tsx",
+          "apps/mobile/src/frontend/components/Local/SponsorRailCard.tsx",
+          "apps/mobile/src/frontend/components/Local/SponsorDetailSheet.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T22:43:44.067Z",
+          "evidence": [
+            {
+              "path": "docs/agents/BOOSTER-DETAIL-01.md",
+              "command": "Mobile jest BoostersTool/boosterDetails/adminCatalog.boosterDetails; mobile tsc --noEmit; fullcanonical PGlite booster-public-details replay; data-map generation; independent frozen12file source/admin review",
+              "result": "Root3suites57tests and TypeScript pass; backend40SQLgroups/Data map0rules pass. Independent corrected frozen12file review and root matching SHA25678ef1bce60d2929f62d18c460f6fb7307307e7cda0b6616df23fe4b2375b1b87 no remaining source findings. Admin public validation, canonical mapping, raw member denial/FK cleanup, confirmed writes, paused clearing and current expiry recovery checked. No fan implementation at checkpoint; hosted migration, published business consent and device/release acceptance remain pending."
+            },
+            {
+              "path": "docs/agents/BOOSTER-DETAIL-01.md",
+              "command": "Root fullcanonical PGlite booster-public-details replay; independent targeted FK whole-row unlink review and matching renewed12file fingerprint",
+              "result": "41SQLgroups pass after observed prior-predicate RED. Narrow FK unlink preserves all other row fields; independent targeted source review has no findings and root matches00ec3b1010a52af1e823dcdfab6a734ed15861c7c0cdd06011ba12c043aab802. Earlier57unit/editor and TypeScript proof unchanged. Fan implementation has not begun; written migration/hosted consent/device acceptance remain separate."
+            },
+            {
+              "path": "docs/agents/BOOSTER-DETAIL-01.md",
+              "command": "Targeted final Coverage/register supplement review; mobile TypeScript; infrastructure, Exit and Security source checks",
+              "result": "Retry booster and guarded sponsorship-option handoff mapped explicitly to existing Boosters/flags with no telemetry. TypeScript and refreshed Infrastructure/Exit/Security checks pass; independent targeted2file review/root matchingb576c77aa5d46d07780192547a9bc4d43f73b29a9f0a82fa9f19d6fc359f5026 has no findings. Earlier admin-first behavior proof preserved; no changed authority or hosted readiness."
+            }
+          ]
+        },
+        "app": {
+          "date": "2026-12-01T22:59:43.832Z",
+          "evidence": [
+            {
+              "path": "docs/agents/BOOSTER-DETAIL-01.md",
+              "command": "Root7focused mobile Jest suites, mobile tsc --noEmit, canonical PGlite41checks; independent9file fan review and root matching fingerprint",
+              "result": "107focused tests and TypeScript pass,41SQLgroups pass; final independent corrected fan scope has no findings and root matchesb00ad8d06c532ca34026e75f46d5853d8489ff5c431481ca25d7ce5173b765ea. All-tier rail/search/older-ID share entries, validated explicit profile/contact/share, sample denial, exact-row/original-actor/opening/Retry lifetime, expiry recovery and modal handoff checked locally. Admin checkpoint preserved before fan implementation; full repository gate running, hosted migration/business approval/device/release acceptance remain separate."
+            },
+            {
+              "path": "docs/agents/BOOSTER-DETAIL-01.md",
+              "command": "Full pnpm check via selected quality-gate detection command; generated canonical database types and supplemental targeted reviews; final source fingerprint recheck",
+              "result": "Full quality-gate passed2026-12-01T23:13:53.305Z exit0, including all mobile and217portal tests and type/docs/data/security/agents/Infrastructure/Layers/Exit checks.107focused and18integration tests plus41SQLchecks pass; final9file frozen reviewed hashdfd9ba2c84127b3229ad7dc622de56ecebb3b6d1cc4996f90ff09021a2dbf22a unchanged. Resolved integration/generator gaps documented; no remaining local source findings. Existing task/source awareness and current private copy do not certify hosted migration, business approval, device handlers, operational sensors or release."
             }
           ]
         }

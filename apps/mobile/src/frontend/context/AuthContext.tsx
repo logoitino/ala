@@ -7,6 +7,7 @@
  * belong to one session lifetime: delayed refreshes and mutations cannot publish into an incoming account.
  * Auth profile/role/birth/onboarding writes capture that lifetime and use its bound transport (UX-13);
  * outgoing scoped session notifications are refused before they can install another account.
+ * RELEASE-AUDIT-01 settles failed restoration into explicit gated retry instead of an endless loading screen.
  * Studio is development/internal-preview UI only; release authorization comes from the current server profile.
  * @sideEffects Supabase Auth session, `profiles` reads / writes, AsyncStorage guest markers.
  */
@@ -115,6 +116,9 @@ type AuthContextValue = {
   /** Memory-only account-lifetime guard for pending UI work; remains valid through same-owner token refresh. */
   isSessionCurrent?: () => boolean;
   loading: boolean;
+  /** A failed session read is unknown, not a verified guest. No private route opens until recovery. */
+  restorationError: boolean;
+  retryRestoration: () => void;
   switchRole: (role: UserRole) => Promise<void>;
   /** Preview a production surface from Studio without losing portal access. */
   previewAsRole: (role: UserRole) => Promise<void>;
@@ -157,6 +161,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const profileLoad = useRef(0);
   const mounted = useRef(false);
   const [loading, setLoading] = useState(true);
+  const [restorationError, setRestorationError] = useState(false);
+  const [restorationAttempt, setRestorationAttempt] = useState(0);
   const [extraRoles, setExtraRoles] = useState<UserRole[]>([]);
   const [activeRoleOverride, setActiveRoleOverride] = useState<'fan' | 'athlete' | null>(null);
   const [storedStudioUnlocked, setStudioUnlocked] = useState(false);
@@ -190,6 +196,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setBirthPromptDismissed(false);
     }
     setSessionState({ session: nextSession, epoch });
+    setRestorationError(false);
     return epoch;
   }, []);
 
@@ -225,13 +232,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (nextSession: Session | null, expectedEpoch = sessionEpoch.current) => {
       if (!mounted.current || expectedEpoch !== sessionEpoch.current) return null;
       const epoch = installSession(nextSession);
-      if (nextSession?.user) {
-        await ensureFanProfile(nextSession.user);
-        if (!isCurrentSession(epoch, nextSession.user.id)) return null;
-        return loadProfile(nextSession.user.id, epoch);
-      } else {
-        setProfile(null);
-        return null;
+      try {
+        if (nextSession?.user) {
+          await ensureFanProfile(nextSession.user);
+          if (!isCurrentSession(epoch, nextSession.user.id)) return null;
+          return await loadProfile(nextSession.user.id, epoch);
+        } else {
+          setProfile(null);
+          return null;
+        }
+      } finally {
+        // Even a failed ensure must expose existing account-setup recovery; an older session cannot settle a newer one.
+        if (isCurrentSession(epoch, nextSession?.user.id)) setLoading(false);
       }
     },
     [installSession, isCurrentSession, loadProfile],
@@ -243,39 +255,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const bootstrapEpoch = sessionEpoch.current;
 
     const bootstrap = async () => {
-      await ensureGuestId();
-      const [storedRole, storedStudio] = await Promise.all([
-        AsyncStorage.getItem(DEV_ROLE_KEY),
-        AsyncStorage.getItem(STUDIO_KEY),
-      ]);
-      const nextSession = isSupabaseConfigured
-        ? (await supabase.auth.getSession()).data.session
-        : null;
+      let ownedEpoch = bootstrapEpoch;
+      setLoading(true);
+      setRestorationError(false);
+      try {
+        await ensureGuestId();
+        const [storedRole, storedStudio] = await Promise.all([
+          AsyncStorage.getItem(DEV_ROLE_KEY),
+          AsyncStorage.getItem(STUDIO_KEY),
+        ]);
+        const restored = isSupabaseConfigured ? await supabase.auth.getSession() : null;
+        if (restored?.error) throw new Error('Sign-in restoration failed.');
+        const nextSession = restored?.data.session ?? null;
 
-      if (!active) return;
+        if (!active || bootstrapEpoch !== sessionEpoch.current) return;
 
-      const nextProfile = await hydrateSession(nextSession, bootstrapEpoch);
-      if (!active) return;
+        ownedEpoch = bootstrapEpoch + 1;
+        const nextProfile = await hydrateSession(nextSession, bootstrapEpoch);
+        if (!active || ownedEpoch !== sessionEpoch.current) return;
 
-      const previewEligible = isStudioPreviewEligible();
-      const ownedProfile = nextProfile?.user_id === sessionRef.current?.user.id ? nextProfile : null;
-      const rememberedRoleAllowed = ownedProfile && isUserRole(storedRole)
-        && deriveRoles('fan', { role: ownedProfile.role, roles: parseRoles(ownedProfile.roles) }).includes(storedRole);
-      let unlocked = previewEligible && storedStudio === '1';
-      if (previewEligible && storedRole === 'admin') {
-        unlocked = true;
-        setRole('fan');
-        await AsyncStorage.setItem(DEV_ROLE_KEY, 'fan');
-        await AsyncStorage.setItem(STUDIO_KEY, '1');
-      } else if ((previewEligible || rememberedRoleAllowed) && isUserRole(storedRole)) {
-        setRole(storedRole);
-      } else if (ownedProfile && isUserRole(ownedProfile.role) && ownedProfile.role !== 'admin') {
-        setRole(ownedProfile.role);
-      } else {
-        setRole('fan');
+        const previewEligible = isStudioPreviewEligible();
+        const ownedProfile = nextProfile?.user_id === sessionRef.current?.user.id ? nextProfile : null;
+        const rememberedRoleAllowed = ownedProfile && isUserRole(storedRole)
+          && deriveRoles('fan', { role: ownedProfile.role, roles: parseRoles(ownedProfile.roles) }).includes(storedRole);
+        let unlocked = previewEligible && storedStudio === '1';
+        if (previewEligible && storedRole === 'admin') {
+          unlocked = true;
+          setRole('fan');
+          await AsyncStorage.setItem(DEV_ROLE_KEY, 'fan');
+          await AsyncStorage.setItem(STUDIO_KEY, '1');
+        } else if ((previewEligible || rememberedRoleAllowed) && isUserRole(storedRole)) {
+          setRole(storedRole);
+        } else if (ownedProfile && isUserRole(ownedProfile.role) && ownedProfile.role !== 'admin') {
+          setRole(ownedProfile.role);
+        } else {
+          setRole('fan');
+        }
+        if (active && ownedEpoch === sessionEpoch.current) setStudioUnlocked(unlocked);
+      } catch {
+        // Never log storage/session/profile details or interpret a failed read as confirmed guest access.
+        if (active && ownedEpoch === sessionEpoch.current) setRestorationError(true);
+      } finally {
+        if (active && ownedEpoch === sessionEpoch.current) setLoading(false);
       }
-      setStudioUnlocked(unlocked);
-      setLoading(false);
     };
 
     void bootstrap();
@@ -319,7 +341,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       data.subscription.unsubscribe();
       stopDeepLinks();
     };
-  }, [hydrateSession, loadProfile]);
+  }, [hydrateSession, loadProfile, restorationAttempt]);
 
   const switchRole = useCallback(
     async (nextRole: UserRole) => {
@@ -393,6 +415,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isSessionCurrent = useCallback(() => (
     mounted.current && renderedAccountEpoch === accountEpoch.current
   ), [renderedAccountEpoch]);
+
+  const retryRestoration = useCallback(() => {
+    if (!isSessionCurrent() || !restorationError || session) return;
+    setLoading(true);
+    setRestorationAttempt(attempt => attempt + 1);
+  }, [isSessionCurrent, restorationError, session]);
 
   // Capture the rendered account lifetime before any await; retained callbacks cannot adopt a new owner.
   const captureMutationActor = useCallback((): OfflineActor | null => {
@@ -647,6 +675,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profile,
       isSessionCurrent,
       loading,
+      restorationError,
+      retryRestoration,
       switchRole,
       previewAsRole,
       unlockStudio,
@@ -680,6 +710,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isSessionCurrent,
       isVerified,
       loading,
+      restorationError,
+      retryRestoration,
       lockStudio,
       needsAgeConfirmation,
       previewAsRole,

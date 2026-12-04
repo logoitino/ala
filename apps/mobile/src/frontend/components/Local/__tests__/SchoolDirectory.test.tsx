@@ -1,6 +1,7 @@
-/** Bounded public directory navigation must retain context, expose retry and refuse stale read/action completions. */
+/** UX-37 readable hierarchy/width preserves exact directory identities, targets, context, retries and stale-read boundaries. */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Text, View } from 'react-native';
+import { Text, View, StyleSheet } from 'react-native';
+import { colors } from '@/constants/theme';
 import type { ComponentType } from 'react';
 import type { DirectoryPlayer, DirectorySchool } from '@/lib/schoolDirectory';
 import { userProfileHref } from '@/lib/navigation';
@@ -64,6 +65,27 @@ function retainedPress(label: string): () => void {
 beforeEach(() => {
   jest.clearAllMocks(); mockRetainedActions.clear(); mockUser = 'A'; mockGuard = () => true; mockLocal = true;
   mockSchools.mockReset().mockResolvedValue(page([A, B])); mockRoster.mockReset().mockResolvedValue(page([P]));
+});
+
+it('uses a readable bounded header for each existing Schools stage without a page canvas override',async()=>{
+ await render(<Directory/>);await settle();
+ expect(screen.getByRole('header',{name:'Schools and teams'})).toBeTruthy();
+ const hero=screen.getByTestId('school-directory-hero');expect(StyleSheet.flatten(hero.props.style)).toMatchObject({backgroundColor:colors.surface,borderTopWidth:3});
+ const scroll=screen.getByTestId('school-directory-scroll');
+ expect(StyleSheet.flatten(scroll.props.contentContainerStyle)).toMatchObject({maxWidth:760,width:'100%',alignSelf:'center'});
+ expect(StyleSheet.flatten(scroll.props.style).backgroundColor).toBeUndefined();
+ await press('Browse School A');expect(screen.getByRole('header',{name:'School A'})).toBeTruthy();
+ await press('Browse team Girls Rugby');expect(screen.getByRole('header',{name:'Girls Rugby'})).toBeTruthy();
+ expect(screen.getByText('Roster entries do not confirm account ownership or verification.')).toBeTruthy();
+});
+it('preserves long school/team names and real row targets',async()=>{
+ const long={...A,name:'Fixture long school name for natural wrapping'};const team='Fixture long team name for natural wrapping';
+ mockSchools.mockResolvedValue(page([long]));mockRoster.mockResolvedValue(page([{...P,schoolName:long.name,team}]));
+ await render(<Directory/>);await settle();
+ const row=screen.getByLabelText('Browse '+long.name);expect(StyleSheet.flatten(row.props.style).minHeight).toBeGreaterThanOrEqual(44);
+ expect(screen.getByText(long.name).props.numberOfLines).toBeUndefined();
+ await press('Browse '+long.name);await press('Browse team '+team);
+ expect(screen.getByRole('header',{name:team})).toBeTruthy();await press('Open roster entry Jordan');expect(mockPush).toHaveBeenCalledWith(userProfileHref(P.id));
 });
 
 it('browses current school/team/roster identities and opens only the exact existing athlete route', async () => {

@@ -7,6 +7,7 @@
  * lives in services/ (PascalCase) rather than lib/.
  * Avatar uploads write through `mediaValueToStore` (SCALE-02 switch in lib/media, off for now).
  * Storage transport is bound by `createMediaUploadService`; one captured registered actor/client owns each media operation and row write. Injected adapters remain explicit.
+ * Native prepared videos are size-checked and read through a bounded read-only handle before upload.
  * Optional sport annotations are inserted atomically and read back; a requested tag is never dropped for old source.
  * @sideEffects Reads device media; writes through the media storage adapter; inserts `reels` rows.
  */
@@ -41,7 +42,7 @@ export const REEL_VAULT_PREFIX = 'reelvault:';
 const STORY_PHOTO_MAX_EDGE = 1600;
 const STORY_PHOTO_QUALITY = 0.85;
 
-/** 1080p vertical, ~1.2 Mbps — a 45s clip stays under the 8 MB upload cap. */
+/** 1080p vertical target, ~1.2 Mbps; prepared bytes still require cap validation. */
 const VERTICAL_1080_BITRATE = 1_200_000;
 const VERTICAL_MAX_EDGE = 1080;
 
@@ -143,6 +144,51 @@ export async function bytesFromUri(uri: string): Promise<ArrayBuffer> {
   }
 
   throw new Error('The selected file is empty.');
+}
+
+/** Native video reads have a hard bound even when provider metadata is absent or stale.
+ * Read-only handles support picker content:// URIs; never fall back to an unbounded fetch.
+ * Photos/avatars and the web Blob path retain their existing transport.
+ */
+async function highlightBytesFromUri(uri: string, actor: OfflineActor): Promise<ArrayBuffer> {
+  if (Platform.OS === 'web') return bytesFromUri(uri);
+  const unreadable = "Couldn't read this video. Select it again and retry.";
+  try {
+    const { File, FileMode } = await import('expo-file-system');
+    assertCurrent(actor);
+    const handle = new File(uri).open(FileMode.ReadOnly);
+    try {
+      const initialSize = handle.size;
+      if (initialSize !== null && initialSize > HIGHLIGHT_MAX_BYTES) throw new Error(HIGHLIGHT_TOO_BIG);
+      // One destination also bounds object overhead when a provider returns many tiny reads.
+      const bytes = new Uint8Array(HIGHLIGHT_MAX_BYTES + 1);
+      let total = 0;
+      while (total <= HIGHLIGHT_MAX_BYTES) {
+        assertCurrent(actor);
+        const before = handle.offset;
+        if (before !== total) throw new Error(unreadable);
+        const chunk = await handle.readBytes(Math.min(512 * 1024, HIGHLIGHT_MAX_BYTES + 1 - total));
+        assertCurrent(actor);
+        // SDK58 Android can return zero padding if a file shrinks during a native read.
+        if (handle.offset !== before + chunk.byteLength) throw new Error(unreadable);
+        if (!chunk.byteLength) break;
+        total += chunk.byteLength;
+        if (total > HIGHLIGHT_MAX_BYTES) throw new Error(HIGHLIGHT_TOO_BIG);
+        bytes.set(chunk, before);
+      }
+      const finalSize = handle.size;
+      if (!total || (initialSize !== null && initialSize > 0 && initialSize !== total)
+        || (finalSize !== null && finalSize > 0 && finalSize !== total)) throw new Error(unreadable);
+      return bytes.buffer.slice(0, total);
+    } finally {
+      handle.close();
+    }
+  } catch (error) {
+    assertCurrent(actor);
+    if (error instanceof Error && error.message === HIGHLIGHT_TOO_BIG) throw error;
+    // Native provider errors can include local paths. Give a draft-preserving recovery instead.
+    throw new Error(unreadable);
+  }
 }
 
 /** Bucket allow-list is jpeg / png / webp. Edited Camera Roll crops are jpeg when the URI has no extension. */
@@ -384,7 +430,7 @@ async function uploadHighlightWithStorage(storage: MediaStorageAdapter, {
   onProgress?.(0.36);
 
   assertCurrent(context.actor);
-  const body = await bytesFromUri(localUri);
+  const body = await highlightBytesFromUri(localUri, context.actor);
   assertCurrent(context.actor);
   if (body.byteLength > HIGHLIGHT_MAX_BYTES) throw new Error(HIGHLIGHT_TOO_BIG);
   onProgress?.(0.48);

@@ -791,7 +791,7 @@ function ReelCardImpl({
               return;
             }
             telemetry.trackFeature('malo', surface);
-            onTip();
+            onTip?.();
           }}
           onOpenMore={() => {
             telemetry.trackFeature('more', surface);
@@ -892,7 +892,7 @@ function ReelCardImpl({
 const MemoReelCard = memo(ReelCardImpl, sameReelCardProps);
 
 /**
- * @purpose Public `ReelCard`. Keeps the parent's latest callbacks in a ref and passes the
+ * @purpose Public `ReelCard` preserves absent Gift actions for posts without a resolved recipient. Keeps the parent's latest callbacks in a ref and passes the
  * memoized card identity-stable wrappers, so hype-driven feed rebuilds skip the heavy card
  * while taps still run the current closure. Optional callbacks stay `undefined` when absent
  * because the card reads their presence (`canTip`, `canOpenAthlete`).
@@ -900,11 +900,12 @@ const MemoReelCard = memo(ReelCardImpl, sameReelCardProps);
 export function ReelCard(props: ReelCardProps) {
   const latest = useRef(props);
   latest.current = props;
+  const hasTip = Boolean(props.onTip);
   const hasOpenProfile = Boolean(props.onOpenProfile);
   const hasHypeChange = Boolean(props.onReelHypeChange);
   const hasHide = Boolean(props.onHide);
 
-  const onTip = useCallback(() => latest.current.onTip(), []);
+  const onTip = useMemo(() => hasTip ? () => latest.current.onTip?.() : undefined, [hasTip]);
   const onOpenProfile = useMemo(
     () => (hasOpenProfile ? () => latest.current.onOpenProfile?.() : undefined),
     [hasOpenProfile],

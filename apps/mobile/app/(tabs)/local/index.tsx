@@ -1,4 +1,5 @@
 /**
+ * BOOSTER-DETAIL-01 opens every active booster from rail/search or exact shared link, with current actor/row/flag lifetime.
  * UX-28 keeps shared Daylight surfaces, centered chrome and measured two-column populated cards on wide web only.
  * Vote/score/source, hub/filter/search/pause and reveal behavior remain; narrow/native and larger text keep one column.
  * UX-19: shared section heading, readable 14pt search/hub copy and a borderless directory entry.
@@ -11,10 +12,10 @@
  * UX-07 keeps school/actor labels readable and directs fans through existing filters without desk instructions.
  */
 
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useMemo, useRef, useState, useEffect } from 'react';
+import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
@@ -33,6 +34,9 @@ import { SearchResultsOverlay } from '@/components/Local/SearchResultsOverlay';
 import { SponsorshipModal } from '@/components/Local/SponsorshipModal';
 import { GameCard } from '@/components/Local/GameCard';
 import { MatchupSkeleton } from '@/components/Local/MatchupSkeleton';
+import { SponsorDetailSheet } from '@/components/Local/SponsorDetailSheet';
+import { catalogSponsorTiers, sponsorTierById } from '@/data/sponsorships';
+import { useAuth } from '@/context/AuthContext';
 import { SponsorRailCard } from '@/components/Local/SponsorRailCard';
 import { LocalHubMenu } from '@/components/Local/LocalHubMenu';
 import { RuntimePaused } from '@/components/RuntimePaused';
@@ -64,6 +68,8 @@ import { useSponsorships } from '@/hooks/useSponsorships';
 import { useSurfaceUsage } from '@/hooks/useSurfaceUsage';
 import { useAppRuntime } from '@/context/AppRuntimeContext';
 import { localGameHref, userProfileHref } from '@/lib/navigation';
+import { fetchSponsorshipForAction } from '@/lib/sponsorships';
+import type { Sponsorship } from '@/types/database';
 import { DEFAULT_APP_RUNTIME } from '@/lib/runtime';
 import { FOCAL } from '@/theme/motion';
 import { figtree, SECTION_HEADING, TYPE } from '@/theme/fonts';
@@ -88,12 +94,38 @@ function lightImpact() {
  */
 export default function LocalTab() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ hub?: string }>();
+  const params = useLocalSearchParams<{ hub?: string; booster?: string }>();
   const { games, loading, error, refresh } = useLiveScores();
-  const { sponsors, recordSponsorship } = useSponsorships();
+  const { sponsors, loading: sponsorsLoading, refresh: refreshSponsors, recordSponsorship } = useSponsorships();
+  const { user, isSessionCurrent } = useAuth();
+  const [entrySponsor, setEntrySponsor] = useState<Sponsorship | null>(null);
+  const [boosterEntryLoading, setBoosterEntryLoading] = useState(false);
+  const entrySequence = useRef(0);
+  const latestSponsors = useRef(sponsors); latestSponsors.current = sponsors;
+  const entryRequestedId = useRef('');
+  const [boosterEntryError, setBoosterEntryError] = useState<string | null>(null);
+  const entryScope = useRef({ userId: user?.id, guard: isSessionCurrent, local: true });
+  const selectionScope = useRef({ userId: user?.id, guard: isSessionCurrent });
+  const [selectedSponsorId, setSelectedSponsorId] = useState<string | null>(null);
+  const [boosterLinkUnavailable, setBoosterLinkUnavailable] = useState(false);
+  const handledBoosterLink = useRef<string | null>(null);
   const publishedPolls = usePublishedCheerPolls();
   const { live } = useAppRuntime();
   const { onScroll, trackFeature } = useSurfaceUsage('local');
+  entryScope.current = { userId: user?.id, guard: isSessionCurrent, local: live.tabs.local };
+  const sponsorTiers = catalogSponsorTiers(live.catalog.sponsorTiers);
+  const selectedSource = sponsors.find(row => row.id === selectedSponsorId && (row.status ?? 'active') === 'active')
+    ?? (entrySponsor?.id === selectedSponsorId ? entrySponsor : null);
+  const selectedSponsor = selectionScope.current.userId === user?.id && selectionScope.current.guard === isSessionCurrent && isSessionCurrent?.() !== false ? selectedSource : null;
+  useFocusEffect(useCallback(() => {
+    entrySequence.current += 1; entryRequestedId.current = ''; setBoosterEntryError(null); setBoosterLinkUnavailable(false); setEntrySponsor(null); setBoosterEntryLoading(false);
+    setSelectedSponsorId(null); handledBoosterLink.current = null;
+    return () => { entrySequence.current += 1; setSelectedSponsorId(null); setEntrySponsor(null); };
+  }, [user?.id, isSessionCurrent]));
+  useEffect(() => { if (entrySponsor && sponsors.some(row => row.id === entrySponsor.id)) setEntrySponsor(null); }, [sponsors, entrySponsor]);
+  useEffect(() => {
+    if (selectedSponsorId && (!selectedSponsor || !live.tabs.local || !user?.id || isSessionCurrent?.() === false)) setSelectedSponsorId(null);
+  }, [selectedSponsorId, selectedSponsor, live.tabs.local, user?.id, isSessionCurrent]);
   const [hub, setHub] = useState<LocalHubId>('matches');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchActive, setSearchActive] = useState(false);
@@ -115,6 +147,30 @@ export default function LocalTab() {
       setHub(params.hub as LocalHubId);
     }
   }, [params.hub]);
+
+  const loadBoosterEntry = useCallback(async (id: string) => {
+    const origin = entryScope.current;
+    if (!origin.userId || !origin.local || origin.guard?.() === false) return;
+    const request = ++entrySequence.current;
+    const sameView = () => entrySequence.current === request && entryScope.current.userId === origin.userId && entryScope.current.guard === origin.guard;
+    const isCurrent = () => sameView() && entryScope.current.local && origin.guard?.() !== false;
+    entryRequestedId.current = id;
+    setSelectedSponsorId(null); setEntrySponsor(null); setBoosterEntryLoading(true); setBoosterEntryError(null); setBoosterLinkUnavailable(false);
+    try {
+      const row = await fetchSponsorshipForAction(id, { userId: origin.userId, isCurrent });
+      if (!isCurrent()) { if (sameView()) setBoosterEntryError('Your session changed. Sign in again to open this booster.'); return; }
+      selectionScope.current = { userId: origin.userId, guard: origin.guard };
+      setEntrySponsor(row && !latestSponsors.current.some(item => item.id === row.id) ? row : null); setSelectedSponsorId(row?.id ?? null); setBoosterLinkUnavailable(!row);
+    } catch { if (sameView()) setBoosterEntryError(origin.guard?.() === false ? 'Your session changed. Sign in again to open this booster.' : 'This booster couldn’t load. Please try again.'); }
+    finally { if (entrySequence.current === request) setBoosterEntryLoading(false); }
+  }, []);
+  useEffect(() => {
+    const id = typeof params.booster === 'string' ? params.booster : '';
+    if (!id || sponsorsLoading || handledBoosterLink.current === id || !user?.id || !live.tabs.local) return;
+    handledBoosterLink.current = id; setHub('boosters');
+    // The rail is a newest24 preview, not the full active directory. Shared links resolve exact IDs independently.
+    void loadBoosterEntry(id);
+  }, [params.booster, sponsorsLoading, user?.id, live.tabs.local, loadBoosterEntry]);
 
   const hubs = useMemo(
     () =>
@@ -245,6 +301,13 @@ export default function LocalTab() {
   };
 
   const selectBooster = (sponsorId: string) => {
+    const row = sponsors.find(item => item.id === sponsorId && (item.status ?? 'active') === 'active');
+    if (!user?.id || isSessionCurrent?.() === false) return;
+    setHub('boosters'); closeExplore();
+    if (!row) { void loadBoosterEntry(sponsorId); return; }
+    entrySequence.current += 1; setEntrySponsor(null); setBoosterEntryLoading(false);
+    selectionScope.current = { userId: user.id, guard: isSessionCurrent };
+    setSelectedSponsorId(row.id); setBoosterLinkUnavailable(false);
     setHighlightedSponsorId(sponsorId);
     setSchoolFilter(null);
     setHub('boosters');
@@ -259,6 +322,13 @@ export default function LocalTab() {
     }, 120);
     return () => clearTimeout(timer);
   }, [highlightedSponsorId, hub]);
+
+  const renderedRetry = { id: entryRequestedId.current, request: entrySequence.current, userId: user?.id, guard: isSessionCurrent };
+  const retryBooster = () => {
+    if (!renderedRetry.id || renderedRetry.request !== entrySequence.current || entryScope.current.userId !== renderedRetry.userId
+      || entryScope.current.guard !== renderedRetry.guard || !entryScope.current.local || renderedRetry.guard?.() === false) return;
+    void loadBoosterEntry(renderedRetry.id);
+  };
 
   // Local left the fan bar for a Home pill, so this guard is now what `tabs.local` enforces.
   if (!live.tabs.local) {
@@ -457,6 +527,7 @@ export default function LocalTab() {
                 {sponsors.map((sponsor) => (
                     <SponsorRailCard key={sponsor.id}
                       sponsor={sponsor}
+                      tier={sponsorTiers.find(tier => tier.id === sponsor.tier)}
                       highlighted={highlightedSponsorId === sponsor.id}
                       onLayoutX={(x) => {
                         sponsorX.current[sponsor.id] = x;
@@ -489,6 +560,17 @@ export default function LocalTab() {
           /> : null}
         </View>
       </View>
+      {boosterEntryLoading ? <Text accessibilityLiveRegion="polite" style={styles.hubCopy}>Loading booster…</Text> : null}
+      {boosterEntryError ? <View style={{ padding: 12 }}><Text style={styles.hubCopy}>{boosterEntryError}</Text><AnimatedButton accessibilityRole="button" accessibilityLabel="Retry booster" onPress={retryBooster}><Text style={styles.hubCopy}>Retry booster</Text></AnimatedButton></View> : null}
+      {boosterLinkUnavailable ? <View style={{ paddingHorizontal: 16, paddingVertical: 8 }}><Text style={styles.hubCopy}>This booster listing is unavailable. Browse the current boosters instead.</Text></View> : null}
+      <SponsorDetailSheet
+        sponsor={selectedSponsor}
+        tier={sponsorTiers.find(tier => tier.id === selectedSponsor?.tier) ?? sponsorTierById(selectedSponsor?.tier ?? 'silver')}
+        onClose={() => { entrySequence.current += 1; setSelectedSponsorId(null); setEntrySponsor(null); }}
+        onRefresh={() => { void refreshSponsors?.(); }}
+        onPolls={live.layouts.cheerPolls ? selectSchool : undefined}
+        onSponsor={live.layouts.sponsorshipModal ? () => { setSponsorSheetOpen(true); } : undefined}
+      />
       <SponsorshipModal
         visible={sponsorSheetOpen}
         schoolOptions={schoolOptions}

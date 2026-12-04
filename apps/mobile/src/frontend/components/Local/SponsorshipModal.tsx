@@ -1,4 +1,6 @@
-/** Paid followups stay bound to the initiating account. Fan menu uses shared Daylight chrome; the feature retains its identity, validation and data ownership. */
+/** UX-32 keeps Silver text readable on the selected tint; tiers, prices, accents and payment followups stay unchanged.
+ * Paid followups stay bound to the initiating account. Fan menu uses shared Daylight chrome.
+ */
 import { assertCurrent } from '@/lib/offlineActor';
 import type { PaymentActor } from '@/lib/payments';
 import { MenuBackdrop } from '@/components/UI/MenuChrome';
@@ -206,6 +208,8 @@ export function SponsorshipModal({
             >
               {tiers.map((option) => {
                 const selected = option.id === tierId;
+                // Silver keeps its tier accent for framing, but needs the shared text ink over its selected tint.
+                const textInk = option.id === 'silver' ? colors.text : option.accent;
                 return (
                   <AnimatedButton
                     key={option.id}
@@ -226,12 +230,12 @@ export function SponsorshipModal({
                       <View style={[styles.radio, { borderColor: selected ? option.accent : colors.border }]}>
                         {selected ? <View style={[styles.radioDot, { backgroundColor: option.accent }]} /> : null}
                       </View>
-                      <Text style={[styles.tierName, selected && { color: option.accent }]}>{option.name}</Text>
+                      <Text style={[styles.tierName, selected && { color: textInk }]}>{option.name}</Text>
                       <View style={[styles.badge, { borderColor: option.accent }]}>
-                        <Text style={[styles.badgeLabel, { color: option.accent }]}>{option.badge}</Text>
+                        <Text style={[styles.badgeLabel, { color: textInk }]}>{option.badge}</Text>
                       </View>
                     </View>
-                    <Text style={[styles.tierPrice, { color: option.accent }]}>{formatSponsorDollars(option.dollars)}</Text>
+                    <Text style={[styles.tierPrice, { color: textInk }]}>{formatSponsorDollars(option.dollars)}</Text>
                     <Text style={styles.tierPerks}>{option.perks}</Text>
                   </AnimatedButton>
                 );

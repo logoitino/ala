@@ -1,6 +1,6 @@
 /** Account remounts clear HQ state, and awaited or retained HQ actions must not run followups for another account. */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 import { RoleGate } from '@/context/RoleGate';
 import AthleteHome from '../../../../../app/(athlete)/athlete';
 import BoosterHome from '../../../../../app/(booster)/booster';
@@ -54,6 +54,12 @@ beforeEach(() => {
   jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
 });
 afterEach(() => jest.restoreAllMocks());
+it('gives the existing Booster Verify control a44pt target without invoking verification',async()=>{
+ mockQueue.mockResolvedValueOnce({rows:[{id:'target-fixture',full_name:'Fixture long verification queue display name',status:'pending'}],error:null});
+ await render(app(BoosterHome));await waitFor(()=>expect(screen.getByText('Fixture long verification queue display name · pending')).toBeTruthy());
+ const target=screen.getByRole('button',{name:'Verify'});expect(StyleSheet.flatten(target.props.style)).toMatchObject({minHeight:44,minWidth:44});
+ expect(mockVerify).not.toHaveBeenCalled();
+});
 it('does not refresh Profile after an outgoing athlete name save settles', async () => {
   const pending = deferred<null>(); mockName.mockReturnValueOnce(pending.promise);
   const view = await render(app(AthleteHome)); await fireEvent.press(screen.getByRole('button', { name: 'Save display name' }));

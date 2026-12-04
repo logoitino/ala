@@ -1,5 +1,5 @@
 /**
- * Actor-bound paid reel followups and Highlights data layer: fetch the feed (tiered ranking) and one athlete's clips, hype votes (`bumpReelHype` /
+ * Actor-bound paid reel followups and Highlights data layer: fetch the feed (tiered ranking) and one athlete's clips and own-profile uploads, hype votes (`bumpReelHype` /
  * `clearReelHype`), donation totals on a clip, hiding a clip locally, reporting and Vault toggling, playback URL
  * resolution (including Vault signing), deep links, and the "Filmed by" credit. Also pure helpers for the owner-peek drag.
  * Photo stories (PHOTO_STORIES_DESIGN.md) come through the same feed rows with `media_type = 'photo_story'`; their
@@ -12,7 +12,7 @@
  * @sideEffects `reels`, `reel_hype_votes` and related RPCs; AsyncStorage for local hides and the peek hint.
  */
 
-import { assertCurrent, createOfflineActorClient, isOfflineActorChanged, type OfflineActor } from '@/lib/offlineActor';
+import { assertCurrent, createOfflineActorClient, isOfflineActorChanged, type OfflineActor, type OfflineActorClient } from '@/lib/offlineActor';
 import { isMissingColumn, isMissingFunction } from '@/lib/dbErrors';
 import * as Linking from 'expo-linking';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -22,7 +22,7 @@ import { parseReelCategory, type HighlightClip, type HighlightMediaType, type Re
 import type { PlayReactionId } from '@/data/players';
 import { storyPhotoPublicUrl } from '@/lib/photoStories';
 import { resolveVideoMediaUrl } from '@/lib/media';
-import { mediaStorage, type MediaStorageAdapter } from '@/lib/mediaStorage';
+import { createSupabaseMediaStorage, mediaStorage, type MediaStorageAdapter } from '@/lib/mediaStorage';
 import { supportSignals } from '@/services/SupportSignalManager';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { untypedRpc } from '@/lib/rpc';
@@ -339,22 +339,33 @@ export async function resolvePlaybackUrl(videoUrl: string | null | undefined, st
   return resolveVideoMediaUrl(videoUrl, storage);
 }
 
-async function withPlaybackUrls(rows: ReelWithPlayer[]): Promise<ReelWithPlayer[]> {
+type ReelQueryContext = { actor: OfflineActor; client: OfflineActorClient; storage: MediaStorageAdapter };
+function checkReelRead(context?: ReelQueryContext) { if (context) assertCurrent(context.actor); }
+
+async function withPlaybackUrls(rows: ReelWithPlayer[], context?: ReelQueryContext): Promise<ReelWithPlayer[]> {
   return Promise.all(
-    rows.map(async (row) => ({
-      ...row,
-      video_url: await resolvePlaybackUrl(row.video_url),
-    })),
+    rows.map(async (row) => {
+      checkReelRead(context);
+      const video_url = await resolvePlaybackUrl(row.video_url, context?.storage);
+      checkReelRead(context);
+      return { ...row, video_url };
+    }),
   );
 }
 
-async function selectReels(columns: string, playerId?: string) {
+async function selectReels(columns: string, playerId?: string, uploaderProfileId?: string, context?: ReelQueryContext) {
   // 2026-09 audit (paywall bypass): reads go through `reels_feed`, not the base `reels` table —
   // the view nulls `video_url` for Vault/Exclusive/Flash-Unlock clips the caller isn't entitled to
   // instead of trusting the `is_vault_only`/`is_exclusive` filters below to double as access control.
-  const ordered = supabase.from('reels_feed').select(columns).order('created_at', { ascending: false });
+  checkReelRead(context);
+  const ordered = (context?.client ?? supabase).from('reels_feed').select(columns).order('created_at', { ascending: false });
   // One explicit recovery policy owns retries. Network/auth failures must not cascade through legacy columns.
-  const result = await (playerId ? ordered.eq('player_id', playerId) : ordered).retry(false);
+  // uploaded_by references profiles.id. Keep this filter on every schema tier; never widen a failed profile read.
+  const scoped = uploaderProfileId
+    ? playerId ? ordered.or(`uploaded_by.eq.${uploaderProfileId},player_id.eq.${playerId}`) : ordered.eq('uploaded_by', uploaderProfileId)
+    : playerId ? ordered.eq('player_id', playerId) : ordered;
+  const result = await scoped.retry(false);
+  checkReelRead(context);
   if (result.error && ([0,401,403,408,429,502,503,504].includes(result.status) || ['NETWORK_ERROR','ETIMEDOUT','ECONNRESET','42501'].includes(result.error.code))) {
     // PostgREST flattens fetch aborts into a status-zero message. Preserve cancellation so recovery never restarts it.
     const aborted = result.status === 0 && /^AbortError:/.test(result.error.message);
@@ -370,10 +381,10 @@ function rowsFromQuery<T>(data: unknown): T[] {
   return data as unknown as T[];
 }
 
-async function playable(rows: ReelWithPlayer[]): Promise<ReelWithPlayer[]> {
+async function playable(rows: ReelWithPlayer[], context?: ReelQueryContext): Promise<ReelWithPlayer[]> {
   // Photo stories carry `video_url = ''` by design, so they skip the playback-URL check; a Vault
   // signing failure still drops a video the caller cannot play.
-  return (await withPlaybackUrls(rows)).filter(isListableReel);
+  return (await withPlaybackUrls(rows, context)).filter(isListableReel);
 }
 
 /**
@@ -383,17 +394,20 @@ async function playable(rows: ReelWithPlayer[]): Promise<ReelWithPlayer[]> {
  * 42501 for everyone. The view's (already privacy-blanked) `player_id` decides who is attached.
  * @sideEffects `players` SELECT for the distinct ids; a failed read leaves `players` null and keeps the clips.
  */
-async function attachPlayers(rows: Reel[]): Promise<ReelWithPlayer[]> {
+async function attachPlayers(rows: Reel[], context?: ReelQueryContext): Promise<ReelWithPlayer[]> {
   const ids = [...new Set(rows.map((row) => row.player_id).filter((id): id is string => typeof id === 'string' && Boolean(id)))];
   const byId = new Map<string, Player>();
   if (ids.length) {
     try {
-      const { data, error } = await supabase.from('players').select(PLAYER_SELECT).in('id', ids);
+      checkReelRead(context);
+      const { data, error } = await (context?.client ?? supabase).from('players').select(PLAYER_SELECT).in('id', ids);
+      checkReelRead(context);
       if (!error && Array.isArray(data)) for (const player of data as unknown as Player[]) byId.set(player.id, player);
     } catch {
       // Clips still show without their athlete card; the next refresh retries.
     }
   }
+  checkReelRead(context);
   return rows.map((row) => ({ ...row, players: row.player_id ? byId.get(row.player_id) ?? null : null }));
 }
 
@@ -413,14 +427,14 @@ const REEL_TIERS: Array<{ columns: string; keep: (row: Reel) => boolean }> = [
   { columns: REEL_COLUMNS, keep: (row) => Boolean(row.video_url) },
 ];
 
-async function queryReels(playerId?: string): Promise<ReelWithPlayer[]> {
+async function queryReels(playerId?: string, uploaderProfileId?: string, context?: ReelQueryContext): Promise<ReelWithPlayer[]> {
   for (const tier of REEL_TIERS) {
-    const result = await selectReels(tier.columns, playerId);
-    if (!result.error) return playable(await attachPlayers(rowsFromQuery<Reel>(result.data).filter(tier.keep)));
+    const result = await selectReels(tier.columns, playerId, uploaderProfileId, context);
+    if (!result.error) return playable(await attachPlayers(rowsFromQuery<Reel>(result.data).filter(tier.keep), context), context);
   }
-  const basicResult = await selectReels(REEL_COLUMNS_BASIC, playerId);
+  const basicResult = await selectReels(REEL_COLUMNS_BASIC, playerId, uploaderProfileId, context);
   if (basicResult.error) throw new Error(basicResult.error.message);
-  return playable(await attachPlayers(rowsFromQuery<Reel>(basicResult.data).filter((row) => Boolean(row.video_url))));
+  return playable(await attachPlayers(rowsFromQuery<Reel>(basicResult.data).filter((row) => Boolean(row.video_url)), context), context);
 }
 
 export async function fetchReels(): Promise<ReelWithPlayer[]> {
@@ -431,6 +445,20 @@ export async function fetchReels(): Promise<ReelWithPlayer[]> {
 export async function fetchReelsForPlayer(playerId: string): Promise<ReelWithPlayer[]> {
   if (!isSupabaseConfigured || !playerId) return [];
   return queryReels(playerId);
+}
+
+/**
+ * @purpose Own Profile lists the account's uploads alongside existing athlete-tagged clips.
+ * @param profileId Canonical profiles.id (not Auth user.id); UUID validation protects the combined filter.
+ * @sideEffects Reads only the authorized reels_feed and existing playback/athlete resolvers; no attribution writes.
+ */
+export async function fetchReelsForProfile(profileId: string, playerId: string | undefined, actor: OfflineActor): Promise<ReelWithPlayer[]> {
+  if (!isSupabaseConfigured || !isReelUuid(profileId)) return [];
+  assertCurrent(actor);
+  const client = await createOfflineActorClient(actor);
+  assertCurrent(actor);
+  return queryReels(playerId && isReelUuid(playerId) ? playerId : undefined, profileId,
+    { actor, client, storage: createSupabaseMediaStorage(client) });
 }
 
 function asCount(value: unknown, fallback: number): number {

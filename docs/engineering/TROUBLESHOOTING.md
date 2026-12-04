@@ -5,6 +5,38 @@ Pair with [docs/ONBOARDING.md](../ONBOARDING.md). Prefer running [`apps/mobile/s
 
 ---
 
+## 0d. Long-running Metro preview exits134 with a JavaScript heap limit
+
+On 2026-12-01 the owned8102 preview reached its approximately4GiB V8 heap after repeated
+incremental web/server bundling. The fatal log explicitly reported `Reached heap limit`;
+this was not proof of a missing module, OS memory exhaustion or a fixed memory leak.
+The32GiB Mac had52% system memory free at the restart check. Restarting only the owned
+preview with `NODE_OPTIONS=--max-old-space-size=8192` and `--max-workers 1` restored a
+Home response with an app root and no server/unknown-module error. The terminal-owned
+8081 server was preserved. This is temporary development headroom, not a memory-growth
+fix or production recommendation. Reassess actual available memory before increasing a
+heap limit on another machine; retain logs and investigate recurrence instead of raising
+it indefinitely. No dependency/config/source replacement was required.
+
+## 0c. Router server: `Requiring unknown module "809"` in metadata / `_ctx`
+
+A numeric module ID is a Metro bundle registry reference, not a package name to install.
+First confirm the installed `expo-router/_ctx.js` exists and identify the exact server/port.
+On 2026-12-01 the reported stack and the owned8102 log both referenced metadata's router
+context during incremental rebuilding. Fresh8081 navigation already rendered without the
+error; the terminal-owned8081 server was left alone. Restarting only the owned8102 preview
+with `expo start --offline --clear --port 8102 --max-workers 1` rebuilt the server graph;
+Home/Profile responses then contained the app root without the numeric-module error.
+No dependency, router config, app source or lockfile was changed. Cache recovery does not
+prove an underlying Expo incremental-registry bug is fixed.
+
+For recurrence on the person's own8081 terminal, stop that server with Ctrl+C and restart
+from `apps/mobile` with `./node_modules/.bin/expo start --go --host lan --port 8081 --clear`,
+then reload the affected browser/device. Preserve other listeners and any existing runtime
+configuration; do not reinstall packages or delete all caches just because the overlay
+suggests it. If a clean restart still fails, retain the exact route/stack and validate module
+resolution before changing dependencies. Do not suppress genuine route errors.
+
 ## 0a. Metro: `This operation was aborted` at `http.js:105`
 
 An unfinished browser response closing cancels Expo's server-render request. SDK58's

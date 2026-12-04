@@ -1,5 +1,80 @@
 <!-- Dated release copy records preserve older financial terminology as history. -->
 
+## 2026-12-02 — Release recovery audit (local)
+
+Failed sign-in restoration now offers protected Retry; a failed profile setup keeps existing account Retry/Sign out accessible. Web quiz choices and sidebar destinations expose selected/current state. Activity requests bind the initiating account; safe Retry reconciles failed or uncertain actions before a deliberate repeat. Independent source reviews and the full local gate pass. Current-device/provider release acceptance remains open.
+
+## 2026-12-02 — Quiz answer feedback (local)
+
+Missed answers now keep the submitted choice visible with a red X and Incorrect label, beside the green correct answer. Round recaps use the same distinction. Pending choices stay neutral while checking, including unconfirmed-answer retry. Current phone/web visual acceptance and deployment remain separate.
+
+## 2026-12-02 — Playful quiz discovery and navigation (QUIZ-UX-01, local)
+
+- Choose between My round, Play together, Life Playbook and My progress using clear selected sections. Only options available to the account appear.
+- Compact illustrated topic cards, a visible topic choice and paired timing controls make preparation easier to explore; full consent and round notices stay before Start.
+- Contextual Back and Android Back return through quiz options; cancelled or old preparation cannot launch a hidden round. Existing answer celebrations, clocks, quotas, rewards, private history and recovery remain.
+- Wider idle web layout and large-text stacking preserve readable space. Source verification and runtime limits: `docs/agents/QUIZ-UX-01.md`.
+
+## 2026-12-02 — Bounded native Highlight reads (UPLOAD-RETURN-01, local)
+
+- Reject oversized prepared phone videos before loading their contents; unknown-size reads use one bounded destination and a read-only file handle.
+- Refuse padded or partial native reads, close the handle on failure/account changes, and preserve the upload draft with recovery text. Existing web/photo/avatar transport and45s/8MiB limits remain.
+- Older installed Android blank-screen causation and matching-build acceptance remain open; local verification is recorded in `docs/agents/UPLOAD-RETURN-01.md`.
+
+## 2026-12-01 — App and web visual continuation (UX-37, local)
+
+- Add quiet fan-heading mist accents within the existing decorative field; keep the shared runtime canvas and role hierarchy.
+- Contain Profile’s Aura information in its earned tier face, with a distinguishable progress track and unchanged meter/actions.
+- Give Schools a bounded readable hierarchy, compatible context surfaces and restrained pressed-row feedback; keep actual records, search and paging unchanged.
+- Shared SheetRise cancels movement on live Reduce Motion/hide/unmount and never rewinds an already-visible popup. Exact coverage and native/AT limits: `docs/agents/UX-37.md`.
+
+## 2026-12-01 — Profile Crew/Squad clarity (UX-36, local)
+
+- Keep Riding as the Flex reaction. Use Crew for incoming connections and Squad for outgoing connections, including member tabs and searches.
+- Replace scattered full-width counters with compact reaction tiles and a paired Crew/Squad panel. Put load/update recovery beneath the panel; preserve unknown, capped and last-confirmed counts.
+- Membership labels match visible Join Crew/In Crew/Saving text; original graph directions, privacy, paging, callbacks and self/disabled rules stay unchanged. Evidence: `docs/agents/UX-36.md`.
+
+## 2026-12-01 — Aura, Flex and Seki glow clearance (UX-35, local)
+
+- 2026-12-01: Own Profile now loads account-uploaded Highlights alongside athlete tags and refreshes after publication. Failed reads offer Retry; mixed-gallery posts keep their actual athlete identity and Gift eligibility. Local verification and web/Android release status: docs/agents/PROFILE-UPLOAD-01.md.
+
+- The shared Highlights reaction rail now reserves 72pt minimum width, 8pt side gutters and 12pt vertical clearance for the existing selected halos.
+- Keep the 58pt halo art, reaction/count/selection/disabled behavior, video clipping and measured Aura burst anchors unchanged. No reward, vote or payment changes.
+- Source geometry and consumer regressions are recorded in `docs/agents/UX-35.md`; actual native selecting/settled glow pixels remain separate evidence.
+
+## 2026-12-01 — Shared profile-photo viewer polish (UX-34, local)
+
+- All eligible own/public Hero, Account and Crew photos useone gallery presentation; existing privacy and edit permissions stay unchanged.
+- Full uncropped photo in a soft rounded frame, quiet jade/cyan halos, one calm entrance andtwo bounded breaths. Live Reduce Motion cancelszoom/lift/pulses; Close and owner Change remain immediate.
+- Full name in a bounded header scroll,44pt controls andactualstage-sizedphoto; native/OS andforegroundevidence explicit in `docs/agents/UX-34.md`. No upload/newphotoaccess/deployment.
+
+## 2026-12-01 — Open acceptance checks (UX-33, local)
+
+- Pursue actualcurrentaccount-web/keyboard/menu andshortGiftReviewchecks, notsubstituteextraunit testsfornative/AT evidence.
+- Fix popupheightbudget/Paylabel; actuallandscapezeroheightReviewrequiresoneparent scrollfallbackonlyshort/large-reportedtext. Preservecheckoutinstance/Review/draft/recipient/paid/busy refsandoriginaldisclosuresorder; Closefixed, normal/inline navigationunchanged.
+- Dedicatedtab/current-source receipts andblockedforeground/native/providercriteria in `docs/agents/UX-33.md`; noPay/vote/Verify/Start/deploy.
+
+## 2026-12-01 — Named-surface coherence loop (UX-32, local)
+
+- Include Highlights, Profile, Quiz, giving/donation, Booster pages and Booster cards in a source coverage checklist.
+- Improve desktop Cheer contrast, stop hidden compact Crew decoration, reset interrupted Quiz button visuals, and make Silver tier text readable on its selected tint.
+- Give the existing Booster Verify control44pt sizing and wrapping identity rows without changing verification authority.
+- Preserve all video/gameplay/tier roles, source data, payments, quiz timers and account gates. Giving geometry is reviewed/deferred, not certified. Exact source/mocked checks and unverified visual/native/AT coverage: `docs/agents/UX-32.md`.
+
+## 2026-12-01 — Shared shape, colour and live motion (UX-31, local)
+
+- Align primary-button and sheet-handle feedback with the existing live Reduce Motion input; ordinary tuning, haptics and dismissal authority remain.
+- Highlights Picks uses the same20pt sheet radius and dark-jade/white Save colors in normal and workspace layouts, removing the low-contrast neon/white pair.
+- Keep intentional landing/video, quiz and award/tier styling; no global palette publication or data/provider change. Source tests, coverage and native limitations: `docs/agents/UX-31.md`.
+
+## 2026-12-01 — Popup/menu coherence loops (UX-30, local)
+
+- Run bounded in-session source review/fix/verify passes, not unattended scheduled app edits.
+- Shared reaction presses honor live Reduce Motion and clear interrupted feedback, preserving ordinary tuning/actions/haptics.
+- Progress stages use full rows at enlarged native text sizes; defaults and exact stage meaning remain.
+- Highlights Picks school names wrap in narrow menus; Profile settings accounts for dock clearance and lets the list shrink.
+- Preserve Save/skip/native dismissal sequencing, rights/data/permission and intentional night/award/gameplay styles. Exact source/regressions and unverified native/pixel coverage: `docs/agents/UX-30.md`.
+
 ## 2026-12-01 — App-wide visual coherence (UX-29, local)
 
 - Restore Local's shared tab canvas and white game panels; retain improved poll/grid sizing and deliberate night poll intros.

@@ -1,7 +1,10 @@
 /**
+ * UX-37 selected-link paint retains readable jade text, navigation state and target size.
  * Desktop left rail: Schools → /local/directory when Local is on; Local path match excludes directory.
  */
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import { colors } from '@/constants/theme';
 jest.mock('@/context/SoftWallContext', () => ({ useSoftWall: () => ({ requireAuth: jest.fn() }) }));
 
 const mockPush = jest.fn();
@@ -115,10 +118,32 @@ describe('DesktopLeftRail', () => {
     await fireEvent.press(link); expect(mockPush).toHaveBeenCalledWith('/booster');
     expect(screen.getAllByRole('link', { name: label })).toHaveLength(1);
   });
+  it.each([['/local/directory','Schools'],['/profile','Profile'],['/receipts','Receipts']])('keeps selected %s navigation readable without changing route state',async(path,label)=>{
+    mockPathname=path;await render(<DesktopLeftRail/>);
+    const link=screen.getByRole('link',{name:label}),paint=StyleSheet.flatten(link.props.style);
+    expect(paint.backgroundColor).toBe(colors.accentSoft);expect(paint.minHeight).toBeGreaterThanOrEqual(44);
+    const ink=StyleSheet.flatten(within(link).getByText(label).props.style).color;
+    expect(ink).toBe(colors.primary);
+    const luminance=(hex:string)=>{const channels=[1,3,5].map(i=>{const n=parseInt(hex.slice(i,i+2),16)/255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4;});return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722;};
+    const levels=[luminance(ink),luminance(paint.backgroundColor)].sort((a,b)=>a-b);
+    expect((levels[1]+.05)/(levels[0]+.05)).toBeGreaterThanOrEqual(4.5);
+    expect(link.props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(link);expect(mockPush).toHaveBeenCalledWith(path);
+  });
+
   it('selects Schools on the directory path without selecting Local', async () => {
     mockPathname = '/local/directory';
     await render(<DesktopLeftRail />);
     expect(screen.getByLabelText('Schools').props.accessibilityState).toEqual({ selected: true });
     expect(screen.getByLabelText('Local').props.accessibilityState).toEqual({ selected: false });
+    expect(screen.getByLabelText('Schools').props['aria-current']).toBe('page');
+    expect(screen.getByLabelText('Local').props['aria-current']).toBeUndefined();
+  });
+  it('announces the current role home while preserving its single qualified destination', async () => {
+    mockPathname='/booster';mockRoles=['booster'];mockGuest=false;
+    await render(<DesktopLeftRail/>);
+    expect(screen.getByRole('link',{name:'Booster'}).props['aria-current']).toBe('page');
+    expect(screen.getByRole('link',{name:'Highlights'}).props['aria-current']).toBeUndefined();
+    expect(screen.queryByRole('link',{name:'Open Booster HQ'})).toBeNull();
   });
 });

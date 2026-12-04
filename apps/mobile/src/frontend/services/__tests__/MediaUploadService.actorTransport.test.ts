@@ -7,16 +7,24 @@ const mockSession=jest.fn();
 let mockCurrent=true;
 jest.mock('@/lib/supabase',()=>({isSupabaseConfigured:true,supabase:{auth:{getSession:()=>mockSession()},rpc:(fn:string,args:Record<string,unknown>)=>{const {createClient}=jest.requireActual('@supabase/supabase-js');return createClient('https://media-test.invalid','public-test-key',{accessToken:async()=> 'test-account-b-token',auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}).rpc(fn,args);},storage:{from:()=>{throw new Error('Mutable global Storage used');}},from:()=>{throw new Error('Mutable global rows used');}}}));
 jest.mock('@/services/OfflineQueue',()=>({offlineQueue:{captureActor:(expected?:string)=>expected&&expected!=='11111111-1111-4111-8111-111111111111'?null:{userId:'11111111-1111-4111-8111-111111111111',isCurrent:()=>mockCurrent}}}));
+jest.mock('expo-file-system', () => ({
+ FileMode: {ReadOnly:'r'}, File: jest.fn().mockImplementation(() => {
+  let offset=0;
+  return {open:()=>({size:mockNativeJpeg.byteLength,get offset(){return offset;},close:jest.fn(),readBytes:async(length:number)=>{
+   const bytes=mockNativeJpeg.slice(offset,offset+length);offset+=bytes.byteLength;return bytes;
+  }})};
+ }),
+}));
 const originalFetch=global.fetch,originalUrl=process.env.EXPO_PUBLIC_SUPABASE_URL,originalKey=process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 const session=(id=A,token='test-account-a-token')=>({data:{session:{user:{id,is_anonymous:false},access_token:token}},error:null});
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});
-const jpeg=new Uint8Array([255,216,255,192,0,17,8,0,1,0,1,3,1,34,0,2,17,1,3,17,1,255,218,0,12,3,1,0,2,17,3,17,0,63,0,1,255,217]);
+const mockNativeJpeg=new Uint8Array([255,216,255,192,0,17,8,0,1,0,1,3,1,34,0,2,17,1,3,17,1,255,218,0,12,3,1,0,2,17,3,17,0,63,0,1,255,217]);
 let calls:{url:string;headers:Headers;body:unknown}[];
 let handler:(url:string,options?:RequestInit)=>Promise<Response>;
 beforeEach(()=>{mockCurrent=true;calls=[];mockSession.mockReset().mockResolvedValue(session());
  process.env.EXPO_PUBLIC_SUPABASE_URL='https://media-test.invalid';process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY='public-test-key';
  handler=async()=>json({});global.fetch=jest.fn(async(input:RequestInfo|URL,options?:RequestInit)=>{
-  const url=String(input);if(url.startsWith('file:'))return {arrayBuffer:async()=>jpeg.buffer} as Response;
+  const url=String(input);if(url.startsWith('file:'))return {arrayBuffer:async()=>mockNativeJpeg.buffer} as Response;
   calls.push({url,headers:new Headers(options?.headers),body:options?.body});return handler(url,options);
  }) as typeof fetch;
 });
@@ -49,7 +57,7 @@ it('keeps the story photo on the originating A token and legacy path',async()=>{
 });
 it('does not dispatch avatar HTTP after the actor changes during the local byte read',async()=>{
  let release!:(value:ArrayBuffer)=>void;const read=new Promise<ArrayBuffer>(done=>{release=done;});
- global.fetch=jest.fn(async()=>({arrayBuffer:()=>{mockCurrent=false;mockSession.mockResolvedValue(session(B,'test-account-b-token'));release(jpeg.buffer);return read;}})) as unknown as typeof fetch;
+ global.fetch=jest.fn(async()=>({arrayBuffer:()=>{mockCurrent=false;mockSession.mockResolvedValue(session(B,'test-account-b-token'));release(mockNativeJpeg.buffer);return read;}})) as unknown as typeof fetch;
  await expect(createMediaUploadService().uploadAvatar('file:///avatar.jpg',undefined,{userId:A,isCurrent:()=>mockCurrent})).rejects.toThrow(/account changed/i);expect(calls).toHaveLength(0);
 });
 

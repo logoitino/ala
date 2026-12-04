@@ -1,6 +1,6 @@
 /** DATA-01 closures on screen: Athletes desk Stats and custodial terms, Schools desk branding and
  * confirmers (link shown once), Live games check-ins with purge, Activity Crew alerts with Clear.
- * Every write goes through lib/adminControls or lib/crew; fixtures are synthetic. */
+ * Every write goes through lib/adminControls or lib/crew; private Activity uses a current real actor and originating client. Fixtures are synthetic. */
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { AthleteRecordsPanel } from '../AthleteRecordsPanel';
 import { OperatorCheckinsPanel } from '../OperatorCheckinsPanel';
@@ -9,16 +9,24 @@ import { CrewAlertsCard } from '@/components/Activity/CrewAlertsCard';
 import * as controls from '@/lib/adminControls';
 import * as crew from '@/lib/crew';
 
-const mockPush = jest.fn();
+const mockPush = jest.fn(), mockSessionGuard = () => true;
+const mockActivityClient = {};
+jest.mock('@/lib/offlineActor', () => ({
+  ...jest.requireActual('@/lib/offlineActor'),
+  createOfflineActorClient: async (actor: { userId: string; isCurrent: () => boolean }) => {
+    if (actor.userId !== 'fixture-admin' || !actor.isCurrent()) throw new Error('Synthetic account changed');
+    return mockActivityClient;
+  },
+}));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
-  useFocusEffect: (callback: () => void) => require('react').useEffect(callback, []),
+  useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]),
   usePathname: () => '/admin',
   Link: ({ children }: { children: React.ReactNode }) => children,
 }));
 jest.mock('@/context/AppRuntimeContext', () => ({ useAppRuntime: () => ({ live: require('@/lib/runtime').DEFAULT_APP_RUNTIME, dirty: false }) }));
 jest.mock('@/context/AdminLensContext', () => ({ useAdminLens: () => ({ lens: 'all', setLens: jest.fn() }) }));
-jest.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'fixture-admin' } }) }));
+jest.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'fixture-admin', is_anonymous: false }, isGuest: false, isSessionCurrent: mockSessionGuard }) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
 jest.mock('@/lib/supabase', () => ({ isSupabaseConfigured: false, supabase: {} }));
 jest.mock('@/lib/adminControls', () => ({
@@ -134,9 +142,12 @@ it('shows Crew alerts, opens the athlete and clears them', async () => {
   jest.mocked(crew.clearMyCrewAlerts).mockResolvedValue(1);
   await render(<CrewAlertsCard />);
   await fireEvent.press(await screen.findByLabelText('Flash unlock'));
+  expect(crew.fetchMyCrewAlerts).toHaveBeenCalledWith(20, mockActivityClient);
   expect(mockPush).toHaveBeenCalledWith(expect.stringContaining('p1'));
   await fireEvent.press(screen.getByLabelText('Clear Crew alerts'));
   await waitFor(() => expect(screen.queryByText('Crew alerts')).toBeNull());
+  expect(crew.clearMyCrewAlerts).toHaveBeenCalledTimes(1);
+  expect(crew.clearMyCrewAlerts).toHaveBeenCalledWith(mockActivityClient);
 });
 
 it('loads and writes the selected sport without carrying the previous sport values',async()=>{

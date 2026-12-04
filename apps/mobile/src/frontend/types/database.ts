@@ -358,6 +358,11 @@ export type SponsorshipTierId = 'silver' | 'gold' | 'platinum';
 export type Sponsorship = {
   id: string;
   sponsor_user_id?: string | null;
+  /** Explicit admin-reviewed public destinations; old rows/clients default to null. */
+  website_url?: string | null;
+  contact_email?: string | null;
+  contact_phone?: string | null;
+  public_profile_id?: string | null;
   business_name: string;
   logo_url: string;
   school_team: string;

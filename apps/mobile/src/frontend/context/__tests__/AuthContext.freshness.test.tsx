@@ -1,8 +1,9 @@
 /**
  * Account transitions must never show another account's profile or accept an older refresh.
  * Deferred Auth/database/team/storage boundaries exercise the real provider's publication order.
+ * RELEASE-AUDIT-01 cold-start failures must settle into gated retry, never an endless spinner or guest bypass.
  */
-import { act, render } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -10,6 +11,7 @@ import type { Profile } from '@/types/database';
 import { AuthProvider, useAuth } from '../AuthContext';
 import { offlineQueue } from '@/services/OfflineQueue';
 import { authPublication } from '@/lib/supabase';
+import { GuestAccessBoundary } from '@/components/Auth/GuestAccessBoundary';
 
 jest.mock('@react-native-community/netinfo', () => ({
   __esModule: true,
@@ -42,6 +44,7 @@ function mockProfileFor(id: string, name = id): Profile {
 let mockAuthListener: (_event: string, session: Session | null) => void;
 let mockDeepLink: (url: string) => void;
 const mockGetSession = jest.fn();
+const mockEnsureGuestId = jest.fn();
 const mockEnsureFanProfile = jest.fn();
 const mockReadOnboarding = jest.fn();
 const mockFetchTeam = jest.fn();
@@ -57,7 +60,12 @@ const mockProfileReads = new Map<string, Array<Promise<{ data: Profile | null }>
 let mockUpdatesChannel: string | null = null;
 jest.mock('expo-updates', () => ({ get channel() { return mockUpdatesChannel; } }));
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ replace: jest.fn() }) }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ replace: jest.fn() }), usePathname: () => '/profile' }));
+jest.mock('@/context/SoftWallContext', () => ({ useSoftWall: () => ({ requireAuth: jest.fn(), close: jest.fn() }) }));
+jest.mock('@/components/Auth/GuestHighlightsPreview', () => {
+  const { Text: PreviewText } = require('react-native');
+  return { GuestHighlightsPreview: () => <PreviewText>Guest preview</PreviewText> };
+});
 jest.mock('@/lib/supabase', () => ({
   isSupabaseConfigured: true,
   authPublication: jest.requireActual('@tapuai/shared-types/admin/authPublication').createAuthPublicationScope(),
@@ -79,7 +87,7 @@ jest.mock('@/lib/supabase', () => ({
   },
 }));
 jest.mock('@/lib/auth', () => ({
-  ensureGuestId: () => Promise.resolve('guest'),
+  ensureGuestId: () => mockEnsureGuestId(),
   ensureFanProfile: (user: Session['user']) => mockEnsureFanProfile(user),
   subscribeAuthDeepLinks: (callback: typeof mockDeepLink) => { mockDeepLink = callback; return jest.fn(); },
   completeAuthRedirect: () => mockCompleteRedirect(),
@@ -132,6 +140,7 @@ beforeEach(async () => {
   mockProfileReads.clear();
   mockUpdatesChannel = null;
   mockEnsureFanProfile.mockResolvedValue(undefined);
+  mockEnsureGuestId.mockResolvedValue('guest');
   mockReadOnboarding.mockResolvedValue(null);
   mockFetchTeam.mockResolvedValue(null);
   mockSignOutRemote.mockResolvedValue(undefined);
@@ -154,6 +163,40 @@ async function inBuild(dev: boolean, env: string | undefined, channel: string | 
     if (oldEnv === undefined) delete process.env.EXPO_PUBLIC_APP_ENV; else process.env.EXPO_PUBLIC_APP_ENV = oldEnv;
   }
 }
+
+it('cold-start profile failure exposes existing setup Retry and never mounts private data before recovery', async () => {
+  mockGetSession.mockResolvedValue({ data: { session: sessionFor('A') } });
+  mockEnsureFanProfile.mockRejectedValueOnce(new Error('Synthetic profile failure'));
+  const view = await render(<AuthProvider><Probe /><GuestAccessBoundary><Text>Private destination</Text></GuestAccessBoundary></AuthProvider>);
+  await flush();
+  expect(api.loading).toBe(false);
+  expect(api.accountReady).toBe(false);
+  expect(screen.queryByText('Private destination')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Retry account setup' }));
+  expect(api.accountReady).toBe(true);
+  expect(screen.getByText('Private destination')).toBeTruthy();
+  await view.unmount();
+});
+
+it.each(['guest storage', 'session read', 'session error'])('cold-start %s failure stays gated and provides restoration Retry', async stage => {
+  mockGetSession.mockResolvedValue({ data: { session: sessionFor('A') }, error: null });
+  if (stage === 'guest storage') mockEnsureGuestId.mockRejectedValueOnce(new Error('Synthetic storage failure'));
+  else if (stage === 'session read') mockGetSession.mockRejectedValueOnce(new Error('Synthetic session read failure'));
+  else mockGetSession.mockResolvedValueOnce({ data: { session: null }, error: { message: 'Synthetic session error' } });
+  const view = await render(<AuthProvider><Probe /><GuestAccessBoundary><Text>Private destination</Text></GuestAccessBoundary></AuthProvider>);
+  await flush();
+  expect(api.loading).toBe(false);
+  expect(screen.queryByText('Private destination')).toBeNull();
+  expect(screen.queryByText('Guest preview')).toBeNull();
+  expect(screen.getByText('Couldn’t restore your sign-in')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Retry sign-in restoration' }));
+  await flush();
+  expect(api.user?.id).toBe('A');
+  expect(api.accountReady).toBe(true);
+  expect(screen.getByText('Private destination')).toBeTruthy();
+  await view.unmount();
+});
 
 for (const [dev, env, channel] of [[false, 'production', 'production'], [false, undefined, null], [false, 'preview', 'production'], [false, 'preview', null], [true, 'production', null]] as const) {
   it(`refuses stored Studio/admin privilege outside eligible preview (${dev}/${env}/${channel})`, async () => inBuild(dev, env, channel, async () => {

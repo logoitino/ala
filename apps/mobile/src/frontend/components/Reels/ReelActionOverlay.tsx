@@ -1,4 +1,5 @@
 /**
+ * UX-35 gives allthree selected halos actual scroll-viewport gutters; counts, gestures and vote/burst rules stay unchanged.
  * Highlights overlay on top of each clip: athlete name and school, "Filmed by" credit, caption, and the right-hand
  * rail (Seki / Aura / Flex / give / more). Photo stories add the current photo's description above the name.
  * Only Aura plays a burst; Seki swaps its emoji briefly; Flex lights up.
@@ -127,7 +128,7 @@ export function ReelActionOverlay({
   const jade = FOCAL.neonJade;
   const ink = FOCAL.videoBase;
   const [auraBurst, setAuraBurst] = useState<{ x: number; y: number; key: number } | null>(null);
-  const railFrame = useRef({ x: 0, y: 0, width: 56 });
+  const railFrame = useRef({ x: 0, y: 0, width: 72 });
   const railScrollY = useRef(0);
 
   const railNodes = rail.railOrder.map((id) => {
@@ -299,6 +300,7 @@ export function ReelActionOverlay({
   );
 
   const railCol = <ScrollView
+    testID="reaction-rail-scroll"
     style={styles.railScroll}
     contentContainerStyle={styles.rail}
     nestedScrollEnabled
@@ -433,7 +435,7 @@ function ReactionChip({
   };
 
   return (
-    <Animated.View style={[styles.chipWrap, settleStyle]} onLayout={({ nativeEvent }) => { chipY.current = nativeEvent.layout.y; }}>
+    <Animated.View testID={`reaction-chip-${kind}`} style={[styles.chipWrap, settleStyle]} onLayout={({ nativeEvent }) => { chipY.current = nativeEvent.layout.y; }}>
       {kind === 'aura' ? (
         <Animated.Text pointerEvents="none" style={[styles.plusOne, { color: fx.color }, shoutStyle]}>
           {fx.shout}
@@ -599,13 +601,15 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 4,
   },
+  // Keep the58pt halo and selection settle inside the scroll viewport, not just inside overflow-visible children.
   rail: {
     gap: 6,
     alignItems: 'center',
-    minWidth: 56,
-    paddingVertical: 6,
+    minWidth: 72,
+    paddingHorizontal: 8,
+    paddingVertical: 12,
   },
-  railScroll: { maxHeight: '100%', flexGrow: 0, flexShrink: 0, minWidth: 56, maxWidth: '42%' },
+  railScroll: { maxHeight: '100%', flexGrow: 0, flexShrink: 0, minWidth: 72, maxWidth: '42%' },
   chipWrap: {
     minWidth: 56,
     maxWidth: '100%',

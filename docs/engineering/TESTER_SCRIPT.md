@@ -1,6 +1,24 @@
 <!-- Test procedures distinguish historical wave checks from current source, provider and device acceptance. -->
 # Tester script — Phase 3 internal wave
 
+## Release audit acceptance — RELEASE-AUDIT-01 (2026-12-02)
+
+Bind each result to the actual commit/update ID, native build/runtime, target backend and device/browser. On current Android/web, exercise welcome→sign-in/cancel and failed account restoration/setup: unknown session failure must show protected Retry, profile failure must retain setup Retry/Sign out, and private screens remain unmounted until profile/age checks pass. In Activity, test enough notification rows to scroll, friend requests and in-app Crew alert loading/Retry, failed or unknown response reconciliation, current account switch and no stale late outcome. Web sidebar should identify current page; selected quiz choices should announce pressed state while ordinary Next does not. Check Profile photo/Crew search, Local directory/poll/booster popup and quiz red wrong/green correct on320/390/wide and large text. Record actual keyboard/AT/ReduceMotion/Transparency results.
+
+Install a current compatible Android preview before retesting the S26Ultra8s/15MB Publish blank; inspect supported-size recovery and actual successful post/navigation separately. Never assume an OTA can add native modules or that appVersion1.0.0 alone proves compatibility. Keep Drip size/fulfillment, giving/settlement/counsel/store and required backend migrations under their existing gates. A local full test pass is separate from this release checklist. [Ledger](../agents/RELEASE-AUDIT-01.md).
+
+## Quiz answer feedback — QUIZ-UX-01 follow-up (2026-12-02)
+
+On the current phone and web build, deliberately miss a multiple-choice and a True/False question. During submission, Your choice and Checking/unconfirmed feedback must remain neutral with no correctness check. After confirmation, Incorrect answer and the red X Your answer · Incorrect card must show your actual selection; the separate green check Correct answer card shows the correction. A right answer gets one green Your answer · Correct card and no wrong-choice card. Confirm the recap repeats the same distinction, Next/End work immediately, unconfirmed Retry sends the original answer and no new Aura is awarded for a miss. Timeout and ended-without-answer must not display a fabricated wrong choice; corrected/unavailable facts must not display graded answer cards. Check long answer text, increased font size, Reduce Motion, contrast and screen-reader reading order. Local synthetic tests do not replace current native/browser/AT acceptance. [Evidence](../agents/QUIZ-UX-01.md#answer-feedback-repair--2026-12-02).
+
+## Quiz discovery and navigation — QUIZ-UX-01 (2026-12-02)
+
+On a current authorized account, open Sport Pop Quiz. My round shows only allowed unseen topics; choose a topic and30/90 seconds, review the full notices, then decide whether to Start. Before starting, explore My progress / Play together / Life Playbook when the server makes them available; browsing spends no round. Back and Android Back return through group preparation, its page, groups and My round before leaving. A local save keeps Back disabled until it settles. Leaving unstarted preparation resets its acknowledgement; a delayed old Start must not launch after navigation. Verify long topic names and large fonts at320px and wide web, selected words/checks and keyboard/AT focus. A live/pending/between/uncertain/terminal round keeps End/retry/check/summary/return and privacy recovery; no hidden topic Start. After the existing explicit return, try another available round kind. Verify Life Turn off remains reachable when opted-in but paused/off.194 mounted tests are local evidence; actual web/phone/OS/AT acceptance remains open. [Scope and proof](../agents/QUIZ-UX-01.md).
+
+## Android Publish recovery — UPLOAD-RETURN-01 (2026-12-02)
+
+Local bounded-reader source repair passes120 focused tests/full repository gate; physical acceptance remains open. Bind the S26 Ultra test to its installed EAS build/update/source before interpreting results. Use one small supported gallery clip, then a representative phone clip; record original/prepared size, duration, format and last visible stage. A prepared clip still exceeding8MiB must keep review/caption/rights visible with a readable size error and working Close/Back/deliberate retry. An inaccessible/partial native file must show select-again recovery; do not silently upload truncated media. A successful clip must publish once, restore navigation and be confirmed through the initiating account, separately from feed moderation/filter visibility. Keep crash evidence private and avoid repeated Publish when commit status is unknown. No native reproduction/build/encoder or larger-cap acceptance is established by the local tests. [Source and next-owner receipt](../agents/UPLOAD-RETURN-01.md).
+
 ## Efficient APP-TEST loop — no Exit (2026-11-12)
 
 Use this order on staging `tucioqipfejqqqtuakdi`. Wave 0 costs **$0** (Demo Fan, `4242`, Free
@@ -1118,6 +1136,48 @@ The helper performs read-only authentication and checks the account’s own conf
 Root reports the final helper source review found no findings after correcting the outer SQL delimiter collision and enabling standard-conforming strings; its SHA-256 is `8f5f7b799b0ffb3822d64c5c4649f4af5abac06ca9da81bb2d5378900324d0e3`. Five local PGlite tests of the extracted SQL template passed, covering the normal/private-only case, dollar signs, apostrophes, backslashes and Demo-fan rejection. An initial fixture failure from an existing public schema was corrected with `IF NOT EXISTS`. These template tests do not verify a hosted grant: the agent did not run the account helper or handle live credentials. Actual private-admin verification, owner-applied SQL, mock publication and playback require separate receipts in [COORD-01](../agents/COORD-01.md).
 
 
+## Cohesive accent / motion checks — UX-37
+
+Use current permitted Profile and Schools at320/390 andwide. EarnedProfileface surroundsactualAura information; track/fill remain distinct, meterreadable andFlipactionseparate. Schools maincatalog/team/rostertitles are headings, staticcopy/Back/Refresh/warningsstayreadableoncompatiblecontainedsurface andruntimecanvasinherited; fullnames/44rows/search/paging/repair/pause unchanged. Fanheadingdecorremainsright-onlypointer/AT hidden, no rolecopy/hierarchychanges. SheetRise normalactiveedge28lift/180fade, unknown/reducedsettled, prefresolveallowedno rewind, hide/unmountcancelqueuedframe/animations; no childremount/actiondelay. Verifyrepresentativeupload/gift/menu safeguards viaisolatedmocks; nativeOS/AT/physicaltiming isseparateactualdevicework. [UX-37](../agents/UX-37.md).
+
+## Crew/Squad and Riding checks — UX-36
+
+Check own/public/legacy profiles with distinct reaction and connection counts: Riding is Flex, Crew incoming and Squad outgoing. Clicking Crew/Squad must still open the original followers/following query; changing labels must not move data. Verify unknown/capped values, retained confirmed counts on failed update, separate Retry, self-action omission and busy/loading disabled membership. Check member-sheet searches/tab queries/paging/private results and stale-account masking. Bounded paired cards should wrap on320px and not scatter across a wide hero. Do not submit real Join/Leave actions for visual proof. [UX-36](../agents/UX-36.md).
+
+## Aura / Flex / Seki glow checks — UX-35
+
+On authorized current app/fixture, inspect each selected halo at rest and during selection, with first/last rail items fully revealed. Verify no square edge from the scroll viewport, original44pt controls/labels/counts, both rail sides and large counts. Scrolling a button partly offscreen intentionally clips it; don't disable viewport clipping or expose video outside its page. Source regression compares58pt rings against72pt minimum plus8/12gutters and verifies measured AuraBurst coordinates after scrolling, one burst and unchanged disabled/action semantics. Do not cast synthetic geometry into native paint proof or make live votes only for a screenshot. [UX-35](../agents/UX-35.md).
+
+## Shared photo popup checks — UX-34
+
+Openalready-visiblepermittedphoto fromown/publicHero(bothsizes), Account orCrew. SameURI/noimagefallback/privacygate. Currentnightgallerycontainphoto/framefitsmeasuredstage/fullnamescrolland44Close; ownerChangeonly, no uploadwhenviewing. Checkshort/narrow/wide/fullname/nativescale/ReduceMotion:staticsettledwhenreduced; normaltwoboundedhalo breaths/entrance only, cancelhide/unmount/identitychange. Closeimmediate/RequestCloseandnativeeditonDismisstriggerpreserved; do notsimulateUIKitcompletionbyReacthide. Source/mocktestsnotOS/physicalproof. [UX-34](../agents/UX-34.md).
+
+## Open runtime checks — UX-33
+
+Usecurrentforegroundapp, notreusedhidden/oldbundle captures. ActualQR/RallystagedGive only forAmount→Options→Review(noPay); ProfileheroGivehasdirectcheckout andnotasafevisualopen. Observe320/390portraitand568×320landscape, requiredtailnoticeviaactiveowner scroll, Back/Pay/Close44reachability, exactsameReviewdraftafterresize. ShortsheetMax<480/reportedfontScale>1.3 delegatesunchangedheader/held→steps→page→Back/Paytooneparent; Closefixed, samecheckoutinstance/key/paid/recipient refs; normal/inlinefixednavpreserved. ActualCSS2xtext isn'tnativefontScale; preserveextraunverifiedmatrix. TrustedTab/Escapeoncurrentmenu recorded; DOMfocusisnotOSreaderproof. Ifdocumenthidden withpausedrAF, bringactualChromeforwardinstead offorcingvisibility/noMotion. Native/VoiceOver/TalkBack/physicalhaptics/providerlocks needrealphone/buildanddomainreview, notunitprops. [UX-33](../agents/UX-33.md).
+
+## Current source audit — UX-32
+
+The repeatloop nowexplicitly coversHighlights/Profile/Quiz/giving/donation/Boosterpages+cards. Codeinventory andtargetedreadscanfulldata/timer/payment boundaries; viewport/native/AT/actualuserflows needoriginalforegroundevidence. Standardtemplateupdates andsharedcontrolsarenotallnamedUIrenderedproof.5source-backedfixes andunchangedGivingreview/deferreddevicecapacity remainbounded. [UX-32](../agents/UX-32.md) isper-surfacechecklist; allformaldata/financial/permission/quizauthority andcurrentmedia/tierdesigns preserved. No globalLookPublish/newrole/data/subsystem simplybecauseuserasks'doall'.
+
+## Named-surface verification loop — UX-32
+
+Keeponecoveragechecklist forHighlights/Profile/Quiz/giving/Boosterpages+cards. Usecurrentauthorizedapp; no livevotes/quizStart/payment/Verify merelytomakepixels. Source/mockedchecks: normal/selectedHighlightCheerlabelandcountreadable, correctvideo/photoPlayandgiftcallbacks; compactProfilemutualbutton hasnohiddenrepeatworkandpreservesCrew/counts/actions; Quiznormal.94/.96 feedback anddisabled/reducedneutralization preserveStart/answer/Next/End/deadline/privatehistory. BoosterSilverselected/unselectedname/price/badgeinkreadableoveritsactualtint whileprices/perks/tierframe intact; railcardbadges/fullnames alreadyreadable. BoosterqueueVerify44targetandnameswrapwithoutforcedfloor; bothjersey/queuerows sharedwraprules, handlers/gates unchanged.
+
+Givingreviewusesexistingquote/recipient/held/blockedclose/duplicatepaidcallback mocktests; noTipCheckoutgeometryappedit. ActualshortPaylabel/280floorsourcecapacityisadeferredCHECKOUT/DEVICE_QA concern, notpassedbythese mocks. Native/AT/privateforeground/physicalmotion/large-text/renderedallstatesremainseparate. Preservetheme/media/quiz/Aura/tierrolesandallfinancial/permission/sourceauthority. Exactsource/tests/results anddeferredsteps: [UX-32](../agents/UX-32.md).
+
+## Shared visual-feel checks — UX-31
+
+Usecurrentauthorizedappbuild; no syntheticlogin/vote/provider actiontoforcepixels. Primarybutton/liveReducedMotion switchmustsettleinflight feedback; reactionbuttonskeepnormalexplicitmotion/haptics, knownpendingprefmayinitiallyreduce. Sheetmanualdragstillfollowsfinger, release/terminate doesnotreboundwhenreducedandremoveddismisscallbacksblocklatecallbacks; changinganenabledcallback identitymustnotresetdrag. Keep56px/.8velocityedgesandexistingCloseauthority. NativeOSdelivery/AT/physicalgesturearenotmockedsourceproof.
+
+Picksdefault/workspaceuseshared20ptradiusanddarkjadeprimarywithwhiteSave/spinner; fulllabels/drafts/caps/Save/Close persist. Preserveintentionalmedia/award/quiz/tier radii/colours, notliteralonecoloreverywidget. Compareactual320/390/desktopwithenlargedtext/contrast/focuswhenavailable; sourcepairedcontrasttestsarenotallLookpalettes. [UX-31](../agents/UX-31.md) bindschecksandscopegaps.
+
+## Popup/menu loop acceptance — UX-30
+
+For everyin-sessioncycle: sourceinventory/repro→boundedfix→negative/positive regression→independent frozenre-read. Keepguardedactor/vote/payment/consent/data/normalhaptics/copy unchanged. Stoptwo clean declaredscope passes, notrepeatedblind full-app edits. Independentstage/source2 passes are not native/devicerelease proof.
+
+Currentchecks: reactioncontrolsReducedMotion noScale/bounce anddisabledmidpressneutral, ordinary70ms/explicit0.94/default0.88/overshootunchanged; progresslabels1/1.3/2scale current/completedlabelsenlargedfullwidth(defaultsame). SchoolPicks near-collisionnamesfullwrap, checkvisible,3caps/draft/skip/Saveexact, bothworkspace/narrow/native. ProfileMenu320h/top24/bottom34actualdockpad budgets(nonnegative) andlistshrinkwithout180floor; nestedactiononlyaftersettledModalondismissorfallback, neverwhileopen/repeated. Realshort-windowfieldfit/focus/AT/OSdeliveryandCheckout/Uploadrights/finalcontrols remain original accepteddevicecriteria. Do notsign in/forgeActor/vote/provider/deployforpixelproof. [UX-30](../agents/UX-30.md) recordsscope/source/actualcommands/resultsandgaps.
+
 ## App-wide source consistency — UX-29 (2026-12-01)
 
 Verify a current authorized app session, not a fake role/session or old screenshot. Standard tab/role pages share the root/tab/ScreenShell canvas; Local no longer paints a separate cyan base, and game bodies match common white panels while poll night intro/choices stay. Receipts' heading uses brand jade, while Spotlight gold, role defaults and explicit accents remain unchanged. Default desktop Highlights and an empty sport filter use matching canvas text with H1/H2 hierarchy; loader still replaces the message while refreshing, dark phone empty/media untouched. Paused screens expose parent background around the same readable opaque recovery card; copy/admin gating and first-enabled return route unchanged.
@@ -1215,3 +1275,16 @@ These are future current-build checks for [PROFILE-CREW-02](../agents/PROFILE-CR
 6. On desktop and compact tablet web, verify Crew stays off the left sidebar while profile counts/photo entry points remain. On physical Android, verify sheet scroll/search/keyboard, long public names, 44pt controls, Retry, close, photo transitions and account switching; record current build and actual pixels/gestures.
 
 Own-data export is still pending: a paged visibility-filtered Crew directory is not a complete personal-data export. Account deletion cascade has local SQL tests, but Delete account sends a staff request rather than immediately erasing graph data. Staff/export owner must provide the complete export/erasure path and actual receipt separately. Root owns final source/gates; authorized operator and owner/QA own hosted and current device/browser acceptance. No automatic follows, new fan push notifications, analytics collection or release verdict is implied.
+
+
+## Own Profile upload visibility — PROFILE-UPLOAD-01
+
+Follow [PROFILE-UPLOAD-01](../agents/PROFILE-UPLOAD-01.md#physical-handoff-and-limits) on the current web source: existing posted video appears in own Highlights, a new Profile upload refreshes without duplicate publication, account switching masks old posts/errors, and unavailable reads show Retry. Untagged and other-athlete posts must not borrow the profile owner as their Gift target. Physical web/native acceptance remains open; this does not close the separate older Android blank-screen report.
+
+### BOOSTER-DETAIL-01 — account-required business discovery
+
+Use a current signed-in web/Android build. In Local→Boosters, tap regular Silver/Gold/Platinum cards and a matching search result; each opens full business name/logo/tier/school, with Close and Android Back. Samples must say Sample booster and omit real account/contact/share/poll actions. Existing old listings retain identity before migration; new public-field writes require the owner-reviewed `20261201223040_booster_public_details.sql` applied to the intended environment.
+
+In Expo admin→Boosters, publish only approved business HTTPS website/public email/phone and exact reviewed canonical Ala profile ID (People), never private sign-in contacts/AuthUID/name guesses. Save must confirm stored fields; edit a paused listing to clear links without reactivating it. Pause hides the Ala listing, while stored public contacts remain until explicitly cleared. Unsafe/local links and unauthorized public-field writes must fail; clearing a mapped account on deletion must preserve the business row.
+
+Open the mapped Ala account (existing profile privacy still applies), website, public email/phone and Share; desktop without system Share copies its exact link. Shared/search listings older than newest24 must resolve by ID. Check failed read→Retry, unavailable/paused/deleted, account switch and popup closing/reopening: an old action cannot run on another row/account. Check short screen/larger text scrolling and visible Close. iOS detail→Explore sponsorship options must wait for dismissal before the purchase sheet; no payment starts automatically. School/team polls obey current flag/filter. This is a manual acceptance script; no device or hosted result is claimed by writing it.

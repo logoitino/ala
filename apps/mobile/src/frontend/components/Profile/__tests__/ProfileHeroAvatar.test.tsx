@@ -1,9 +1,11 @@
-/** Profile identity must preserve the accessible jersey value and keep favorite-athlete details off community heroes. */
+/** UX-37 contained Aura panels retain every earned tier and meter/action; identity privacy and jersey values stay unchanged. */
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { ProfileHeroAvatar } from '@/components/Profile/ProfileHeroAvatar';
 import { FOCAL } from '@/theme/motion';
+import { colors } from '@/constants/theme';
+import { AURA_TIERS } from '@/lib/aura';
 
 jest.mock('@/components/Profile/ProfileAvatarPicker', () => ({
   ProfileAvatarPicker: ({ children }: { children: React.ReactNode }) => children,
@@ -79,6 +81,20 @@ describe.each([false, true])('ProfileHeroAvatar identity (compact=%s)', (compact
     expect(screen.getByText('Confirmed crest')).toBeTruthy();
     expect(screen.getByText(/North Valley athlete/)).toBeTruthy();
   });
+});
+
+it.each(AURA_TIERS)('contains earned Aura tier $tier without hiding progress or its action', async tier => {
+  const flip = jest.fn();
+  await render(<ProfileHeroAvatar compact name="Fixture" auraPoints={tier.min} showFlipControl onFlipAura={flip}/>);
+  const panel = screen.getByTestId('profile-aura-panel');
+  expect(StyleSheet.flatten(panel.props.style)).toMatchObject({backgroundColor:tier.face,maxWidth:760,padding:10});
+  const meter = screen.getByRole('progressbar',{name:'Aura progress'});
+  expect(meter.props.accessibilityValue.text).toContain(tier.title);
+  expect(meter.props.accessibilityValue.text).toContain(`${tier.min} Aura`);
+  const tracks = meter.children.filter((child): child is Exclude<typeof child,string> => typeof child !== 'string')
+    .filter(child => StyleSheet.flatten(child.props.style)?.height === 6);
+  expect(tracks).toHaveLength(1);expect(StyleSheet.flatten(tracks[0].props.style).backgroundColor).toBe(colors.surface);
+  await fireEvent.press(screen.getByLabelText('Flip Aura card'));expect(flip).toHaveBeenCalledTimes(1);
 });
 
 it('fills the Aura card control with the earned tier color', async () => {

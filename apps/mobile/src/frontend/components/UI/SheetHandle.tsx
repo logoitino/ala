@@ -1,10 +1,12 @@
 /**
+ * UX-31 shares live motion preferences: manual drag stays direct, rebound cancels when reduced or no longer dismissible.
  * Grab bar for fan popup menus. A phone menu is a native modal, and the gesture library does not
  * receive swipes there, so this bar uses the system responder instead.
  */
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { PanResponder, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { useReduceMotion } from '@/hooks/useReduceMotion';
 
 import { colors } from '@/constants/theme';
 import { SPRING_SHEET } from '@/theme/motion';
@@ -18,7 +20,15 @@ const DISMISS_Y = 56;
  * @sideEffects Calls onDismiss after a downward swipe past the threshold, or on tap.
  */
 export function SheetHandle({ onDismiss }: { onDismiss?: () => void }) {
+  const reduced = useReduceMotion();
+  const reducedRef = useRef(reduced);
+  reducedRef.current = reduced;
   const drag = useSharedValue(0);
+  const canDismiss = Boolean(onDismiss);
+  useEffect(() => {
+    // Inline parent callbacks may change identity during a manual drag; reset only for preference/eligibility changes.
+    if (reduced || !canDismiss) { cancelAnimation(drag); drag.value = 0; }
+  }, [reduced, canDismiss, drag]);
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: drag.value }] }));
   const onDismissRef = useRef(onDismiss);
   onDismissRef.current = onDismiss;
@@ -27,15 +37,18 @@ export function SheetHandle({ onDismiss }: { onDismiss?: () => void }) {
       onMoveShouldSetPanResponderCapture: (_, gesture) =>
         Boolean(onDismissRef.current) && gesture.dy > 8 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
       onPanResponderMove: (_, gesture) => {
+        if (!onDismissRef.current) return;
         drag.value = Math.max(0, gesture.dy);
       },
       onPanResponderRelease: (_, gesture) => {
         const dismiss = onDismissRef.current;
         if (dismiss && (gesture.dy > DISMISS_Y || gesture.vy > 0.8)) dismiss();
-        drag.value = withSpring(0, SPRING_SHEET);
+        if (reducedRef.current || !onDismissRef.current) { cancelAnimation(drag); drag.value = 0; }
+        else drag.value = withSpring(0, SPRING_SHEET);
       },
       onPanResponderTerminate: () => {
-        drag.value = withSpring(0, SPRING_SHEET);
+        if (reducedRef.current || !onDismissRef.current) { cancelAnimation(drag); drag.value = 0; }
+        else drag.value = withSpring(0, SPRING_SHEET);
       },
     }),
   ).current;

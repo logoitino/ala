@@ -3088,39 +3088,51 @@ export type Database = {
           aura_points: number
           billing_interval: string
           business_name: string
+          contact_email: string | null
+          contact_phone: string | null
           created_at: string
           id: string
           logo_url: string
+          public_profile_id: string | null
           school_team: string
           sponsor_user_id: string | null
           status: string
           tier: string
+          website_url: string | null
         }
         Insert: {
           amount_cents: number
           aura_points?: number
           billing_interval?: string
           business_name: string
+          contact_email?: string | null
+          contact_phone?: string | null
           created_at?: string
           id?: string
           logo_url?: string
+          public_profile_id?: string | null
           school_team?: string
           sponsor_user_id?: string | null
           status?: string
           tier?: string
+          website_url?: string | null
         }
         Update: {
           amount_cents?: number
           aura_points?: number
           billing_interval?: string
           business_name?: string
+          contact_email?: string | null
+          contact_phone?: string | null
           created_at?: string
           id?: string
           logo_url?: string
+          public_profile_id?: string | null
           school_team?: string
           sponsor_user_id?: string | null
           status?: string
           tier?: string
+          website_url?: string | null
         }
         Relationships: []
       }

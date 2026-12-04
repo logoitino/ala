@@ -25,7 +25,8 @@ export type ReelCardProps = {
   playbackActive?: boolean;
   /** Only the first video after Welcome carries the welcome art until playback starts. */
   welcomePoster?: boolean;
-  onTip: () => void;
+  /** Absent when this viewer has no resolved recipient; presence controls the Gift action. */
+  onTip?: () => void;
   /** True after this fan has already dropped a Mālo on this clip. */
   userTipped?: boolean;
   onOpenProfile?: () => void;

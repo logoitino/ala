@@ -1,8 +1,10 @@
 /** UX-13 readable shared type preserves every action and required notice.
+ * UX-37 uses a pale selected-link face so the existing jade label/icon stay readable; route and role gates are unchanged.
  * Expo web left navigation for the three-panel desktop shell (WEB-DESKTOP-01).
  * Replaces the bottom FanTabBar at ≥820px; collapses labels below 1280 (icons only).
  * UX-26 makes the left rail the one navigation home, including the existing qualified Booster route.
  * The web-only rail carries the welcome brand and exposes existing account settings; Crew stays on profiles.
+ * RELEASE-AUDIT-01 marks the current destination explicitly for web assistive technology, including role homes.
  */
 import { Fragment, useId, useState } from 'react';
 import { type Href, usePathname, useRouter } from 'expo-router';
@@ -133,6 +135,7 @@ export function DesktopLeftRail({ compact }: { compact?: boolean }) {
                 onPress={() => router.push(item.href)}
                 accessibilityRole="link"
                 accessibilityState={{ selected: on }}
+                aria-current={on ? 'page' : undefined}
                 accessibilityLabel={item.accessibilityLabel ?? item.label}
                 accessibilityHint={item.hint}
                 aria-describedby={item.hint ? boosterDescriptionId : undefined}
@@ -158,6 +161,7 @@ export function DesktopLeftRail({ compact }: { compact?: boolean }) {
                   onPress={() => router.push(ROLE_HOME[row.role] as Href)}
                   accessibilityRole="link"
                   accessibilityLabel={row.label}
+                  aria-current={pathMatches(pathname, String(ROLE_HOME[row.role])) ? 'page' : undefined}
                   accessibilityHint={row.role === 'booster' ? 'Program donations are web checkout only.' : undefined}
                   aria-describedby={row.role === 'booster' ? boosterDescriptionId : undefined}
                   style={[styles.item, iconsOnly && styles.itemCompact]}
@@ -224,7 +228,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
   },
   itemOn: { minHeight: 44,
-    backgroundColor: colors.primaryMuted,
+    backgroundColor: colors.accentSoft,
   },
   itemCopy: { flex: 1, minWidth: 0, gap: 3 },
   infoButton: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },

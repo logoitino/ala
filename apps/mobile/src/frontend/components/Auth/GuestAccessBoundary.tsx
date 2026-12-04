@@ -1,5 +1,6 @@
 /** GUEST-ACCESS-01 authorizes route children before they mount; the root navigator and shared auth/age overlays stay available.
  * UX-22 gives denied/setup states readable Daylight inks without changing eligibility or recovery.
+ * RELEASE-AUDIT-01 keeps failed session restoration distinct from verified guest access and offers a retry.
  */
 import { Fragment, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -22,6 +23,13 @@ export function GuestAccessBoundary({ children, authCallback = false, previewEna
   const { requireAuth, close } = useSoftWall();
   if (authCallback) return <>{children}</>;
   if (accountAuth.loading || (accountAuth.isSessionCurrent && !accountAuth.isSessionCurrent())) return <View style={styles.loading}><ActivityIndicator color={FOCAL.jadeInk} accessibilityLabel="Checking account access" /></View>;
+  if (accountAuth.restorationError && !accountAuth.session) return <View style={styles.loading}><View style={styles.card}>
+    <Text accessibilityRole="header" style={styles.title}>Couldn’t restore your sign-in</Text>
+    <Text accessibilityLiveRegion="polite" style={styles.body}>Check your connection and try again. Your account stays protected while we reconnect.</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel="Retry sign-in restoration" style={styles.primary} onPress={accountAuth.retryRestoration}>
+      <Text style={styles.primaryText}>Try again</Text>
+    </Pressable>
+  </View></View>;
   const account = !accountAuth.isGuest && hasAccountSession(accountAuth.session) && accountAuth.user?.id === accountAuth.session?.user.id;
   if (account) {
     if (!accountAuth.accountReady) return <View style={styles.loading}><View style={styles.card}>

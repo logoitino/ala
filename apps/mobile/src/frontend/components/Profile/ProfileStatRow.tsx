@@ -1,13 +1,17 @@
 /** PROFILE-CREW-02 uses actual account summaries for known profiles, retaining legacy graphs only for unclaimed roster subjects. PROFILE-CREW-01 opens read-only member lists from counts; community Crew never uses a favorite athlete graph. Guest Join resumes only its mounted athlete, and unknown Crew loads offer Retry. UX-13 readable shared type preserves every action and required notice.
+ * UX-36 keeps Riding as Flex and groups truthful Crew/Squad connections separately with bounded wrapping/recovery.
+ * UX-32 skips hidden/reduced teammate decoration and cancels its full-variant loop; Crew/data/actions remain authoritative.
  * The count row under the athlete hero: Seki, Riding, Crew and Squad, with the Join control at the end of the row
  * and the pulsing Teammates badge for a mutual follow (split out of AthleteProfileView.tsx for R4-03; behaviour unchanged).
  * The parent passes peak Seki / Flex; Crew and Squad come from `useCrew`, and Join goes through the soft wall.
  * @sideEffects `useCrew` RPC and toggle; SoftWall on Join.
  */
 import { useEffect, useRef, useState } from 'react';
+import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Reanimated, {
+  cancelAnimation,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -118,25 +122,29 @@ export function ProfileStatRow({
   return (
     <>
     <View style={styles.statRow}>
-      {/* Compact: one line of counts; the Crew join control sits at the end instead of opening a gap in every column. */}
+      {/* Reaction and connection groups wrap together, rather than scattering small counters across a wide hero. */}
+      <View style={styles.reactionGroup}>
       <ProfileCount value={sekiCount} label="Seki" color={FOCAL.cyanInk} accessibilityLabel={`${formatCompactCount(sekiCount)} Seki`} />
       <ProfileCount value={flexCount} label="Riding" color={FOCAL.goldInk} accessibilityLabel={`${formatCompactCount(flexCount)} riding with ${player.name}`} />
-      {showCrew && subjectProfileId ? <ProfileAccountCrewControls profileId={subjectProfileId} name={name ?? player.name} /> : showCrew ? (
-        <>
+      </View>
+      {showCrew && subjectProfileId ? <View style={styles.socialGroup}><ProfileAccountCrewControls profileId={subjectProfileId} name={name ?? player.name} /></View> : showCrew ? (
+        <View style={styles.socialGroup}>
+        <View style={styles.legacyMetrics}>
           <ProfileCount
             value={community ? undefined : crew.loading || crew.error ? null : crew.crew_count}
             label="Crew" color={FOCAL.jadeInk}
-            accessibilityLabel={community ? 'View your Crew' : `View ${player.name}’s followers`}
+            accessibilityLabel={community ? 'View your Crew' : `View ${player.name}’s Crew`}
             onPress={() => openList(community ? 'following' : 'followers')}
           />
           {!community ? <ProfileCount
             value={crew.loading || crew.error ? null : crew.squad_count}
-            label="Following" color={colors.text}
-            accessibilityLabel={`View ${player.name}’s following`}
+            label="Squad" color={colors.text}
+            accessibilityLabel={`View ${player.name}’s Squad`}
             onPress={() => openList('following')}
           /> : null}
-          {crew.error ? <Pressable accessibilityRole="button" accessibilityLabel="Retry Crew" onPress={() => void crew.refresh()} style={[styles.joinCell, { minWidth: 44, minHeight: 44, justifyContent: 'center' }]}><Text style={styles.statLabel}>Retry Crew</Text></Pressable> : join ? <View style={styles.joinCell}>{join}</View> : null}
-        </>
+        </View>
+          {crew.error ? <View style={styles.recovery} accessibilityLiveRegion="polite"><Text style={styles.recoveryText}>Couldn’t load or update connections.</Text><Pressable accessibilityRole="button" accessibilityLabel="Retry Crew" onPress={() => void crew.refresh()} style={styles.retry}><Text style={styles.statLabel}>Retry</Text></Pressable></View> : join ? <View style={styles.joinCell}>{join}</View> : null}
+        </View>
       ) : null}
     </View>
     <ProfileCrewSheet visible={Boolean(showCrew && open?.scope === scope && user?.id && !isGuest && (isSessionCurrent?.() ?? true))}
@@ -177,13 +185,16 @@ function TeammatesBadge({
   disabled: boolean;
   compact?: boolean;
 }) {
+  const reduced = useReduceMotion();
   const pulse = useSharedValue(0.42);
-
+  // Compact Crew shows only the icon, not this decorative glow; don't run a hidden infinite animation.
   useEffect(() => {
+    if (compact || reduced) { cancelAnimation(pulse); pulse.value = 0.42; return; }
     pulse.value = withRepeat(withTiming(1, { duration: 1400 }), -1, true);
-  }, [pulse]);
+    return () => cancelAnimation(pulse);
+  }, [pulse, compact, reduced]);
 
-  const glowStyle = useAnimatedStyle(() => ({
+  const glowStyle = useAnimatedStyle(() => reduced ? ({ opacity: 0.6, transform: [{ scale: 1 }] }) : ({
     opacity: pulse.value,
     transform: [{ scale: 0.92 + pulse.value * 0.12 }],
   }));
@@ -218,20 +229,19 @@ function TeammatesBadge({
 
 const styles = StyleSheet.create({
   statRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    gap: 6,
-    marginTop: 0,
-    paddingTop: 6,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(15,20,22,0.08)',
+    flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'flex-start',
+    width: '100%', maxWidth: 720, gap: 12, paddingTop: 12,
+    borderTopWidth: 1, borderTopColor: 'rgba(15,20,22,0.08)',
   },
+  reactionGroup: { flexDirection: 'row', gap: 8, flexGrow: 1, flexShrink: 1, flexBasis: 180, maxWidth: 260 },
+  socialGroup: { flexGrow: 1, flexShrink: 1, flexBasis: 260, maxWidth: 360, minWidth: 0, gap: 6 },
+  legacyMetrics: { flexDirection: 'row', gap: 8 },
+  recovery: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4 },
+  recoveryText: { ...TYPE.caption, ...figtree('500'), color: colors.textMuted, flexGrow: 1, flexShrink: 1, flexBasis: 160 },
+  retry: { minWidth: 44, minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
   stat: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 0,
-    minWidth: 0,
+    flex: 1, minWidth: 44, minHeight: 64, maxWidth: 126, alignItems: 'center', justifyContent: 'center',
+    gap: 2, paddingHorizontal: 8, paddingVertical: 10, borderRadius: 14, backgroundColor: FOCAL.mistSlate,
   },
   statValue: { ...figtree('400'),
     ...SCOREBOARD_DIGITS,
@@ -244,10 +254,7 @@ const styles = StyleSheet.create({
     ...figtree('800'),
     textAlign: 'center',
   },
-  joinCell: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  joinCell: { alignSelf: 'flex-start', alignItems: 'center', justifyContent: 'center' },
   // Fixed44pt icon target keeps the15pt visual mark compact.
   joinIcon: {
     width: 44,

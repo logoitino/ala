@@ -420,3 +420,22 @@ describe('AthleteProfileView Story in Highlights', () => {
     expect(screen.getByText('Visible clips: vault-play')).toBeTruthy();
   });
 });
+
+/** An own-gallery refusal is recoverable and must not claim that the account has no posts. */
+it('shows scoped Highlight loading and Retry instead of the successful-empty message', async () => {
+  const retry = jest.fn();
+  mockProfile = { id: 'owner', user_id: 'owner-user', full_name: player.name, role: 'fan', is_verified: false };
+  const view = await render(<AthleteProfileView player={player} name={player.name} role="fan" clips={[]} stats={stats}
+    auraPoints={0} clipRead={{ loading: true, error: null, retry }} />);
+  expect(screen.getByText('Loading your Highlights…')).toBeTruthy();
+  expect(screen.queryByText('No public Highlights to show here yet.')).toBeNull();
+  await view.rerender(<AthleteProfileView player={player} name={player.name} role="fan" clips={[]} stats={stats}
+    auraPoints={0} clipRead={{ loading: false, error: 'Could not load your Highlights. Try again.', retry }} />);
+  expect(screen.getByRole('alert')).toBeTruthy();
+  expect(screen.queryByText('No public Highlights to show here yet.')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Retry profile Highlights' }));
+  expect(retry).toHaveBeenCalledTimes(1);
+  await view.rerender(<AthleteProfileView player={player} name={player.name} role="fan" clips={[]} stats={stats}
+    auraPoints={0} clipRead={{ loading: false, error: null, retry }} />);
+  expect(screen.getByText('No public Highlights to show here yet.')).toBeTruthy();
+});

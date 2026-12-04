@@ -1,4 +1,5 @@
 /**
+ * UX-32 gives existing Verify a44pt target and wrapping row; queue/roster/verification authority is unchanged.
  * Booster HQ: bulk-add a roster by pasting CSV (name, jersey_number, position, school_name) and set an
  * athlete's verification status. `parseRosterCsv` is deliberately forgiving: it skips a header row and blank lines.
  * Reads and awaited/retained actions use the initiating Auth lifetime; an outgoing HQ cannot alert or refetch for B.
@@ -241,6 +242,7 @@ export default function BoosterHomeScreen() {
                   accessibilityRole="button"
                   disabled={busy}
                   onPress={() => void verify(item.id, 'verified')}
+                  style={styles.verifyTarget}
                 >
                   <Text style={styles.link}>Verify</Text>
                 </Pressable>
@@ -283,12 +285,17 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
   },
   name: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 140,
+    minWidth: 0,
+    maxWidth: '100%',
     fontSize: 15,
     fontWeight: '700',
     color: colors.text,
@@ -306,6 +313,7 @@ const styles = StyleSheet.create({
   muted: {
     color: colors.textMuted,
   },
+  verifyTarget: { minWidth: 44, minHeight: 44, paddingHorizontal: 8, paddingVertical: 8, justifyContent: 'center' },
   link: {
     color: colors.primary,
     fontWeight: '800',

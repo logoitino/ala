@@ -1,4 +1,5 @@
 /** UX-13 readable shared type preserves every action and required notice.
+ * UX-33 bounds the complete Pay label inside its footer without changing quote, steps or payment locks.
  * Short personal-gift pages shared by the fan popup and inline athlete cards.
  * Amount selection never pays: givers review the exact allocation before the deliberate final action.
  * The Amount page opens with the small owner-approved brand line (TAGLINE_HEADLINE); later pages stay plain.
@@ -24,6 +25,9 @@ type TipCheckoutProps = {
   player: Player; compact?: boolean; hideHeader?: boolean;
   /** Popup bodies flex within the constrained sheet; inline cards retain their own bounded height. */
   embedded?: boolean;
+  /** Short popup mode delegates scrolling to its stable parent host, never payment or draft state. */
+  parentScroll?: boolean;
+  onPageChange?: () => void;
   reelId?: string; origin?: TipOrigin; entry?: TipEntry; wishlistItemId?: string; rallyId?: string;
   sourceLabel?: string; onBacked?: (nextCount: number) => void; onTipped?: (amountCents: number) => void;
   onBusyChange?: (busy: boolean) => void;
@@ -49,7 +53,7 @@ function sameAllocation(a: GiftAllocation | null, b: GiftAllocation | null): boo
  * @purpose Amount → Options → Review inside one gift surface, with navigation outside the scroll.
  * @sideEffects Opens Stripe only on final Give; synchronous guards preserve the reviewed amount and prevent repeat charges.
  */
-export function TipCheckout({ player, compact = false, hideHeader = false, embedded = false, reelId, origin, entry, wishlistItemId, rallyId, sourceLabel, onBacked, onTipped, onBusyChange, canInteract }: TipCheckoutProps) {
+export function TipCheckout({ player, compact = false, hideHeader = false, embedded = false, parentScroll = false, onPageChange, reelId, origin, entry, wishlistItemId, rallyId, sourceLabel, onBacked, onTipped, onBusyChange, canInteract }: TipCheckoutProps) {
   useScreenMountTime('donate-sheet');
   const [step, setStep] = useState(1);
   const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
@@ -130,7 +134,7 @@ export function TipCheckout({ player, compact = false, hideHeader = false, embed
   }, [enabled, coverFees, tipPercent, locked, step, draftAmount, draftFeeCents]);
   useEffect(() => { busyCallbackRef.current?.(locked); }, [locked]);
   useEffect(() => () => { busyCallbackRef.current?.(false); }, []);
-  useEffect(() => { scrollRef.current?.scrollTo({ y: 0, animated: false }); }, [step, complete]);
+  useEffect(() => { scrollRef.current?.scrollTo({ y: 0, animated: false }); onPageChange?.(); }, [step, complete, onPageChange]);
 
   const navigate = (next: number) => {
     if (paymentRef.current || paidRef.current || locked || canInteract?.() === false) return;
@@ -163,10 +167,10 @@ export function TipCheckout({ player, compact = false, hideHeader = false, embed
   };
 
   return (
-    <View style={[styles.section, compact && styles.compact, embedded ? styles.embedded : { maxHeight: Math.max(320, Math.min(590, height - 100)) }]}>
+    <View style={[styles.section, compact && styles.compact, embedded ? (parentScroll ? styles.parentOwned : styles.embedded) : { maxHeight: Math.max(320, Math.min(590, height - 100)) }]}>
       {!compact && !hideHeader ? <Text style={styles.title}>Send a gift to {playerName}</Text> : null}
       {!complete && !paid ? <MenuStepIndicator labels={['Amount', 'Options', 'Review']} current={step} /> : null}
-      <ScrollView ref={scrollRef} style={[styles.body, embedded && styles.embeddedBody]} contentContainerStyle={styles.bodyContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bounces={false}>
+      <ScrollView ref={scrollRef} testID="gift-page-scroll" scrollEnabled={!parentScroll} style={[styles.body, embedded && (parentScroll ? styles.parentOwned : styles.embeddedBody)]} contentContainerStyle={styles.bodyContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bounces={false}>
         {notice && !complete && !paid ? <Text accessibilityRole="alert" style={styles.disclaimer}>{notice}</Text> : null}
         {complete ? <View style={styles.hero}><Text style={styles.kicker}>MĀLO! ✨</Text><Text style={styles.title}>Thanks for showing up</Text><Text style={styles.copy}>Your gift to {playerName} is recorded.</Text></View> : null}
         {paid && !complete ? <View style={styles.hero}><Text style={styles.title}>Payment received</Text><Text style={styles.copy}>{locked ? 'Finishing your gift record…' : 'Your payment went through. Contact support to check your gift before paying again.'}</Text><Text style={styles.breakdown}>{breakdown}</Text></View> : null}
@@ -205,6 +209,8 @@ export function TipCheckout({ player, compact = false, hideHeader = false, embed
 }
 
 const styles = StyleSheet.create({
+  // One natural-height child in short mode; retain this ScrollView/checkout lifetime while the parent scrolls.
+  parentOwned: { flex: undefined, flexGrow: 0, flexShrink: 0, flexBasis: 'auto', minHeight: 0 },
   section: { gap: 12, flexShrink: 1 }, compact: { marginTop: 4 }, embedded: { flex: 1, minHeight: 0 },
   body: { flexShrink: 1 }, embeddedBody: { flex: 1, minHeight: 0 }, bodyContent: { gap: 14, paddingBottom: 8 },
   title: { ...TYPE.title, ...figtree('800'), color: colors.text, letterSpacing: -0.4 },
@@ -224,7 +230,7 @@ const styles = StyleSheet.create({
   tipChipOn: { minHeight: 44, borderColor: colors.text, backgroundColor: colors.text }, tipChipText: { ...TYPE.body, ...figtree('700'), color: colors.text }, tipChipTextOn: { color: colors.background },
   breakdown: { ...TYPE.body,  ...figtree('700'), color: colors.text }, disclaimer: { ...TYPE.caption,  ...figtree('500'), color: colors.textMuted },
   testNotice: { backgroundColor: KIT.warnSoft, padding: 12, borderRadius: MENU_METRICS.controlRadius },
-  footer: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 12, borderTopWidth: 1, borderColor: colors.border },
-  back: { minHeight: 52, justifyContent: 'center', paddingHorizontal: 18, borderRadius: KIT.controlRadius, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, backText: { ...TYPE.body, ...figtree('800'), color: colors.text },
-  next: { flex: 1, minHeight: 52, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', borderRadius: KIT.controlRadius, backgroundColor: colors.primary, paddingHorizontal: 14, ...KIT.shadowSoft }, nextText: { ...figtree('700'), color: colors.onAccent, ...TYPE.body }, disabled: { minHeight: 44, opacity: 0.45 },
+  footer: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, paddingTop: 12, borderTopWidth: 1, borderColor: colors.border },
+  back: { minHeight: 52, flexShrink: 1, maxWidth: '100%', justifyContent: 'center', paddingHorizontal: 18, borderRadius: KIT.controlRadius, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, backText: { ...TYPE.body, ...figtree('800'), color: colors.text },
+  next: { flex: 1, minWidth: 0, maxWidth: '100%', minHeight: 52, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', borderRadius: KIT.controlRadius, backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: 10, ...KIT.shadowSoft }, nextText: { minWidth: 0, flexShrink: 1, textAlign: 'center', ...figtree('700'), color: colors.onAccent, ...TYPE.body }, disabled: { minHeight: 44, opacity: 0.45 },
 });

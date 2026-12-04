@@ -1,5 +1,6 @@
 /**
  * PROFILE-CREW-02 invalidates same-actor feed signals after confirmed legacy follows. Account-bound Crew writes refuse a departed owner before each HTTP request. The Crew: follow an athlete, see Crew and Squad counts, and whether the follow is mutual ("Teammates").
+ * Activity private reads/clears accept an originating client and report refusal rather than a false empty inbox.
  * Crew alerts (DATA-01-F2): the queue `set_reel_flash_unlock` fills is read on Activity and cleared by the fan.
  * @sideEffects `get_crew_graph` and `toggle_crew_follow` RPCs; `crew_push_queue` SELECT (own rows); `clear_my_crew_alerts` RPC.
  */
@@ -253,13 +254,14 @@ export type CrewAlert = { id: string; title: string; body: string; reelId: strin
 
 /**
  * @purpose The signed-in fan's Crew alerts (Flash unlocks from athletes they follow), newest first.
- *   RLS returns only the caller's rows; a guest or a missing table returns an empty list.
+ *   RLS returns only the caller's rows; unavailable configuration or a refused/malformed read rejects for truthful recovery.
  * @sideEffects `crew_push_queue` SELECT.
  */
-export async function fetchMyCrewAlerts(limit = 20): Promise<CrewAlert[]> {
-  if (!isSupabaseConfigured) return [];
-  const { data, error } = await supabase.from('crew_push_queue').select('id, title, body, reel_id, athlete_id, created_at').order('created_at', { ascending: false }).limit(limit);
-  if (error || !Array.isArray(data)) return [];
+export async function fetchMyCrewAlerts(limit = 20, client = supabase): Promise<CrewAlert[]> {
+  if (!isSupabaseConfigured) throw new Error('Crew alerts are not configured.');
+  const { data, error } = await client.from('crew_push_queue').select('id, title, body, reel_id, athlete_id, created_at').order('created_at', { ascending: false }).limit(limit);
+  if (error) throw new Error(error.message || 'Could not load Crew alerts.');
+  if (!Array.isArray(data)) throw new Error('Could not load Crew alerts.');
   return (data as { id: string; title: string | null; body: string | null; reel_id: string | null; athlete_id: string | null; created_at: string }[]).map((row) => ({
     id: row.id, title: row.title ?? '', body: row.body ?? '', reelId: row.reel_id, athleteId: row.athlete_id, createdAt: row.created_at,
   }));
@@ -270,9 +272,9 @@ export async function fetchMyCrewAlerts(limit = 20): Promise<CrewAlert[]> {
  * @returns How many alerts were cleared.
  * @sideEffects `clear_my_crew_alerts` RPC.
  */
-export async function clearMyCrewAlerts(): Promise<number> {
-  if (!isSupabaseConfigured) return 0;
-  const { data, error } = await untypedRpc<number | null>('clear_my_crew_alerts');
+export async function clearMyCrewAlerts(client = supabase): Promise<number> {
+  if (!isSupabaseConfigured) throw new Error('Crew alerts are not configured.');
+  const { data, error } = await untypedRpc<number | null>('clear_my_crew_alerts', {}, client);
   if (error) throw new Error(isMissingFunction(error) ? 'Clearing alerts is not switched on yet.' : error.message || 'Could not clear alerts.');
   return Number(data) || 0;
 }

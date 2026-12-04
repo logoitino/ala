@@ -4,7 +4,7 @@
  * @sideEffects `sponsorships` read and insert through lib/.
  */
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 
 import { assertCurrent } from '@/lib/offlineActor';
@@ -28,35 +28,35 @@ export type RecordSponsorshipInput = {
  * @sideEffects `sponsorships` SELECT on focus and INSERT after PaymentSheet, both through `lib/sponsorships`.
  */
 export function useSponsorships() {
-  const { user } = useAuth();
+  const { user, isSessionCurrent } = useAuth();
+  const scope = useRef({ userId: user?.id, guard: isSessionCurrent });
+  scope.current = { userId: user?.id, guard: isSessionCurrent };
+  const sequence = useRef(0);
   const [rows, setRows] = useState<Sponsorship[]>(DEMO_SPONSORSHIPS);
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
-    if (!isSupabaseConfigured) {
-      setRows(DEMO_SPONSORSHIPS);
-      setLoading(false);
-      return;
-    }
-
+    const origin = scope.current, request = ++sequence.current;
+    const sameView = () => sequence.current === request && scope.current.userId === origin.userId && scope.current.guard === origin.guard;
+    const actor = { userId: origin.userId ?? '', isCurrent: () => sameView() && Boolean(origin.userId) && origin.guard?.() !== false };
     setLoading(true);
-    const next = await fetchActiveSponsorships();
-
-    if (!next) {
-      setRows(DEMO_SPONSORSHIPS);
-      setLoading(false);
-      return;
+    if (!isSupabaseConfigured || !actor.isCurrent()) { setRows(DEMO_SPONSORSHIPS); setLoading(false); return; }
+    try {
+      const next = await fetchActiveSponsorships(actor);
+      if (!actor.isCurrent()) { if (sameView()) setRows(DEMO_SPONSORSHIPS); return; }
+      setRows(next?.length ? next : DEMO_SPONSORSHIPS);
+    } catch {
+      if (sameView()) setRows(DEMO_SPONSORSHIPS);
+    } finally {
+      if (sameView()) setLoading(false);
     }
-
-    setRows(next.length > 0 ? next : DEMO_SPONSORSHIPS);
-    setLoading(false);
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      void refresh();
-    }, [refresh]),
-  );
+  useFocusEffect(useCallback(() => {
+    setRows(DEMO_SPONSORSHIPS);
+    void refresh();
+    return () => { sequence.current += 1; };
+  }, [refresh, user?.id, isSessionCurrent]));
 
   const recordSponsorship = useCallback(
     async ({ businessName, logoUrl, schoolTeam, tier }: RecordSponsorshipInput, payment?: PaymentActor) => {

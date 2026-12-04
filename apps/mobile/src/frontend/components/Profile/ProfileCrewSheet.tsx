@@ -1,4 +1,5 @@
-/** Any-account Crew profile navigation and searchable lists use server-filtered identities and account/subject/tab-scoped reads, never raw graph joins. */
+/** UX-36 names incoming members Crew and outgoing accounts Squad without changing graph/search/paging/privacy directions.
+ * Any-account Crew profile navigation and searchable lists use server-filtered identities and account/subject/tab-scoped reads, never raw graph joins. */
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,7 +17,7 @@ import { FOCAL } from '@/theme/motion';
 
 type Props = { visible: boolean; subject: CrewSubject; name: string; initialDirection: CrewDirection; community?: boolean; onClose: () => void; onOpenAthlete?: (id: string) => void; onOpenProfile?: (id: string) => void };
 
-/** @purpose Responsive Followers/Following browser. Reads only while open; searches are ephemeral and each tab retains its own query. */
+/** @purpose Responsive Crew/Squad browser. Reads only while open; searches are ephemeral and each tab retains its own query. */
 export function ProfileCrewSheet({ visible, subject, name, initialDirection, community = false, onClose, onOpenAthlete, onOpenProfile }: Props) {
   const { user, isGuest, isSessionCurrent } = useAuth();
   const window = useWindowDimensions(), insets = useSafeAreaInsets();
@@ -82,9 +83,10 @@ export function ProfileCrewSheet({ visible, subject, name, initialDirection, com
   if (!admitted) return null;
   const cap = Math.max(0, Math.min(680, window.height - insets.top - insets.bottom - 24));
   const panelHeight = Math.min(cap, 280 * Math.max(1, window.fontScale || 1) + Math.min(shown.rows.length, 7) * 58 + (shown.hasMore ? 44 : 0));
+  const listLabel = scope.direction === 'followers' ? 'Crew' : 'Squad';
   const message = shown.status === 'private' ? 'This Crew list is private' : shown.status === 'unavailable' ? 'Crew is unavailable'
-    : query.trim() ? 'No matching accounts' : community && scope.direction === 'followers' ? 'Followers are available on athlete profiles'
-      : scope.direction === 'followers' ? 'No shared followers yet' : 'No shared following yet';
+    : query.trim() ? 'No matching accounts' : community && scope.direction === 'followers' ? 'Crew member lists are available on athlete profiles'
+      : `No shared accounts in this ${listLabel} list yet`;
   const changeQuery = (value: string) => { if (current()) setControls({ ...active, queries: { ...active.queries, [active.direction]: value } }); };
   return <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.overlay, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12 }]}>
@@ -97,14 +99,14 @@ export function ProfileCrewSheet({ visible, subject, name, initialDirection, com
         </View>
         <View accessibilityRole="tablist" accessibilityLabel="Crew lists" style={styles.tabs}>
           {(['followers', 'following'] as const).map(direction => <Pressable key={direction} accessibilityRole="tab"
-            accessibilityLabel={direction === 'followers' ? 'Followers' : 'Following'} accessibilityState={{ selected: direction === active.direction }}
+            accessibilityLabel={direction === 'followers' ? 'Crew' : 'Squad'} accessibilityState={{ selected: direction === active.direction }}
             onPress={() => { if (current()) setControls({ ...active, direction }); }} style={[styles.tab, direction === active.direction && styles.tabOn]}>
-            <Text style={[styles.tabLabel, direction === active.direction && styles.tabLabelOn]}>{direction === 'followers' ? 'Followers' : 'Following'}</Text>
+            <Text style={[styles.tabLabel, direction === active.direction && styles.tabLabelOn]}>{direction === 'followers' ? 'Crew' : 'Squad'}</Text>
           </Pressable>)}
         </View>
         <View style={styles.search}>
           <Ionicons name="search" size={17} color={colors.textMuted} />
-          <TextInput accessibilityLabel={`Search ${active.direction}`} placeholder={`Search ${active.direction}`} placeholderTextColor={colors.textMuted}
+          <TextInput accessibilityLabel={`Search ${listLabel}`} placeholder={`Search ${listLabel}`} placeholderTextColor={colors.textMuted}
             value={query} onChangeText={changeQuery} autoCapitalize="none" autoCorrect={false} maxLength={64} returnKeyType="search" style={styles.input} />
           {query ? <Pressable accessibilityRole="button" accessibilityLabel="Clear Crew search" style={styles.close} onPress={() => changeQuery('')}><Ionicons name="close-circle" size={18} color={colors.textMuted} /></Pressable> : null}
         </View>
@@ -119,7 +121,7 @@ export function ProfileCrewSheet({ visible, subject, name, initialDirection, com
                 onPress={() => { if (current()) { onClose(); if (item.profileId && onOpenProfile) onOpenProfile(item.profileId); else if (item.playerId && onOpenAthlete) onOpenAthlete(item.playerId); } }}><Text style={styles.memberName}>{item.name}</Text>{item.username ? <Text style={styles.hint}>@{item.username}</Text> : null}</Pressable>
                 : <View style={styles.identity}><Text style={styles.memberName}>{item.name}</Text>{item.username ? <Text style={styles.hint}>@{item.username}</Text> : null}</View>}
             </View>}
-            ListEmptyComponent={!shown.error ? <View style={styles.empty}><Text style={styles.message}>{message}</Text>{community && scope.direction === 'followers' ? <Text style={styles.hint}>Follow accounts to build your Crew.</Text> : null}</View> : undefined}
+            ListEmptyComponent={!shown.error ? <View style={styles.empty}><Text style={styles.message}>{message}</Text>{community && scope.direction === 'followers' ? <Text style={styles.hint}>Connect with accounts to build your Squad.</Text> : null}</View> : undefined}
             ListFooterComponent={shown.hasMore ? <Pressable accessibilityRole="button" accessibilityLabel="Load more Crew members" disabled={shown.busy} accessibilityState={{ disabled: shown.busy, busy: shown.busy }}
               onPress={() => void read(shown.offset + CREW_PAGE_SIZE, true)} style={styles.more}><Text style={styles.tabLabelOn}>{shown.busy ? 'Loading…' : 'Load more'}</Text></Pressable> : undefined} />}
       </View>

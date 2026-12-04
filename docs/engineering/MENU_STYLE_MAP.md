@@ -10,6 +10,42 @@ surfaces. A shared primitive can update many consumers without each file needing
 
 Current cross-team direction and assignments: [TEAM_STATUS](../agents/TEAM_STATUS.md); actual documentation/coordination claims and checks: [COORD-01](../agents/COORD-01.md#whole-team-refresh--2026-10-15-americadenver). The 107-role briefing is assignment coverage, not execution or human delivery. The [UI checkpoint](design/UI_UX_FIGMA_POLISH.md) separates the original empty Figma draft, later colour file, local source and rendered evidence.
 
+## Shared accents and popup motion — UX-37
+
+Existing fan headings get a quiet mist wash only inside their pointer/AT-hidden right field. Shared canvas, role hierarchy and runtime text/accent remain authoritative. Profile’s compact Aura panel uses earned face/ink with a distinct track; progress role/value remains separate from Flip. Schools uses opaque light hierarchy/context panels inside a max760 column, preserving all recorded facts/caveats/search/paging and native44pt row geometry. SheetRise follows live Reduce Motion, cancels frame/animation work and only runs a normal entrance on an active opening edge; unknown/reduced or interrupted active state settles without rewind. Immediate child actions/lifetimes unchanged. [UX-37](../agents/UX-37.md) covers current Profile/Schools plus shared consumers, not every rendered app/native state.
+
+## Profile connections — UX-36
+
+Riding remains the Flex reaction count. Crew names incoming connections; Squad names outgoing connections. Keep internal followers/following graph directions, actor/privacy filters and toggle semantics unchanged. The shared profile count strip uses bounded wrapping reaction tiles beside a paired Crew/Squad panel; neutral load/update recovery is below, never a third metric. Known counts survive update failure, unknowns remain dashes and capped counts retain5K+. Member-sheet tabs/search/filtered-empty wording uses Crew/Squad, without global-emptiness or reciprocal-access claims. [UX-36](../agents/UX-36.md).
+
+## Reaction glow clearance — UX-35
+
+Selected Seki/Aura/Flex rings are58pt; the old56pt minimum scroll viewport could clip them even with visible overflow on inner wrappers. Reserve72pt viewport/content width and8pt side/12pt vertical gutters, retaining56pt chip/44pt button, max42%, bounded scrolling and media clipping. Halo art, callbacks/counts/rewards/disabled state and measured AuraBurst anchors remain unchanged. Nominal58×1.08 footprint is a source budget—not a hard spring maximum or actual hardware clipping proof. [UX-35](../agents/UX-35.md).
+
+## Shared photo gallery — UX-34
+
+ProfileAvatarPickerretainseligibleURI/account/subject/actor/onError/noavatar andexistingModal/immediateClose/iOSeditdismiss sequencing. ProfilePhotoViewer onlypresentation forown/publicHero(compact/large), Account andCrewallowedphotos: boundedcontainimage, fullnamescroll/44controls, nightjade/cyanAT-hiddenhalos, calmSpringSheetentrance and2finitebreaths. LiveReducedMotion/hide/unmountcancelsallwork. No outsidecallerpreviewgrant/crop/newedit/share/download/tierclaims; ownerChangeonlyexistingcallback. [UX-34](../agents/UX-34.md) source/mounted/actualbrowser/native limits.
+
+## Open acceptance — UX-33
+
+Actualcurrentwebchecks supplementUX32sourceproof. QRorliveRallystagedGive opensMaloTipModal; ProfileheroGive directlycallsstartCheckoutandisNOTaReview-onlyentry. OnlyAmount/Next/Review(noPay)forvisualtests. ShortsheetMax<480orfontScale>1.3 usesoneparentScroll owner andsamecheckoutkey/state; allheader/held/steps/page/Back/Pay remainoriginalorder, Closefixed44. Normal/inlineownscroll/fixednavigationpreserved. TestsresizeReview/in-flight/paidlocks andwhichowner. [UX-33](../agents/UX-33.md) actualportrait/landscaperepro/foregroundgap andnative/ATblockedstates; no allscreen/financialacceptance inferred.
+
+## Named-surface coverage rule — UX-32 (2026-12-01)
+
+OwnernamesHighlights/Profile/Quiz/giving/Boosterpages+cards: retainaper-surfacechecklist ofdirectroutes/coreconsumers/states/tests instead of claimingallUIperfect fromsharedprimitives. [UX-32](../agents/UX-32.md) recordsHighlightCheermistcontrast, compactProfilebadgework, Quizfeedbackreset, Silvertextcontrast and BoosterVerifytarget; givingquote/locks/recipient/held/deferredgeometryreview has noappedit. Preserveintentionalnightvideo/landing/gameplay/Aura/award/tier roles and all financial/permission/timer/data semantics. ReadableSponsorRailcard/TopAurawere reviewednot artificiallyrestyled; actual320/390/desktop/native/AT/transaction acceptedstatesremaindevice/domainwork. No sourcecoverage table equalsfullvisualcertification.
+
+## Shared shape/colour/motion roles — UX-31 (2026-12-01)
+
+Use shared20pt sheet,14pt card and12pt control radii by role; pills/QR/award/tier/media shapes are intentional exceptions, not blindly rounded alike. Standard pages inherit publishedcanvas, containedsurfaces keepreadableink, jade islightprimary, neonbelongsdarkmedia, goldawards andemberLIVE/errors. DefaultPicksSave now darkjade/white anddefault/workspaceframeusesMENU_METRICS.sheetRadius20; no newpalette.
+
+Primary and reactionbutton feedback now bothreadexistingliveReduceMotion setting; sheetmanualdragfollowsfinger butreboundis directwhenreduced. Normalsharedsprings/explicitreactionscale/haptics anddismissal thresholdsremain; callbacks changingidentitydon'tresetanongoingmanualdrag. [UX-31](../agents/UX-31.md) bindssource/tests and unverifiednative/AT/pixels. Shared-system/source checks arenot everyshape/statevisuallycertified; preserveownerlanding/nightmedia/quiz/tier distinctions.
+
+## UX-30 review/fix/verify method (2026-12-01)
+
+[UX-30](../agents/UX-30.md) runs bounded in-session shared-control and popup-consumer cycles. Inventory57candidatefiles/49Modal-sites is source-only; review57candidates doesnot mean57rendered/deviceflows passed. Adopt onlyconfirmed repairs and stop aftertwoindependent cleanpasses ofthefrozenchanged scope, ordeclarehuman/deviceblocks. No unattendededit/deploy/persistent schedule orcosmeticchurn.
+
+Currentcycle scope: liveReduceMotion/interruptedreset forreactionpresses withnormalexplicitmotion/haptics preserved; enlargednative textstacks named progress stages butnormalstages remain; narrowPicksfullschoolnames andbodyshrink retaincaps/draft/Save; ProfileMenu subtractactualdockbottom anddropsforcedlistheightfloor withnative dismissal sequencing intact. Native/customtext/shortCheckout/UploadRights/AT/eventdelivery andauthenticatedpixels remain separate. Sharedframe/themes/landing/video/quiz/awardstyles notflattened; no newdata/API/permission/provider/assets/dependency. Exactnegative/positive fixtures,source/hashes/pass evidence anddeferredTopAura finding in task.
+
 ## App-wide canvas and hierarchy rule — UX-29 (2026-12-01)
 
 Standard tabs/pages/role shells inherit the existing published/default `live.theme.background`; page-local opaque canvas overrides need a stated media/gameplay purpose, not a different tint per tab. Ordinary panel bodies use shared surfaces, while opaque recovery/poll/award/media cards may have documented intentional contrast/meaning. Landing photos/guest/video/night heroes, Spotlight gold, quiz gameplay and admin media/sidebar styles are not flattened. Primary navigation/gates/dock/rail and existing type/actions remain.
@@ -473,3 +509,14 @@ Own/public photo taps continue to enlarge only the currently resolved permitted 
 Explicit followed uploader posts gain the existing 90-point Crew ranking contribution once per post, even when both athlete and author match. Personalization OFF remains newest-first; discovery outside Crew remains available. Ranking uses already-visible candidate reel ids without public Auth-id columns, automatic follows or follower-behavior analytics. Source: `data/highlights.ts` and the originating profile-follow adapter/hooks.
 
 [PROFILE-CREW-02](../agents/PROFILE-CREW-02.md) records root’s 25 local SQL cases, seven client contracts, typecheck and bounded operational review; later integration checks belong there. New migration `20261201160120_profile_account_crew.sql` is **unapplied**, and no actual hosted/browser/physical-device pass or formal approval follows this source description. Complete own-data export remains pending: the privacy-filtered list is not an account export, and the deletion UI submits a staff request rather than immediately erasing graph data. Current acceptance steps are in [TESTER_SCRIPT](TESTER_SCRIPT.md#any-account-crew-acceptance--profile-crew-02--2026-12-01).
+
+
+### QUIZ-UX-01 — existing quiz sections (2026-12-02)
+
+SportQuizScreen uses selected buttons for source-authorized My round / Play together / Life Playbook / My progress; no incomplete ARIA tablist. Local/Android Back preserves context and pending saves; the foreground round and recovery/privacy controls stay outside section visibility. SportQuizPreparation uses compact two-column illustrated topics and paired timing, full-width at large font scale; full notices and explicit unchanged Start remain. Existing QuizFx and all other quiz content panels are reused.194 local component/hook tests/typecheck and pre-code scope review; final frozen/full proof in [QUIZ-UX-01](../agents/QUIZ-UX-01.md). Pixel/native/AT/keyboard acceptance remains separate.
+
+QUIZ-UX-01 feedback follow-up uses existing emberInk/mistEmber for wrong choices and jadeInk/mistJade for the correction, with explicit labels and X/check marks. SportQuizRound privately shares wrapping answer feedback between reveal and recap; pending answer buttons use neutral Your choice text rather than the shared selected check. No shared QuizButton change or new menu/API. Next/End/retry and correction/privacy behavior remain. Current browser/phone/AT acceptance remains separate; [source evidence](../agents/QUIZ-UX-01.md#answer-feedback-repair--2026-12-02).
+
+### RELEASE-AUDIT-01 — protected recovery and web semantics (2026-12-02)
+
+Unknown sign-in restoration uses the existing48pt protected recovery card with Retry; known account/profile errors keep existing setup Retry/Sign out. Web selected quiz buttons expose aria-pressed, current sidebar links aria-current; labels, routes, role visibility, fonts and original motion unchanged. Activity recovery keeps existing44pt compact controls and no private/backend error details. Local fixture/source checks are not actual browser/native/AT acceptance; [release ledger](../agents/RELEASE-AUDIT-01.md) records next owners.

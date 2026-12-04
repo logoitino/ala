@@ -1,4 +1,6 @@
 /**
+ * UX-31 unifies sheet radius and readable dark-jade Save surfaces across default/workspace; draft and save authority stay unchanged.
+ * UX-30 lets full school labels wrap and the body shrink without changing picks, drafts or Save/Close behavior.
  * FEED-01 first-run / Settings Highlights picks: up to 3 sports, up to 3 schools, one category lean.
  * Skippable ("Not now"). Guests never see this sheet.
  * Sports/schools use vertical scroll menus; the opted-in web workspace places them side by side with visible category choices. Native and ordinary first-run presentation remain unchanged.
@@ -175,7 +177,7 @@ export function FeedPicksSheet({
                 onPress={() => setSchools((current) => togglePick(current, school, 3))}
                 style={[styles.menuRow, on && styles.menuRowOn, full && styles.menuRowDim]}
               >
-                <Text style={[styles.menuRowLabel, workspace && styles.workspaceRowLabel, on && styles.menuRowLabelOn]} numberOfLines={workspace ? undefined : 1}>
+                <Text style={[styles.menuRowLabel, workspace && styles.workspaceRowLabel, on && styles.menuRowLabelOn]}>
                   {school}
                 </Text>
                 {on ? <Text style={styles.menuCheck}>✓</Text> : null}
@@ -298,7 +300,7 @@ const styles = StyleSheet.create({
   backdrop: { ...StyleSheet.absoluteFill },
   sheet: {
     marginHorizontal: 10,
-    borderRadius: 24,
+    borderRadius: MENU_METRICS.sheetRadius,
     overflow: 'hidden',
     backgroundColor: colors.surface,
     maxHeight: '88%',
@@ -331,7 +333,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     fontWeight: '600',
   },
-  scroll: { maxHeight: 440 },
+  scroll: { maxHeight: 440, flexShrink: 1, minHeight: 0 },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 12, gap: 8 },
   fieldLabel: {
     marginTop: 8,
@@ -365,7 +367,7 @@ const styles = StyleSheet.create({
   },
   menuRowOn: { backgroundColor: FOCAL.mistJade },
   menuRowDim: { opacity: 0.45 },
-  menuRowLabel: { flex: 1, color: colors.text, fontSize: 15, fontWeight: '700' },
+  menuRowLabel: { flex: 1, minWidth: 0, flexShrink: 1, color: colors.text, fontSize: 15, fontWeight: '700' },
   menuRowLabelOn: { color: FOCAL.jadeInk },
   menuCheck: { color: FOCAL.jadeInk, fontSize: 15, fontWeight: '800' },
   menuRail: { gap: 8, paddingVertical: 2, paddingRight: 4 },
@@ -402,7 +404,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 48,
     borderRadius: MENU_METRICS.controlRadius,
-    backgroundColor: FOCAL.neonJade,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },

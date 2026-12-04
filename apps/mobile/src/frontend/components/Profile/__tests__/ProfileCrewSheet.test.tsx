@@ -1,4 +1,4 @@
-/** Member-browser tests cover search/tab isolation, recovery, paging and outgoing-account results. */
+/** UX-36 Crew/Squad names retain member-browser search/tab isolation, recovery, paging and outgoing-account results. */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { ProfileCrewSheet } from '../ProfileCrewSheet';
 import { Platform, StyleSheet } from 'react-native';
@@ -25,14 +25,14 @@ it('searches both tabs and never leaves old tab members visible while loading', 
   await waitFor(() => expect(screen.getByText('Mele')).toBeTruthy());
   let resolve!: (value: unknown) => void;
   mockFetch.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
-  await fireEvent.press(screen.getByRole('tab', { name: 'Following' }));
+  await fireEvent.press(screen.getByRole('tab', { name: 'Squad' }));
   expect(screen.queryByText('Mele')).toBeNull();
   await waitFor(() => expect(mockFetch).toHaveBeenLastCalledWith(subject, 'following', '', 0, expect.anything()));
   await act(async () => resolve(page('Sina')));
-  await fireEvent.changeText(screen.getByLabelText('Search following'), 'si');
+  await fireEvent.changeText(screen.getByLabelText('Search Squad'), 'si');
   await waitFor(() => expect(mockFetch).toHaveBeenLastCalledWith(subject, 'following', 'si', 0, expect.anything()));
-  await fireEvent.press(screen.getByRole('tab', { name: 'Followers' }));
-  await fireEvent.changeText(screen.getByLabelText('Search followers'), 'me');
+  await fireEvent.press(screen.getByRole('tab', { name: 'Crew' }));
+  await fireEvent.changeText(screen.getByLabelText('Search Crew'), 'me');
   await waitFor(() => expect(mockFetch).toHaveBeenLastCalledWith(subject, 'followers', 'me', 0, expect.anything()));
 });
 
@@ -57,10 +57,10 @@ it('distinguishes private, load failure and a real search miss', async () => {
   // Model responses by query, not timer-dependent call order: tab load and search are separate reads.
   mockFetch.mockImplementation((_subject: unknown, _direction: unknown, query: string) => Promise.resolve(query === 'missing'
     ? { status: 'ready', rows: [], hasMore: false } : page('Mele')));
-  await fireEvent.press(screen.getByRole('tab', { name: 'Following' }));
+  await fireEvent.press(screen.getByRole('tab', { name: 'Squad' }));
   await waitFor(() => expect(mockFetch).toHaveBeenLastCalledWith(subject, 'following', '', 0, expect.anything()));
   await waitFor(() => expect(screen.getByText('Mele')).toBeTruthy());
-  await fireEvent.changeText(screen.getByLabelText('Search following'), 'missing');
+  await fireEvent.changeText(screen.getByLabelText('Search Squad'), 'missing');
   await waitFor(() => expect(mockFetch).toHaveBeenLastCalledWith(subject, 'following', 'missing', 0, expect.anything()));
   await waitFor(() => expect(screen.getByText('No matching accounts')).toBeTruthy());
   expect(screen.queryByText('Mele')).toBeNull();
@@ -87,7 +87,7 @@ it('keeps the panel within a small phone viewport at enlarged system text', asyn
   const box = StyleSheet.flatten(panel!.props.style);
   expect(box.height).toBeLessThanOrEqual(544);
   expect(box.height).toBeGreaterThan(400);
-  expect(screen.getByLabelText('Search followers')).toBeTruthy();
+  expect(screen.getByLabelText('Search Crew')).toBeTruthy();
 });
 
 it('uses desktop space for the web browser without widening phone panels', async () => {
