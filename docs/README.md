@@ -4,6 +4,8 @@
 Every document in the repo, grouped by who it is for. New here? Read the four entry points in
 order, then dip into the folders as you need them.
 
+- [RELEASE-AUDIT-01](agents/RELEASE-AUDIT-01.md) — bounded release basics, confirmed recovery repairs and device/provider acceptance gates.
+
 ## Entry points (read in this order)
 
 Current gift-release packet: [COORD-02](agents/COORD-02.md) (whole-team duties),
@@ -328,3 +330,7 @@ with these files.
 - [VENDOR-UPDATE-01 evidence](agents/VENDOR-UPDATE-01.md) — source ownership, local tests/review and hosted execution gaps.
 
 - [Protocol and data-flow audit](agents/PROTOCOL-FLOW-01.md).
+
+- [All-booster details and published business links](agents/BOOSTER-DETAIL-01.md) — admin-first source, privacy, control and test evidence.
+
+- [QUIZ-UX-01 — playful quiz discovery and navigation](agents/QUIZ-UX-01.md): local scope, source/consent safeguards and actual verification.

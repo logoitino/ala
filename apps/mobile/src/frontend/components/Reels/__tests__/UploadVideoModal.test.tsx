@@ -359,11 +359,12 @@ describe('staged Highlight upload', () => {
     await waitFor(() => expect(props.onClose).toHaveBeenCalled(), { timeout: 2000 });
   });
 
-  it('keeps the review draft after upload failure and allows a deliberate retry', async () => {
-    mockUpload.mockRejectedValueOnce(new Error('Connection lost')).mockResolvedValueOnce({ id: 'retry-reel' });
+  it.each(['Connection lost', 'This clip is too big to upload. Keep it under 8 MB.',
+    "Couldn't read this video. Select it again and retry."])('keeps the review draft and permits a deliberate retry after: %s', async message => {
+    mockUpload.mockRejectedValueOnce(new Error(message)).mockResolvedValueOnce({ id: 'retry-reel' });
     await render(<UploadVideoModal {...props} />); await details(); await confirmRights();
     await fireEvent.press(screen.getByLabelText(HIGHLIGHT_PUBLISH_LABEL));
-    await waitFor(() => expect(screen.getByText('Connection lost')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(message)).toBeTruthy());
     expect(screen.getByText('Step 3 of 3')).toBeTruthy();
     expect(screen.getByText('Friday game')).toBeTruthy();
     expect(props.onUploaded).not.toHaveBeenCalled();

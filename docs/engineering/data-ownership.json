@@ -2,12 +2,30 @@
   "_comment": "Data ownership registry (DATA-01). Owned by DATA_GOVERNANCE; DATA_LINEAGE generates docs/engineering/DATA_MAP.md from it plus the schema and code (scripts/data-map.mjs); CODE_HYGIENE keeps exportsTriage honest. Every table, view and Storage bucket needs an owner (a registered agent call) and a purpose. Functions inherit the owner of the table they touch most unless listed under functions. UX-14 DATA_GOVERNANCE review: optional originating-client arguments preserve existing exported row/RPC shapes and Storage paths; existing owners remain. Exact outside-session review and map currency are recorded in docs/agents/UX-14.md.",
   "version": 1,
   "tables": {
-    "vault_library_settings": { "owner": "RUNTIME_CONFIG", "purpose": "Default-off metadata library availability; billing_configured/media_ready hard false in VAULT-02. No client activation grants." },
-    "vault_creator_memberships": { "owner": "BILLING", "purpose": "Independent finite trusted-server-issued creator capability per profile. No client/admin grants or payment issuer; not a legacy v1 pass." },
-    "vault_viewer_memberships": { "owner": "BILLING", "purpose": "Finite trusted-server-issued viewer membership for one viewer/owner Vault pair; no universal access, media authority or own-creator prerequisite." },
-    "vault_libraries": { "owner": "VAULT", "purpose": "Profile-owned library introduction/private publication state, serialized revision and staff pause; owner recovery without playback is distinct from paid creator operation." },
-    "vault_collections": { "owner": "VAULT", "purpose": "Bounded20 private/preview/subscriber collection metadata with publication/pin/order; same-library audience does not grant media access." },
-    "vault_items": { "owner": "VAULT", "purpose": "Bounded50 existing-reel references per same-library collection; exact owner/rights rechecked. Protected IDs/titles omitted from viewers until separate media reconciliation." },
+    "vault_library_settings": {
+      "owner": "RUNTIME_CONFIG",
+      "purpose": "Default-off metadata library availability; billing_configured/media_ready hard false in VAULT-02. No client activation grants."
+    },
+    "vault_creator_memberships": {
+      "owner": "BILLING",
+      "purpose": "Independent finite trusted-server-issued creator capability per profile. No client/admin grants or payment issuer; not a legacy v1 pass."
+    },
+    "vault_viewer_memberships": {
+      "owner": "BILLING",
+      "purpose": "Finite trusted-server-issued viewer membership for one viewer/owner Vault pair; no universal access, media authority or own-creator prerequisite."
+    },
+    "vault_libraries": {
+      "owner": "VAULT",
+      "purpose": "Profile-owned library introduction/private publication state, serialized revision and staff pause; owner recovery without playback is distinct from paid creator operation."
+    },
+    "vault_collections": {
+      "owner": "VAULT",
+      "purpose": "Bounded20 private/preview/subscriber collection metadata with publication/pin/order; same-library audience does not grant media access."
+    },
+    "vault_items": {
+      "owner": "VAULT",
+      "purpose": "Bounded50 existing-reel references per same-library collection; exact owner/rights rechecked. Protected IDs/titles omitted from viewers until separate media reconciliation."
+    },
     "app_feedback": {
       "owner": "SUPPORT",
       "purpose": "Fan suggestions and bug reports from the app; triaged in the Feedback desk."
@@ -74,7 +92,7 @@
     },
     "crew_push_queue": {
       "owner": "NOTIFICATIONS",
-      "purpose": "Queued Crew notifications waiting to be sent."
+      "purpose": "Queued Crew notifications waiting to be sent. Existing Activity in-app own-alert read/clear uses originating clients and scoped recovery; it does not implement push delivery."
     },
     "custodial_accounts": {
       "owner": "CUSTODIAL",
@@ -106,7 +124,7 @@
     },
     "friendships": {
       "owner": "PROFILE",
-      "purpose": "Two-way friend requests and friendships (PRIV-01); decides the \"friends\" audience on profiles. Written only through request_friend / respond_friend / remove_friend; a decline is kept 30 days so the requester cannot re-ask, and is never shown to them."
+      "purpose": "Two-way friend requests and friendships (PRIV-01); decides the \"friends\" audience on profiles. Written only through request_friend / respond_friend / remove_friend; a decline is kept 30 days so the requester cannot re-ask, and is never shown to them. RELEASE-AUDIT-01 Activity reads/responses use originating account clients and lifetime masking; failed/unknown responses require current-state read before deliberate retry. Server rules and decline privacy unchanged."
     },
     "game_events": {
       "owner": "OPERATOR",
@@ -254,7 +272,7 @@
     },
     "sponsorships": {
       "owner": "PARTNERSHIPS",
-      "purpose": "Booster sponsorships (business, tier, amount)."
+      "purpose": "Booster sponsorships (business, tier, amount) plus BOOSTER-DETAILS-01 explicit admin-reviewed optional public website_url (HTTPS2048 public DNS hostname only; local/reserved/directIP destinations refused), contact_email (business254), contact_phone (safe7–15digits/40chars), public_profile_id exact profiles.id mapping. New fields NULLdefault; legacy own-Auth self-insert remains only with NULLnewfields, newpublicfields admin-only/trustedservice trigger. Nonnull sponsor_user_id requires mapped profile.user_id match; no name/Auth-ID guessing. Existing public/account-required/Closed read policies unchanged; app pause hides presentation but does not depublish raw public contact fields—clear fields to withdraw links. Profile physical deletion unlinks FK while financial/business row survives; existing sponsorship retention remains, complete financial/public-contact export review pending. No automatic contacting, analytics or identity-verification claim; hosted migration/consent/device checks pending."
     },
     "sport_configs": {
       "owner": "ATHLETE_STATS",
@@ -442,7 +460,7 @@
     },
     "sport_quiz_life_chapters": {
       "owner": "POLLS",
-      "purpose": "QUIZ-04 Life Playbook chapters (4 seeded closed, all 13+: Money Huddle, Savings Season, Scam Defense, Smart Plays): title, framing, position, admin open switch. Opens only with 5 approved items (one round); owner simplification 2026-10-15 (design \u00a78)."
+      "purpose": "QUIZ-04 Life Playbook chapters (4 seeded closed, all 13+: Money Huddle, Savings Season, Scam Defense, Smart Plays): title, framing, position, admin open switch. Opens only with 5 approved items (one round); owner simplification 2026-10-15 (design §8)."
     },
     "sport_quiz_levels": {
       "owner": "AURA",
@@ -532,7 +550,7 @@
   "buckets": {
     "reels": {
       "owner": "UPLOAD",
-      "purpose": "Public Highlight videos (reels/<uid>/\u2026) and photo-story photos (<uid>/stories/\u2026). Existing paths/rights/row metadata are unchanged by the 2026-10-21 replaceable media transport; public URL readers allow canonical public buckets only."
+      "purpose": "Public Highlight videos (reels/<uid>/…) and photo-story photos (<uid>/stories/…). Existing paths/rights/row metadata are unchanged by the 2026-10-21 replaceable media transport; public URL readers allow canonical public buckets only."
     },
     "game_highlights": {
       "owner": "UPLOAD",
@@ -556,23 +574,74 @@
     }
   },
   "functions": {
-    "vault_library_private.eligible": { "owner": "SESSION_SECURITY", "use": "Internal schema-qualified known-age registered-profile predicate used by all Vault helpers; parser misses non-public schema calls." },
-    "vault_library_private.actor": { "owner": "SESSION_SECURITY", "use": "Internal exact actor/profile guard called by Vault mutation/admin helpers; no client execute grants." },
-    "vault_library_private.creator_active": { "owner": "BILLING", "use": "Internal finite creator membership predicate read by library mutation/getters; no paid issuer endpoint." },
-    "vault_library_private.viewer_active": { "owner": "BILLING", "use": "Internal exact pair finite viewer membership predicate, never inferred from creator/owner status." },
-    "vault_library_private.enabled": { "owner": "RUNTIME_CONFIG", "use": "Internal default-off metadata availability predicate used by mutation/getter." },
-    "vault_library_private.public_profile": { "owner": "SESSION_SECURITY", "use": "Internal current profile/guardian/privacy/block eligibility for metadata views; no client execute." },
-    "vault_library_private.safe_reel": { "owner": "HIGHLIGHTS", "use": "Internal exact-owner/current-public-rights/media eligibility used by metadata attachment/getter, no signing." },
-    "vault_library_private.lock_owner": { "owner": "VAULT", "use": "Internal exact-own library row lock/revision/operating guard used by mutations and distinct recovery." },
-    "vault_library_private.admin": { "owner": "SESSION_SECURITY", "use": "Internal adult current-admin predicate for bounded staff review/pause; not playback." },
-    "get_vault_library": { "owner": "VAULT", "use": "RPC-only exact audience-filtered Vault metadata; no protected media references or client paid authority." },
-    "create_vault_library": { "owner": "VAULT", "use": "Exact eligible adult creator membership creates own metadata library while enabled." },
-    "update_vault_library": { "owner": "VAULT", "use": "Exact-own current library CAS updates intro/publication only under creator permission." },
-    "upsert_vault_collection": { "owner": "VAULT", "use": "Bounded same-library collection edit with CAS and private default; pin never grants access." },
-    "attach_vault_item": { "owner": "VAULT", "use": "Exact-owned current eligible reel attaches to same-library collection; protected viewer metadata withheld." },
-    "remove_vault_metadata": { "owner": "VAULT", "use": "Narrow exact-own metadata removal/unpublish recovery after lapse/off/pause; no media deletion or playback." },
-    "admin_list_vault_libraries": { "owner": "ADMIN", "use": "Bounded adult staff metadata/readiness review; no membership grant or playback permission." },
-    "admin_pause_vault_library": { "owner": "ADMIN", "use": "Expected-actor revision-bound pause only; no activate/resume/billing grant." },
+    "vault_library_private.eligible": {
+      "owner": "SESSION_SECURITY",
+      "use": "Internal schema-qualified known-age registered-profile predicate used by all Vault helpers; parser misses non-public schema calls."
+    },
+    "vault_library_private.actor": {
+      "owner": "SESSION_SECURITY",
+      "use": "Internal exact actor/profile guard called by Vault mutation/admin helpers; no client execute grants."
+    },
+    "vault_library_private.creator_active": {
+      "owner": "BILLING",
+      "use": "Internal finite creator membership predicate read by library mutation/getters; no paid issuer endpoint."
+    },
+    "vault_library_private.viewer_active": {
+      "owner": "BILLING",
+      "use": "Internal exact pair finite viewer membership predicate, never inferred from creator/owner status."
+    },
+    "vault_library_private.enabled": {
+      "owner": "RUNTIME_CONFIG",
+      "use": "Internal default-off metadata availability predicate used by mutation/getter."
+    },
+    "vault_library_private.public_profile": {
+      "owner": "SESSION_SECURITY",
+      "use": "Internal current profile/guardian/privacy/block eligibility for metadata views; no client execute."
+    },
+    "vault_library_private.safe_reel": {
+      "owner": "HIGHLIGHTS",
+      "use": "Internal exact-owner/current-public-rights/media eligibility used by metadata attachment/getter, no signing."
+    },
+    "vault_library_private.lock_owner": {
+      "owner": "VAULT",
+      "use": "Internal exact-own library row lock/revision/operating guard used by mutations and distinct recovery."
+    },
+    "vault_library_private.admin": {
+      "owner": "SESSION_SECURITY",
+      "use": "Internal adult current-admin predicate for bounded staff review/pause; not playback."
+    },
+    "get_vault_library": {
+      "owner": "VAULT",
+      "use": "RPC-only exact audience-filtered Vault metadata; no protected media references or client paid authority."
+    },
+    "create_vault_library": {
+      "owner": "VAULT",
+      "use": "Exact eligible adult creator membership creates own metadata library while enabled."
+    },
+    "update_vault_library": {
+      "owner": "VAULT",
+      "use": "Exact-own current library CAS updates intro/publication only under creator permission."
+    },
+    "upsert_vault_collection": {
+      "owner": "VAULT",
+      "use": "Bounded same-library collection edit with CAS and private default; pin never grants access."
+    },
+    "attach_vault_item": {
+      "owner": "VAULT",
+      "use": "Exact-owned current eligible reel attaches to same-library collection; protected viewer metadata withheld."
+    },
+    "remove_vault_metadata": {
+      "owner": "VAULT",
+      "use": "Narrow exact-own metadata removal/unpublish recovery after lapse/off/pause; no media deletion or playback."
+    },
+    "admin_list_vault_libraries": {
+      "owner": "ADMIN",
+      "use": "Bounded adult staff metadata/readiness review; no membership grant or playback permission."
+    },
+    "admin_pause_vault_library": {
+      "owner": "ADMIN",
+      "use": "Expected-actor revision-bound pause only; no activate/resume/billing grant."
+    },
     "games_live_seq_bump": {
       "owner": "REALTIME",
       "use": "SCALE-03 trigger: keeps games.live_seq server-owned; adds 1 only when a scoreboard column changes."
@@ -1351,7 +1420,7 @@
     },
     "quiz_life_copy_problems": {
       "owner": "VOICE",
-      "use": "QUIZ-04 Life copy ruleset at approval (v4, design \u00a78): lookalike letters, advice, brands, Tapua'i money words, NIL / eligibility, tax / loan / credit score / APR, money figures, years, the Scam Defense line, prompt <= 120 and explanation <= 200 characters."
+      "use": "QUIZ-04 Life copy ruleset at approval (v4, design §8): lookalike letters, advice, brands, Tapua'i money words, NIL / eligibility, tax / loan / credit score / APR, money figures, years, the Scam Defense line, prompt <= 120 and explanation <= 200 characters."
     },
     "quiz_guard_life_chapter": {
       "owner": "POLLS",
@@ -1648,12 +1717,34 @@
     "get_my_crew_feed_reel_ids": {
       "owner": "HIGHLIGHTS",
       "use": "Current registered actor candidate-only bounded200 visible-entitled reel-ID projection for explicit followed authors; no graph/Auth identities or follower-behavior analytics. Manual client provenance: apps/mobile/src/frontend/lib/profileFollow.ts checked local RPC wrapper, consumed by actor-scoped Profile/Home; parser may show By hand, see PROTOCOL-FLOW-01 actual source trace."
+    },
+    "booster_details_private.guard_public_details": {
+      "owner": "PARTNERSHIPS",
+      "use": "Private definer trigger with empty search_path; new public business-field insert/changes admin or trusted service only, old self-insert NULLfields retained. Exact profiles.id mapping must match existing sponsor Auth owner; no identity inference or app execution grant. Referential deletion may only NULLthe now-deleted profile mapping with all other public fields unchanged; no general nonadmin remap. Existing sponsorship RLS/grants are not widened."
+    },
+    "list_my_friends": {
+      "owner": "PROFILE",
+      "use": "Existing server-private friends/requests projection; Activity captures originating client, masks stale lifetimes and treats failed reads as unavailable rather than empty. No raw query/name/error logging."
+    },
+    "respond_friend": {
+      "owner": "PROFILE",
+      "use": "Existing accept/decline under server recipient authority; Activity originating client and lifetime prevent borrowed sessions and stale UI; unknown outcome is reconciled by read, not auto replay. Decline remains private."
+    },
+    "clear_my_crew_alerts": {
+      "owner": "NOTIFICATIONS",
+      "use": "Existing own in-app Crew queue clear, current-account bound client and post-error reconciliation; no push promise or other account queue authority."
     }
   },
   "exceptions": {
-    "vault_creator_memberships": { "noWriter": "VAULT-02 deliberately has no client/admin paid issuer. Trusted server-only ingestion is a later reviewed billing step; replay seeds finite synthetic records only." },
-    "vault_viewer_memberships": { "noWriter": "VAULT-02 has no client self-grant or billing ingestion endpoint. Future trusted provider evidence must issue these exact finite per-Vault records." },
-    "vault_library_settings": { "noWriter": "Seeded default-off by migration. No app/admin activation until separate billing/media/lifecycle readiness is reviewed; trusted rollout only." },
+    "vault_creator_memberships": {
+      "noWriter": "VAULT-02 deliberately has no client/admin paid issuer. Trusted server-only ingestion is a later reviewed billing step; replay seeds finite synthetic records only."
+    },
+    "vault_viewer_memberships": {
+      "noWriter": "VAULT-02 has no client self-grant or billing ingestion endpoint. Future trusted provider evidence must issue these exact finite per-Vault records."
+    },
+    "vault_library_settings": {
+      "noWriter": "Seeded default-off by migration. No app/admin activation until separate billing/media/lifecycle readiness is reviewed; trusted rollout only."
+    },
     "guardian_invite_attempts": {
       "noReader": "Read only inside guardian_invite_for_code (the 10-a-day wrong-code limit) and purged by admin_purge_minor_records; no screen needs it."
     },
@@ -1951,14 +2042,14 @@
       "file": "packages/shared-types/freshQuestions.ts",
       "name": "FUN_FACT_MAX_LIVE",
       "decision": "keep",
-      "reason": "QUIZ-05 wire constant mirroring the SQL rule (limits, report labels per design \u00a76.13, self-heal defaults) for the app screens and tests; one place for the copy.",
+      "reason": "QUIZ-05 wire constant mirroring the SQL rule (limits, report labels per design §6.13, self-heal defaults) for the app screens and tests; one place for the copy.",
       "status": "kept"
     },
     {
       "file": "packages/shared-types/freshQuestions.ts",
       "name": "FRESH_SELF_HEAL_DEFAULTS",
       "decision": "keep",
-      "reason": "QUIZ-05 wire constant mirroring the SQL rule (limits, report labels per design \u00a76.13, self-heal defaults) for the app screens and tests; one place for the copy.",
+      "reason": "QUIZ-05 wire constant mirroring the SQL rule (limits, report labels per design §6.13, self-heal defaults) for the app screens and tests; one place for the copy.",
       "status": "kept"
     },
     {
@@ -1993,21 +2084,21 @@
       "file": "apps/mobile/src/frontend/components/UI/Kit.tsx",
       "name": "KitChip",
       "decision": "keep",
-      "reason": "Whole-app Lovable UI kit (LOVABLE_UI_UX_PLAN, owner 2026-11-04); rollout complete \u2014 new/touched screens use Kit.",
+      "reason": "Whole-app Lovable UI kit (LOVABLE_UI_UX_PLAN, owner 2026-11-04); rollout complete — new/touched screens use Kit.",
       "status": "kept"
     },
     {
       "file": "apps/mobile/src/frontend/components/UI/Kit.tsx",
       "name": "LivePill",
       "decision": "keep",
-      "reason": "Whole-app Lovable UI kit (LOVABLE_UI_UX_PLAN, owner 2026-11-04); rollout complete \u2014 new/touched screens use Kit.",
+      "reason": "Whole-app Lovable UI kit (LOVABLE_UI_UX_PLAN, owner 2026-11-04); rollout complete — new/touched screens use Kit.",
       "status": "kept"
     },
     {
       "file": "apps/mobile/src/frontend/components/UI/Kit.tsx",
       "name": "KitProgress",
       "decision": "keep",
-      "reason": "Whole-app Lovable UI kit (LOVABLE_UI_UX_PLAN, owner 2026-11-04); rollout complete \u2014 new/touched screens use Kit.",
+      "reason": "Whole-app Lovable UI kit (LOVABLE_UI_UX_PLAN, owner 2026-11-04); rollout complete — new/touched screens use Kit.",
       "status": "kept"
     },
     {
@@ -2766,7 +2857,7 @@
       "kind": "export",
       "to": "archive/superseded-2026-10-14/apps/mobile/src/frontend/lib/sportQuiz-untimed.archived.ts",
       "reason": "QUIZ-02 replaces unsupported untimed RPC wrappers with actual timed consumers; preserve historical wire source and actor evidence outside runtime. Shared historical types/content helpers remain.",
-      "approved": "Owner-approved local QUIZ-02 plan/POLLS retirement scope; actual independent participant Data source acceptance 2026-10-14T18:04:33Z, task3-fix1-review.md (876e2336\u2026e46108)."
+      "approved": "Owner-approved local QUIZ-02 plan/POLLS retirement scope; actual independent participant Data source acceptance 2026-10-14T18:04:33Z, task3-fix1-review.md (876e2336…e46108)."
     },
     {
       "file": "apps/mobile/src/frontend/lib/sportQuiz.ts",
@@ -2774,7 +2865,7 @@
       "kind": "export",
       "to": "archive/superseded-2026-10-14/apps/mobile/src/frontend/lib/sportQuiz-untimed.archived.ts",
       "reason": "QUIZ-02 replaces unsupported untimed RPC wrappers with actual timed consumers; preserve historical wire source and actor evidence outside runtime. Shared historical types/content helpers remain.",
-      "approved": "Owner-approved local QUIZ-02 plan/POLLS retirement scope; actual independent participant Data source acceptance 2026-10-14T18:04:33Z, task3-fix1-review.md (876e2336\u2026e46108)."
+      "approved": "Owner-approved local QUIZ-02 plan/POLLS retirement scope; actual independent participant Data source acceptance 2026-10-14T18:04:33Z, task3-fix1-review.md (876e2336…e46108)."
     },
     {
       "file": "apps/mobile/src/frontend/lib/sportQuiz.ts",
@@ -2782,7 +2873,7 @@
       "kind": "export",
       "to": "archive/superseded-2026-10-14/apps/mobile/src/frontend/lib/sportQuiz-untimed.archived.ts",
       "reason": "QUIZ-02 replaces unsupported untimed RPC wrappers with actual timed consumers; preserve historical wire source and actor evidence outside runtime. Shared historical types/content helpers remain.",
-      "approved": "Owner-approved local QUIZ-02 plan/POLLS retirement scope; actual independent participant Data source acceptance 2026-10-14T18:04:33Z, task3-fix1-review.md (876e2336\u2026e46108)."
+      "approved": "Owner-approved local QUIZ-02 plan/POLLS retirement scope; actual independent participant Data source acceptance 2026-10-14T18:04:33Z, task3-fix1-review.md (876e2336…e46108)."
     },
     {
       "file": "apps/mobile/src/frontend/lib/sportQuiz.ts",
@@ -2790,7 +2881,7 @@
       "kind": "export",
       "to": "archive/superseded-2026-10-14/apps/mobile/src/frontend/lib/sportQuiz-untimed.archived.ts",
       "reason": "QUIZ-02 replaces unsupported untimed RPC wrappers with actual timed consumers; preserve historical wire source and actor evidence outside runtime. Shared historical types/content helpers remain.",
-      "approved": "Owner-approved local QUIZ-02 plan/POLLS retirement scope; actual independent participant Data source acceptance 2026-10-14T18:04:33Z, task3-fix1-review.md (876e2336\u2026e46108)."
+      "approved": "Owner-approved local QUIZ-02 plan/POLLS retirement scope; actual independent participant Data source acceptance 2026-10-14T18:04:33Z, task3-fix1-review.md (876e2336…e46108)."
     },
     {
       "file": "apps/mobile/src/frontend/lib/sportQuiz.ts",
@@ -2798,14 +2889,14 @@
       "kind": "export",
       "to": "archive/superseded-2026-10-14/apps/mobile/src/frontend/lib/sportQuiz-untimed.archived.ts",
       "reason": "QUIZ-02 replaces unsupported untimed RPC wrappers with actual timed consumers; preserve historical wire source and actor evidence outside runtime. Shared historical types/content helpers remain.",
-      "approved": "Owner-approved local QUIZ-02 plan/POLLS retirement scope; actual independent participant Data source acceptance 2026-10-14T18:04:33Z, task3-fix1-review.md (876e2336\u2026e46108)."
+      "approved": "Owner-approved local QUIZ-02 plan/POLLS retirement scope; actual independent participant Data source acceptance 2026-10-14T18:04:33Z, task3-fix1-review.md (876e2336…e46108)."
     },
     {
       "file": "supabase/migrations/20261014180000_life_playbook.sql",
       "name": "quiz_life_signoffs",
       "kind": "database table",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "CPA sign-off records per chapter (Credit Clock / Tax Timeout no longer exist; no CPA gate). Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "CPA sign-off records per chapter (Credit Clock / Tax Timeout no longer exist; no CPA gate). Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2813,7 +2904,7 @@
       "name": "quiz_content_reviewers",
       "kind": "database table",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "Named finance / tax reviewer grants (approval is now one admin, like sports trivia). Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "Named finance / tax reviewer grants (approval is now one admin, like sports trivia). Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2821,7 +2912,7 @@
       "name": "quiz_life_band_rank",
       "kind": "database function",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "Item / chapter age bands 13 / 16 / 18 removed: every chapter is 13+. Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "Item / chapter age bands 13 / 16 / 18 removed: every chapter is 13+. Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2829,7 +2920,7 @@
       "name": "quiz_life_age_cap",
       "kind": "database function",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "Per-band age cap replaced by quiz_life_band_ok (all chapters 13+). Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "Per-band age cap replaced by quiz_life_band_ok (all chapters 13+). Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2837,7 +2928,7 @@
       "name": "quiz_life_source_ok",
       "kind": "database function",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "Allow-listed source URLs removed (no source_url column). Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "Allow-listed source URLs removed (no source_url column). Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2845,7 +2936,7 @@
       "name": "quiz_life_field_marked",
       "kind": "database function",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "The illustrative figure marker is gone: Life content has no money figures at all. Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "The illustrative figure marker is gone: Life content has no money figures at all. Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2853,7 +2944,7 @@
       "name": "quiz_life_due_on",
       "kind": "database function",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "Yearly / January re-review dates removed. Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "Yearly / January re-review dates removed. Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2861,7 +2952,7 @@
       "name": "quiz_life_today",
       "kind": "database function",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "Only the January withdrawal and sign-off expiry used it. Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "Only the January withdrawal and sign-off expiry used it. Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2869,7 +2960,7 @@
       "name": "quiz_life_item_current",
       "kind": "database function",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "The January withdrawal of dated items is gone (no tax years, nothing goes stale). Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "The January withdrawal of dated items is gone (no tax years, nothing goes stale). Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2877,7 +2968,7 @@
       "name": "quiz_life_tax_year_ok",
       "kind": "database function",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "as_of_tax_year removed. Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "as_of_tax_year removed. Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2885,7 +2976,7 @@
       "name": "quiz_life_signoff_current",
       "kind": "database function",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "CPA sign-off removed. Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "CPA sign-off removed. Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2893,7 +2984,7 @@
       "name": "quiz_life_is_author",
       "kind": "database function",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "Life-specific author exclusion removed (normal trivia approval). Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "Life-specific author exclusion removed (normal trivia approval). Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2901,7 +2992,7 @@
       "name": "quiz_life_active_grant",
       "kind": "database function",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "Named reviewer grants removed. Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "Named reviewer grants removed. Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2909,7 +3000,7 @@
       "name": "quiz_guard_life_signoff",
       "kind": "database function",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "Trigger of the removed quiz_life_signoffs table. Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "Trigger of the removed quiz_life_signoffs table. Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2917,7 +3008,7 @@
       "name": "quiz_guard_reviewer",
       "kind": "database function",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "Trigger of the removed quiz_content_reviewers table. Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "Trigger of the removed quiz_content_reviewers table. Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2925,7 +3016,7 @@
       "name": "quiz_admin_life_signoff",
       "kind": "database function",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "CPA sign-off entry removed. Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "CPA sign-off entry removed. Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2933,7 +3024,7 @@
       "name": "quiz_admin_life_signoff_confirm",
       "kind": "database function",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "Second-admin CPA sign-off confirmation removed. Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "Second-admin CPA sign-off confirmation removed. Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2941,7 +3032,7 @@
       "name": "quiz_life_signoff_dto",
       "kind": "database function",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "CPA sign-off read shape removed. Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "CPA sign-off read shape removed. Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2949,7 +3040,7 @@
       "name": "quiz_admin_reviewer",
       "kind": "database function",
       "to": "archive/superseded-2026-10-15/sql/life_playbook_review.archived.sql",
-      "reason": "Reviewer grant / confirm / revoke removed. Owner 2026-10-15 (QUIZ-04 design \u00a78): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
+      "reason": "Reviewer grant / confirm / revoke removed. Owner 2026-10-15 (QUIZ-04 design §8): Life Playbook uses normal one-admin trivia approval and simple facts only; removed from the draft migration before it was applied anywhere.",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2957,7 +3048,7 @@
       "name": "LifeDomain",
       "kind": "export",
       "to": "archive/superseded-2026-10-15/packages/shared-types/lifePlaybook-review.archived.ts",
-      "reason": "Owner 2026-10-15: no finance / tax domains or named reviewers; Life questions use normal one-admin trivia approval (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: no finance / tax domains or named reviewers; Life questions use normal one-admin trivia approval (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2965,7 +3056,7 @@
       "name": "LIFE_ILLUSTRATIVE_MARKER",
       "kind": "export",
       "to": "archive/superseded-2026-10-15/packages/shared-types/lifePlaybook-review.archived.ts",
-      "reason": "Owner 2026-10-15: no money figures are allowed in Life content, so the illustrative-figure marker is gone (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: no money figures are allowed in Life content, so the illustrative-figure marker is gone (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2973,7 +3064,7 @@
       "name": "LifeSignoff",
       "kind": "export",
       "to": "archive/superseded-2026-10-15/packages/shared-types/lifePlaybook-review.archived.ts",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2981,7 +3072,7 @@
       "name": "LifeSignoffInput",
       "kind": "export",
       "to": "archive/superseded-2026-10-15/packages/shared-types/lifePlaybook-review.archived.ts",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2989,7 +3080,7 @@
       "name": "LifeReviewer",
       "kind": "export",
       "to": "archive/superseded-2026-10-15/packages/shared-types/lifePlaybook-review.archived.ts",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -2997,7 +3088,7 @@
       "name": "LifeReviewerGrantInput",
       "kind": "export",
       "to": "archive/superseded-2026-10-15/packages/shared-types/lifePlaybook-review.archived.ts",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3005,7 +3096,7 @@
       "name": "LifeReviewerReceipt",
       "kind": "export",
       "to": "archive/superseded-2026-10-15/packages/shared-types/lifePlaybook-review.archived.ts",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3013,7 +3104,7 @@
       "name": "LifeRereviewItem",
       "kind": "export",
       "to": "archive/superseded-2026-10-15/packages/shared-types/lifePlaybook-review.archived.ts",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3021,7 +3112,7 @@
       "name": "recordLifeSignoff",
       "kind": "export",
       "to": "archive/superseded-2026-10-15/apps/mobile/src/frontend/lib/lifePlaybook-review.archived.ts",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3029,7 +3120,7 @@
       "name": "confirmLifeSignoff",
       "kind": "export",
       "to": "archive/superseded-2026-10-15/apps/mobile/src/frontend/lib/lifePlaybook-review.archived.ts",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3037,7 +3128,7 @@
       "name": "grantLifeReviewer",
       "kind": "export",
       "to": "archive/superseded-2026-10-15/apps/mobile/src/frontend/lib/lifePlaybook-review.archived.ts",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3045,7 +3136,7 @@
       "name": "confirmLifeReviewer",
       "kind": "export",
       "to": "archive/superseded-2026-10-15/apps/mobile/src/frontend/lib/lifePlaybook-review.archived.ts",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3053,7 +3144,7 @@
       "name": "revokeLifeReviewer",
       "kind": "export",
       "to": "archive/superseded-2026-10-15/apps/mobile/src/frontend/lib/lifePlaybook-review.archived.ts",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3061,7 +3152,7 @@
       "name": "signoffReceipt",
       "kind": "helper",
       "to": "archive/superseded-2026-10-15/apps/mobile/src/frontend/lib/lifePlaybook-review.archived.ts",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3069,7 +3160,7 @@
       "name": "reviewerReceipt",
       "kind": "helper",
       "to": "archive/superseded-2026-10-15/apps/mobile/src/frontend/lib/lifePlaybook-review.archived.ts",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3077,7 +3168,7 @@
       "name": "SportQuizLife CPA sign-off panel",
       "kind": "helper",
       "to": "archive/superseded-2026-10-15/apps/mobile/src/frontend/components/Admin/SportQuiz/SportQuizLife-review.archived.tsx",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3085,7 +3176,7 @@
       "name": "SportQuizLife reviewer grants panel",
       "kind": "helper",
       "to": "archive/superseded-2026-10-15/apps/mobile/src/frontend/components/Admin/SportQuiz/SportQuizLife-review.archived.tsx",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3093,7 +3184,7 @@
       "name": "SportQuizLife re-review list panel",
       "kind": "helper",
       "to": "archive/superseded-2026-10-15/apps/mobile/src/frontend/components/Admin/SportQuiz/SportQuizLife-review.archived.tsx",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3101,7 +3192,7 @@
       "name": "lifeQuestionIssue",
       "kind": "export",
       "to": "archive/superseded-2026-10-15/apps/mobile/src/frontend/components/Admin/SportQuiz/SportQuizLifeQuestion-review.archived.tsx",
-      "reason": "Owner 2026-10-15: no age bands above 13, source links, retrieval dates or tax years on Life questions, so the draft check is gone (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: no age bands above 13, source links, retrieval dates or tax years on Life questions, so the draft check is gone (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3109,7 +3200,7 @@
       "name": "SportQuizLifeQuestion source / band / tax-year fields",
       "kind": "helper",
       "to": "archive/superseded-2026-10-15/apps/mobile/src/frontend/components/Admin/SportQuiz/SportQuizLifeQuestion-review.archived.tsx",
-      "reason": "Owner 2026-10-15: Life questions keep only chapter and the education-only attestation; band, source link, retrieval date and tax year removed (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life questions keep only chapter and the education-only attestation; band, source link, retrieval date and tax year removed (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3117,7 +3208,7 @@
       "name": "SportQuizBank re-review and reviewer display",
       "kind": "helper",
       "to": "archive/superseded-2026-10-15/apps/mobile/src/frontend/components/Admin/SportQuiz/SportQuizBank-review.archived.tsx",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3125,7 +3216,7 @@
       "name": "SportQuizTool sign-off and reviewer handlers",
       "kind": "helper",
       "to": "archive/superseded-2026-10-15/apps/mobile/src/frontend/components/Admin/SportQuiz/SportQuizTool-review.archived.tsx",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3133,7 +3224,7 @@
       "name": "SportQuizLife sign-off / reviewer / source tests",
       "kind": "tests",
       "to": "archive/superseded-2026-10-15/apps/mobile/src/frontend/components/Admin/SportQuiz/__tests__/SportQuizLife.test-review.archived.tsx",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3141,7 +3232,7 @@
       "name": "SportQuizBank source / re-review tests",
       "kind": "tests",
       "to": "archive/superseded-2026-10-15/apps/mobile/src/frontend/components/Admin/SportQuiz/__tests__/SportQuizBank.test-review.archived.tsx",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     },
     {
@@ -3149,7 +3240,7 @@
       "name": "lifePlaybook sign-off / reviewer adapter tests",
       "kind": "tests",
       "to": "archive/superseded-2026-10-15/apps/mobile/src/frontend/lib/__tests__/lifePlaybook.test-review.archived.ts",
-      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 \u00a78).",
+      "reason": "Owner 2026-10-15: Life Playbook uses normal one-admin trivia approval; CPA sign-off / named reviewers / re-review removed before anything was applied (QUIZ-04 §8).",
       "approved": "owner, 2026-10-15"
     }
   ],

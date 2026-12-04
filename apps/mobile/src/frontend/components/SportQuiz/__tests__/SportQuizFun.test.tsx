@@ -1,6 +1,7 @@
 /** QUIZ-04 fun presentation (2026-10-15): reveal text and cues (right / not quite / time up), cheers from the one list,
  * Reduce Motion (no confetti, wiggle or bounce), the saved Sound switch silencing cues, the summary celebration for
  * right or wrong answers, a one-time level-up, and answer / Next / End never blocked or delayed by effects.
+ * Missed answers retain the actual choice in a red X card beside the green correct answer, in reveal and recap.
  * Sound is mocked at `lib/quizSound`; confetti renders a marker. Database responses are synthetic. */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { AccessibilityInfo, AppState, Pressable, Text } from 'react-native';
@@ -10,6 +11,7 @@ import { SportQuizRound, SportQuizRoundSummary } from '@/components/SportQuiz/Sp
 import { QuizFxProvider, QuizSoundToggle, useQuizFx } from '@/components/SportQuiz/QuizFx';
 import { ENCOURAGEMENTS, GENERAL_CHEERS, ROUND_CHEERS, SPORT_CHEERS, TIME_UP_CHEER, ZERO_FACTS_LINE, cheerFor } from '@/components/SportQuiz/quizCheers';
 import { playQuizCue } from '@/lib/quizSound';
+import { FOCAL } from '@/theme/motion';
 import type { TimedQuizRoundState } from '@/hooks/useTimedSportQuizRound';
 import { quizHistory, quizNow } from '@/lib/__fixtures__/timedSportQuizFixtures';
 import { roundAnswer, roundNext, roundPlain, roundQuestion, roundResult, roundSnapshot, roundStart, badgeShelf, seasonRecap, myGroups } from '@/lib/__fixtures__/triviaRoundFixtures';
@@ -64,6 +66,32 @@ const between = (option: number | null, position = 1) => ({ attemptId: 'round-a'
 const show = (round: TimedQuizRoundState) => render(<QuizFxProvider focused><SportQuizRound round={round} busy={false}/></QuizFxProvider>);
 const basketball = SPORT_CHEERS.find(r => r.match.includes('basketball'))!.cheers;
 
+it.each([1, 2])('question %s never gives a pending choice a correctness check before server confirmation', async position => {
+    const live = fakeRound({ live: { question: roundQuestion(position), attemptId: 'round-a' }, item: { position, planned: 5 }, remainingSeconds: 8, pendingAnswer: { option: 0, uncertain: false } });
+    const view = await show(live);
+    const option = position === 1 ? 'One' : 'True';
+    expect(screen.getByRole('button', { name: `Your choice: ${option}` })).toBeDisabled();
+    expect(screen.getByText(`Your choice: ${option}`)).toBeTruthy();
+    expect(screen.queryByText(/✓/, hidden)).toBeNull();
+    expect(screen.getByText('Checking your answer…')).toBeTruthy();
+    expect(screen.queryByText('Incorrect answer')).toBeNull();
+    expect(screen.queryByTestId('quiz-correct-answer')).toBeNull();
+    await view.rerender(<QuizFxProvider focused><SportQuizRound round={fakeRound({ between: between(0, position) })} busy={false}/></QuizFxProvider>);
+    expect(screen.getByLabelText(`Your answer · Incorrect: ${option}`)).toBeTruthy();
+    expect(screen.getByText('Incorrect answer')).toBeTruthy();
+});
+
+it('an unconfirmed choice stays neutral and Retry sends only that original choice', async () => {
+    const live = fakeRound({ live: { question: roundQuestion(1), attemptId: 'round-a' }, item: { position: 1, planned: 5 }, remainingSeconds: 8, pendingAnswer: { option: 0, uncertain: true } });
+    await show(live);
+    expect(screen.getByText('Your choice: One')).toBeTruthy();
+    expect(screen.queryByText(/✓/, hidden)).toBeNull();
+    expect(screen.queryByText('Checking your answer…')).toBeNull();
+    expect(screen.getByText('You picked: One. We couldn’t confirm it yet.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Retry this answer' }));
+    expect(live.answer).toHaveBeenCalledWith(0);
+});
+
 it('right answer: "That’s right!", a basketball cheer from the list, confetti, the answer glow and the correct cue', async () => {
     await show(fakeRound({ between: between(1) }));
     expect(screen.getByText('That’s right!')).toBeTruthy();
@@ -72,24 +100,105 @@ it('right answer: "That’s right!", a basketball cheer from the list, confetti,
     expect(screen.getByText('Explanation for fact 1: it is the second choice.')).toBeTruthy();
     expect(await screen.findByTestId('confetti-cannon', hidden)).toBeTruthy();
     expect(screen.getByTestId('quiz-answer-glow')).toBeTruthy();
+    expect(screen.getByText('Your answer · Correct')).toBeTruthy();
+    expect(screen.queryByTestId('quiz-incorrect-answer')).toBeNull();
     expect(cues()).toEqual(['correct']);
 });
 
-it('not quite: the plain verdict stays, an encouragement from the list, a soft wiggle, no confetti, the gentle cue', async () => {
+it('a miss explicitly labels the chosen wrong answer red with X and the correct answer green with a check', async () => {
     await show(fakeRound({ between: between(0) }));
-    expect(screen.getByText('Not quite. Here’s the fact:')).toBeTruthy();
+    expect(screen.getByText('Incorrect answer')).toHaveStyle({ color: FOCAL.emberInk });
     expect(ENCOURAGEMENTS.some(line => screen.queryByText(line))).toBe(true);
-    expect(screen.getByText('Answer: Two')).toBeTruthy();
+    expect(screen.getByText('Your answer · Incorrect')).toBeTruthy();
+    expect(screen.getByText('One')).toBeTruthy();
+    expect(screen.getByText('Correct answer')).toBeTruthy();
+    expect(screen.getByText('Two')).toBeTruthy();
+    expect(screen.getByTestId('quiz-incorrect-answer')).toHaveStyle({ borderColor: FOCAL.emberInk, backgroundColor: FOCAL.mistEmber });
+    expect(screen.getByTestId('quiz-correct-answer')).toHaveStyle({ borderColor: FOCAL.jadeInk, backgroundColor: FOCAL.mistJade });
+    expect(screen.getByText('✕', hidden)).toHaveStyle({ color: FOCAL.emberInk });
+    expect(screen.getByText('✓', hidden)).toHaveStyle({ color: FOCAL.jadeInk });
+    expect(screen.getByLabelText('Your answer · Incorrect: One')).toBeTruthy();
+    expect(screen.getByLabelText('Correct answer: Two')).toBeTruthy();
     await waitFor(() => expect(screen.getByTestId('quiz-wiggle')).toBeTruthy());
     expect(screen.queryByTestId('confetti-cannon', hidden)).toBeNull();
     expect(screen.queryByTestId('quiz-answer-glow')).toBeNull();
     expect(cues()).toEqual(['notQuite']);
 });
 
+it('true/false misses keep the actual choice separate from the revealed answer', async () => {
+    await show(fakeRound({ between: between(0, 2) }));
+    expect(screen.getByLabelText('Your answer · Incorrect: True')).toBeTruthy();
+    expect(screen.getByLabelText('Correct answer: False')).toBeTruthy();
+});
+
+it('uses the adapter’s shown positions for shuffled answers, never stored indices', async () => {
+    const step = between(0);
+    step.question = { ...step.question, options: ['Shown first', 'Shown second', 'Shown third', 'Shown fourth'], shuffled: true };
+    step.result = { ...step.result, answered_option: 2, correct_option: 0, stored_answered_option: 0, stored_correct_option: 1, was_correct: false };
+    await show(fakeRound({ between: step }));
+    expect(screen.getByLabelText('Your answer · Incorrect: Shown third')).toBeTruthy();
+    expect(screen.getByLabelText('Correct answer: Shown first')).toBeTruthy();
+    expect(screen.queryByText('Shown second')).toBeNull();
+});
+
+it.each(['void', 'fact_unavailable'] as const)('%s items never grade or expose an answer card', async status => {
+    const step = between(0);
+    step.result = { ...step.result, item_status: status };
+    await show(fakeRound({ between: step }));
+    expect(screen.queryByText('Incorrect answer')).toBeNull();
+    expect(screen.queryByTestId('quiz-incorrect-answer')).toBeNull();
+    expect(screen.queryByTestId('quiz-correct-answer')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+});
+
+it.each([-1, 9, 0.5])('invalid chosen index %s cannot display a fabricated wrong choice', async answered_option => {
+    const step = between(0);
+    step.result = { ...step.result, answered_option };
+    await show(fakeRound({ between: step }));
+    expect(screen.queryByTestId('quiz-incorrect-answer')).toBeNull();
+    expect(screen.getByLabelText('Correct answer: Two')).toBeTruthy();
+});
+
+it.each([-1, 9, 0.5])('invalid correct index %s cannot display a fabricated correction', async correct_option => {
+    const step = between(0);
+    step.result = { ...step.result, correct_option };
+    await show(fakeRound({ between: step }));
+    expect(screen.getByLabelText('Your answer · Incorrect: One')).toBeTruthy();
+    expect(screen.queryByTestId('quiz-correct-answer')).toBeNull();
+});
+
+it('ending without an answer never fabricates an incorrect submission', async () => {
+    const step = between(null);
+    step.result = { ...step.result, item_status: 'ended' };
+    await show(fakeRound({ between: step }));
+    expect(screen.getByText('Not answered before the round ended.')).toBeTruthy();
+    expect(screen.queryByTestId('quiz-incorrect-answer')).toBeNull();
+    expect(screen.getByLabelText('Correct answer: Two')).toBeTruthy();
+});
+
+it('missing question text keeps the outcome and Next without inventing option text', async () => {
+    await show(fakeRound({ between: { ...between(0), question: null } }));
+    expect(screen.getByText('Incorrect answer')).toBeTruthy();
+    expect(screen.queryByTestId('quiz-incorrect-answer')).toBeNull();
+    expect(screen.queryByTestId('quiz-correct-answer')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+});
+
+it('recap uses the same red wrong-choice and green correction, while the private badge still celebrates learning', async () => {
+    const entries = [{ position: 1, question: roundQuestion(1), result: roundResult(1, 0) }];
+    await render(<QuizFxProvider focused><SportQuizRoundSummary round={fakeRound({ ended: true, entries })}/></QuizFxProvider>);
+    expect(screen.getByText('Question 1: incorrect')).toHaveStyle({ backgroundColor: FOCAL.emberInk, color: '#FFFFFF' });
+    expect(screen.getByLabelText('Your answer · Incorrect: One')).toBeTruthy();
+    expect(screen.getByLabelText('Correct answer: Two')).toBeTruthy();
+    expect(screen.getByText('Trivia Explorer badge')).toBeTruthy();
+});
+
 it('time ran out: a friendly "Whistle!", then the fact, and the time-up cue once', async () => {
     const view = await show(fakeRound({ between: between(null) }));
     expect(screen.getByText(TIME_UP_CHEER)).toBeTruthy();
     expect(screen.getByText('Time ran out on this one.')).toBeTruthy();
+    expect(screen.queryByTestId('quiz-incorrect-answer')).toBeNull();
+    expect(screen.getByLabelText('Correct answer: Two')).toBeTruthy();
     expect(screen.getByText(/Explanation for fact 1/)).toBeTruthy();
     await view.rerender(<QuizFxProvider focused><SportQuizRound round={fakeRound({ between: between(null) })} busy={false}/></QuizFxProvider>);
     expect(cues()).toEqual(['timeUp']);
@@ -103,7 +212,7 @@ it('Reduce Motion: no confetti, wiggle or Next bounce; the words and the verdict
     expect(screen.queryByTestId('confetti-cannon', hidden)).toBeNull();
     expect(screen.queryByTestId('quiz-invite-bounce')).toBeNull();
     await screen.rerender(<QuizFxProvider focused><SportQuizRound round={fakeRound({ between: between(0, 2) })} busy={false}/></QuizFxProvider>);
-    expect(screen.getByText('Not quite. Here’s the fact:')).toBeTruthy();
+    expect(screen.getByText('Incorrect answer')).toBeTruthy();
     expect(screen.queryByTestId('quiz-wiggle')).toBeNull();
     expect(screen.queryByTestId('confetti-cannon', hidden)).toBeNull();
 });
@@ -231,7 +340,7 @@ it('End round during a reveal sends End immediately', async () => {
     await fireEvent.press(screen.getByRole('checkbox', { name: 'I understand the trivia notice' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Start trivia' }));
     await fireEvent.press(await screen.findByRole('button', { name: 'Answer 1: One' }));
-    expect(await screen.findByText('Not quite. Here’s the fact:')).toBeTruthy();
+    expect(await screen.findByText('Incorrect answer')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'End round' }));
     expect(calls('quiz_end')).toHaveLength(1);
     expect(await screen.findByText('Round ended')).toBeTruthy();

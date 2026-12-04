@@ -42,6 +42,27 @@
 - Keep earned-tier/school/award foil colors and normal timing, now cancel/hide decorative shine for live reduced motion and cleanup.
 - Give unchanged upload-limit facts distinct pale faces and bounded readable text. Verification/native limits: `docs/agents/INTEGRATE-UI-01.md`, `docs/agents/UX-38.md`. No shared-branch publication or deployment.
 
+## 2026-12-02 — Release recovery audit (local)
+
+Failed sign-in restoration now offers protected Retry; a failed profile setup keeps existing account Retry/Sign out accessible. Web quiz choices and sidebar destinations expose selected/current state. Activity requests bind the initiating account; safe Retry reconciles failed or uncertain actions before a deliberate repeat. Independent source reviews and the full local gate pass. Current-device/provider release acceptance remains open.
+
+## 2026-12-02 — Quiz answer feedback (local)
+
+Missed answers now keep the submitted choice visible with a red X and Incorrect label, beside the green correct answer. Round recaps use the same distinction. Pending choices stay neutral while checking, including unconfirmed-answer retry. Current phone/web visual acceptance and deployment remain separate.
+
+## 2026-12-02 — Playful quiz discovery and navigation (QUIZ-UX-01, local)
+
+- Choose between My round, Play together, Life Playbook and My progress using clear selected sections. Only options available to the account appear.
+- Compact illustrated topic cards, a visible topic choice and paired timing controls make preparation easier to explore; full consent and round notices stay before Start.
+- Contextual Back and Android Back return through quiz options; cancelled or old preparation cannot launch a hidden round. Existing answer celebrations, clocks, quotas, rewards, private history and recovery remain.
+- Wider idle web layout and large-text stacking preserve readable space. Source verification and runtime limits: `docs/agents/QUIZ-UX-01.md`.
+
+## 2026-12-02 — Bounded native Highlight reads (UPLOAD-RETURN-01, local)
+
+- Reject oversized prepared phone videos before loading their contents; unknown-size reads use one bounded destination and a read-only file handle.
+- Refuse padded or partial native reads, close the handle on failure/account changes, and preserve the upload draft with recovery text. Existing web/photo/avatar transport and45s/8MiB limits remain.
+- Older installed Android blank-screen causation and matching-build acceptance remain open; local verification is recorded in `docs/agents/UPLOAD-RETURN-01.md`.
+
 ## 2026-12-01 — App and web visual continuation (UX-37, local)
 
 - Add quiet fan-heading mist accents within the existing decorative field; keep the shared runtime canvas and role hierarchy.
@@ -509,6 +530,10 @@ superseded history. Counsel drafts and exceptions: [report](docs/engineering/evi
 
 <!-- Source security work and evidence limits remain explicit; original operational acceptance is separate. -->
 # Changelog
+
+## 2026-12-04 — Consolidate current app work
+
+Combined original-checkout Auth/Activity account recovery, booster details, quiz navigation and bounded native upload repairs with the integrated main/profile/Highlights/Vault and compact UI changes. Local merge retains both source histories and migrations; original source/index preserved. Full repository checks, both SQL replays and independent source/documentation reviews pass; runtime/hosted and remote delivery acceptance remain separate.
 
 ## 2026-11-04 — Design refresh, phase 1 (Lovable reference)
 

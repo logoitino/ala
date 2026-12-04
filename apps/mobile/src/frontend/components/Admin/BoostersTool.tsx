@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
+/** BOOSTER-DETAIL-01: publish explicit business destinations with confirmed, account-bound admin writes. */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type Href, useFocusEffect, useRouter } from 'expo-router';
 
 import {
@@ -23,6 +24,9 @@ import {
   upsertBooster,
 } from '@/lib/adminCatalog';
 import { formatTipDollars } from '@/lib/reels';
+import { useAuth } from '@/context/AuthContext';
+import { createOfflineActorClient, type OfflineActor } from '@/lib/offlineActor';
+import { validateBoosterDetails } from '@/lib/boosterDetails';
 import { useAppRuntime } from '@/context/AppRuntimeContext';
 import type { Sponsorship, SponsorshipTierId } from '@/types/database';
 
@@ -34,6 +38,10 @@ const empty = {
   tier: 'silver' as SponsorshipTierId,
   amount: '50.00',
   status: 'active',
+  website_url: '',
+  contact_email: '',
+  contact_phone: '',
+  public_profile_id: '',
 };
 
 type RailFilter = 'all' | 'active' | 'paused';
@@ -45,6 +53,20 @@ type RailFilter = 'all' | 'active' | 'paused';
 export function BoostersTool() {
   const router = useRouter();
   const { live } = useAppRuntime();
+  const { user, isAdmin, isSessionCurrent } = useAuth();
+  const scope = useRef({ userId: user?.id, isAdmin, guard: isSessionCurrent });
+  scope.current = { userId: user?.id, isAdmin, guard: isSessionCurrent };
+  const mounted = useRef(true);
+  const sequence = useRef(0);
+  const lifetime = useRef(0);
+  const saving = useRef(false);
+  const capture = useCallback((): OfflineActor => {
+    const origin = scope.current;
+    const originLifetime = lifetime.current;
+    if (!origin.userId || !origin.isAdmin || origin.guard?.() === false) throw new Error('Sign in as an admin to manage boosters.');
+    return { userId: origin.userId, isCurrent: () => mounted.current && lifetime.current === originLifetime && scope.current.userId === origin.userId && scope.current.isAdmin && scope.current.guard === origin.guard && origin.guard?.() !== false };
+  }, []);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; sequence.current += 1; }; }, []);
   const tiers = catalogSponsorTiers(live.catalog.sponsorTiers);
   const [rows, setRows] = useState<Sponsorship[]>([]);
   const [schools, setSchools] = useState<SchoolTeam[]>([]);
@@ -56,24 +78,33 @@ export function BoostersTool() {
   const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(async () => {
+    const request = ++sequence.current;
+    const view = scope.current, generation = lifetime.current;
+    const sameView = () => mounted.current && lifetime.current === generation && scope.current.userId === view.userId && scope.current.guard === view.guard;
+    let actor: OfflineActor | undefined;
     setLoading(true);
     setError(null);
     try {
-      const [nextRows, nextSchools] = await Promise.all([fetchAdminBoosters(), fetchAdminSchools()]);
+      actor = capture();
+      const client = await createOfflineActorClient(actor);
+      const [nextRows, nextSchools] = await Promise.all([fetchAdminBoosters(client), fetchAdminSchools(client)]);
+      if (!actor.isCurrent()) throw new Error('Session changed. Sign in again and refresh Boosters.');
+      if (request !== sequence.current) return;
       setRows(nextRows);
       setSchools(nextSchools);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not load boosters.');
+      if (sameView() && request === sequence.current) setError(caught instanceof Error ? caught.message : 'Could not load boosters.');
     } finally {
-      setLoading(false);
+      if (sameView() && request === sequence.current) setLoading(false);
     }
-  }, []);
+  }, [capture]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void refresh();
-    }, [refresh]),
-  );
+  useFocusEffect(useCallback(() => {
+    lifetime.current += 1;
+    setRows([]); setSchools([]); setForm(empty); setMessage(null); setBusy(false); saving.current = false;
+    void refresh();
+    return () => { sequence.current += 1; lifetime.current += 1; };
+  }, [refresh, user?.id, isAdmin, isSessionCurrent]));
 
   const schoolOptions = useMemo(
     () => schools.map((row) => ({ id: row.id, title: row.name, meta: formatTeamBadge(row) })),
@@ -86,8 +117,11 @@ export function BoostersTool() {
     return rows;
   }, [filter, rows]);
 
+  const changeForm = (update: (current: typeof empty) => typeof empty) => { if (!saving.current) setForm(update); };
+
   const applyTier = (tier: SponsorshipTierId) => {
     const pack = tiers.find((item) => item.id === tier) ?? tiers[0];
+    if (saving.current) return;
     setForm((current) => ({
       ...current,
       tier,
@@ -96,9 +130,19 @@ export function BoostersTool() {
   };
 
   const save = async (extra?: Partial<Sponsorship> & { amount?: string }) => {
+    if (saving.current) return;
+    const view = scope.current, generation = lifetime.current;
+    const sameView = () => mounted.current && lifetime.current === generation && scope.current.userId === view.userId && scope.current.guard === view.guard;
+    saving.current = true;
     setBusy(true);
     setMessage(null);
+    let actor: OfflineActor | undefined;
     try {
+      actor = capture();
+      // Row actions use that row's entire reviewed public record, never an unrelated draft.
+      const details = validateBoosterDetails(extra?.id ? extra : form);
+      const client = await createOfflineActorClient(actor);
+      if (!actor.isCurrent()) throw new Error('Session changed. Sign in again and refresh Boosters.');
       const amountCents = extra?.amount_cents ?? centsFromDollarsInput(extra?.amount ?? form.amount);
       const tier = extra?.tier === 'gold' || extra?.tier === 'platinum' ? extra.tier : extra?.tier === 'silver' ? 'silver' : form.tier;
       const pack = tiers.find((item) => item.id === tier) ?? tiers[0];
@@ -111,21 +155,23 @@ export function BoostersTool() {
         amount_cents: amountCents,
         aura_points: extra?.aura_points ?? pack.auraPoints,
         status: extra?.status ?? form.status,
-      });
+        ...details,
+      }, client, actor);
+      if (!actor.isCurrent()) throw new Error('Session changed. Sign in again and refresh Boosters.');
       if (!extra?.id || extra.id === form.id) setForm(empty);
-      setMessage((extra?.status ?? form.status) === 'paused' ? 'Paused. Off Local.' : 'On Local Top Boosters.');
+      setMessage((extra?.status ?? form.status) === 'paused' ? 'Paused in Ala. Clear these fields to remove the stored public links.' : 'Saved and confirmed. On Local.');
       await refresh();
     } catch (caught) {
-      setMessage(caught instanceof Error ? caught.message : 'Could not save this booster.');
+      if (sameView()) setMessage(caught instanceof Error ? caught.message : 'Could not save this booster.');
     } finally {
-      setBusy(false);
+      if (sameView()) { saving.current = false; setBusy(false); }
     }
   };
 
   return (
     <AdminPage
       title="Boosters"
-      lede="Active boosters appear on Local. Pick a tier to fill the dollar amount (tier prices live on Catalogs), then pause to pull it off the rail."
+      lede="Publish reviewed business listings on Local. Contact details are optional and public. Pause hides the listing in Ala; clear its fields to remove stored public links."
       refreshing={loading}
       onRefresh={() => void refresh()}
       error={error}
@@ -144,15 +190,16 @@ export function BoostersTool() {
         onChange={setFilter}
       />
       <AdminPanel title={form.id ? 'Edit booster' : 'New booster'}>
+        <AdminNotice text="Publish only contacts the business has approved for public use. Never copy private account or sign-in details. Account links require the exact reviewed Ala profile ID from People, not an Auth user ID." />
         <AdminFieldRow>
-          <AdminField label="Business" value={form.business_name} onChangeText={(business_name) => setForm((c) => ({ ...c, business_name }))} placeholder="Saratoga Springs Pizza" />
+          <AdminField label="Business" value={form.business_name} onChangeText={(business_name) => changeForm((c) => ({ ...c, business_name }))} placeholder="Saratoga Springs Pizza" />
           <AdminSuggest
             label="School"
             value={form.school_team}
-            onChangeText={(school_team) => setForm((c) => ({ ...c, school_team }))}
+            onChangeText={(school_team) => changeForm((c) => ({ ...c, school_team }))}
             options={schoolOptions}
             placeholder="Westlake High"
-            onPick={(option) => setForm((c) => ({ ...c, school_team: option.title }))}
+            onPick={(option) => changeForm((c) => ({ ...c, school_team: option.title }))}
           />
         </AdminFieldRow>
         <AdminPills
@@ -162,11 +209,17 @@ export function BoostersTool() {
           onChange={applyTier}
         />
         <AdminFieldRow>
-          <AdminField label="Amount" value={form.amount} onChangeText={(amount) => setForm((c) => ({ ...c, amount }))} keyboardType="decimal-pad" />
-          <AdminField label="Logo URL" value={form.logo_url} onChangeText={(logo_url) => setForm((c) => ({ ...c, logo_url }))} />
+          <AdminField label="Amount" value={form.amount} onChangeText={(amount) => changeForm((c) => ({ ...c, amount }))} keyboardType="decimal-pad" />
+          <AdminField label="Logo URL" value={form.logo_url} onChangeText={(logo_url) => changeForm((c) => ({ ...c, logo_url }))} />
         </AdminFieldRow>
-        <AdminBtn label={busy ? 'Saving…' : 'Save booster'} kind="primary" disabled={busy} onPress={() => void save({ status: 'active' })} />
-        {form.id ? <AdminBtn label="Clear form" onPress={() => setForm(empty)} /> : null}
+        <AdminField label="Public business website" value={form.website_url} onChangeText={(website_url) => { if (!saving.current) setForm(c => ({ ...c, website_url })); }} placeholder="https://example.com" />
+        <AdminFieldRow>
+          <AdminField label="Public business email" value={form.contact_email} onChangeText={(contact_email) => { if (!saving.current) setForm(c => ({ ...c, contact_email })); }} />
+          <AdminField label="Public business phone" value={form.contact_phone} onChangeText={(contact_phone) => { if (!saving.current) setForm(c => ({ ...c, contact_phone })); }} />
+        </AdminFieldRow>
+        <AdminField label="Reviewed Ala profile ID" value={form.public_profile_id} onChangeText={(public_profile_id) => { if (!saving.current) setForm(c => ({ ...c, public_profile_id })); }} placeholder="Optional canonical profile UUID" />
+        <AdminBtn label={busy ? 'Saving…' : 'Save booster'} kind="primary" disabled={busy} onPress={() => void save()} />
+        {form.id ? <AdminBtn label="Clear form" disabled={busy} onPress={() => setForm(empty)} /> : null}
         <AdminNotice text={message} />
       </AdminPanel>
       {visible.length === 0 ? (
@@ -180,6 +233,7 @@ export function BoostersTool() {
           >
             <AdminBtn
               label="Edit"
+              disabled={busy}
               onPress={() =>
                 setForm({
                   id: row.id,
@@ -189,10 +243,15 @@ export function BoostersTool() {
                   tier: row.tier === 'gold' || row.tier === 'platinum' ? row.tier : 'silver',
                   amount: dollarsInputFromCents(row.amount_cents),
                   status: row.status || 'active',
+                  website_url: row.website_url ?? '',
+                  contact_email: row.contact_email ?? '',
+                  contact_phone: row.contact_phone ?? '',
+                  public_profile_id: row.public_profile_id ?? '',
                 })
               }
             />
             <AdminBtn
+              disabled={busy}
               label={row.status === 'active' || !row.status ? 'Pause' : 'Activate'}
               onPress={() => void save({ ...row, status: row.status === 'active' || !row.status ? 'paused' : 'active' })}
             />

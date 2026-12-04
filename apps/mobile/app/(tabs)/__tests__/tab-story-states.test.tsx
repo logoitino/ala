@@ -1,4 +1,4 @@
-/** Route-state tests keep pending states, Activity amounts, and navigation accessible across shared fan presentation changes. */
+/** BOOSTER-DETAIL-01 isolates the detail host in these unrelated page-state fixtures. Route-state tests keep pending states, Activity amounts, and navigation accessible across shared fan presentation changes. */
 import { act, fireEvent, render, screen, within as withinTree } from '@testing-library/react-native';
 import type { ActivityItem } from '@/hooks/useActivityFeed';
 import type { DripItem } from '@/data/shop';
@@ -82,6 +82,7 @@ jest.mock('@/components/Verification/TeammateVouchCard', () => ({ TeammateVouchC
 jest.mock('@/components/Local/CheerPollCard', () => ({ CheerPollCard: () => null }));
 jest.mock('@/components/Local/TopAuraBoosters', () => ({ TopAuraBoosters: () => null }));
 jest.mock('@/components/Local/GameCard', () => ({ GameCard: () => null }));
+jest.mock('@/components/Local/SponsorDetailSheet', () => ({ SponsorDetailSheet: () => null }));
 jest.mock('@/components/Local/SponsorshipModal', () => ({ SponsorshipModal: () => null }));
 jest.mock('@/components/Local/SearchResultsOverlay', () => ({ SearchResultsOverlay: () => null }));
 jest.mock('@/components/FamilyFun/FamilyFunDiscovery', () => ({ FamilyFunDiscovery: () => null }));

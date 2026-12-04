@@ -136,5 +136,14 @@ describe('DesktopLeftRail', () => {
     await render(<DesktopLeftRail />);
     expect(screen.getByLabelText('Schools').props.accessibilityState).toEqual({ selected: true });
     expect(screen.getByLabelText('Local').props.accessibilityState).toEqual({ selected: false });
+    expect(screen.getByLabelText('Schools').props['aria-current']).toBe('page');
+    expect(screen.getByLabelText('Local').props['aria-current']).toBeUndefined();
+  });
+  it('announces the current role home while preserving its single qualified destination', async () => {
+    mockPathname='/booster';mockRoles=['booster'];mockGuest=false;
+    await render(<DesktopLeftRail/>);
+    expect(screen.getByRole('link',{name:'Booster'}).props['aria-current']).toBe('page');
+    expect(screen.getByRole('link',{name:'Highlights'}).props['aria-current']).toBeUndefined();
+    expect(screen.queryByRole('link',{name:'Open Booster HQ'})).toBeNull();
   });
 });

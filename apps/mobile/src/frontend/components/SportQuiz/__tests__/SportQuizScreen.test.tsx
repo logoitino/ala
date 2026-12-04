@@ -1,9 +1,10 @@
 /** QUIZ-02 visible journey with real screen/hook/SDK; synthetic database responses, external context/navigation only. */
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { SportQuizPreparation } from '@/components/SportQuiz/SportQuizPreparation';
 import { SportQuizScreen } from '@/components/SportQuiz/SportQuizScreen';
 import { SportQuizInvitation } from '@/components/SportQuiz/SportQuizInvitation';
 import {quizSnapshot,quizStart,quizCompletion,quizReceipt,quizHistory} from '@/lib/__fixtures__/timedSportQuizFixtures';
-import {AppState,Platform,type AppStateStatus} from 'react-native';
+import {AppState,BackHandler,Platform,type AppStateStatus} from 'react-native';
 let mockFocused=true;
 let mockLifecycle:((state:AppStateStatus)=>void)[]=[];
 import type { UserRole } from '@/types/database';
@@ -26,9 +27,9 @@ async function prepare(duration=30){await screen.findByRole('button',{name:'Choo
 it.each([0,1])('explicitly prepares, then option%s earns the same actual private badge and explanation',async option=>{await render(<SportQuizScreen/>);await screen.findByRole('button',{name:'Start trivia'});expect(screen.getByRole('button',{name:'Start trivia'})).toBeDisabled();expect(screen.queryByText(/touchdown before/)).toBeNull();expect(mockClient.calls.some(c=>c.fn==='quiz_start')).toBe(false);await prepare();await screen.findByText(/touchdown before/);expect(screen.queryByText(/six points/)).toBeNull();await fireEvent.press(screen.getByRole('button',{name:`Answer ${option+1}: ${option===0?'3':'6'}`}));await screen.findByText('Trivia Explorer');expect(screen.getAllByText(/six points/).length).toBeGreaterThan(0);expect(screen.getByText(/Only you see this\. Right or wrong/)).toBeTruthy();expect(screen.queryByRole('button',{name:/Answer 1/})).toBeNull();});
 it('chooses90 before Start and saves notice before starting a first-time account',async()=>{mockClient.current={...quizSnapshot,preferences:{...quizSnapshot.preferences,notice_version:null,notice_accepted_at:null}};await render(<SportQuizScreen/>);await prepare(90);await screen.findByText(/touchdown before/);expect(mockClient.calls.find(c=>c.fn==='quiz_start')?.args.p_duration_seconds).toBe(90);expect(mockClient.calls.findIndex(c=>c.fn==='quiz_preferences')).toBeLessThan(mockClient.calls.findIndex(c=>c.fn==='quiz_start'));});
 it('new mounted active summary cannot reveal a question; End is secret-free and Back remains usable',async()=>{mockClient.current={...quizSnapshot,week_spent:true,attempt:quizStart().attempt};await render(<SportQuizScreen/>);await screen.findByRole('button',{name:'End round'});expect(screen.queryByText(/touchdown before/)).toBeNull();await fireEvent.press(screen.getByRole('button',{name:'End round'}));expect(mockClient.calls.find(c=>c.fn==='quiz_end')?.args).toMatchObject({p_attempt_id:'attempt-a',p_start_request_id:null});await fireEvent.press(screen.getByRole('button',{name:'Back'}));expect(mockRouter.back).toHaveBeenCalledTimes(1);});
-it.each(['paused','not_enrolled'] as const)('keeps terminal history while%s without participation',async availability=>{mockClient.current={...quizSnapshot,availability,history_count:1,badge_count:1};mockClient.completed=true;await render(<SportQuizScreen/>);await screen.findByText('Trivia Explorer');expect(screen.queryByRole('button',{name:'Start trivia'})).toBeNull();});
+it.each(['paused','not_enrolled'] as const)('keeps terminal history while%s without participation',async availability=>{mockClient.current={...quizSnapshot,availability,history_count:1,badge_count:1};mockClient.completed=true;await render(<SportQuizScreen/>);await fireEvent.press(await screen.findByRole('button',{name:'My progress'}));await screen.findByText('Trivia Explorer');expect(screen.queryByRole('button',{name:'Start trivia'})).toBeNull();});
 it('failed Skip is honest and Account Home keeps the parent route',async()=>{mockClient.handler=async fn=>{if(fn==='quiz_skip')throw Error('lost');return fn==='quiz_history'?quizHistory():quizSnapshot;};await render(<SportQuizScreen/>);await fireEvent.press(await screen.findByRole('button',{name:'Skip this week'}));await screen.findByText(/Skip was not confirmed/);expect(screen.queryByText(/Skipped for this week/)).toBeNull();await fireEvent.press(screen.getByRole('button',{name:'Account Home'}));expect(mockRouter.replace).toHaveBeenCalledWith('/parent');});
-it('history clear requires confirmation, then unknown CAS needs Refresh and reconfirm',async()=>{let erases=0;mockClient.handler=async fn=>{if(fn==='quiz_erase_history'){erases++;throw Error('lost');}return fn==='quiz_history'?quizHistory():{...quizSnapshot,history_version:erases?4:0};};await render(<SportQuizScreen/>);await fireEvent.press(await screen.findByRole('button',{name:'Clear history and end this week'}));expect(erases).toBe(0);expect(screen.getByText(/35 days/)).toBeTruthy();await fireEvent.press(screen.getByRole('button',{name:'Confirm clear history'}));await screen.findByText(/History clearing was not confirmed/);expect(screen.queryByRole('button',{name:'Confirm clear history'})).toBeNull();expect(screen.getByRole('button',{name:'Clear history and end this week'})).toBeDisabled();await fireEvent.press(screen.getByRole('button',{name:'Refresh private history'}));expect(erases).toBe(1);await fireEvent.press(screen.getByRole('button',{name:'Clear history and end this week'}));expect(screen.getByRole('button',{name:'Confirm clear history'})).toBeTruthy();expect(erases).toBe(1);});
+it('history clear requires confirmation, then unknown CAS needs Refresh and reconfirm',async()=>{let erases=0;mockClient.handler=async fn=>{if(fn==='quiz_erase_history'){erases++;throw Error('lost');}return fn==='quiz_history'?quizHistory():{...quizSnapshot,history_version:erases?4:0};};await render(<SportQuizScreen/>);await fireEvent.press(await screen.findByRole('button',{name:'My progress'}));await fireEvent.press(await screen.findByRole('button',{name:'Clear history and end this week'}));expect(erases).toBe(0);expect(screen.getByText(/35 days/)).toBeTruthy();await fireEvent.press(screen.getByRole('button',{name:'Confirm clear history'}));await screen.findByText(/History clearing was not confirmed/);expect(screen.queryByRole('button',{name:'Confirm clear history'})).toBeNull();expect(screen.getByRole('button',{name:'Clear history and end this week'})).toBeDisabled();await fireEvent.press(screen.getByRole('button',{name:'Refresh private history'}));expect(erases).toBe(1);await fireEvent.press(screen.getByRole('button',{name:'Clear history and end this week'}));expect(screen.getByRole('button',{name:'Confirm clear history'})).toBeTruthy();expect(erases).toBe(1);});
 it('Off does not close an active manual round',async()=>{await render(<SportQuizScreen/>);await prepare();await screen.findByText(/touchdown before/);await fireEvent.press(screen.getByRole('button',{name:'Manual only · invitations off'}));expect(screen.getByText(/touchdown before/)).toBeTruthy();expect(mockClient.calls.some(c=>c.fn==='quiz_end')).toBe(false);});
 it('private invitation only opens preparation; Not now never skips',async()=>{const open=jest.fn(),skip=jest.fn(async()=>null),dismiss=jest.fn();await render(<SportQuizInvitation snapshot={{...quizSnapshot,preferences:{...quizSnapshot.preferences,invitation_mode:'weekly'}}} loading={false} error={null} busy={null} onOpen={open} onSkip={skip} onDismiss={dismiss}/>);await fireEvent.press(screen.getByRole('button',{name:'Ready for trivia'}));expect(open).toHaveBeenCalledTimes(1);await fireEvent.press(screen.getByRole('button',{name:'Not now'}));expect(skip).not.toHaveBeenCalled();expect(mockClient.calls).toEqual([]);});
 it('no invitation exists for manual-only or a failed source',async()=>{const v=await render(<SportQuizInvitation snapshot={quizSnapshot} loading={false} error={null} busy={null} onOpen={()=>{}} onSkip={async()=>null}/>);expect(screen.queryByRole('button',{name:'Ready for trivia'})).toBeNull();await v.rerender(<SportQuizInvitation snapshot={{...quizSnapshot,preferences:{...quizSnapshot.preferences,invitation_mode:'weekly'}}} loading={false} error="failed" busy={null} onOpen={()=>{}} onSkip={async()=>null}/>);expect(screen.queryByRole('button',{name:'Ready for trivia'})).toBeNull();});
@@ -53,4 +54,92 @@ it.each(['blurred','blur-return','background-return','web-return','week','back',
  if(boundary==='blurred'){mockFocused=true;await view.rerender(<SportQuizScreen/>);}
  expect(mockClient.calls.filter(c=>c.fn==='quiz_start')).toHaveLength(0);
  if(boundary==='web-return'){if(originalDocument)Object.defineProperty(globalThis,'document',originalDocument);else Reflect.deleteProperty(globalThis,'document');}
+});
+
+
+it('organizes progress away from topic selection and returns locally without starting a round',async()=>{
+ await render(<SportQuizScreen/>);
+ await screen.findByRole('button',{name:'Start trivia'});
+ expect(screen.queryByRole('button',{name:'Manual only · invitations off'})).toBeNull();
+ await fireEvent.press(screen.getByRole('button',{name:'My progress'}));
+ expect(screen.getByRole('button',{name:'Manual only · invitations off'})).toBeTruthy();
+ expect(screen.queryByRole('button',{name:'Start trivia'})).toBeNull();
+ await fireEvent.press(screen.getByRole('button',{name:'Back'}));
+ expect(screen.getByRole('button',{name:'Start trivia'})).toBeTruthy();
+ expect(mockRouter.back).not.toHaveBeenCalled();expect(mockClient.calls.some(c=>c.fn==='quiz_start')).toBe(false);
+});
+
+it('section navigation invalidates a delayed notice save instead of reviving Start',async()=>{
+ let release!:(value:unknown)=>void;
+ mockClient.current={...quizSnapshot,preferences:{...quizSnapshot.preferences,notice_version:null,notice_accepted_at:null}};
+ mockClient.handler=async(fn,args)=>{
+  if(fn==='quiz_preferences')return new Promise(done=>{release=done;});
+  return fn==='quiz_history'?quizHistory():mockClient.current;
+ };
+ await render(<SportQuizScreen/>);await prepare();
+ await screen.findByRole('button',{name:'My progress'});
+ await fireEvent.press(screen.getByRole('button',{name:'My progress'}));
+ await act(()=>release({...quizReceipt('preferences',mockClient.calls.find(c=>c.fn==='quiz_preferences')!.args.p_request_id as string),preferences:{...quizSnapshot.preferences,version:2}}));
+ expect(mockClient.calls.some(c=>c.fn==='quiz_start')).toBe(false);
+ expect(screen.queryByRole('button',{name:'Start trivia'})).toBeNull();
+});
+
+
+it('makes a topic choice explicit and refuses All sports when its current pools become unavailable',async()=>{
+ const onStart=jest.fn();
+ const v=await render(<SportQuizPreparation snapshot={quizSnapshot} busy={false} onStart={onStart}/>);
+ expect(screen.getByText('Pick your topic')).toBeTruthy();
+ await fireEvent.press(screen.getByRole('button',{name:'All sports'}));
+ expect(screen.getByText('Your pick: All sports')).toBeTruthy();
+ await fireEvent.press(screen.getByRole('checkbox',{name:'I understand the trivia notice'}));
+ expect(screen.getByRole('button',{name:'Start trivia'})).toBeEnabled();
+ await v.rerender(<SportQuizPreparation snapshot={{...quizSnapshot,pools:quizSnapshot.pools.map(p=>({...p,allowed:false}))}} busy={false} onStart={onStart}/>);
+ expect(screen.getByRole('button',{name:'Start trivia'})).toBeDisabled();
+ await fireEvent.press(screen.getByRole('button',{name:'Start trivia'}));expect(onStart).not.toHaveBeenCalled();
+});
+
+
+it('Android Back returns from a quiz section before leaving the route',async()=>{
+ jest.replaceProperty(Platform,'OS','android');
+ let hardwareBack!:()=>boolean;
+ const remove=jest.fn();
+ jest.spyOn(BackHandler,'addEventListener').mockImplementation((_event,callback)=>{hardwareBack=callback as ()=>boolean;return {remove};});
+ const v=await render(<SportQuizScreen/>);await screen.findByRole('button',{name:'My progress'});
+ await fireEvent.press(screen.getByRole('button',{name:'My progress'}));
+ await act(()=>{expect(hardwareBack()).toBe(true);});
+ expect(screen.getByRole('button',{name:'Start trivia'})).toBeTruthy();
+ expect(hardwareBack()).toBe(false);expect(mockRouter.back).not.toHaveBeenCalled();
+ await v.unmount();expect(remove).toHaveBeenCalled();
+});
+
+
+it('a retained personal Start callback cannot launch after leaving preparation',async()=>{
+ await render(<SportQuizScreen/>);await screen.findByRole('button',{name:'Choose American football'});
+ await fireEvent.press(screen.getByRole('button',{name:'Choose American football'}));
+ await fireEvent.press(screen.getByRole('checkbox',{name:'I understand the trivia notice'}));
+ // RN0.88 transforms native host event props; retain the feature callback itself.
+ const control=screen.getByRole('button',{name:'Start trivia'});
+ let owner: typeof control.unstable_fiber | null = control.unstable_fiber;
+ while(owner && owner.type !== SportQuizPreparation) owner=owner.return;
+ const oldStart=owner?.memoizedProps.onStart;
+ expect(oldStart).toEqual(expect.any(Function));
+ await fireEvent.press(screen.getByRole('button',{name:'My progress'}));
+ await act(()=>oldStart('sport','American football',30));
+ expect(mockClient.calls.some(c=>c.fn==='quiz_start'||c.fn==='quiz_preferences')).toBe(false);
+ expect(screen.getByRole('button',{name:'Manual only · invitations off'})).toBeTruthy();
+});
+
+
+it('web topic and section buttons expose pressed state as selection changes',async()=>{
+ jest.replaceProperty(Platform,'OS','web');
+ const v=await render(<SportQuizPreparation snapshot={quizSnapshot} busy={false} onStart={jest.fn()}/>);
+ expect(screen.getByRole('button',{name:'All sports'}).props['aria-pressed']).toBe(false);
+ await fireEvent.press(screen.getByRole('button',{name:'All sports'}));
+ expect(screen.getByRole('button',{name:'All sports'}).props['aria-pressed']).toBe(true);
+ await v.unmount();await render(<SportQuizScreen/>);await screen.findByRole('button',{name:'My progress'});
+ expect(screen.getByRole('button',{name:'My round'}).props['aria-pressed']).toBe(true);
+ expect(screen.getByRole('button',{name:'My progress'}).props['aria-pressed']).toBe(false);
+ await fireEvent.press(screen.getByRole('button',{name:'My progress'}));
+ expect(screen.getByRole('button',{name:'My progress'}).props['aria-pressed']).toBe(true);
+ expect(screen.getByRole('button',{name:'My round'}).props['aria-pressed']).toBe(false);
 });

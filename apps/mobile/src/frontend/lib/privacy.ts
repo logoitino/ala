@@ -1,5 +1,5 @@
 /**
- * Own blocked-account reads and unblocks accept originating clients so Privacy callbacks cannot borrow another session.
+ * Own blocked-account and Activity friend reads/responses accept originating clients so callbacks cannot borrow another session.
  * Profile privacy, friends and blocking (PRIV-01). Every rule is enforced in the database
  * (`20261014090000_profile_privacy.sql`); this file only calls those functions and names things for the screens.
  * QUIZ-05: the `fun_facts` audience is read and sent only when the server returns it (databases without the QUIZ-05
@@ -99,8 +99,8 @@ export type FriendRow = {
 };
 
 /** @purpose Friends, requests waiting for you, and requests you sent. */
-export async function fetchMyFriends(): Promise<FriendRow[]> {
-  const rows = await callRpc<Record<string, unknown>[] | null>('list_my_friends');
+export async function fetchMyFriends(client = supabase): Promise<FriendRow[]> {
+  const rows = await callRpc<Record<string, unknown>[] | null>('list_my_friends', {}, client);
   return (rows ?? []).flatMap((r) => {
     const status = r.status === 'friend' || r.status === 'incoming' || r.status === 'outgoing' ? r.status : null;
     if (typeof r.profile_id !== 'string' || typeof r.request_id !== 'string' || !status) return [];
@@ -122,8 +122,8 @@ export async function requestFriend(profileId: string): Promise<'friends' | 'req
 }
 
 /** @purpose Accept or decline a request sent to you. The sender is never told about a decline. */
-export async function respondFriend(requestId: string, accept: boolean): Promise<void> {
-  await callRpc('respond_friend', { request_id: requestId, accept });
+export async function respondFriend(requestId: string, accept: boolean, client = supabase): Promise<void> {
+  await callRpc('respond_friend', { request_id: requestId, accept }, client);
 }
 
 /** @purpose Unfriend someone, or cancel a request you sent. */

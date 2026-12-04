@@ -11,6 +11,8 @@ import { fetchAdminSpotlightAwards } from '@/lib/admin';
 import { isMissingColumn } from '@/lib/dbErrors';
 import { fetchAdminShopProducts, slugify } from '@/lib/adminShop';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { assertCurrent, createOfflineActorClient, type OfflineActor, type OfflineActorClient } from '@/lib/offlineActor';
+import { BOOSTER_DETAILS_FIELDS, validateBoosterDetails } from '@/lib/boosterDetails';
 import type {
   CheerPoll,
   Disbursement,
@@ -131,15 +133,15 @@ function throwIf(error: { message?: string } | null, fallback: string): void {
  * @purpose Load the HS + NCAA catalog for the Schools tool.
  * @sideEffects `schools_and_teams` SELECT.
  */
-export async function fetchAdminSchools(): Promise<SchoolTeam[]> {
+export async function fetchAdminSchools(client: OfflineActorClient = supabase): Promise<SchoolTeam[]> {
   if (!isSupabaseConfigured) return [];
-  const primary = await supabase
+  const primary = await client
     .from('schools_and_teams')
     .select('id, name, mascot, level, division, region, city, malo_frozen')
     .order('name', { ascending: true });
   // Fallback for a hosted DB that hasn't picked up the `malo_frozen` column yet.
   const { data, error } = primary.error
-    ? await supabase
+    ? await client
         .from('schools_and_teams')
         .select('id, name, mascot, level, division, region, city')
         .order('name', { ascending: true })
@@ -570,9 +572,9 @@ export async function setVerificationStatus(
  * @purpose Load booster rows for Local Top Boosters.
  * @sideEffects `sponsorships` SELECT.
  */
-export async function fetchAdminBoosters(): Promise<Sponsorship[]> {
+export async function fetchAdminBoosters(client: OfflineActorClient = supabase): Promise<Sponsorship[]> {
   if (!isSupabaseConfigured) return [];
-  const { data, error } = await supabase
+  const { data, error } = await client
     .from('sponsorships')
     .select('*')
     .order('created_at', { ascending: false })
@@ -587,11 +589,17 @@ export async function fetchAdminBoosters(): Promise<Sponsorship[]> {
  */
 export async function upsertBooster(
   input: Partial<Sponsorship> & { business_name: string; amount_cents: number },
-): Promise<void> {
+  client?: OfflineActorClient,
+  actor?: OfflineActor,
+): Promise<Sponsorship> {
   if (!isSupabaseConfigured) throw new Error('Supabase is not configured.');
+  const newFields = BOOSTER_DETAILS_FIELDS.filter(field => Object.prototype.hasOwnProperty.call(input, field));
+  if (newFields.length && !actor) throw new Error('Sign in with a current admin account to publish business details.');
+  if (actor) assertCurrent(actor);
+  const publicDetails = validateBoosterDetails(input);
   const name = input.business_name.trim();
   if (!name) throw new Error('Add a business name.');
-  const payload = {
+  const payload: Pick<Sponsorship, 'business_name' | 'amount_cents'> & Partial<Sponsorship> = {
     business_name: name,
     school_team: (input.school_team ?? '').trim(),
     logo_url: (input.logo_url ?? '').trim(),
@@ -601,10 +609,24 @@ export async function upsertBooster(
     billing_interval: input.billing_interval || 'month',
     status: (input.status ?? 'active').trim() || 'active',
   };
-  const { error } = input.id
-    ? await supabase.from('sponsorships').update(payload).eq('id', input.id)
-    : await supabase.from('sponsorships').insert(payload);
-  throwIf(error, 'Could not save this booster.');
+  // Older editors omit these keys and must not clear already reviewed public destinations.
+  for (const field of newFields) payload[field] = publicDetails[field];
+  const transport = client ?? (actor ? await createOfflineActorClient(actor) : supabase);
+  if (actor) assertCurrent(actor);
+  const write = input.id
+    ? transport.from('sponsorships').update(payload).eq('id', input.id)
+    : transport.from('sponsorships').insert(payload as Pick<Sponsorship, 'business_name' | 'amount_cents'> & Partial<Sponsorship>);
+  const { data, error } = await write.select('*').single();
+  if (actor) assertCurrent(actor);
+  if (error) {
+    if (isMissingColumn(error)) throw new Error('Public booster details are not available on this database yet. Keep your draft and apply the reviewed update.');
+    throw new Error('Could not save this booster. Your draft is still here.');
+  }
+  const row = data as Record<string, unknown> | null;
+  if (!row || typeof row.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(row.id)
+    || (input.id && row.id !== input.id) || Object.entries(payload).some(([field,value]) => row[field] !== value))
+    throw new Error('Could not confirm this booster save. Refresh the row before trying again.');
+  return row as Sponsorship;
 }
 
 export type MaloOriginBar = { label: string; cents: number; count: number };

@@ -614,6 +614,21 @@
       ],
       "limitation": "No runtime follow analytics, new push pipeline or hosted/device verification; full personal-data export integration remains pending.",
       "next": "CREW with SUPPORT retains fixed read/write failures and owner applies reviewed SQL; PRIVACY_ENGINEERING reviews staff export/erasure before release."
+    },
+    {
+      "id": "booster-public-details",
+      "area": "app",
+      "owner": "SPONSOR_ADS",
+      "status": "partial",
+      "detects": "Local synthetic SQL/client/admin/UI regressions reject unsafe destinations, unauthorized public-field publication, stale actor/entry/action lifetimes and unsafe modal handoff. Admin confirmed-write errors and explicit app entry recovery expose current failures.",
+      "evidence": [
+        "docs/agents/BOOSTER-DETAIL-01.md",
+        "scripts/replay/booster-public-details.mjs",
+        "apps/mobile/src/frontend/components/Admin/__tests__/BoostersTool.test.tsx",
+        "apps/mobile/src/frontend/components/Local/__tests__/SponsorDetailSheet.test.tsx"
+      ],
+      "limitation": "No per-business link/contact/share events or passive hosted migration/consent/marketing-delivery sensor. Current user-visible errors are not guaranteed log delivery; missing/paused listings and failed reads remain distinct. Local tests do not verify real DNS/redirects, installed-device handlers or marketing outcomes.",
+      "next": "SUPPORT/INCIDENT_TRIAGE routes a reported exact listing/reproduction to SPONSOR_ADS and ADMIN; RLS_SECURITY handles permission defects. Owner reviews/applies migration and publishes explicit business-approved fields. Keep contact/account identifiers out of telemetry; use existing Support intake and Boosters/Polls correction desks."
     }
   ]
 }

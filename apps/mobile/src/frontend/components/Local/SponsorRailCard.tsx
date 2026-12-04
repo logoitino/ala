@@ -1,5 +1,6 @@
 /**
  * UX-39 separates actual tier faces, readable badges and search-highlight framing without inventing profile/Highlight identity links.
+ * BOOSTER-DETAIL-01 shares published tier labels with the detail sheet and preserves whole business logos.
  * Compact sponsor card on Local Boosters: logo or initials, full business/school names and tier badge.
  * UX-12 keeps names readable while reducing logo/padding bulk; content determines height.
  * Reports its x offset so the hub can scroll a searched booster into view
@@ -10,7 +11,7 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { AnimatedButton } from '@/components/UI/AnimatedButton';
 import { cardShadow, colors, radii } from '@/constants/theme';
-import { initialsForBusiness, sponsorTierById } from '@/data/sponsorships';
+import { initialsForBusiness, sponsorTierById, type SponsorTier } from '@/data/sponsorships';
 import { mediaUri } from '@/lib/media';
 import { FOCAL } from '@/theme/motion';
 import { figtree, TYPE } from '@/theme/fonts';
@@ -21,13 +22,15 @@ export function SponsorRailCard({
   highlighted,
   onLayoutX,
   onPress,
+  tier,
 }: {
   sponsor: Sponsorship;
+  tier?: SponsorTier;
   highlighted: boolean;
   onLayoutX: (x: number) => void;
   onPress: () => void;
 }) {
-  const pack = sponsorTierById(sponsor.tier);
+  const pack = tier ?? sponsorTierById(sponsor.tier);
   const logo = mediaUri(sponsor.logo_url);
   return (
     <View onLayout={(event) => onLayoutX(event.nativeEvent.layout.x)}>
@@ -45,7 +48,7 @@ export function SponsorRailCard({
       >
         <View style={[styles.sponsorLogo, !logo && styles.sponsorInitialsBox]}>
           {logo ? (
-            <Image source={{ uri: logo }} resizeMode="cover" style={styles.sponsorLogoImage} />
+            <Image source={{ uri: logo }} resizeMode="contain" style={styles.sponsorLogoImage} />
           ) : (
             <Text style={styles.sponsorInitials}>{initialsForBusiness(sponsor.business_name)}</Text>
           )}

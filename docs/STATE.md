@@ -1,7 +1,7 @@
 <!-- Current local implementation and observed readiness; hosted activation requires original evidence. -->
 # STATE — read this first
 
-**Last updated:** 2026-12-02 — UX-43 own profile parity/routing; earlier UX-42 tighter spacing across fan screens; earlier UX-41 compact uploader-first Highlights attribution (full gate 390 suites/3710 tests + 217 portal exit0); earlier: VAULT-02 local metadata library implemented: independent server-only creator/viewer records, defaultoff/billingmediafalse, scopedcollection/audience/pin/editor andadminreadiness/pause.30SQLVault+123existing assertions,91focused tests/typecheck andindependentreviews passed; finalfullgate388mobile suites3688tests+217portal passedliteralexit0 at2026-12-02T15:11:37Z. Existingone-timeExclusive rightsunchanged, no hostedSQL/newbilling/mediaplayback/price. Actualwide/320unavailable panel verified; populated/editor/native/AT separate. SameDaylight/sharedcontrols/reducedmotion, originalcheckout preserved.
+**Last updated:** 2026-12-04 — CONSOLIDATE-01 locally complete: both app checkouts merged on codex/consolidated-20261204, full repository/detection gates and independent source/documentation reviews pass; booster41/Vault30 SQL checks pass. Original source/index preserved. Current Android/runtime/hosted and remote delivery acceptance remain open.
 
 This is the living state of Tapua'i Sports (`ala-sports`). Other docs describe how things *should* work; this file is **where the project is right now**.
 
@@ -178,6 +178,10 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
 
 ## 4. Recent changes (rolling — newest first)
 
+### 2026-12-04 — CONSOLIDATE-01 local source merge
+
+Merged original-checkout Auth/Activity recovery, booster discovery, quiz and bounded-upload repairs with existing main integration, Vault metadata library, uploader attribution, own-profile parity and compact UI work on `codex/consolidated-20261204`. Original checkout/index preserved through verified source snapshot `3161014`; integration starts at `a24d6ef`. Full repository/detection gates and independent source/documentation reviews pass; booster41/Vault30 SQL checks pass. GitHub/Expo58 reference unavailable; retained source documentation exception applies. Runtime/hosted/release acceptance remains open. [Custody and evidence](agents/INTEGRATE-UI-01.md#consolidate-01--two-checkout-consolidation-2026-12-04).
+
 - **2026-12-02 — UX-43 own profile parity:** your own account name in Highlights opens your Profile tab (`/profile`); Filmer first-clip invitation only before your first confirmed-loaded post; web Upload beside Highlights/Stats/Vault/Manage; own Stats for non-athlete accounts from loaded posts (unknown shows —). Session-scoped filmer stats. [UX-43](agents/UX-43.md).
 
 - **2026-12-02 — UX-42 tighter social-style spacing:** shared space tokens and a bounded literal padding/gap/margin and oversized tile-floor pass across fan screens (≥44 targets kept; Admin/Operator/landing/video overlay/media and functional dock clearances excluded). Presentation only. [UX-42](agents/UX-42.md).
@@ -197,6 +201,23 @@ Verified 2026-09-28 on the `seiuliian` Mac. These are real constraints, not pref
 - **2026-12-01 — UX-38 on integrated source:** existing foil CardShine keeps caller tier/school/award colors and normal geometry/timing, now cancels and hides decorative motion for live reduced/unknown preference and unmount, explicitly input/AT-hidden. Upload-limit facts gain pale jade/slate/cyan faces with common readable ink and bounded wrapping; exact45s/8MB/10photos text/spoken rules/actions unchanged. Selected admin-ready and independentprecode accepted21:51:44Z; verificationpending, native/OS/AT separate. [UX-38](agents/UX-38.md). No new API/data/provider/dependency/publication.
 
 - **2026-12-01 — Local latest-main integration (INTEGRATE-UI-01):** snapshot829ebf4 preserves86current source/docs changes without moving original835checkout/index. Separate integration branch combines fetched maina479d0b (UPLOAD-STUDIO-01) with newer account/actor/privacy/UI source. Both documentation histories and ownership keep entries retained; generated docs regenerated. Semantic review required profile-grid editor account/post lifetime and late-toast guards; fixed locally without backend/permission/Vault/Flash changes. Full merged checks pending; no GitHub push/main move/deploy/hosted writes. [Integration record](agents/INTEGRATE-UI-01.md).
+
+- 2026-12-02: RELEASE-AUDIT-01 defines finite release basics and pass/fail evidence. Auth cold-start profile/storage/session errors now expose protected Retry rather than endless loading; web quiz selected state and sidebar current page are explicit.86 root focused,52 Activity and27 consumer tests plus independent frozen-source reviews pass; full repository gate passes21:36:27Z. Local audit complete, release held. [Audit ledger](agents/RELEASE-AUDIT-01.md) preserves current-build, privacy/runtime/hosted and older Android upload blockers.
+
+- 2026-12-02: QUIZ-UX-01 answer-feedback repair separates the actual wrong choice (red X/Incorrect) from the green correct answer in reveal and recap. Pending answers use neutral Your choice/Checking feedback; existing server grading/shown positions, cues, rewards, privacy and Next/End remain authoritative. Initial missing-feedback regressions reproduced;210 focused tests/typecheck, independent source review and full repository gate pass; evidence in [task](agents/QUIZ-UX-01.md).
+
+- 2026-12-02: QUIZ-UX-01 organizes existing rounds, groups, Life Playbook and private progress into selected sections; compact illustrated topics/timing, wider idle web view, phone-width round stage and readable large-text fallback. Local/Android Back and render-bound Start prevent hidden old preparation; all notices/quotas/rewards/recovery/withdrawal remain.194 focused tests/typecheck, independent final source review and full gate exit0; actual scope and runtime limits in [task](agents/QUIZ-UX-01.md).
+
+- 2026-12-02: UPLOAD-RETURN-01 bounds native prepared-video reads before Storage, rejects oversize/padded/partial reads, closes handles and preserves the original account. Existing upload review retains draft/Close/retry on size/read errors; web/photos/avatars and45s/8MiB unchanged. 120 focused tests, independent corrected-source review and full gate exit0; [task evidence](agents/UPLOAD-RETURN-01.md) keeps older installed Android blank-screen/device acceptance open.
+
+- 2026-12-01 — [BOOSTER-DETAIL-01](agents/BOOSTER-DETAIL-01.md) final full `pnpm check` quality-gate passed23:09:55Z–23:13:53Z, exit0 including217portal tests;107focused+18integration/41SQLchecks, frozen independent source/supplement reviews and final fingerprint pass. Data, generated database types, Infrastructure Register, Coverage, Layers, Exit/Security and actual coordinator/task records synchronized; no live role/payment/provider changes. Local source complete; operator applies reviewed migration/publishes business-approved fields and verifies current web/Android/iOS.
+
+
+- 2026-12-01 — [BOOSTER-DETAIL-01](agents/BOOSTER-DETAIL-01.md) local source completed after renewed admin-first gate: explicit validated business fields/canonical profile mapping, all-tier card/search/older shared entry details, original-actor fresh action reads, rendered opening/Retry epochs and native dismissal sequencing.107focusedtests/41localSQLchecks/TypeScript pass; independent admin/fan freezes match, Data map0rules/Exit/Security refreshed. Full repository gate running. Existing paid amount/Aura/roles/access preserved; no hosted SQL/contact publication or device acceptance.
+
+
+- 2026-12-01 — [BOOSTER-DETAIL-01](agents/BOOSTER-DETAIL-01.md): owner approved business discovery options; regular rail/search currently only highlight. Root adds explicit public-contact/account editor and Coverage map before app implementation, backend worker adds nullable reviewed fields/SQL/raw-member guards. Admin5focusedtests and tsc pass; independent review pending. Jev not reached (missing Python dotenv), no score. No payment/role or provider publication.
+
 
 - **2026-12-01 — Owned Metro preview memory recovery:**8102task174320 exited134; retained fatal log confirms about4GiB V8 heap limit after repeated incremental bundling. Host32GiB/52% memoryfree checked; restarted only ownedpreview task282767 with8GiB Nodeheap andoneworker. Home response app root/noServerError/unknownmodule verified, terminal-owned8081 unchanged. Developmentheadroom only—not a memoryleakfix or native/productionacceptance. [Troubleshooting](engineering/TROUBLESHOOTING.md#0d-long-running-metro-preview-exits134-with-a-javascript-heap-limit) recordslimits; noapp/dependency/configedit.
 

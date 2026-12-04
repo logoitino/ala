@@ -1,11 +1,13 @@
 /** QUIZ-04 visible journeys with the real screen, hooks and SDK validators: the "This week" strip, the personal level,
+ * QUIZ-UX-01 navigates to existing Life/progress options before testing original source/withdrawal behavior.
  * the Life Playbook opt-in (notice version, Turn on / Not now / Turn off), the Life home (only returned chapters, no
  * age or unlock wording, progress as "seen N of M"), a Life round through quiz_life_start, quiet hiding when the Life
  * migration is missing, honest retry wording, history labels / correction notes / erase copy, group pages without
  * Life, and no Give or money controls on Life screens. Database responses are synthetic.
  */
-import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { AppState } from 'react-native';
+import {LifePlaybookHome} from '@/components/SportQuiz/LifePlaybookHome';
 import { SportQuizScreen } from '@/components/SportQuiz/SportQuizScreen';
 import { LIFE_READ_ERROR } from '@/hooks/useLifePlaybook';
 import { quizHistory, quizNow, quizReceipt } from '@/lib/__fixtures__/timedSportQuizFixtures';
@@ -101,6 +103,7 @@ function server(o: ServerOptions = {}) {
 }
 beforeEach(() => { jest.clearAllMocks(); mockNonce = 0; mockClient.calls = []; Object.defineProperty(AppState, 'currentState', { configurable: true, value: 'active' }); jest.spyOn(AppState, 'addEventListener').mockImplementation(() => ({ remove: jest.fn() })); });
 afterEach(() => jest.restoreAllMocks());
+async function openSection(name: string) {await fireEvent.press(await screen.findByRole('button', {name}));}
 const NO_AGE = /\bage\b|\bages\b|unlock|16\+|13\+|\bolder\b|years old|\bbirth/i;
 const NO_MONEY_UI = /donat|checkout|pay now|\$\s?\d/i;
 
@@ -108,19 +111,21 @@ it('hides every Life piece and the level quietly when the migration is not switc
     mockClient.handler = server({ life: missing, levelRead: missing });
     await render(<SportQuizScreen/>);
     expect(await screen.findByText('This week')).toBeTruthy();
+    expect(screen.queryByText('Your level')).toBeNull();
+    expect(screen.getByLabelText('Your round: Ready to play')).toBeTruthy();
+    expect(screen.getByLabelText('Group round: Ready to play')).toBeTruthy();
+    await openSection('My progress');
     await screen.findByText('Your badges');
     expect(screen.queryByText(/Life Playbook/)).toBeNull();
     expect(screen.queryByText('Your level')).toBeNull();
     expect(screen.queryByText(LIFE_READ_ERROR)).toBeNull();
     expect(screen.queryByText(/not switched on/i)).toBeNull();
-    // The strip still has the personal and group rows.
-    expect(screen.getByLabelText('Your round: Ready to play')).toBeTruthy();
-    expect(screen.getByLabelText('Group round: Ready to play')).toBeTruthy();
+    // The root strip assertions above prove both existing opportunities remain available.
 });
 
 it('shows no Life teaser at all while trivia.life is off', async () => {
     mockClient.handler = server({ life: lifeSnapshot({ availability: 'off' }, false) });
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('My progress');
     await screen.findByText('Your badges');
     expect(screen.queryByText(/Life Playbook|real-life skills/i)).toBeNull();
     expect(calls('quiz_life_chapters')).toHaveLength(0);
@@ -174,7 +179,7 @@ it('the top level says so instead of a next step', async () => {
 
 it('opt-in card: §4 notice with the trusted-adult line, nothing preselected; Not now writes nothing; Turn on sends the notice version', async () => {
     mockClient.handler = server({ life: lifeSnapshot({}, false) });
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('Life Playbook');
     expect(await screen.findByText('Life Playbook: real-life skills, sports style.')).toBeTruthy();
     expect(screen.getByText(/It teaches general ideas, not advice for your situation, and never recommends products\./)).toBeTruthy();
     expect(screen.getByText('For real decisions, talk with a parent, guardian, school counselor or another trusted adult.')).toBeTruthy();
@@ -197,7 +202,7 @@ it('opt-in card: §4 notice with the trusted-adult line, nothing preselected; No
 
 it('Turn off is reachable, says it ends an open Life round and sends no notice', async () => {
     mockClient.handler = server();
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('Life Playbook');
     const off = await screen.findByRole('button', { name: 'Turn off Life Playbook' });
     expect(screen.getByText(/Turning Life Playbook off ends any open Life Playbook round/)).toBeTruthy();
     await fireEvent.press(off);
@@ -207,7 +212,7 @@ it('Turn off is reachable, says it ends an open Life round and sends no notice',
 
 it.each(['off', 'paused', 'not_enrolled'] as const)('Turn off stays reachable for an account that opted in while Life is %s (the withdrawal right)', async availability => {
     mockClient.handler = server({ life: lifeSnapshot({ availability }) });
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('Life Playbook');
     expect(await screen.findByText('Life Playbook isn’t available right now. Your setting is saved.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Start Life Playbook round' })).toBeNull();
     expect(calls('quiz_life_chapters')).toHaveLength(0);
@@ -239,7 +244,7 @@ it('on separate weekly rounds Skip names your own round, and its confirmation sa
 it('names only the chapters the server returns, with no age, unlock, credit or tax wording anywhere', async () => {
     // Even if progress carried another chapter, only chapters from the chapter list are named.
     mockClient.handler = server({ progress: [chapterProgress('money_huddle', 'Money Huddle'), chapterProgress('smart_plays', 'Smart Plays')] });
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('Life Playbook');
     expect(await screen.findByText('Money Huddle')).toBeTruthy();
     for (const title of ['Savings Season', 'Scam Defense']) expect(screen.getByText(title)).toBeTruthy();
     expect(screen.queryByText(/Smart Plays/)).toBeNull();
@@ -255,9 +260,10 @@ it('shows a private Life badge on a chapter at Varsity and on the shelf without 
     const shelf = badgeShelf([{ id: 'badge-life', label: 'Money Huddle Playbook', kind: 'life', sport: null, period: 'lifetime', visibility: 'private', issued_at: quizNow }]);
     const base = server({ progress: [chapterProgress('money_huddle', 'Money Huddle', { rank: 1, level: 'varsity', level_label: 'Varsity', badge_earned: true, facts: 15 })] });
     mockClient.handler = (fn, args) => fn === 'quiz_badge_shelf' ? shelf : base(fn, args);
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('Life Playbook');
     expect(await screen.findByText('Money Huddle Playbook badge earned. Only you see it.')).toBeTruthy();
     expect(screen.getByText('Chapter level: Varsity')).toBeTruthy();
+    await openSection('My progress');
     expect(await screen.findByText('Life Playbook chapter badge · Only you see it')).toBeTruthy();
     expect(screen.queryByRole('switch', { name: /Money Huddle Playbook/ })).toBeNull();
 });
@@ -265,7 +271,7 @@ it('shows a private Life badge on a chapter at Varsity and on the shelf without 
 it('starts a Life round with quiz_life_start (life kind, chapter, 90 s default) and reuses the round UI; End names life', async () => {
     const snapshot = { ...separateSnapshot, week_spent: true, week_spent_by_kind: { personal: true, group: false, life: false } };
     mockClient.handler = server({ snapshot });
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('Life Playbook');
     await fireEvent.press(await screen.findByRole('button', { name: 'Choose Money Huddle' }));
     expect(screen.getByRole('button', { name: '90 seconds' }).props.accessibilityState).toMatchObject({ selected: true });
     const start = screen.getByRole('button', { name: 'Start Life Playbook round' });
@@ -286,10 +292,10 @@ it('starts a Life round with quiz_life_start (life kind, chapter, 90 s default) 
 
 it('a 30-second Life round is allowed and "any open chapter" sends a null chapter', async () => {
     mockClient.handler = server();
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('Life Playbook');
     await fireEvent.press(await screen.findByRole('button', { name: '30 seconds · quicker' }));
-    // The personal round's checkbox is on the same page; the Life one has its own name.
-    expect(screen.getByRole('checkbox', { name: 'I understand the trivia notice' })).toBeTruthy();
+    // Only the chosen preparation is shown; the original Life consent remains explicit.
+    expect(screen.queryByRole('checkbox', { name: 'I understand the trivia notice' })).toBeNull();
     await fireEvent.press(screen.getByRole('checkbox', { name: 'I understand the trivia notice and choose to play Life Playbook' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Start Life Playbook round' }));
     await screen.findByText('Question 1 of 5');
@@ -299,7 +305,7 @@ it('a 30-second Life round is allowed and "any open chapter" sends a null chapte
 it('Life screens and the Life round never show Give, checkout or amounts', async () => {
     const snapshot = { ...separateSnapshot, week_spent: true, week_spent_by_kind: { personal: true, group: false, life: false } };
     mockClient.handler = server({ snapshot });
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('Life Playbook');
     await screen.findByText('Money Huddle');
     expect(screen.queryAllByText(NO_MONEY_UI)).toHaveLength(0);
     await fireEvent.press(screen.getByRole('checkbox', { name: 'I understand the trivia notice and choose to play Life Playbook' }));
@@ -314,7 +320,7 @@ it('Life history sits with own history, labelled, and a voided item shows its co
         { position: 1, status: 'void', question: lifeQuestion(1), result: { answered_option: 0, correct_option: 0, was_correct: null, explanation: 'A budget plans spending.', completed_at: quizNow, position: 1, item_status: 'void' },
             correction_reason: 'An outdated fact was fixed.' }] }] };
     mockClient.handler = server({ history });
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('My progress');
     expect(await screen.findByText(/Life Playbook round · completed/)).toBeTruthy();
     expect(screen.getByText('Question 1: corrected')).toBeTruthy();
     expect(screen.getByText('Correction: An outdated fact was fixed.')).toBeTruthy();
@@ -322,12 +328,12 @@ it('Life history sits with own history, labelled, and a voided item shows its co
 
 it('clear-history copy covers levels, and Life Playbook levels only when Life is known to the account', async () => {
     mockClient.handler = server();
-    const view = await render(<SportQuizScreen/>);
+    const view = await render(<SportQuizScreen/>); await openSection('My progress'); await openSection('My progress');
     expect(await screen.findByText(/your level, your Life Playbook chapter levels/)).toBeTruthy();
     expect(screen.getByText(/your round, group round and Life Playbook round\) stay used/)).toBeTruthy();
     await view.unmount();
     mockClient.handler = server({ life: missing });
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('My progress');
     expect(await screen.findByText(/badges, your level, receipts/)).toBeTruthy();
     expect(screen.queryByText(/Life Playbook/)).toBeNull();
 });
@@ -337,7 +343,10 @@ it('a group page never shows Life, and its round says group play never uses up y
     const snapshot = { ...separateSnapshot, week_spent: true, week_spent_by_kind: { personal: true, group: false, life: false } };
     mockClient.handler = server({ mine, snapshot });
     await render(<SportQuizScreen/>);
+    await openSection('Life Playbook');
     await screen.findByText('Money Huddle');
+    await fireEvent.press(screen.getByRole('button', {name: 'Back'}));
+    await openSection('Play together');
     await fireEvent.press(screen.getByRole('button', { name: 'Open Family group' }));
     await screen.findByText('Lani (you) · made the group');
     expect(screen.queryByText('Money Huddle')).toBeNull();
@@ -362,7 +371,7 @@ it('a first-time account saves the trivia notice before the Life Start (the serv
         }
         return base(fn, args);
     };
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('Life Playbook');
     await fireEvent.press(await screen.findByRole('checkbox', { name: 'I understand the trivia notice and choose to play Life Playbook' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Start Life Playbook round' }));
     expect(await screen.findByText('Question 1 of 5')).toBeTruthy();
@@ -373,8 +382,22 @@ it('a first-time account saves the trivia notice before the Life Start (the serv
 
 it('Turn on is confirmed in a polite live region', async () => {
     mockClient.handler = server({ life: lifeSnapshot({}, false) });
-    await render(<SportQuizScreen/>);
+    await render(<SportQuizScreen/>); await openSection('Life Playbook');
     await fireEvent.press(await screen.findByRole('button', { name: 'Turn on Life Playbook' }));
     const notice = await screen.findByText('Life Playbook is on.');
     expect(notice.props.accessibilityLiveRegion).toBe('polite');
+});
+
+
+it('a retained Life Start cannot launch after navigating to progress',async()=>{
+ mockClient.handler=server();await render(<SportQuizScreen/>);await openSection('Life Playbook');
+ await fireEvent.press(screen.getByRole('checkbox',{name:'I understand the trivia notice and choose to play Life Playbook'}));
+ const control=screen.getByRole('button',{name:'Start Life Playbook round'});
+ let owner: typeof control.unstable_fiber | null = control.unstable_fiber;
+ while(owner && owner.type !== LifePlaybookHome) owner=owner.return;
+ const oldStart=owner?.memoizedProps.onStart;
+ expect(oldStart).toEqual(expect.any(Function));
+ await openSection('My progress');await act(()=>oldStart(null,90));
+ expect(calls('quiz_life_start')).toHaveLength(0);expect(calls('quiz_preferences')).toHaveLength(0);
+ expect(screen.getByText('Your badges')).toBeTruthy();
 });

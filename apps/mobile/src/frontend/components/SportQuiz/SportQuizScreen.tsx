@@ -14,10 +14,12 @@
  * Highlight Play (`autoPlay`) starts a 30-second all-sports round only when this account already saved the trivia notice.
  * A live round fills a phone-width stage so the question and answers stay on screen.
  * The fan bar stays pinned at the bottom so Home is always one tap, including during a round (leaving ends it).
+ * QUIZ-UX-01 groups idle discovery into source-authorized sections; local navigation cancels unstarted intent.
+ * Live/pending/uncertain/terminal recovery and privacy controls stay available outside those sections.
  * @sideEffects Explicit account/round SDK actions and usable Back/account Home; no automatic Start or secret persistence.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, Platform, ScrollView, StyleSheet, Text, View, type TextInstance } from 'react-native';
+import { AccessibilityInfo, AppState, BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type TextInstance, type ScrollViewInstance } from 'react-native';
 import { useIsFocused, useRouter, type Href } from 'expo-router';
 import { ScreenShell } from '@/components/ScreenShell';
 import { PlayNavBar } from '@/components/UI/PlayNavBar';
@@ -55,6 +57,18 @@ import { NOT_SWITCHED_ON } from '@/lib/rpc';
 /** `life` is set (a chapter id, or null for any open chapter) only for a Life Playbook round. */
 type PreparationIntent = { topic: TimedQuizTopic; sport: string | null; duration: 30 | 90; group: string | null; life?: LifeChapterId | null; key: string; generation: number };
 type GroupPreparation = { groupId: string; label: string; theme: string | null };
+type QuizSection = 'play' | 'groups' | 'life' | 'progress';
+const SECTION_LABELS: Record<QuizSection, string> = {play: 'My round', groups: 'Play together', life: 'Life Playbook', progress: 'My progress'};
+const SECTION_HINTS: Record<QuizSection, string> = {play: 'Topics & timing', groups: 'Family & friends', life: 'Everyday skills', progress: 'Badges & history'};
+/** Selected sections are real controls; accents stay decorative and labels can wrap at large text sizes. */
+function SectionChoice({section, selected, disabled, stacked, wide, onPress}: {section: QuizSection; selected: boolean; disabled: boolean; stacked: boolean; wide: boolean; onPress: () => void}) {
+    return <Pressable {...(Platform.OS === 'web' ? {'aria-pressed': selected} : {})} accessibilityRole="button" accessibilityLabel={SECTION_LABELS[section]}
+        accessibilityState={{selected, disabled}} disabled={disabled} onPress={onPress}
+        style={({pressed}) => [styles.sectionTab, wide && styles.wideTab, stacked && styles.fullTab, selected && styles.selectedTab, (pressed || disabled) && styles.tabDim]}>
+        <Text style={[styles.tabLabel, selected && styles.selectedTabLabel]}>{SECTION_LABELS[section]}</Text>
+        <Text style={[styles.tabHint, selected && styles.selectedTabLabel]}>{SECTION_HINTS[section]}</Text>
+    </Pressable>;
+}
 const isForeground = () => (AppState.currentState === 'active' || AppState.currentState == null) && !(Platform.OS === 'web' && typeof document !== 'undefined' && document.visibilityState !== 'visible');
 /** @purpose Remount preparation/round with canonical identity, while navigation remains available during every state. */
 export function SportQuizScreen({ initialSport = null, learnAthlete = null, autoPlay = false }: { initialSport?: string | null; learnAthlete?: string | null; autoPlay?: boolean } = {}) { const quiz = useSportQuiz(); const focused = useIsFocused(); return <ScreenShell edges={['top', 'left', 'right']} style={styles.docked}><QuizFxProvider focused={focused}><SportQuizContent key={quiz.identityKey ?? 'unavailable'} quiz={quiz} initialSport={initialSport} learnAthlete={learnAthlete} autoPlay={autoPlay}/></QuizFxProvider></ScreenShell>; }
@@ -89,6 +103,12 @@ function SportQuizContent({ quiz, initialSport, learnAthlete, autoPlay }: {
     const badges = useTriviaBadges(quiz.identityKey, quiz.profileId);
     const reports = useQuestionReports(quiz.profileId);
     const [groupPrep, setGroupPrep] = useState<GroupPreparation | null>(null);
+    const [chosenSection, setChosenSection] = useState<QuizSection>('play');
+    const scrollRef = useRef<ScrollViewInstance>(null);
+    const localBack = useRef<() => boolean>(() => false);
+    const {fontScale, width} = useWindowDimensions();
+    // Retained callbacks consult the current admission, not the render that created the control.
+    const navigation = useRef({local: false, disabled: true, sections: [] as QuizSection[]});
     // Where a screen reader goes after a control it pressed disappears: the strip (or the page title) after "Back to
     // this week's rounds", the skipped line after Skip.
     const titleRef = useRef<TextInstance>(null);
@@ -193,13 +213,10 @@ function SportQuizContent({ quiz, initialSport, learnAthlete, autoPlay }: {
         void badges.refresh();
     }, [round.ended]); // eslint-disable-line react-hooks/exhaustive-deps -- run once per finished round
     const home = () => { invalidatePreparation(); round.leave('left_page'); router.replace(ROLE_HOME[auth.role] as Href); };
-    const back = () => { invalidatePreparation(); round.leave('left_page'); if (router.canGoBack())
-        router.back();
-    else
-        router.replace(ROLE_HOME[auth.role] as Href); };
+    const renderedPreparation = {key: sourceKey, generation: preparation.current.generation};
     const start = async (topic: TimedQuizTopic, sport: string | null, duration: 30 | 90, group: string | null = null, lifeChapter?: LifeChapterId | null) => {
         if (!s) return;
-        const choice = { topic, sport, duration, group, life: lifeChapter, key: sourceKey, generation: preparation.current.generation };
+        const choice = { topic, sport, duration, group, life: lifeChapter, ...renderedPreparation };
         if (!validIntent(choice)) return;
         if (s.preferences.notice_version !== TIMED_QUIZ_NOTICE_VERSION) {
             const receipt = await quiz.savePreferences({ invitation_mode: s.preferences.invitation_mode, topic_mode: s.preferences.topic_mode, notice_version: TIMED_QUIZ_NOTICE_VERSION });
@@ -243,15 +260,55 @@ function SportQuizContent({ quiz, initialSport, learnAthlete, autoPlay }: {
         ? (groupSpent ? 'You’ve played this week’s group round. Your own round is separate.' : round.ended ? 'Tap Back to this week’s rounds first.' : !s.groups_available ? 'Group rounds are paused right now.' : null)
         : s.week_spent || round.ended ? 'You’ve used this week’s round. Come back next week to play with your group.' : !s.groups_available ? 'Group rounds are paused right now.' : null;
     // Group pages never show Life; Life also hides entirely when its migration is missing.
-    const groupPageOpen = !!groups.openId && groupsVisible;
+    const lifeAllowed = !life.switchedOff && lifeVisible(life.snapshot);
+    const section: QuizSection = chosenSection === 'groups' && !groupsVisible || chosenSection === 'life' && !lifeAllowed || chosenSection === 'progress' && !s?.profile_id ? 'play' : chosenSection;
+    const groupPageOpen = section === 'groups' && !!groups.openId && groupsVisible;
     const lifeShown = !groupPageOpen && !life.switchedOff && lifeVisible(life.snapshot);
     const lifeRow = separate && !groupPageOpen && lifeOn(life.snapshot) ? life.snapshot : null;
     const lifeCanStart = idle && !round.ended && !groupPrep && lifeOn(life.snapshot);
     const lifeNotice = !groupPageOpen ? <Text accessibilityLiveRegion="polite" style={life.notice ? styles.body : styles.srOnly}>{life.notice ?? ''}</Text> : null;
+    const localNavigation = focused && isForeground() && idle && !round.ended && !round.pendingAnswer?.uncertain && s?.attempt?.status !== 'issued';
+    const navigationDisabled = !!round.busy || (!!quiz.busy && quiz.busy !== 'preferences') || !!groups.busy || life.saving;
+    const sections: QuizSection[] = ['play', ...(groupsVisible ? ['groups' as const] : []), ...(lifeAllowed ? ['life' as const] : []), ...(s?.profile_id ? ['progress' as const] : [])];
+    navigation.current = {local: localNavigation, disabled: navigationDisabled, sections};
+    const navigationCurrent = () => {const p = preparation.current; return p.active && p.focused && p.foreground && isForeground();};
+    const changeSection = (next: QuizSection) => {
+        const n = navigation.current;
+        if (!navigationCurrent() || !n.local || n.disabled || !n.sections.includes(next)) return;
+        invalidatePreparation(); setGroupPrep(null); setChosenSection(next);
+        scrollRef.current?.scrollTo({y: 0, animated: false});
+    };
+    const backWithinQuiz = () => {
+        const n = navigation.current;
+        if (!navigationCurrent() || !n.local) return false;
+        if (n.disabled) return !!groupPrep || groupPageOpen || section !== 'play';
+        if (groupPrep) { invalidatePreparation(); setGroupPrep(null); return true; }
+        if (groupPageOpen) { invalidatePreparation(); groups.close(); return true; }
+        if (section !== 'play') { changeSection('play'); return true; }
+        return false;
+    };
+    const back = () => { if (backWithinQuiz()) return; invalidatePreparation(); round.leave('left_page'); if (router.canGoBack())
+        router.back();
+    else
+        router.replace(ROLE_HOME[auth.role] as Href); };
+    const localBackBlocked = localNavigation && navigationDisabled && (!!groupPrep || groupPageOpen || section !== 'play');
+    localBack.current = backWithinQuiz;
+    useEffect(() => {
+        if (Platform.OS !== 'android' || !focused) return;
+        const subscription = BackHandler.addEventListener('hardwareBackPress', () => localBack.current());
+        return () => subscription.remove();
+    }, [focused]);
+    // Preferences/erasure stay reachable while a round exists, including uncertain and server-issued states.
+    const showProgress = section === 'progress' || !idle || round.ended || !!round.pendingAnswer?.uncertain || s?.attempt?.status === 'issued';
     const leave = () => { invalidatePreparation(); round.leave('left_page'); };
-    return <View style={[styles.phone, (inRound || round.pendingStart) && styles.stage]}><ScrollView style={styles.scroll} contentContainerStyle={styles.page}>
- <View style={styles.stageBar}><QuizButton label="Back" quiet onPress={back}/><QuizButton label="Account Home" quiet onPress={home}/><QuizSoundToggle/></View>
- <View style={styles.hero}><Text style={styles.heroKicker}>Trivia</Text><Text ref={titleRef} accessibilityRole="header" style={styles.heroTitle}>Sport Pop Quiz</Text><Text style={styles.heroCopy}>Optional timed trivia · Testing only</Text></View>
+    return <View style={[styles.phone, Platform.OS === 'web' && idle && !round.ended && styles.desktop, (inRound || round.pendingStart) && styles.stage]}><ScrollView ref={scrollRef} style={styles.scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
+ <View style={styles.stageBar}><QuizButton label="Back" quiet disabled={localBackBlocked} hint={localBackBlocked ? 'Available when the current save finishes.' : undefined} onPress={back}/><QuizButton label="Account Home" quiet onPress={home}/><QuizSoundToggle/></View>
+ <View style={[styles.hero, (inRound || round.pendingStart) && styles.liveHero]}><Text style={styles.heroKicker}>Trivia</Text><Text ref={titleRef} accessibilityRole="header" style={[styles.heroTitle, (inRound || round.pendingStart) && styles.liveTitle]}>Sport Pop Quiz</Text>
+ {!inRound && !round.pendingStart ? <Text style={styles.heroLede}>Pick your play. Discover something new.</Text> : null}
+ <Text style={styles.heroCopy}>Optional timed trivia · Testing only</Text></View>
+ {s && localNavigation && !groupPrep && !groupPageOpen ? <View style={styles.sectionTabs}>
+ {sections.map(tab => <SectionChoice key={tab} section={tab} selected={section === tab} disabled={navigationDisabled} stacked={fontScale > 1.3} wide={Platform.OS === 'web' && width >= 700} onPress={() => changeSection(tab)}/>)}
+ </View> : null}
  {(inRound || round.pendingStart) ? <SportQuizRound round={round} busy={busy} reports={reports} auraUserId={auth.user?.id ?? null}/> : null}
  {quiz.loading && !s ? <Text style={styles.body}>Checking quiz availability…</Text> : null}{!s && !quiz.loading && !quiz.error ? <Text style={styles.body}>Trivia is not available for this account. You can keep browsing.</Text> : null}
  {quiz.error ? <Text accessibilityRole="alert" style={styles.alert}>{quiz.error === NOT_SWITCHED_ON
@@ -263,12 +320,12 @@ function SportQuizContent({ quiz, initialSport, learnAthlete, autoPlay }: {
  ) : null}
  {!s && quiz.error ? <QuizButton label="Refresh quiz" quiet disabled={busy} onPress={() => { void quiz.refresh(); void life.refresh(); void level.refresh(); }}/> : null}
  {s ? <><Text style={styles.body}>{`UTC week starts ${s.week_start}; next week ${s.week_end}.`}</Text>
- {separate && idle && s.profile_id ? <SportQuizAllowances snapshot={s} life={lifeRow} headerRef={weekRef}/> : null}
- {idle && s.profile_id ? <SportQuizLevel state={level}/> : null}
+ {separate && idle && section === 'play' && s.profile_id ? <SportQuizAllowances snapshot={s} life={lifeRow} headerRef={weekRef}/> : null}
+ {idle && section === 'play' && s.profile_id ? <SportQuizLevel state={level}/> : null}
  {s.availability !== 'ready' ? <Text style={styles.body}>{s.availability === 'paused' ? 'Sport Pop Quiz is paused. Private history remains available.' : s.availability === 'not_enrolled' ? 'Trivia is not available for this account yet.' : 'Trivia is unavailable for this account right now.'}</Text> : null}
- {idle && !round.ended && s.availability === 'ready' && !s.week_spent && !groupPrep ? <SportQuizPreparation snapshot={s} busy={busy || quiz.loading} initialSport={initialSport} quickStart={autoPlay && !noticeSaved} onStart={(...args) => { void start(...args); }}/> : null}
+ {idle && section === 'play' && !round.ended && s.availability === 'ready' && !s.week_spent && !groupPrep ? <SportQuizPreparation snapshot={s} busy={busy || quiz.loading} initialSport={initialSport} quickStart={autoPlay && !noticeSaved} onStart={(...args) => { void start(...args); }}/> : null}
  {!inRound && !round.pendingStart ? <QuizButton label="Refresh quiz" quiet disabled={busy} onPress={() => { void quiz.refresh(); void life.refresh(); void level.refresh(); }}/> : null}
- {idle && !round.ended && s.availability === 'ready' && !groupSpent && groupPrep ? <SportQuizPreparation key={groupPrep.groupId} snapshot={s} busy={busy || quiz.loading} group={{ label: groupPrep.label, theme: groupPrep.theme }} onCancel={() => setGroupPrep(null)} onStart={(_topic, _sport, duration) => { void start('sport', null, duration, groupPrep.groupId); }}/> : null}
+ {idle && section === 'groups' && !round.ended && s.availability === 'ready' && !groupSpent && groupPrep ? <SportQuizPreparation key={groupPrep.groupId} snapshot={s} busy={busy || quiz.loading} group={{ label: groupPrep.label, theme: groupPrep.theme }} onCancel={() => { if (navigation.current.local) { invalidatePreparation(); setGroupPrep(null); } }} onStart={(_topic, _sport, duration) => { void start('sport', null, duration, groupPrep.groupId); }}/> : null}
  {round.pendingStart ? <><Text style={styles.body}>We couldn’t confirm Start. You can retry the same choices while this page stays open and before time runs out.</Text><QuizButton label="Retry original Start" disabled={busy} onPress={() => { void round.retryStart(); }}/></> : null}
  {inRound || round.pendingStart || s.attempt?.status === 'issued' ? <QuizButton label="End round" quiet disabled={quiz.busy==='erase'} onPress={() => round.leave('user_end')}/> : null}
  {round.unavailableQuestion ? <Text accessibilityRole="alert" style={styles.body}>This question isn’t available, so the round ended safely. You can keep browsing.</Text> : null}
@@ -280,17 +337,17 @@ function SportQuizContent({ quiz, initialSport, learnAthlete, autoPlay }: {
  {!round.live && round.pendingAnswer?.uncertain ? <QuizButton label="Check my answer" disabled={busy} onPress={() => { void round.recoverAnswer(); }}/> : null}
  {s.attempt?.status === 'skipped' ? <Text ref={skippedRef} style={styles.body}>{separate ? 'You skipped your round this week. Your other rounds aren’t affected. Come back whenever you like.' : 'Skipped for this week. Come back whenever you like.'}</Text> : null}
  {/* On QUIZ-04 servers Skip spends only the personal round, so the label says so. */}
- {s.availability === 'ready' && !s.week_spent && idle ? <QuizButton label={separate ? 'Skip my round this week' : 'Skip this week'} quiet disabled={busy || quiz.loading} onPress={() => { void quiz.skip().then(done => { if (done) setRefocus(r => ({ to: 'skipped', n: (r?.n ?? 0) + 1 })); }); }}/> : null}
- {groupsVisible && !groupPrep ? (groups.openId
-        ? <SportQuizGroupPage groups={groups} sports={sports} playable={playable} playNote={playNote} onPlay={(groupId, label, theme) => setGroupPrep({ groupId, label, theme })} onBack={groups.close}/>
+ {s.availability === 'ready' && !s.week_spent && idle && section === 'play' ? <QuizButton label={separate ? 'Skip my round this week' : 'Skip this week'} quiet disabled={busy || quiz.loading} onPress={() => { void quiz.skip().then(done => { if (done) setRefocus(r => ({ to: 'skipped', n: (r?.n ?? 0) + 1 })); }); }}/> : null}
+ {groupsVisible && section === 'groups' && !groupPrep ? (groups.openId
+        ? <SportQuizGroupPage groups={groups} sports={sports} playable={playable} playNote={playNote} onPlay={(groupId, label, theme) => setGroupPrep({ groupId, label, theme })} onBack={() => {invalidatePreparation(); groups.close();}}/>
         : <SportQuizGroups groups={groups}/>) : null}
  {/* Kept mounted (empty until Turn on / Turn off) so Android reads the change; iOS gets the announcement above. */}
  {lifeNotice}
- {lifeShown && idle && !round.ended ? <LifePlaybookCard life={life}/> : null}
- {lifeShown && idle ? <LifePlaybookHome life={life} canStart={lifeCanStart} busy={busy || life.saving} onStart={(chapter, duration) => { void start('sport', null, duration, null, chapter); }}/> : null}
- {idle && s.profile_id ? <SportQuizBadgeShelf badges={badges}/> : null}
- <SportQuizPreferences snapshot={s} busy={!!quiz.busy} suppressed={quiz.invitationsSuppressed} uncertain={quiz.preferenceUncertain} onSave={p => { void quiz.savePreferences(p); }}/>
- <SportQuizHistory quiz={quiz} onBeforeErase={round.discardForHistoryErase} lifeKnown={lifeVisible(life.snapshot)}/></> : null}
+ {lifeShown && section === 'life' && idle && !round.ended ? <LifePlaybookCard life={life}/> : null}
+ {lifeShown && section === 'life' && idle ? <LifePlaybookHome life={life} canStart={lifeCanStart} busy={busy || life.saving} onStart={(chapter, duration) => { void start('sport', null, duration, null, chapter); }}/> : null}
+ {idle && showProgress && s.profile_id ? <SportQuizBadgeShelf badges={badges}/> : null}
+ {showProgress ? <><SportQuizPreferences snapshot={s} busy={!!quiz.busy} suppressed={quiz.invitationsSuppressed} uncertain={quiz.preferenceUncertain} onSave={p => { void quiz.savePreferences(p); }}/>
+ <SportQuizHistory quiz={quiz} onBeforeErase={round.discardForHistoryErase} lifeKnown={lifeVisible(life.snapshot)}/></> : null}</> : null}
  </ScrollView>
  <PlayNavBar onBeforeLeave={leave}/>
  </View>;
@@ -300,8 +357,21 @@ const styles = StyleSheet.create({
     docked: { paddingBottom: 0 },
     phone: { flex: 1, width: '100%', maxWidth: 430, alignSelf: 'center' },
     scroll: { flex: 1 },
+    desktop: {maxWidth: 760},
     page: { padding: 12, gap: 12, paddingBottom: 24 },
     hero: { gap: 4, padding: 12, borderRadius: 20, backgroundColor: FOCAL.electricGold, borderWidth: 2, borderColor: FOCAL.electricViolet },
+    liveHero: {padding: 10},
+    liveTitle: {...TYPE.title},
+    heroLede: {...TYPE.body, ...figtree('700'), color: FOCAL.violetInk},
+    sectionTabs: {flexDirection: 'row', flexWrap: 'wrap', gap: 8},
+    sectionTab: {flexGrow: 1, flexBasis: '48%', minWidth: 120, minHeight: 52, padding: 10, gap: 2, borderRadius: 14, borderWidth: 1, borderColor: '#89799D', backgroundColor: '#FFFFFF'},
+    wideTab: {flexBasis: '22%'},
+    fullTab: {flexBasis: '100%'},
+    selectedTab: {backgroundColor: '#3F245C', borderColor: '#3F245C'},
+    tabLabel: {...TYPE.button, ...figtree('700'), color: '#3F245C'},
+    tabHint: {...TYPE.caption, ...figtree(), color: '#554862'},
+    selectedTabLabel: {color: '#FFFFFF'},
+    tabDim: {opacity: 0.65},
     heroKicker: { ...TYPE.caption, ...figtree('800'), color: FOCAL.violetInk, letterSpacing: 0.6 },
     heroTitle: { ...TYPE.display, ...DISPLAY_TEXT, color: FOCAL.ink },
     heroCopy: { ...TYPE.body, ...figtree('600'), color: FOCAL.ink },

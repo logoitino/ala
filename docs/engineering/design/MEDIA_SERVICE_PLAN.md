@@ -241,7 +241,7 @@ existing UPLOAD → HIGHLIGHTS → CTO and Data/Security/QA/domain authority rem
 
 | Resource | Current source | Gap to address |
 | --- | --- | --- |
-| Highlight admission | data/media.ts:45 seconds,8,388,608 bytes after preparation; camera/library share duration normalization | Client duration/MIME/byte declarations do not establish server admission. Whole output/original is read into an ArrayBuffer before the byte check. |
+| Highlight admission | data/media.ts:45 seconds,8,388,608 bytes after preparation; camera/library share duration normalization | Client duration/MIME/byte declarations do not establish server admission. December2 native prepared/original videos are metadata-checked before bounded read-only FileHandle reads with offset/EOF validation (UPLOAD-RETURN-01 local); web retains its post-ArrayBuffer cap. Larger-cap/file-backed transport and native acceptance remain open. |
 | Native video encoder | MediaUploadService.compressHighlight; installed react-native-compressor2.0.3; manual1,200,000bit/s and maxSize1080 | Both installed native implementations bound the longest edge. Portrait9:16 is about608×1080, not1080×1920. Fixed rate does not adapt to sports motion/source/duration. |
 | Web/Expo Go | No native Nitro compressor; returns original URI | Failure also returns original URI. HighlightPickerModal still sets compressed=true; this is attempted preparation, not verified encoding. Native changes cannot make Expo Go encode. |
 | Story photos | Up to10; native longest-edge1600 JPEG quality0.85; byte sanitizer removes original metadata and retains necessary orientation | Web/Expo Go rely on picker behavior, not verified output resizing; fallback unsupported PNG/HEIC is refused by the JPEG parser. No uniform output byte budget. |

@@ -5,9 +5,10 @@
  * With Reduce Motion, or outside the trivia screen's effects provider, the button keeps the plain dimmed press.
  * The animation is presentation only: `onPress` fires on the normal press, never after an animation.
  * UX-12 keeps labels readable and wrapping while reducing oversized answer-button padding.
+ * RELEASE-AUDIT-01 supplies explicit web pressed state; React Native Web does not map the native selected field.
  */
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text } from 'react-native';
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { colors, KIT } from '@/constants/theme';
 import { SPRING_BOUNCE } from '@/theme/motion';
@@ -35,6 +36,7 @@ export function QuizButton({ label, onPress, disabled = false, quiet = false, bi
   };
   return <Animated.View style={[squish, fill && styles.fill]}>
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint}
+      {...(Platform.OS === 'web' && selected !== undefined ? { 'aria-pressed': selected } : {})}
       accessibilityState={selected === undefined ? { disabled } : { disabled, selected }} disabled={disabled} onPress={onPress} onPressIn={pressIn} onPressOut={pressOut}
       style={({ pressed }) => [styles.button, quiet && styles.quiet, onVideo && quiet && styles.videoQuiet, selected && styles.selected, big && styles.big, fill && styles.fillBtn, (pressed || disabled) && styles.dim]}>
       <Text style={[styles.label, quiet && styles.quietLabel, onVideo && quiet && styles.videoQuietLabel, selected && styles.selectedLabel, big && styles.bigLabel, fill && styles.fillLabel]}>{selected ? `✓ ${label}` : label}</Text>

@@ -1,9 +1,12 @@
-/** UX-22 preserves complete sender identity and existing response/locking behavior in compact Activity rows. */
+/** UX-22 preserves complete sender identity and existing response/locking behavior in compact Activity rows, with current-account safe recovery. */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { FriendRequestsCard } from '../FriendRequestsCard';
 import { fetchMyFriends, respondFriend, type FriendRow } from '@/lib/privacy';
 jest.mock('@/lib/privacy', () => ({ fetchMyFriends: jest.fn(), respondFriend: jest.fn() }));
+const mockClient = { synthetic: 'bound' }, mockGuard = () => true;
+jest.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'current-A' }, isGuest: false, isSessionCurrent: mockGuard }) }));
+jest.mock('@/lib/offlineActor', () => ({ createOfflineActorClient: jest.fn(async () => mockClient), assertCurrent: (actor: { isCurrent: () => boolean }) => { if (!actor.isCurrent()) throw new Error('account changed'); } }));
 const read = jest.mocked(fetchMyFriends), respond = jest.mocked(respondFriend);
 const names = ['Synthetic teammate with a long matching prefix Alpha', 'Synthetic teammate with a long matching prefix Beta'];
 const rows: FriendRow[] = names.map((name, index) => ({ requestId: `request-${index}`, profileId: `profile-${index}`, name, username: null, avatarUrl: null, status: 'incoming', since: '2026-11-30' }));
@@ -27,7 +30,7 @@ it('retains the correct decline request and removes only that row', async () => 
   await render(<FriendRequestsCard />);
   await waitFor(() => expect(screen.getByText(names[1])).toBeTruthy());
   await fireEvent.press(screen.getByRole('button', { name: `Decline ${names[1]}` }));
-  expect(respond).toHaveBeenCalledWith('request-1', false);
+  expect(respond).toHaveBeenCalledWith('request-1', false, mockClient);
   expect(screen.queryByText(names[1])).toBeNull();
   expect(screen.getByText(names[0])).toBeTruthy();
 });
@@ -37,10 +40,13 @@ it('locks both rows during Accept and preserves the failure message without drop
   await render(<FriendRequestsCard />);
   await waitFor(() => expect(screen.getByText(names[0])).toBeTruthy());
   await fireEvent.press(screen.getByRole('button', { name: `Accept ${names[0]}` }));
-  expect(respond).toHaveBeenCalledWith('request-0', true);
+  expect(respond).toHaveBeenCalledWith('request-0', true, mockClient);
   expect(screen.getByRole('button', { name: `Decline ${names[1]}` })).toBeDisabled();
   await act(async () => reject(new Error('Synthetic response unavailable')));
-  expect(screen.getByRole('alert')).toHaveTextContent('Synthetic response unavailable');
+  expect(screen.getByRole('alert')).toHaveTextContent('Could not update this request. Retry to refresh its status.');
+  expect(screen.queryByText('Synthetic response unavailable')).toBeNull();
   expect(screen.getByText(names[0])).toBeTruthy();
-  expect(screen.getByRole('button', { name: `Accept ${names[0]}` })).toBeEnabled();
+  expect(screen.getByRole('button', { name: `Accept ${names[0]}` })).toBeDisabled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Retry friend requests' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: `Accept ${names[0]}` })).toBeEnabled());
 });

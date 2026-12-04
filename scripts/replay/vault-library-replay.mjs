@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /** VAULT-02 adversarial full-schema replay: synthetic local PostgreSQL only, no provider/hosted IO.
  * Uses the separately pinned PGlite0.5.9 runtime and Supabase stand-ins without editing old assertions.
- * Fixed baseline digest makes an exact migration append, not a rewritten v1 schema, a test requirement.
+ * Frozen baseline and migration digests verify both consolidated appends without allowing a rewritten v1 schema.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -18,6 +18,9 @@ assert.equal(version,'0.5.9','use the same pinned engine as CI');
 const db=new PGlite({extensions:{pgcrypto}});
 const migrationPath='supabase/migrations/20261201231000_vault_library_foundation.sql';
 const baselineHash='c1748fbcd33f7b964033762b9a9269b2ce918fc6496ea115b01a629ca4f88adc';
+// CONSOLIDATE-01 retains the separately reviewed earlier migration before the Vault append.
+const boosterMigrationPath='supabase/migrations/20261201223040_booster_public_details.sql';
+const boosterMigrationHash='f2955f2b00743f29400f3fce223b4ba1dbc4ca99071e5e8073c418e51e0e77b6';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const uuid=n=>`02000000-0000-4000-8000-${n.toString(16).padStart(12,'0')}`;
 const query=async(sql,args=[]) => (await db.query(sql,args)).rows;
@@ -68,10 +71,13 @@ let publicReel,privateReel,otherReel,playerReel,player,main,other,previewId,subs
 try{
  const schema=fs.readFileSync('apps/mobile/src/backend/db/schema.sql');
  const migration=fs.readFileSync(migrationPath);
- await check('exact byte append and frozen preexisting canonical prefix',async()=>{
-  assert.ok(schema.subarray(-migration.length).equals(migration));
-  assert.equal(schema.length-migration.length,1881429);
-  assert.equal(sha(schema.subarray(0,-migration.length)),baselineHash);
+ await check('exact consolidated migration appends and frozen preexisting canonical prefix',async()=>{
+  const boosterMigration=fs.readFileSync(boosterMigrationPath);
+  assert.equal(sha(boosterMigration),boosterMigrationHash);
+  const appends=Buffer.concat([Buffer.from('\n\n'),boosterMigration,migration]);
+  assert.ok(schema.subarray(-appends.length).equals(appends));
+  assert.equal(schema.length-appends.length,1881429);
+  assert.equal(sha(schema.subarray(0,-appends.length)),baselineHash);
  });
  await db.exec(SUPABASE_STUBS);
  await db.exec(schema.subarray(0,-migration.length).toString());

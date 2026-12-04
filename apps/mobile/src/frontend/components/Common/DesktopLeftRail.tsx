@@ -4,6 +4,7 @@
  * Replaces the bottom FanTabBar at ≥820px; collapses labels below 1280 (icons only).
  * UX-26 makes the left rail the one navigation home, including the existing qualified Booster route.
  * The web-only rail carries the welcome brand and exposes existing account settings; Crew stays on profiles.
+ * RELEASE-AUDIT-01 marks the current destination explicitly for web assistive technology, including role homes.
  */
 import { Fragment, useId, useState } from 'react';
 import { type Href, usePathname, useRouter } from 'expo-router';
@@ -134,6 +135,7 @@ export function DesktopLeftRail({ compact }: { compact?: boolean }) {
                 onPress={() => router.push(item.href)}
                 accessibilityRole="link"
                 accessibilityState={{ selected: on }}
+                aria-current={on ? 'page' : undefined}
                 accessibilityLabel={item.accessibilityLabel ?? item.label}
                 accessibilityHint={item.hint}
                 aria-describedby={item.hint ? boosterDescriptionId : undefined}
@@ -159,6 +161,7 @@ export function DesktopLeftRail({ compact }: { compact?: boolean }) {
                   onPress={() => router.push(ROLE_HOME[row.role] as Href)}
                   accessibilityRole="link"
                   accessibilityLabel={row.label}
+                  aria-current={pathMatches(pathname, String(ROLE_HOME[row.role])) ? 'page' : undefined}
                   accessibilityHint={row.role === 'booster' ? 'Program donations are web checkout only.' : undefined}
                   aria-describedby={row.role === 'booster' ? boosterDescriptionId : undefined}
                   style={[styles.item, iconsOnly && styles.itemCompact]}

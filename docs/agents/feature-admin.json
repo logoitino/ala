@@ -2,88 +2,609 @@
   "_comment": "Future-feature contracts must be enrolled before app implementation. Empty initially: existing features are not retrospectively certified. This checks registered metadata and local evidence only; see docs/engineering/FEATURE_ADMIN_WORKFLOW.md.",
   "version": 1,
   "features": [
-    {"id":"UX-43","title":"Own profile parity, web Upload and own-name routing","owner":"PROFILE","status":"app-ready","plannedAt":"2026-12-02T17:00:00Z","exemption":{"kind":"presentation-only","reason":"Own account name routes to the existing Profile tab; first-clip invitation hidden after a confirmed post; existing upload sheet opener placed beside profile tabs on web; own Stats totals from already-loaded own data. No new data, query, permission, money, reward or backend.","reviewedBy":"Independent outside native c020b689 iterative source review 2026-12-02T17:05–17:11Z"},"source":null,"admin":null,"report":null,"disable":null,"access":null,"app":{"route":"/profile","paths":["apps/mobile/src/frontend/components/Profile/OwnActivityStats.tsx","apps/mobile/src/frontend/components/Profile/AthleteProfileView.tsx","apps/mobile/app/(tabs)/profile.tsx"]},"readiness":{"admin":{"date":"2026-12-02T17:05:39Z","evidence":[{"path":"docs/agents/UX-43.md","command":"Independent source review of routing, stats and lifetime","result":"Self route exclusive and owner/session exact; unknown gallery is not zero; session-bound filmer stats; Upload outside tablist."}]},"app":{"date":"2026-12-02T17:16:08Z","evidence":[{"path":"docs/agents/UX-43.md","command":"Final independent ACCEPT, live web routing/profile checks and full pnpm check","result":"Own @tray opens /profile; own web profile shows Highlights·Stats·Vault·Manage·Upload without Filmer invite; full gate 393/3723 + 217 portal exit0. Native/AT unverified."}]}}},
-    {"id":"UX-42","title":"Tighter social-style spacing across fan screens","owner":"DESIGN","status":"app-ready","plannedAt":"2026-12-02T16:35:00Z","exemption":{"kind":"presentation-only","reason":"Shared spacing tokens and literal padding/gap/margin and oversized tile-floor reductions in fan components; touch targets stay at least 44, functional dock clearances, landing, video overlay, media and gameplay floors preserved. No data, query, permission, money, copy or behavior change.","reviewedBy":"Independent outside native c020b689 source review 2026-12-02T16:48:00Z; flagged clearances restored"},"source":null,"admin":null,"report":null,"disable":null,"access":null,"app":{"route":"/","paths":["apps/mobile/src/frontend/constants/theme.ts","apps/mobile/src/frontend/hooks/useSheetFrame.ts"]},"readiness":{"admin":{"date":"2026-12-02T16:48:00Z","evidence":[{"path":"docs/agents/UX-42.md","command":"Independent spacing source review and focused/full mobile tests","result":"No floor below 44 or new fixed text height; dock clearance, Spotlight portrait and media gutters restored before final gate."}]},"app":{"date":"2026-12-02T16:56:32Z","evidence":[{"path":"docs/agents/UX-42.md","command":"Corrected-source independent ACCEPT, browser sweep and full pnpm check","result":"Full gate 390 suites/3710 tests + 217 portal exit0; no page overflow at 320/390/1440 on sampled screens. Native/AT and every-screen visual acceptance remain separate."}]}}},
-    {"id":"UX-41","title":"Compact uploader-first Highlights attribution","owner":"HIGHLIGHTS","status":"app-ready","plannedAt":"2026-12-02T15:57:00Z","exemption":{"kind":"presentation-only","reason":"Repair existing Highlights attribution with an explicitly new bounded read of an existing RPC and its existing privacy scope: only unique requested-ID rows with positive self/friend/stranger relation and a captured actor/read client; unbound, blocked, reverse-block, privileged-only or unavailable identity stays unlinked, no fallback or avatars. Compact uploader primary, confirmed athlete secondary, full caption behind more; no schema/backend grant, approval/reward/gift/billing/playback change.","reviewedBy":"Independent outside native c020b689 accepted corrected existing-RPC privacy-read scope2026-12-02T15:58:33Z"},"source":null,"admin":null,"report":null,"disable":null,"access":null,"app":{"route":"/","paths":["apps/mobile/src/frontend/components/Reels/ReelAttribution.tsx","apps/mobile/src/frontend/components/Reels/ReelActionOverlay.tsx","apps/mobile/src/frontend/components/Reels/DesktopHighlightCard.tsx","apps/mobile/src/frontend/lib/reelAuthors.ts"]},"readiness":{"admin":{"date":"2026-12-02T15:58:33Z","evidence":[{"path":"docs/agents/UX-41.md","command":"Independent pre-code source and privacy-read repair review","result":"Accepted compact shared attribution and existing get_public_profiles actor-bound reuse: positive literal self/friend/stranger only, private/unknown stranger suppressed, no actor or unproven identity becomes unlinked unavailable; no new backend authority/avatars/money/reward/tag approval."}]},"app":{"date":"2026-12-02T16:21:15Z","evidence":[{"path":"docs/agents/UX-41.md","command":"Focused attribution suites, final frozen independent review and full pnpm check","result":"15 suites/127 focused plus 14 author tests and typecheck passed; independent final source ACCEPT 16:17:46Z; full quality gate exit0. Actual mobile web compact row verified; native/AT/desktop-wide/populated Featuring unverified."}]}}},
     {
-      "id":"VAULT-02","title":"Independent creator and per-Vault membership library","owner":"COMMERCE","status":"admin-ready","plannedAt":"2026-12-01T23:02:00Z","exemption":null,
-      "source":{"owner":"BACKEND","description":"Profile-owned Vault libraries/collections referencing existing reels; independent trusted-server-issued creator and viewer memberships, finite expiry and default-off rollout. Legacy v1 purchases untouched; no new media issuer or payment endpoint. Exact current operating_allowed separates paid creator updates from payment-independent recovery metadata.","paths":["supabase/migrations/20261201231000_vault_library_foundation.sql","apps/mobile/src/backend/db/schema.sql"]},
-      "admin":{"owner":"ADMIN","route":"/admin/highlights","actions":["Inspect membership-source readiness and library review metadata","Pause a library without granting paid access or publishing content"],"description":"Inspect source readiness and bounded review rows; pause libraries but never grant paid membership.","paths":["apps/mobile/src/frontend/components/Admin/VaultLibraryTool.tsx"]},
-      "report":{"owner":"ADMIN","route":"/admin/highlights","metrics":["Bounded library review rows and default-off readiness, not revenue or subscriber totals; source failure remains unknown. Existing support error state and Retry provide repair; no new collector."],"description":"Bounded source/readiness and collection review in the existing admin oversight surface; no new money/MAU metrics or collector.","paths":["apps/mobile/src/frontend/components/Admin/VaultLibraryTool.tsx"]},
-      "disable":{"owner":"ADMIN","strategy":"Server feature settings default off and library pause enforces read/write refusal. Missing/denied source reports unavailable and Retry without granting access; owner recovery is distinct. No billing or release enable control.","description":"Server default-off feature settings and per-library pause; reads/writes fail closed; owner recovery remains distinct.","paths":["supabase/migrations/20261201231000_vault_library_foundation.sql"]},
-      "access":{"owner":"SECURITY","roles":["fan","athlete","parent","booster","sponsor","operator","admin"],"deniedBehavior":"Guests, anonymous/age-blocked accounts, absent or expired memberships, wrong owners and private audiences cannot read protected library details or write creator data. Staff review grants no playback entitlement and clients cannot issue paid memberships.","description":"Exact actor/profile ownership, server-only finite verified entitlements, private audiences and existing account/privacy/block/guardian rules. Clients cannot grant memberships; no URLs or new signing path returned.","paths":["supabase/migrations/20261201231000_vault_library_foundation.sql"]},
-      "app":{"route":"/profile","paths":["apps/mobile/src/frontend/components/Profile/VaultLibraryPanel.tsx","apps/mobile/src/frontend/lib/vaultLibrary.ts"]},
-      "readiness":{"admin":{"date":"2026-12-02T14:52:00Z","evidence":[{"path":"docs/agents/VAULT-02.md","command":"PGlite Vault/schema replay, independent frozen DDL/SDK/admin review and focused SDK/admin/type/source checks","result":"30 Vault groups and123 existing schema assertions passed on corrected frozen SQL;14 SDK/admin tests and mobile typecheck passed. Independent review accepted one-pin and private-activity-safe projections; local docs/data/typed generation passed. Hosted/billing/media/native remain inactive/unverified."}]},"app":null}
+      "id": "UX-43",
+      "title": "Own profile parity, web Upload and own-name routing",
+      "owner": "PROFILE",
+      "status": "app-ready",
+      "plannedAt": "2026-12-02T17:00:00Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Own account name routes to the existing Profile tab; first-clip invitation hidden after a confirmed post; existing upload sheet opener placed beside profile tabs on web; own Stats totals from already-loaded own data. No new data, query, permission, money, reward or backend.",
+        "reviewedBy": "Independent outside native c020b689 iterative source review 2026-12-02T17:05–17:11Z"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/profile",
+        "paths": [
+          "apps/mobile/src/frontend/components/Profile/OwnActivityStats.tsx",
+          "apps/mobile/src/frontend/components/Profile/AthleteProfileView.tsx",
+          "apps/mobile/app/(tabs)/profile.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-02T17:05:39Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-43.md",
+              "command": "Independent source review of routing, stats and lifetime",
+              "result": "Self route exclusive and owner/session exact; unknown gallery is not zero; session-bound filmer stats; Upload outside tablist."
+            }
+          ]
+        },
+        "app": {
+          "date": "2026-12-02T17:16:08Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-43.md",
+              "command": "Final independent ACCEPT, live web routing/profile checks and full pnpm check",
+              "result": "Own @tray opens /profile; own web profile shows Highlights·Stats·Vault·Manage·Upload without Filmer invite; full gate 393/3723 + 217 portal exit0. Native/AT unverified."
+            }
+          ]
+        }
+      }
     },
     {
-      "id":"UX-40","title":"Filmer panel only in Profile Highlights","owner":"PROFILE","status":"admin-ready","plannedAt":"2026-12-01T22:42:21Z",
-      "exemption":{"kind":"presentation-only","reason":"Move the exact existing own/public athlete Filmer cards into a Highlights-only footer slot. Keep stats/hooks/upload action and all Profile/Vault permissions, data, billing and prices unchanged; Vault subscription model is a separate owner decision.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb pre-code22:42:44Z"},
-      "source":null,"admin":null,"report":null,"disable":null,"access":null,
-      "app":{"route":"/profile","paths":["apps/mobile/src/frontend/components/Profile/AthleteProfileView.tsx","apps/mobile/app/(tabs)/profile.tsx","apps/mobile/app/(tabs)/user/[id].tsx"]},
-      "readiness":{"admin":{"date":"2026-12-01T22:42:44Z","evidence":[{"path":"docs/agents/UX-40.md","command":"Independent exact Profile placement pre-code review","result":"Accepted same Filmer cards through one Highlights-only slot, no duplication or changes to stats/upload/privacy/Vault/billing. Native/AT and new subscription authority remain separate."}]},"app":null}
+      "id": "UX-42",
+      "title": "Tighter social-style spacing across fan screens",
+      "owner": "DESIGN",
+      "status": "app-ready",
+      "plannedAt": "2026-12-02T16:35:00Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Shared spacing tokens and literal padding/gap/margin and oversized tile-floor reductions in fan components; touch targets stay at least 44, functional dock clearances, landing, video overlay, media and gameplay floors preserved. No data, query, permission, money, copy or behavior change.",
+        "reviewedBy": "Independent outside native c020b689 source review 2026-12-02T16:48:00Z; flagged clearances restored"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/",
+        "paths": [
+          "apps/mobile/src/frontend/constants/theme.ts",
+          "apps/mobile/src/frontend/hooks/useSheetFrame.ts"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-02T16:48:00Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-42.md",
+              "command": "Independent spacing source review and focused/full mobile tests",
+              "result": "No floor below 44 or new fixed text height; dock clearance, Spotlight portrait and media gutters restored before final gate."
+            }
+          ]
+        },
+        "app": {
+          "date": "2026-12-02T16:56:32Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-42.md",
+              "command": "Corrected-source independent ACCEPT, browser sweep and full pnpm check",
+              "result": "Full gate 390 suites/3710 tests + 217 portal exit0; no page overflow at 320/390/1440 on sampled screens. Native/AT and every-screen visual acceptance remain separate."
+            }
+          ]
+        }
+      }
     },
     {
-      "id":"UX-39","title":"Booster cards, popup scrolling and profile navigation","owner":"LOCAL","status":"admin-ready","plannedAt":"2026-12-01T22:13:29Z",
-      "exemption":{"kind":"presentation-only","reason":"Bound existing Sponsorship and Aura Booster popups to one shrinkable scroll body with fixed dismiss controls; refine existing tier/card/button padding and colors, select current Booster by ID and route only a real current board profile ID to its existing public destination. No data/query, financial action/math, permission, provider, dependency or publication changes.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb exact three-module pre-code review22:14:18Z"},
-      "source":null,"admin":null,"report":null,"disable":null,"access":null,
-      "app":{"route":"/local","paths":["apps/mobile/src/frontend/components/Local/SponsorshipModal.tsx","apps/mobile/src/frontend/components/Local/TopAuraBoosters.tsx","apps/mobile/src/frontend/components/Local/SponsorRailCard.tsx"]},
-      "readiness":{"admin":{"date":"2026-12-01T22:14:18Z","evidence":[{"path":"docs/agents/UX-39.md","command":"Independent source and presentation/navigation pre-code review","result":"Accepted finite scroll geometry and unchanged checkout/actor/draft contracts, tier roles, real-profile ID routing and selection lifetime. No all-screen/native/AT/financial or hosted acceptance."}]},"app":null}
+      "id": "UX-41",
+      "title": "Compact uploader-first Highlights attribution",
+      "owner": "HIGHLIGHTS",
+      "status": "app-ready",
+      "plannedAt": "2026-12-02T15:57:00Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Repair existing Highlights attribution with an explicitly new bounded read of an existing RPC and its existing privacy scope: only unique requested-ID rows with positive self/friend/stranger relation and a captured actor/read client; unbound, blocked, reverse-block, privileged-only or unavailable identity stays unlinked, no fallback or avatars. Compact uploader primary, confirmed athlete secondary, full caption behind more; no schema/backend grant, approval/reward/gift/billing/playback change.",
+        "reviewedBy": "Independent outside native c020b689 accepted corrected existing-RPC privacy-read scope2026-12-02T15:58:33Z"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/",
+        "paths": [
+          "apps/mobile/src/frontend/components/Reels/ReelAttribution.tsx",
+          "apps/mobile/src/frontend/components/Reels/ReelActionOverlay.tsx",
+          "apps/mobile/src/frontend/components/Reels/DesktopHighlightCard.tsx",
+          "apps/mobile/src/frontend/lib/reelAuthors.ts"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-02T15:58:33Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-41.md",
+              "command": "Independent pre-code source and privacy-read repair review",
+              "result": "Accepted compact shared attribution and existing get_public_profiles actor-bound reuse: positive literal self/friend/stranger only, private/unknown stranger suppressed, no actor or unproven identity becomes unlinked unavailable; no new backend authority/avatars/money/reward/tag approval."
+            }
+          ]
+        },
+        "app": {
+          "date": "2026-12-02T16:21:15Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-41.md",
+              "command": "Focused attribution suites, final frozen independent review and full pnpm check",
+              "result": "15 suites/127 focused plus 14 author tests and typecheck passed; independent final source ACCEPT 16:17:46Z; full quality gate exit0. Actual mobile web compact row verified; native/AT/desktop-wide/populated Featuring unverified."
+            }
+          ]
+        }
+      }
     },
     {
-      "id":"UX-38","title":"Cohesive foil effects and upload colors","owner":"DESIGN","status":"admin-ready","plannedAt":"2026-12-01T21:50:36Z",
-      "exemption":{"kind":"presentation-only","reason":"Existing CardShine foil geometry and caller colors/timing retained, with live reduced-motion cancellation and input/AT-hidden decoration; existing upload-limit facts gain bounded wrapping and three existing pale faces with readable ink. No new data, action, status, provider, dependency or publication.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb pre-code21:51:44Z"},
-      "source":null,"admin":null,"report":null,"disable":null,"access":null,
-      "app":{"route":"/profile","paths":["apps/mobile/src/frontend/components/Effects/CardShine.tsx","apps/mobile/src/frontend/components/Reels/UploadLimitChips.tsx"]},
-      "readiness":{"admin":{"date":"2026-12-01T21:51:44Z","evidence":[{"path":"docs/agents/UX-38.md","command":"Independent exact two-file presentation/motion pre-code review","result":"Accepted unchanged foil/limit contracts with live motion cancellation, decorative hiding and pale readable chip colors. Native/AT/OS and every-consumer rendered acceptance remain separate."}]},"app":null}
+      "id": "VAULT-02",
+      "title": "Independent creator and per-Vault membership library",
+      "owner": "COMMERCE",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T23:02:00Z",
+      "exemption": null,
+      "source": {
+        "owner": "BACKEND",
+        "description": "Profile-owned Vault libraries/collections referencing existing reels; independent trusted-server-issued creator and viewer memberships, finite expiry and default-off rollout. Legacy v1 purchases untouched; no new media issuer or payment endpoint. Exact current operating_allowed separates paid creator updates from payment-independent recovery metadata.",
+        "paths": [
+          "supabase/migrations/20261201231000_vault_library_foundation.sql",
+          "apps/mobile/src/backend/db/schema.sql"
+        ]
+      },
+      "admin": {
+        "owner": "ADMIN",
+        "route": "/admin/highlights",
+        "actions": [
+          "Inspect membership-source readiness and library review metadata",
+          "Pause a library without granting paid access or publishing content"
+        ],
+        "description": "Inspect source readiness and bounded review rows; pause libraries but never grant paid membership.",
+        "paths": [
+          "apps/mobile/src/frontend/components/Admin/VaultLibraryTool.tsx"
+        ]
+      },
+      "report": {
+        "owner": "ADMIN",
+        "route": "/admin/highlights",
+        "metrics": [
+          "Bounded library review rows and default-off readiness, not revenue or subscriber totals; source failure remains unknown. Existing support error state and Retry provide repair; no new collector."
+        ],
+        "description": "Bounded source/readiness and collection review in the existing admin oversight surface; no new money/MAU metrics or collector.",
+        "paths": [
+          "apps/mobile/src/frontend/components/Admin/VaultLibraryTool.tsx"
+        ]
+      },
+      "disable": {
+        "owner": "ADMIN",
+        "strategy": "Server feature settings default off and library pause enforces read/write refusal. Missing/denied source reports unavailable and Retry without granting access; owner recovery is distinct. No billing or release enable control.",
+        "description": "Server default-off feature settings and per-library pause; reads/writes fail closed; owner recovery remains distinct.",
+        "paths": [
+          "supabase/migrations/20261201231000_vault_library_foundation.sql"
+        ]
+      },
+      "access": {
+        "owner": "SECURITY",
+        "roles": [
+          "fan",
+          "athlete",
+          "parent",
+          "booster",
+          "sponsor",
+          "operator",
+          "admin"
+        ],
+        "deniedBehavior": "Guests, anonymous/age-blocked accounts, absent or expired memberships, wrong owners and private audiences cannot read protected library details or write creator data. Staff review grants no playback entitlement and clients cannot issue paid memberships.",
+        "description": "Exact actor/profile ownership, server-only finite verified entitlements, private audiences and existing account/privacy/block/guardian rules. Clients cannot grant memberships; no URLs or new signing path returned.",
+        "paths": [
+          "supabase/migrations/20261201231000_vault_library_foundation.sql"
+        ]
+      },
+      "app": {
+        "route": "/profile",
+        "paths": [
+          "apps/mobile/src/frontend/components/Profile/VaultLibraryPanel.tsx",
+          "apps/mobile/src/frontend/lib/vaultLibrary.ts"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-02T14:52:00Z",
+          "evidence": [
+            {
+              "path": "docs/agents/VAULT-02.md",
+              "command": "PGlite Vault/schema replay, independent frozen DDL/SDK/admin review and focused SDK/admin/type/source checks",
+              "result": "30 Vault groups and123 existing schema assertions passed on corrected frozen SQL;14 SDK/admin tests and mobile typecheck passed. Independent review accepted one-pin and private-activity-safe projections; local docs/data/typed generation passed. Hosted/billing/media/native remain inactive/unverified."
+            }
+          ]
+        },
+        "app": null
+      }
     },
     {
-      "id":"UX-37", "title":"App and web visual continuation", "owner":"DESIGN", "status":"admin-ready", "plannedAt":"2026-12-01T21:08:13Z",
-      "exemption":{"kind":"presentation-only","reason":"Fan-heading decorative mist within the existing field, contained earned-tier Profile Aura panel, readable bounded Schools hierarchy/pressed feedback, live reduced-motion cleanup for existing SheetRise, and a separately reviewed selected web-link mist fill for contrast. Preserve all runtime canvas/copy, role layouts, data/actions/permissions/tier/identity/progress/search/paging/payment and child lifetimes; no new dependency, provider, or publication.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb DESIGN/MOTION/Schools source review21:08:58Z and selected-link extension21:17:01Z"},
-      "source":null,"admin":null,"report":null,"disable":null,"access":null,
-      "app":{"route":"/profile","paths":["apps/mobile/src/frontend/components/ScreenHeading.tsx","apps/mobile/src/frontend/components/Profile/ProfileHeroAvatar.tsx","apps/mobile/src/frontend/components/Local/SchoolDirectory.tsx","apps/mobile/src/frontend/components/UI/SheetRise.tsx","apps/mobile/src/frontend/components/Common/DesktopLeftRail.tsx"]},
-      "readiness":{"admin":{"date":"2026-12-01T21:08:58Z","evidence":[{"path":"docs/agents/UX-37.md","command":"Independent four-module visual/motion and unchanged source-authority pre-code review","result":"Accepted bounded presentation scope; shared fan headings/popup consumers and explicit Profile/Schools coverage. No all-screen native/AT/release or data/financial approval."}]},"app":null}
+      "id": "UX-40",
+      "title": "Filmer panel only in Profile Highlights",
+      "owner": "PROFILE",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T22:42:21Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Move the exact existing own/public athlete Filmer cards into a Highlights-only footer slot. Keep stats/hooks/upload action and all Profile/Vault permissions, data, billing and prices unchanged; Vault subscription model is a separate owner decision.",
+        "reviewedBy": "Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb pre-code22:42:44Z"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/profile",
+        "paths": [
+          "apps/mobile/src/frontend/components/Profile/AthleteProfileView.tsx",
+          "apps/mobile/app/(tabs)/profile.tsx",
+          "apps/mobile/app/(tabs)/user/[id].tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T22:42:44Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-40.md",
+              "command": "Independent exact Profile placement pre-code review",
+              "result": "Accepted same Filmer cards through one Highlights-only slot, no duplication or changes to stats/upload/privacy/Vault/billing. Native/AT and new subscription authority remain separate."
+            }
+          ]
+        },
+        "app": null
+      }
     },
     {
-      "id":"UX-36", "title":"Profile Crew Squad and Riding clarity", "owner":"PROFILE", "status":"admin-ready", "plannedAt":"2026-12-01T20:44:13Z",
-      "exemption":{"kind":"presentation-only","reason":"Preserve Riding as Flex reactions per owner clarification; use Crew incoming and existing Squad outgoing social labels in profile counts/member tabs/search. Compact bounded wrapping metrics and paired social panels with separate neutral recovery. Keep all values, internal directions, hooks, privacy/paging/actor/toggle/self/disabled semantics; no new data, permissions, dependency or hosted write.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb PROFILE/CREW/VOICE source review"},
-      "source":null,"admin":null,"report":null,"disable":null,"access":null,
-      "app":{"route":"/profile","paths":["apps/mobile/src/frontend/components/Profile/ProfileStatRow.tsx","apps/mobile/src/frontend/components/Profile/ProfileAccountCrewControls.tsx","apps/mobile/src/frontend/components/Profile/ProfileCrewSheet.tsx"]},
-      "readiness":{"admin":{"date":"2026-12-01T20:44:13Z","evidence":[{"path":"docs/agents/UX-36.md","command":"Shared profile count meaning, owner clarification and presentation-only review","result":"Crew incoming/Squad outgoing; Riding remains Flex. All graph directions/values/privacy and toggles unchanged; compact layout/copy only, no native/AT/hosted certification."}]},"app":null}
+      "id": "UX-39",
+      "title": "Booster cards, popup scrolling and profile navigation",
+      "owner": "LOCAL",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T22:13:29Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Bound existing Sponsorship and Aura Booster popups to one shrinkable scroll body with fixed dismiss controls; refine existing tier/card/button padding and colors, select current Booster by ID and route only a real current board profile ID to its existing public destination. No data/query, financial action/math, permission, provider, dependency or publication changes.",
+        "reviewedBy": "Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb exact three-module pre-code review22:14:18Z"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/local",
+        "paths": [
+          "apps/mobile/src/frontend/components/Local/SponsorshipModal.tsx",
+          "apps/mobile/src/frontend/components/Local/TopAuraBoosters.tsx",
+          "apps/mobile/src/frontend/components/Local/SponsorRailCard.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T22:14:18Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-39.md",
+              "command": "Independent source and presentation/navigation pre-code review",
+              "result": "Accepted finite scroll geometry and unchanged checkout/actor/draft contracts, tier roles, real-profile ID routing and selection lifetime. No all-screen/native/AT/financial or hosted acceptance."
+            }
+          ]
+        },
+        "app": null
+      }
     },
     {
-      "id":"UX-35", "title":"Aura Flex Seki reaction glow clearance", "owner":"DESIGN", "status":"admin-ready", "plannedAt":"2026-12-01T20:11:44Z",
-      "exemption":{"kind":"presentation-only","reason":"Give the existing selected reaction halos breathing room inside their bounded scroll viewport:72pt minimum rail,8pt horizontal and12pt vertical padding; preserve halo rings,56/44pt hit boxes, max42percent, rail order/sides and all vote/count/reward/disabled/gesture/burst/payment behavior. No global overflow override, new data, permission, provider or dependency.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb HIGHLIGHTS/AURA/MOTION source review20:12:54Z"},
-      "source":null,"admin":null,"report":null,"disable":null,"access":null,
-      "app":{"route":"/","paths":["apps/mobile/src/frontend/components/Reels/ReelActionOverlay.tsx"]},
-      "readiness":{"admin":{"date":"2026-12-01T20:12:54Z","evidence":[{"path":"docs/agents/UX-35.md","command":"Independent reaction-halo viewport and unchanged action pre-code review","result":"Accepted on835c59d exact source hash:58pt selected rings can be clipped by56pt viewport.72pt/gutters repair only, measured burst anchors and unchanged callbacks required; no native motion maximum/pixel certification."}]},"app":null}
+      "id": "UX-38",
+      "title": "Cohesive foil effects and upload colors",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T21:50:36Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Existing CardShine foil geometry and caller colors/timing retained, with live reduced-motion cancellation and input/AT-hidden decoration; existing upload-limit facts gain bounded wrapping and three existing pale faces with readable ink. No new data, action, status, provider, dependency or publication.",
+        "reviewedBy": "Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb pre-code21:51:44Z"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/profile",
+        "paths": [
+          "apps/mobile/src/frontend/components/Effects/CardShine.tsx",
+          "apps/mobile/src/frontend/components/Reels/UploadLimitChips.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T21:51:44Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-38.md",
+              "command": "Independent exact two-file presentation/motion pre-code review",
+              "result": "Accepted unchanged foil/limit contracts with live motion cancellation, decorative hiding and pale readable chip colors. Native/AT/OS and every-consumer rendered acceptance remain separate."
+            }
+          ]
+        },
+        "app": null
+      }
     },
     {
-      "id":"UX-34", "title":"Shared profile photo viewer polish", "owner":"DESIGN", "status":"admin-ready", "plannedAt":"2026-12-01T19:47:14Z",
-      "exemption":{"kind":"presentation-only","reason":"Polish the existing eligible profile-photo preview with one shared night gallery frame, bounded uncut image, quiet decorative halos, entrance and two bounded pulses, live Reduce Motion cancellation, reachable Close/full name and existing owner Change action. Preserve Picker account/photo eligibility, displayed URI, errors, upload actor, modal/dismiss/edit handoff; no new photo access, fields, permissions, provider, dependency or release.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb UX/MOTION/PRIVACY-source review19:48:24Z"},
-      "source":null,"admin":null,"report":null,"disable":null,"access":null,
-      "app":{"route":"/profile","paths":["apps/mobile/src/frontend/components/Profile/ProfileAvatarPicker.tsx","apps/mobile/src/frontend/components/Profile/ProfilePhotoViewer.tsx"]},
-      "readiness":{"admin":{"date":"2026-12-01T19:48:24Z","evidence":[{"path":"docs/agents/UX-34.md","command":"Independent shared photo viewer presentation and unchanged preview-eligibility review","result":"Approved Picker extraction before implementation on835c59d; compact/large Hero, Account and Crew share eligible source. No privacy gate, actor, upload/edit handoff changes or native/AT certification."}]},"app":null}
+      "id": "UX-37",
+      "title": "App and web visual continuation",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T21:08:13Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Fan-heading decorative mist within the existing field, contained earned-tier Profile Aura panel, readable bounded Schools hierarchy/pressed feedback, live reduced-motion cleanup for existing SheetRise, and a separately reviewed selected web-link mist fill for contrast. Preserve all runtime canvas/copy, role layouts, data/actions/permissions/tier/identity/progress/search/paging/payment and child lifetimes; no new dependency, provider, or publication.",
+        "reviewedBy": "Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb DESIGN/MOTION/Schools source review21:08:58Z and selected-link extension21:17:01Z"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/profile",
+        "paths": [
+          "apps/mobile/src/frontend/components/ScreenHeading.tsx",
+          "apps/mobile/src/frontend/components/Profile/ProfileHeroAvatar.tsx",
+          "apps/mobile/src/frontend/components/Local/SchoolDirectory.tsx",
+          "apps/mobile/src/frontend/components/UI/SheetRise.tsx",
+          "apps/mobile/src/frontend/components/Common/DesktopLeftRail.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T21:08:58Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-37.md",
+              "command": "Independent four-module visual/motion and unchanged source-authority pre-code review",
+              "result": "Accepted bounded presentation scope; shared fan headings/popup consumers and explicit Profile/Schools coverage. No all-screen native/AT/release or data/financial approval."
+            }
+          ]
+        },
+        "app": null
+      }
     },
     {
-      "id":"UX-33", "title":"Open UI acceptance and giving viewport constraints", "owner":"DESIGN/CHECKOUT", "status":"admin-ready", "plannedAt":"2026-12-01T19:05:04Z",
-      "exemption":{"kind":"presentation-only","reason":"Actual available web/accessibility checks plus source-confirmed giving popup height and Pay label constraints. A reproduced568x320 zero-height Review body requires an approved short/large-text single-scroll fallback: stable outer host and same checkout instance preserve Review/draft/paid/busy/recipient refs across mode changes. Keep normal/inline fixed navigation, all copy/steps/locks/pay/dismiss callbacks; no new data, role, permissions, assets, provider operation or release.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb giving/source preflight and observed-short-fit expansion19:24:57Z"},
-      "source":null,"admin":null,"report":null,"disable":null,"access":null,
-      "app":{"route":"/","paths":["apps/mobile/src/frontend/components/TipSheetModal.tsx","apps/mobile/src/frontend/components/TipCheckout.tsx"]},
-      "readiness":{"admin":{"date":"2026-12-01T19:07:24Z","evidence":[{"path":"docs/agents/UX-33.md","command":"Independent exact two-file giving presentation constraints and no-transaction boundary review","result":"Approved before edits on835c59d source hashes, actualdockheight budget onlypopup and bounded unchanged Pay copy. No auth bypass, native/device/provider/financial release or all-state visual acceptance."}]},"app":null}
+      "id": "UX-36",
+      "title": "Profile Crew Squad and Riding clarity",
+      "owner": "PROFILE",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T20:44:13Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Preserve Riding as Flex reactions per owner clarification; use Crew incoming and existing Squad outgoing social labels in profile counts/member tabs/search. Compact bounded wrapping metrics and paired social panels with separate neutral recovery. Keep all values, internal directions, hooks, privacy/paging/actor/toggle/self/disabled semantics; no new data, permissions, dependency or hosted write.",
+        "reviewedBy": "Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb PROFILE/CREW/VOICE source review"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/profile",
+        "paths": [
+          "apps/mobile/src/frontend/components/Profile/ProfileStatRow.tsx",
+          "apps/mobile/src/frontend/components/Profile/ProfileAccountCrewControls.tsx",
+          "apps/mobile/src/frontend/components/Profile/ProfileCrewSheet.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T20:44:13Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-36.md",
+              "command": "Shared profile count meaning, owner clarification and presentation-only review",
+              "result": "Crew incoming/Squad outgoing; Riding remains Flex. All graph directions/values/privacy and toggles unchanged; compact layout/copy only, no native/AT/hosted certification."
+            }
+          ]
+        },
+        "app": null
+      }
     },
     {
-      "id":"UX-32", "title":"Named-surface visual coherence loop", "owner":"DESIGN", "status":"admin-ready", "plannedAt":"2026-12-01T18:49:09Z",
-      "exemption":{"kind":"presentation-only","reason":"Source-reviewed Highlight Cheer contrast, dormant Profile badge decoration, interrupted Quiz button visuals, Silver sponsor text and Booster Verify target. Preserve all media/gameplay/tier roles, counts/callbacks/auth/timers/quotes/payment/verification authority; giving geometry is reviewed and deferred. No new data, permission, role, asset, API, dependency or hosted mutation. Source/mounted coverage is not all-screen/device certification.","reviewedBy":"Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb UX/MOTION/contrast/source review"},
-      "source":null,"admin":null,"report":null,"disable":null,"access":null,
-      "app":{"route":"/","paths":["apps/mobile/src/frontend/components/Reels/DesktopHighlightCard.tsx","apps/mobile/src/frontend/components/Profile/ProfileStatRow.tsx","apps/mobile/src/frontend/components/SportQuiz/QuizButton.tsx","apps/mobile/src/frontend/components/Local/SponsorshipModal.tsx","apps/mobile/app/(booster)/booster/index.tsx"]},
-      "readiness":{"admin":{"date":"2026-12-01T18:49:25Z","evidence":[{"path":"docs/agents/UX-32.md","command":"Independent exact five-file preimplementation presentation and named-surface coverage review","result":"Accepted on835c59d scoped hashes before app edits; no TipCheckout/TipSheetModal geometry, transaction, votes or changed verification behavior. Runtime/AT/native/formal financial QA remains separate."}]},"app":null}
+      "id": "UX-35",
+      "title": "Aura Flex Seki reaction glow clearance",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T20:11:44Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Give the existing selected reaction halos breathing room inside their bounded scroll viewport:72pt minimum rail,8pt horizontal and12pt vertical padding; preserve halo rings,56/44pt hit boxes, max42percent, rail order/sides and all vote/count/reward/disabled/gesture/burst/payment behavior. No global overflow override, new data, permission, provider or dependency.",
+        "reviewedBy": "Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb HIGHLIGHTS/AURA/MOTION source review20:12:54Z"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/",
+        "paths": [
+          "apps/mobile/src/frontend/components/Reels/ReelActionOverlay.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T20:12:54Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-35.md",
+              "command": "Independent reaction-halo viewport and unchanged action pre-code review",
+              "result": "Accepted on835c59d exact source hash:58pt selected rings can be clipped by56pt viewport.72pt/gutters repair only, measured burst anchors and unchanged callbacks required; no native motion maximum/pixel certification."
+            }
+          ]
+        },
+        "app": null
+      }
     },
     {
-      "id": "UX-31", "title": "Shared shape, colour and live motion coherence", "owner": "DESIGN", "status": "admin-ready", "plannedAt": "2026-12-01T18:24:33Z",
-      "exemption": { "kind": "presentation-only", "reason": "Use existing live motion preference for primary button and sheet handle feedback, preserving normal tuning/callbacks/thresholds; align default Picks radius with shared20 and white Save ink with existing darkjade. No new data, role, permissions, assets, API, dependency, provider or business rules. Intentional media/award/tier styling remains; no global theme publication or every-screen visual certification.", "reviewedBy": "Independent outside native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb source/UX/MOTION review" },
-      "source": null, "admin": null, "report": null, "disable": null, "access": null,
-      "app": { "route": "/profile", "paths": ["apps/mobile/src/frontend/components/UI/AnimatedButton.tsx", "apps/mobile/src/frontend/components/UI/SheetHandle.tsx", "apps/mobile/src/frontend/components/Reels/FeedPicksSheet.tsx"] },
-      "readiness": { "admin": { "date": "2026-12-01T18:24:33Z", "evidence": [{ "path": "docs/agents/UX-31.md", "command": "Independent three-file preimplementation shape/color/live-motion and unchanged action review", "result": "Accepted on835c59d baseline before app edits, including known Save contrast and20pt radius. Source/mounted verification does not grant native/AT/OSmotion/full visual or release acceptance." }] }, "app": null }
+      "id": "UX-34",
+      "title": "Shared profile photo viewer polish",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T19:47:14Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Polish the existing eligible profile-photo preview with one shared night gallery frame, bounded uncut image, quiet decorative halos, entrance and two bounded pulses, live Reduce Motion cancellation, reachable Close/full name and existing owner Change action. Preserve Picker account/photo eligibility, displayed URI, errors, upload actor, modal/dismiss/edit handoff; no new photo access, fields, permissions, provider, dependency or release.",
+        "reviewedBy": "Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb UX/MOTION/PRIVACY-source review19:48:24Z"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/profile",
+        "paths": [
+          "apps/mobile/src/frontend/components/Profile/ProfileAvatarPicker.tsx",
+          "apps/mobile/src/frontend/components/Profile/ProfilePhotoViewer.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T19:48:24Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-34.md",
+              "command": "Independent shared photo viewer presentation and unchanged preview-eligibility review",
+              "result": "Approved Picker extraction before implementation on835c59d; compact/large Hero, Account and Crew share eligible source. No privacy gate, actor, upload/edit handoff changes or native/AT certification."
+            }
+          ]
+        },
+        "app": null
+      }
+    },
+    {
+      "id": "UX-33",
+      "title": "Open UI acceptance and giving viewport constraints",
+      "owner": "DESIGN/CHECKOUT",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T19:05:04Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Actual available web/accessibility checks plus source-confirmed giving popup height and Pay label constraints. A reproduced568x320 zero-height Review body requires an approved short/large-text single-scroll fallback: stable outer host and same checkout instance preserve Review/draft/paid/busy/recipient refs across mode changes. Keep normal/inline fixed navigation, all copy/steps/locks/pay/dismiss callbacks; no new data, role, permissions, assets, provider operation or release.",
+        "reviewedBy": "Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb giving/source preflight and observed-short-fit expansion19:24:57Z"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/",
+        "paths": [
+          "apps/mobile/src/frontend/components/TipSheetModal.tsx",
+          "apps/mobile/src/frontend/components/TipCheckout.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T19:07:24Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-33.md",
+              "command": "Independent exact two-file giving presentation constraints and no-transaction boundary review",
+              "result": "Approved before edits on835c59d source hashes, actualdockheight budget onlypopup and bounded unchanged Pay copy. No auth bypass, native/device/provider/financial release or all-state visual acceptance."
+            }
+          ]
+        },
+        "app": null
+      }
+    },
+    {
+      "id": "UX-32",
+      "title": "Named-surface visual coherence loop",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T18:49:09Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Source-reviewed Highlight Cheer contrast, dormant Profile badge decoration, interrupted Quiz button visuals, Silver sponsor text and Booster Verify target. Preserve all media/gameplay/tier roles, counts/callbacks/auth/timers/quotes/payment/verification authority; giving geometry is reviewed and deferred. No new data, permission, role, asset, API, dependency or hosted mutation. Source/mounted coverage is not all-screen/device certification.",
+        "reviewedBy": "Independent outside native Agent c020b689-b4a4-4a4a-b14f-673cc1c0bacb UX/MOTION/contrast/source review"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/",
+        "paths": [
+          "apps/mobile/src/frontend/components/Reels/DesktopHighlightCard.tsx",
+          "apps/mobile/src/frontend/components/Profile/ProfileStatRow.tsx",
+          "apps/mobile/src/frontend/components/SportQuiz/QuizButton.tsx",
+          "apps/mobile/src/frontend/components/Local/SponsorshipModal.tsx",
+          "apps/mobile/app/(booster)/booster/index.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T18:49:25Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-32.md",
+              "command": "Independent exact five-file preimplementation presentation and named-surface coverage review",
+              "result": "Accepted on835c59d scoped hashes before app edits; no TipCheckout/TipSheetModal geometry, transaction, votes or changed verification behavior. Runtime/AT/native/formal financial QA remains separate."
+            }
+          ]
+        },
+        "app": null
+      }
+    },
+    {
+      "id": "UX-31",
+      "title": "Shared shape, colour and live motion coherence",
+      "owner": "DESIGN",
+      "status": "admin-ready",
+      "plannedAt": "2026-12-01T18:24:33Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Use existing live motion preference for primary button and sheet handle feedback, preserving normal tuning/callbacks/thresholds; align default Picks radius with shared20 and white Save ink with existing darkjade. No new data, role, permissions, assets, API, dependency, provider or business rules. Intentional media/award/tier styling remains; no global theme publication or every-screen visual certification.",
+        "reviewedBy": "Independent outside native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb source/UX/MOTION review"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/profile",
+        "paths": [
+          "apps/mobile/src/frontend/components/UI/AnimatedButton.tsx",
+          "apps/mobile/src/frontend/components/UI/SheetHandle.tsx",
+          "apps/mobile/src/frontend/components/Reels/FeedPicksSheet.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T18:24:33Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-31.md",
+              "command": "Independent three-file preimplementation shape/color/live-motion and unchanged action review",
+              "result": "Accepted on835c59d baseline before app edits, including known Save contrast and20pt radius. Source/mounted verification does not grant native/AT/OSmotion/full visual or release acceptance."
+            }
+          ]
+        },
+        "app": null
+      }
     },
     {
       "id": "UX-30",
@@ -96,19 +617,31 @@
         "reason": "Bounded in-session review/fix/verify of shared press feedback and progress labels, full school labels in Picks and Profile menu viewport/list budget. Existing motion preference input only; preserve normal motion tuning, handlers/haptics/disabled meaning, stage/privacy/rights/vote/account/quote data, exact draft/save and deferred dismissal flow. No unattended automation, new assets/dependency/schema/permission/role/API or hosted operation. Native/full state acceptance stays separate.",
         "reviewedBy": "Independent outside native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb source/UX/ACCESSIBILITY review"
       },
-      "source": null, "admin": null, "report": null, "disable": null, "access": null,
-      "app": { "route": "/profile", "paths": [
-        "apps/mobile/src/frontend/components/UI/AnimatedPressable.tsx",
-        "apps/mobile/src/frontend/components/UI/MenuChrome.tsx",
-        "apps/mobile/src/frontend/components/Reels/FeedPicksSheet.tsx",
-        "apps/mobile/src/frontend/components/Profile/ProfileMenuSheet.tsx"
-      ] },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/profile",
+        "paths": [
+          "apps/mobile/src/frontend/components/UI/AnimatedPressable.tsx",
+          "apps/mobile/src/frontend/components/UI/MenuChrome.tsx",
+          "apps/mobile/src/frontend/components/Reels/FeedPicksSheet.tsx",
+          "apps/mobile/src/frontend/components/Profile/ProfileMenuSheet.tsx"
+        ]
+      },
       "readiness": {
-        "admin": { "date": "2026-12-01T18:03:28Z", "evidence": [{
-          "path": "docs/agents/UX-30.md",
-          "command": "Independent exact four-file shared/consumer presentation scope and two-pass stop criterion review",
-          "result": "Accepted before code on4859a62 scoped hashes; Profile actualdock cap/listfloor removal, Picks full labels, motion/cancel/lateredge and stage-width semantics preserved. No runtime/native/AT/payment-rights or all-screen visual approval."
-        }] },
+        "admin": {
+          "date": "2026-12-01T18:03:28Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-30.md",
+              "command": "Independent exact four-file shared/consumer presentation scope and two-pass stop criterion review",
+              "result": "Accepted before code on4859a62 scoped hashes; Profile actualdock cap/listfloor removal, Picks full labels, motion/cancel/lateredge and stage-width semantics preserved. No runtime/native/AT/payment-rights or all-screen visual approval."
+            }
+          ]
+        },
         "app": null
       }
     },
@@ -123,18 +656,30 @@
         "reason": "Normalize actual source-level drift after app-wide route inventory: Receipts explicitjade, desktop feed inherits existing canvas and uses runtime ink for unchanged title/home-only empty copy, paused surface inherits existing parent with its same opaque recovery card. Local/Game feedback restoration already approved separately. No global theme publication, new palette/API/asset/data/role/permission/route, business or provider behavior; explicit/night/award/gameplay surfaces and source callbacks remain.",
         "reviewedBy": "Independent outside native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb source/UX/ACCESSIBILITY review"
       },
-      "source": null, "admin": null, "report": null, "disable": null, "access": null,
-      "app": { "route": "/", "paths": [
-        "apps/mobile/app/(tabs)/receipts.tsx",
-        "apps/mobile/src/frontend/components/Reels/DesktopHighlightFeed.tsx",
-        "apps/mobile/src/frontend/components/RuntimePaused.tsx"
-      ] },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/",
+        "paths": [
+          "apps/mobile/app/(tabs)/receipts.tsx",
+          "apps/mobile/src/frontend/components/Reels/DesktopHighlightFeed.tsx",
+          "apps/mobile/src/frontend/components/RuntimePaused.tsx"
+        ]
+      },
       "readiness": {
-        "admin": { "date": "2026-12-01T17:24:36Z", "evidence": [{
-          "path": "docs/agents/UX-29.md",
-          "command": "Independent exact three-file preimplementation canvas/text/receipts scope and preserved callback review",
-          "result": "Approved before edits on4859a62 exact source: parentcanvas/inheritedrecovery, runtime-aware desktoptext with darkphone unchanged and receipts-onlyjade. ExistingSharedHeading/defaults/source/gates stay; actual all-screen/AT/native/formal acceptance not established."
-        }] },
+        "admin": {
+          "date": "2026-12-01T17:24:36Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-29.md",
+              "command": "Independent exact three-file preimplementation canvas/text/receipts scope and preserved callback review",
+              "result": "Approved before edits on4859a62 exact source: parentcanvas/inheritedrecovery, runtime-aware desktoptext with darkphone unchanged and receipts-onlyjade. ExistingSharedHeading/defaults/source/gates stay; actual all-screen/AT/native/formal acceptance not established."
+            }
+          ]
+        },
         "app": null
       }
     },
@@ -149,18 +694,30 @@
         "reason": "Use measured Local inner width for a two-column web card grid with stable order/native and large-text fallback; scoped cyan wash, night generic-field poll intro and larger separated name/percentage choices. GameCard changes only background/padding/gap. Same live-score/vote totals, status, policy, recovery, auth/gates, sources, routes, haptics and float lifetimes; no new record, permission, role, schema/API/token, provider action, asset or dependency.",
         "reviewedBy": "Independent outside native Agent session c020b689-b4a4-4a4a-b14f-673cc1c0bacb UX/ACCESSIBILITY/POLLS presentation review"
       },
-      "source": null, "admin": null, "report": null, "disable": null, "access": null,
-      "app": { "route": "/local", "paths": [
-        "apps/mobile/app/(tabs)/local/index.tsx",
-        "apps/mobile/src/frontend/components/Local/CheerPollCard.tsx",
-        "apps/mobile/src/frontend/components/Local/GameCard.tsx"
-      ] },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/local",
+        "paths": [
+          "apps/mobile/app/(tabs)/local/index.tsx",
+          "apps/mobile/src/frontend/components/Local/CheerPollCard.tsx",
+          "apps/mobile/src/frontend/components/Local/GameCard.tsx"
+        ]
+      },
       "readiness": {
-        "admin": { "date": "2026-12-01T16:55:23Z", "evidence": [{
-          "path": "docs/agents/UX-28.md",
-          "command": "Independent exact three-file presentation/background/sizing scope and source-semantics boundary review",
-          "result": "Accepted before code on4859a62 baseline; actual measured2columns/no third/orphan stretch, full policy/Selected/true states, decorative noninterception and unchanged source/vote authority required. Rendered/AT/native/formal release remain separately unverified."
-        }] },
+        "admin": {
+          "date": "2026-12-01T16:55:23Z",
+          "evidence": [
+            {
+              "path": "docs/agents/UX-28.md",
+              "command": "Independent exact three-file presentation/background/sizing scope and source-semantics boundary review",
+              "result": "Accepted before code on4859a62 baseline; actual measured2columns/no third/orphan stretch, full policy/Selected/true states, decorative noninterception and unchanged source/vote authority required. Rendered/AT/native/formal release remain separately unverified."
+            }
+          ]
+        },
         "app": null
       }
     },
@@ -699,7 +1256,7 @@
         ]
       },
       "disable": {
-        "strategy": "Viewer personalization_on false \u2192 newest-first Home. Keep EXPO_PUBLIC_FEED_IMPLICIT_SIGNALS unset/false so Phase 2 collection and diversity never run. Hosted SQL unapplied leaves prefs unavailable (chronological + empty picks).",
+        "strategy": "Viewer personalization_on false → newest-first Home. Keep EXPO_PUBLIC_FEED_IMPLICIT_SIGNALS unset/false so Phase 2 collection and diversity never run. Hosted SQL unapplied leaves prefs unavailable (chronological + empty picks).",
         "paths": [
           "apps/mobile/src/frontend/data/highlights.ts",
           "apps/mobile/src/frontend/components/Profile/HighlightsFeedSettingsSheet.tsx",
@@ -733,7 +1290,7 @@
             {
               "path": "docs/engineering/evidence/FEED-01-phase0.md",
               "command": "Highlights desk FeedInterestPanel + coverage home_feed_interest; feature-admin:check FEED-01; Closed accounts policy in migration; Phase 2 collectors gated",
-              "result": "Admin contract on /admin/highlights; presentation-only exemption removed. Local gates only \u2014 hosted SQL and counsel Phase 2 still open."
+              "result": "Admin contract on /admin/highlights; presentation-only exemption removed. Local gates only — hosted SQL and counsel Phase 2 still open."
             }
           ]
         },
@@ -1824,7 +2381,7 @@
       "plannedAt": "2026-10-14T19:44:21Z",
       "exemption": null,
       "source": {
-        "description": "Builds on QUIZ-02 (paused / testing-only / empty cohort). New round items with per-item deadlines, question types, private challenge groups joined by hashed codes under MINOR-01 teen rules, sport and season badges, drafts-only starter bank. Design: docs/engineering/design/TRIVIA_PLAY_TOGETHER_DESIGN.md (review \u00a79 adopted).",
+        "description": "Builds on QUIZ-02 (paused / testing-only / empty cohort). New round items with per-item deadlines, question types, private challenge groups joined by hashed codes under MINOR-01 teen rules, sport and season badges, drafts-only starter bank. Design: docs/engineering/design/TRIVIA_PLAY_TOGETHER_DESIGN.md (review §9 adopted).",
         "paths": [
           "docs/engineering/design/TRIVIA_PLAY_TOGETHER_DESIGN.md",
           "supabase/migrations/20261014160000_trivia_play_together.sql",
@@ -1922,7 +2479,7 @@
       "plannedAt": "2026-10-14T21:53:41Z",
       "exemption": null,
       "source": {
-        "description": "Builds on QUIZ-02/03. Separate personal / group / life weekly guards; levels from facts learned that never drop; Life Playbook simplified by the owner 2026-10-15 to simple well-known facts: four 13+ chapters, one-admin approval like other trivia, automatic copy rules (no advice, brands, Tapua'i money words, NIL, tax / loan / credit, money figures or years). Design: docs/engineering/design/LIFE_PLAYBOOK_DESIGN.md (\u00a78 overrides \u00a72\u2013\u00a77).",
+        "description": "Builds on QUIZ-02/03. Separate personal / group / life weekly guards; levels from facts learned that never drop; Life Playbook simplified by the owner 2026-10-15 to simple well-known facts: four 13+ chapters, one-admin approval like other trivia, automatic copy rules (no advice, brands, Tapua'i money words, NIL, tax / loan / credit, money figures or years). Design: docs/engineering/design/LIFE_PLAYBOOK_DESIGN.md (§8 overrides §2–§7).",
         "paths": [
           "docs/engineering/design/LIFE_PLAYBOOK_DESIGN.md",
           "supabase/migrations/20261014180000_life_playbook.sql",
@@ -2846,7 +3403,7 @@
         ]
       },
       "disable": {
-        "strategy": "Publish buttons.vault OFF or pause Exclusive features in Expo Features; web Exclusive follows decideExclusiveCheckout. No separate web runtime flag yet \u2014 owner of code release. Stripe test keys stay out of production builds. Dismiss lock during confirmPayment prevents mid-flight cancel desync.",
+        "strategy": "Publish buttons.vault OFF or pause Exclusive features in Expo Features; web Exclusive follows decideExclusiveCheckout. No separate web runtime flag yet — owner of code release. Stripe test keys stay out of production builds. Dismiss lock during confirmPayment prevents mid-flight cancel desync.",
         "paths": [
           "apps/mobile/src/frontend/data/storeCommerce.ts",
           "apps/mobile/src/frontend/lib/exclusiveCheckout.ts",
@@ -3332,7 +3889,7 @@
           "evidence": [
             {
               "path": "docs/agents/UX-15.md",
-              "command": "Current4suites33tests plus valid selected-state contrast/cue RED\u2192GREEN; Root actual Local Polls capture17 and mobile-presentation-review.json",
+              "command": "Current4suites33tests plus valid selected-state contrast/cue RED→GREEN; Root actual Local Polls capture17 and mobile-presentation-review.json",
               "result": "Dark ink and redundant visible cue accepted locally; full team labels, raw shares and vote authority retained."
             }
           ]
@@ -3428,7 +3985,7 @@
           "evidence": [
             {
               "path": "docs/agents/UX-15.md",
-              "command": "Independent current12source/hash review;123focused tests and independent36repeat;39SSR cases; Root corrected all13narrow panel images40\u201352",
+              "command": "Independent current12source/hash review;123focused tests and independent36repeat;39SSR cases; Root corrected all13narrow panel images40–52",
               "result": "Retained cards/type/44px targets accepted locally. Refresh-view/read-state/security repairs are separately reviewed; SSR/live/hydration/device limits retained."
             }
           ]
@@ -3473,7 +4030,7 @@
           "evidence": [
             {
               "path": "docs/agents/UX-15.md",
-              "command": "Actual clipping capture14\u2192typed-Sports capture15 shows320row shrink to288padded parent; independent full269line source and61regressions",
+              "command": "Actual clipping capture14→typed-Sports capture15 shows320row shrink to288padded parent; independent full269line source and61regressions",
               "result": "Existing search/filter/navigation accepted locally; one shrink style preserves desktop cap and fits narrow page."
             }
           ]
@@ -3521,7 +4078,7 @@
           "evidence": [
             {
               "path": "docs/agents/UX-16.md",
-              "command": "Current independent Poll/navigation25tests and exact source review; actual Chrome bridge captures20/35\u201339 plus navigation-final-full-actions-fonts.json",
+              "command": "Current independent Poll/navigation25tests and exact source review; actual Chrome bridge captures20/35–39 plus navigation-final-full-actions-fonts.json",
               "result": "Current independent4suites25tests, exactsource preservation and actual fonts/full actions accepted locally; native/device/full repository integration remains separate."
             }
           ]
@@ -3566,7 +4123,7 @@
           "evidence": [
             {
               "path": "docs/agents/UX-17.md",
-              "command": "Current independent Poll/navigation25tests and exact source review; actual Chrome bridge captures20/35\u201339 plus navigation-final-full-actions-fonts.json",
+              "command": "Current independent Poll/navigation25tests and exact source review; actual Chrome bridge captures20/35–39 plus navigation-final-full-actions-fonts.json",
               "result": "Current card preserves vote/animation/Auth/policy/48pt/Selected behavior; independent5polltests and actual390px Polls screen show distinct jade/violet sides and full notice. Local presentation accepted."
             }
           ]
@@ -4107,6 +4664,164 @@
       "report": null,
       "disable": null,
       "access": null
+    },
+    {
+      "id": "QUIZ-UX-01",
+      "title": "Playful quiz discovery and section navigation",
+      "owner": "POLLS",
+      "status": "app-ready",
+      "plannedAt": "2026-12-02T17:00:22Z",
+      "exemption": {
+        "kind": "presentation-only",
+        "reason": "Organize existing optional trivia into source-authorized idle sections and compact topic/timing cards; contextual navigation cancels unstarted intent and retains all live/pending/terminal/recovery/withdrawal controls. Preserve exact server topics, notices, quota, rewards, hooks, registered account and existing handlers. No new gameplay/backend/export/permission/provider/dependency/collector or hosted action. Existing preparation exposure events may repeat on genuine revisits.",
+        "reviewedBy": "Independent outside Codex guest_access_review pre-code navigation/source/privacy/accessible scope review 2026-12-02"
+      },
+      "source": null,
+      "admin": null,
+      "report": null,
+      "disable": null,
+      "access": null,
+      "app": {
+        "route": "/sport-quiz",
+        "paths": [
+          "apps/mobile/src/frontend/components/SportQuiz/SportQuizScreen.tsx",
+          "apps/mobile/src/frontend/components/SportQuiz/SportQuizPreparation.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-02T17:00:22Z",
+          "evidence": [
+            {
+              "path": "docs/agents/QUIZ-UX-01.md",
+              "command": "Independent pre-code presentation/source/navigation exemption review",
+              "result": "Accepted bounded existing quiz presentation with explicit intent invalidation, recovery visibility, source eligibility, account identity and accessibility constraints; no native/provider/release approval."
+            }
+          ]
+        },
+        "app": {
+          "date": "2026-12-02T17:17:54Z",
+          "evidence": [
+            {
+              "path": "docs/agents/QUIZ-UX-01.md",
+              "command": "16 component/hook suites194 tests, mobile typecheck and independent exact five-file source/operational review",
+              "result": "Passed local mounted/synthetic-source flow and corrected retained-Start/local-Back/web-selection cases; independent source review has no remaining concrete findings. Physical/browser/AT/provider release acceptance remains separate; full repository gate follows."
+            },
+            {
+              "path": "docs/agents/QUIZ-UX-01.md",
+              "command": "Full pnpm check retained via detection:scan --only quality-gate,2026-12-02T17:20:24.418Z–17:24:14.191Z",
+              "result": "Passed exit0 including all mobile tests/both typechecks/217 portal tests and required source/security/documentation gates; independent final five-file hash f472d9df30fe19c3e0482bf41153f327cc85c0e18024d0317b5647648f9930a2 unchanged. Current browser/native/AT/hosted acceptance remains open."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "BOOSTER-DETAIL-01",
+      "title": "All-booster details and published business links",
+      "owner": "SPONSOR_ADS",
+      "status": "app-ready",
+      "plannedAt": "2026-12-01T22:31:26.893Z",
+      "exemption": null,
+      "source": {
+        "description": "Existing active sponsorship rows with nullable explicitly published public business website/email/phone and canonical profiles.id account mapping. No private contact autofill, AuthUID/name inference, fake paid/delivery claims or dynamic URL fetch. Current source/deployment errors remain unknown; sample rows are labeled and have no real account/contact/share actions. Current published catalog labels apply consistently.",
+        "paths": [
+          "apps/mobile/src/backend/db/schema.sql",
+          "apps/mobile/src/frontend/lib/sponsorships.ts",
+          "apps/mobile/src/frontend/hooks/useSponsorships.ts",
+          "apps/mobile/src/frontend/lib/boosterDetails.ts"
+        ]
+      },
+      "admin": {
+        "route": "/admin/boosters",
+        "actions": [
+          "Review and explicitly publish public business contact and website fields; validate or clear them before saving.",
+          "Map a canonical existing account explicitly, preserve private-profile projection and clear mapping on profile deletion.",
+          "Confirm exact stored fields after save; pause/remove a listing and invalidate open detail actions. Existing paid purchase, amount and role authority remain."
+        ],
+        "paths": [
+          "apps/mobile/src/frontend/components/Admin/BoostersTool.tsx",
+          "apps/mobile/src/frontend/lib/adminCatalog.ts",
+          "apps/mobile/src/backend/db/schema.sql"
+        ]
+      },
+      "report": {
+        "route": "/coverage",
+        "metrics": [
+          "Existing Local source/control-map oversight points to Boosters/Polls correction desks. Detail/link/share controls deliberately collect no new click/contact/user payload, ad conversion or revenue metric; hub.boosters remains aggregate pane visits only. Source mapping does not prove migration deployment or business verification. Complete coverage rows and corrective desk links are available in the existing control map."
+        ],
+        "paths": [
+          "apps/mobile/src/frontend/lib/adminCoverage.ts",
+          "packages/shared-types/admin/expoDeskDirectory.ts",
+          "apps/admin-portal/app/(protected)/coverage/page.tsx"
+        ]
+      },
+      "disable": {
+        "strategy": "Existing tabs.local route guard remains; no independent detail flag. Pausing/removing the active sponsorship invalidates its open sheet and retained callbacks; clearing public fields removes the corresponding action. Poll browse obeys layouts.cheerPolls. Missing migration is unavailable for new-field writes; old nullable rows continue basic detail. No hosted pause/publish is performed by this change. Pause only hides the Ala listing; existing public SELECT retains stored contact fields until explicit clearing.",
+        "paths": [
+          "apps/mobile/src/frontend/hooks/useSponsorships.ts",
+          "apps/mobile/src/frontend/components/Admin/BoostersTool.tsx",
+          "apps/mobile/src/frontend/lib/adminCoverage.ts"
+        ]
+      },
+      "access": {
+        "roles": [
+          "registered accounts admitted by the existing Local role boundary",
+          "admin"
+        ],
+        "deniedBehavior": "Account-required web/native browsing stays in place. Only existing admin/trusted server can set public contact/profile fields at SQL boundary, including raw INSERT; legacy member sponsorship INSERT with null new fields remains. FK deletion clears a mapping. Public account link opens existing privacy/age/block-aware account route; publishing a link grants no private access. Demo rows have no account/contact/share action. Safe HTTPS destinations and encoded bounded mailto/tel only on explicit user activation.",
+        "paths": [
+          "apps/mobile/src/backend/db/schema.sql",
+          "apps/mobile/src/frontend/lib/boosterDetails.ts",
+          "apps/mobile/src/frontend/components/Auth/GuestAccessBoundary.tsx",
+          "apps/mobile/src/frontend/context/RoleGate.tsx"
+        ]
+      },
+      "app": {
+        "route": "/local",
+        "paths": [
+          "apps/mobile/app/(tabs)/local/index.tsx",
+          "apps/mobile/src/frontend/components/Local/SponsorRailCard.tsx",
+          "apps/mobile/src/frontend/components/Local/SponsorDetailSheet.tsx"
+        ]
+      },
+      "readiness": {
+        "admin": {
+          "date": "2026-12-01T22:43:44.067Z",
+          "evidence": [
+            {
+              "path": "docs/agents/BOOSTER-DETAIL-01.md",
+              "command": "Mobile jest BoostersTool/boosterDetails/adminCatalog.boosterDetails; mobile tsc --noEmit; fullcanonical PGlite booster-public-details replay; data-map generation; independent frozen12file source/admin review",
+              "result": "Root3suites57tests and TypeScript pass; backend40SQLgroups/Data map0rules pass. Independent corrected frozen12file review and root matching SHA25678ef1bce60d2929f62d18c460f6fb7307307e7cda0b6616df23fe4b2375b1b87 no remaining source findings. Admin public validation, canonical mapping, raw member denial/FK cleanup, confirmed writes, paused clearing and current expiry recovery checked. No fan implementation at checkpoint; hosted migration, published business consent and device/release acceptance remain pending."
+            },
+            {
+              "path": "docs/agents/BOOSTER-DETAIL-01.md",
+              "command": "Root fullcanonical PGlite booster-public-details replay; independent targeted FK whole-row unlink review and matching renewed12file fingerprint",
+              "result": "41SQLgroups pass after observed prior-predicate RED. Narrow FK unlink preserves all other row fields; independent targeted source review has no findings and root matches00ec3b1010a52af1e823dcdfab6a734ed15861c7c0cdd06011ba12c043aab802. Earlier57unit/editor and TypeScript proof unchanged. Fan implementation has not begun; written migration/hosted consent/device acceptance remain separate."
+            },
+            {
+              "path": "docs/agents/BOOSTER-DETAIL-01.md",
+              "command": "Targeted final Coverage/register supplement review; mobile TypeScript; infrastructure, Exit and Security source checks",
+              "result": "Retry booster and guarded sponsorship-option handoff mapped explicitly to existing Boosters/flags with no telemetry. TypeScript and refreshed Infrastructure/Exit/Security checks pass; independent targeted2file review/root matchingb576c77aa5d46d07780192547a9bc4d43f73b29a9f0a82fa9f19d6fc359f5026 has no findings. Earlier admin-first behavior proof preserved; no changed authority or hosted readiness."
+            }
+          ]
+        },
+        "app": {
+          "date": "2026-12-01T22:59:43.832Z",
+          "evidence": [
+            {
+              "path": "docs/agents/BOOSTER-DETAIL-01.md",
+              "command": "Root7focused mobile Jest suites, mobile tsc --noEmit, canonical PGlite41checks; independent9file fan review and root matching fingerprint",
+              "result": "107focused tests and TypeScript pass,41SQLgroups pass; final independent corrected fan scope has no findings and root matchesb00ad8d06c532ca34026e75f46d5853d8489ff5c431481ca25d7ce5173b765ea. All-tier rail/search/older-ID share entries, validated explicit profile/contact/share, sample denial, exact-row/original-actor/opening/Retry lifetime, expiry recovery and modal handoff checked locally. Admin checkpoint preserved before fan implementation; full repository gate running, hosted migration/business approval/device/release acceptance remain separate."
+            },
+            {
+              "path": "docs/agents/BOOSTER-DETAIL-01.md",
+              "command": "Full pnpm check via selected quality-gate detection command; generated canonical database types and supplemental targeted reviews; final source fingerprint recheck",
+              "result": "Full quality-gate passed2026-12-01T23:13:53.305Z exit0, including all mobile and217portal tests and type/docs/data/security/agents/Infrastructure/Layers/Exit checks.107focused and18integration tests plus41SQLchecks pass; final9file frozen reviewed hashdfd9ba2c84127b3229ad7dc622de56ecebb3b6d1cc4996f90ff09021a2dbf22a unchanged. Resolved integration/generator gaps documented; no remaining local source findings. Existing task/source awareness and current private copy do not certify hosted migration, business approval, device handlers, operational sensors or release."
+            }
+          ]
+        }
+      }
     }
   ]
 }

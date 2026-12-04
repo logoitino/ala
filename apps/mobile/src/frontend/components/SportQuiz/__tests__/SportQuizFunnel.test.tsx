@@ -122,7 +122,7 @@ it('reports a failed answer as an issue, then counts the retried answer once con
     expect(issueSpy).toHaveBeenCalledWith('trivia.answer_failed', 'sport-quiz');
     expect(actions()).toEqual(['view_prep', 'press_start', 'start']);
     const pendingArgs = mockClient.calls.filter(call => call.fn === 'quiz_answer').at(-1)!.args;
-    expect(screen.getByRole('button', { name: 'Answer 2: Two' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Your choice: Two' })).toBeDisabled();
     await fireEvent.press(screen.getByRole('button', { name: 'Retry this answer' }));
     await screen.findByRole('button', { name: 'Next' });
     expect(actions()).toEqual(['view_prep', 'press_start', 'start', 'answer']);

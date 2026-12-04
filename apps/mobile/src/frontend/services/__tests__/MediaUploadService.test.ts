@@ -14,6 +14,15 @@ const mockGetUser = jest.fn();
 const mockSignedUrl = jest.fn();
 const mockProfileUpdate = jest.fn();
 const mockStorageFrom = jest.fn();
+// Native file boundary is mocked; transport, caps and actor guards execute normally.
+const mockReadBytes = jest.fn();
+const mockCloseFile = jest.fn();
+const mockOpenFile = jest.fn();
+let mockFileSize: number | null;
+jest.mock('expo-file-system', () => ({
+  File: jest.fn().mockImplementation(() => ({ open: () => mockOpenFile() })),
+  FileMode: { ReadOnly: 'r' },
+}));
 let mockActorId = 'user-1';
 jest.mock('@/services/OfflineQueue', () => ({offlineQueue:{captureActor: () => {const userId=mockActorId;return {userId,isCurrent:()=>mockActorId===userId};}}}));
 jest.mock('@/lib/offlineActor', () => ({assertCurrent: (actor: {userId:string;isCurrent:()=>boolean}) => {if(!actor.userId||!actor.isCurrent())throw new Error('Your account changed.');},
@@ -122,12 +131,131 @@ describe('replaceable upload storage', () => {
     mockInsert.mockImplementation(async (row: unknown) => ({ data: { id: 'r1', ...(row as object) }, error: null }));
     mockProfileUpdate.mockImplementation(async(row: object,_column: string,id: string)=>({data:{user_id:id,...row},error:null}));
     global.fetch = jest.fn(async () => ({ arrayBuffer: async () => dirtyJpeg().buffer })) as unknown as typeof fetch;
+    mockFileSize = dirtyJpeg().byteLength;
+    let offset = 0;
+    mockReadBytes.mockReset().mockImplementation(async (length: number) => {
+      const result = dirtyJpeg().slice(offset, offset + length);
+      offset += result.byteLength;
+      return result;
+    });
+    mockCloseFile.mockReset();
+    mockOpenFile.mockReset().mockImplementation(() => {
+      let position = 0;
+      return {get size() { return mockFileSize; }, get offset() { return position; },
+        readBytes: async (length: number) => {const bytes = await mockReadBytes(length); position += bytes.byteLength; return bytes;},
+        close: mockCloseFile};
+    });
   });
   afterEach(() => { global.fetch = realFetch as unknown as typeof fetch; jest.restoreAllMocks(); });
   const service = (adapter: ReturnType<typeof storage>) => {
     expect(createMediaUploadService).toEqual(expect.any(Function));
     return createMediaUploadService(adapter);
   };
+
+  it.each([true, false])('rejects a 15MiB native video without reads/writes (already prepared: %s)', async compressed => {
+    mockFileSize = 15 * 1024 * 1024;
+    const adapter = storage();
+    await expect(service(adapter).uploadHighlight({ uri: 'file:///phone.mp4', title: 'Phone clip',
+      durationMs: 8000, compressed, expectedUserId: 'user-1' })).rejects.toThrow(/8.*MB/i);
+    expect(mockReadBytes).not.toHaveBeenCalled();
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(mockCloseFile).toHaveBeenCalledTimes(1);
+    expect(adapter.upload).not.toHaveBeenCalled();
+    expect(mockInsert).not.toHaveBeenCalled();
+  });
+
+  it.each([null, 4])('bounds reads despite unknown or stale size %s and refuses truncation', async size => {
+    mockFileSize = size;
+    const cap = 8 * 1024 * 1024;
+    mockReadBytes.mockImplementation(async (length: number) => new Uint8Array(length));
+    const adapter = storage();
+    await expect(service(adapter).uploadHighlight({ uri: 'content://gallery/phone', title: 'Phone clip',
+      durationMs: 8000, compressed: true, expectedUserId: 'user-1' })).rejects.toThrow(/8.*MB/i);
+    expect(mockReadBytes.mock.calls.reduce((sum, [length]) => sum + length, 0)).toBe(cap + 1);
+    expect(mockCloseFile).toHaveBeenCalledTimes(1);
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(adapter.upload).not.toHaveBeenCalled(); expect(mockInsert).not.toHaveBeenCalled();
+  });
+
+  it('uploads all short reads in order without copying unrelated backing-buffer bytes', async () => {
+    mockFileSize = null;
+    mockReadBytes.mockReset()
+      .mockResolvedValueOnce(new Uint8Array([99, 1, 2, 99]).subarray(1, 3))
+      .mockResolvedValueOnce(new Uint8Array([3, 4]))
+      .mockResolvedValueOnce(new Uint8Array());
+    const adapter = storage();
+    await service(adapter).uploadHighlight({ uri: 'content://gallery/small', title: 'Small clip',
+      durationMs: 1000, compressed: true, expectedUserId: 'user-1' });
+    expect(new Uint8Array(adapter.upload.mock.calls[0][2])).toEqual(new Uint8Array([1, 2, 3, 4]));
+    expect(mockCloseFile).toHaveBeenCalledTimes(1); expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('refuses SDK58 Android zero padding when the native offset advances fewer bytes', async () => {
+    let position = 0;
+    mockOpenFile.mockImplementation(() => ({size: 4, get offset() {return position;}, close: mockCloseFile,
+      readBytes: async () => {position += 2; return new Uint8Array([1, 2, 0, 0]);}}));
+    const adapter = storage();
+    await expect(service(adapter).uploadHighlight({uri: 'file:///shrinking.mp4', title: 'Clip', durationMs: 1000,
+      compressed: true, expectedUserId: 'user-1'})).rejects.toThrow(/select it again/i);
+    expect(mockCloseFile).toHaveBeenCalledTimes(1); expect(adapter.upload).not.toHaveBeenCalled();
+    expect(mockInsert).not.toHaveBeenCalled();
+  });
+
+  it('assembles many tiny provider reads in one bounded destination', async () => {
+    mockFileSize = null;
+    let remaining = 1025;
+    mockReadBytes.mockImplementation(async () => remaining-- > 0 ? new Uint8Array([7]) : new Uint8Array());
+    const adapter = storage();
+    await service(adapter).uploadHighlight({uri: 'content://gallery/tiny-reads', title: 'Clip', durationMs: 1000,
+      compressed: true, expectedUserId: 'user-1'});
+    expect(new Uint8Array(adapter.upload.mock.calls[0][2])).toEqual(new Uint8Array(1025).fill(7));
+    expect(mockReadBytes).toHaveBeenCalledTimes(1026); expect(mockCloseFile).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses early EOF against known metadata rather than publishing a partial video', async () => {
+    mockFileSize = dirtyJpeg().byteLength + 10;
+    const adapter = storage();
+    await expect(service(adapter).uploadHighlight({uri: 'file:///partial.mp4', title: 'Clip', durationMs: 1000,
+      compressed: true, expectedUserId: 'user-1'})).rejects.toThrow(/select it again/i);
+    expect(mockCloseFile).toHaveBeenCalledTimes(1); expect(adapter.upload).not.toHaveBeenCalled();
+  });
+
+  it('accepts exactly the cap after checking for an extra byte', async () => {
+    const cap = 8 * 1024 * 1024;
+    mockFileSize = cap;
+    let remaining = cap;
+    mockReadBytes.mockImplementation(async (length: number) => {
+      const bytes = new Uint8Array(Math.min(length, remaining)); remaining -= bytes.length; return bytes;
+    });
+    const adapter = storage();
+    await service(adapter).uploadHighlight({ uri: 'file:///limit.mp4', title: 'Limit clip',
+      durationMs: 8000, compressed: true, expectedUserId: 'user-1' });
+    expect(adapter.upload.mock.calls[0][2].byteLength).toBe(cap);
+    expect(mockReadBytes).toHaveBeenLastCalledWith(1); expect(mockCloseFile).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['empty', 'read', 'open'] as const)('offers recovery for a native %s failure without writes or unbounded fallback', async failure => {
+    if (failure === 'empty') mockReadBytes.mockResolvedValue(new Uint8Array());
+    if (failure === 'read') mockReadBytes.mockRejectedValue(new Error('private /gallery/account/file.mp4'));
+    if (failure === 'open') mockOpenFile.mockImplementation(() => { throw new Error('private /gallery/account'); });
+    const adapter = storage();
+    await expect(service(adapter).uploadHighlight({ uri: 'file:///phone.mp4', title: 'Phone clip',
+      durationMs: 8000, compressed: true, expectedUserId: 'user-1' })).rejects.toThrow("Couldn't read this video. Select it again and retry.");
+    expect(mockCloseFile).toHaveBeenCalledTimes(failure === 'open' ? 0 : 1);
+    expect(global.fetch).not.toHaveBeenCalled(); expect(adapter.upload).not.toHaveBeenCalled();
+    expect(mockInsert).not.toHaveBeenCalled();
+  });
+
+  it('keeps browser Blob uploads on the existing fetch and post-read cap path', async () => {
+    const {Platform} = jest.requireActual('react-native');
+    jest.replaceProperty(Platform, 'OS', 'web');
+    const adapter = storage();
+    await service(adapter).uploadHighlight({ uri: 'blob:https://app.invalid/clip', title: 'Web clip',
+      durationMs: 1000, compressed: true, expectedUserId: 'user-1' });
+    expect(global.fetch).toHaveBeenCalledWith('blob:https://app.invalid/clip');
+    expect(mockOpenFile).not.toHaveBeenCalled();
+    expect(new Uint8Array(adapter.upload.mock.calls[0][2])).toEqual(dirtyJpeg());
+  });
 
   it('keeps public video fallback order, overwrite options, rights and row fields with another backend', async () => {
     const adapter = storage();
@@ -151,14 +279,14 @@ describe('replaceable upload storage', () => {
   });
 
   it('does not upload the previous owner’s draft after an account switch during file reading', async () => {
-    let resolve!: (value: { arrayBuffer: () => Promise<ArrayBuffer> }) => void;
-    global.fetch = jest.fn(() => new Promise(done => { resolve = done; })) as unknown as typeof fetch;
+    let resolve!: (value: Uint8Array) => void;
+    mockReadBytes.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
     const adapter = storage();
     const work = service(adapter).uploadHighlight({ uri: 'file:///clip.mp4', title: 'Owner A', durationMs: 1000,
       compressed: true, expectedUserId: 'user-1', sport: 'Volleyball' });
     while (!resolve) await Promise.resolve();
     mockActorId='user-2'; mockGetUser.mockResolvedValue({ data: { user: { id: 'user-2' } } });
-    resolve({ arrayBuffer: async () => dirtyJpeg().buffer });
+    resolve(dirtyJpeg());
     await expect(work).rejects.toThrow(/account changed/i);
     expect(adapter.upload).not.toHaveBeenCalled(); expect(mockInsert).not.toHaveBeenCalled();
   });

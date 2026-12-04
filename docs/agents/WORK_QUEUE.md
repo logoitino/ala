@@ -1,6 +1,12 @@
 <!-- Current priorities and dated task evidence; queue assignments do not authorize hosted operations or release. -->
 # Specialist work queue
 
+## CONSOLIDATE-01 — owner-requested local consolidation (2026-12-04)
+
+Root integrates current source from both checkouts, preserves original custody, resolves app/schema/metadata overlaps, regenerates records and runs full checks plus independent source review. [Current task](INTEGRATE-UI-01.md#consolidate-01--two-checkout-consolidation-2026-12-04). Next: one reviewed clean local branch; remote freshness/delivery and current device/hosted gates retain their owners.
+
+Final local evidence: full detection/repository gate exit0/no skips; booster41/Vault30 SQL checks and independent source/documentation reviews pass. Root completes local merge/custody; existing current runtime/hosted/remote acceptance gates remain open.
+
 ## UX-41 — compact Highlights attribution (owner2026-12-02)
 
 Root outside native Agent (HIGHLIGHTS/FULLSTACK/DESIGN) with independent c020b689. Uploader-first shared attribution, confirmed-only Featuring, details sheet; bounded existing-RPC identity read with actor+read guards. Evidence/limits [UX-41](UX-41.md); no SQL/reward/gift/tag-approval change.
@@ -20,6 +26,18 @@ Three reviewedLocalmodules: finiteSponsorshipformscroll/fixedCancel, AuraBooster
 ## UX-38 / INTEGRATE-UI-01 — local combined source (owner2026-12-01)
 
 Current source snapshot plus fetchedmain combined in isolatedbranch, preserving originalcheckout and all UX/Profile/upload work. Caption-editor integration lifecycle fixed/reviewed/13tested; no schema/provider/permission changes. Continue bounded sharedCardShine cancellation/liveReducedMotion and readableUploadLimitChips; exactscope/receipts [UX-38](UX-38.md), custody/finalverification [INTEGRATE-UI-01](INTEGRATE-UI-01.md). Finalfull383mobile suites3634tests+217portal passedexit0 at21:58:58Z; frozenreview/localcommit in taskdocs. No push/sharedmain/deploy/native/ATclaim.
+
+## RELEASE-AUDIT-01 — bounded release basics (2026-12-02)
+
+Root outside Codex owns Auth restoration, selected/current web semantics and shared source/doc integration; actor_transport owns Activity friendship/Crew read/action recovery; guest_access_review independently reviews source/guards and compatibility. No role/model/department authority changes. Stop after confirmed ordinary local repairs, final frozen reviews/full gate/source currency and an explicit release ledger.86 root focused,52 Activity and27 consumer tests pass (overlapping cohorts); final independent reviews and full repository gate pass21:36:27Z. Local audit complete; release held. Data/Infrastructure/Layers/Exit/security records regenerated with standing-approved actual Exit acknowledgement. Actual current browser/AT/Android/device, hosted migrations/flags/commerce/native runtime and remote delivery remain open. [Evidence and next owners](RELEASE-AUDIT-01.md).
+
+## QUIZ-UX-01 answer-feedback follow-up — 2026-12-02
+
+Root outside Codex owns SportQuizRound and three existing test consumers; existing guest_access_review owns independent bounded outcome/privacy/accessibility source review. DOCUMENTATION/SUPPORT integration is performed by root with the original task and tester/menu records; no role/model/lead change. Ordinary visual repair under existing quiz/admin contract, no new data/export/provider/reward or hosted action. Explicit red missed choice versus green correction and neutral pending selection; 210 focused tests/mobile typecheck and independent frozen-source review pass; full repository gate passed20:23:22Z, final receipt in [QUIZ-UX-01](QUIZ-UX-01.md#answer-feedback-repair--2026-12-02). Owner/QA retains current phone/web/AT acceptance.
+
+## QUIZ-UX-01 — playful quiz options and navigation (2026-12-02, local)
+
+Owner requests more interesting/fun quiz choices and proper topic/options navigation. [QUIZ-UX-01](QUIZ-UX-01.md) organizes existing My round / Play together / Life Playbook / My progress with source-authorized choices, compact topic cards/timing, contextual Back and Android Back. Render-bound Start and current preparation generation prevent hidden old choices; all pending/uncertain/terminal/privacy controls remain.194 focused tests/typecheck pass; independent final source review and full gate+217portal pass exit0 at17:24:14Z. POLLS/DESIGN owns local repair/presentation; QA/owner retains actual web/native/AT acceptance. No new content/source/cap/reward/provider or hosted action.
 
 ## UX-37 — app/web visual continuation (owner2026-12-01)
 
@@ -53,9 +71,9 @@ TrackHighlights/Profile/Quiz/giving(donation)/Boosterpages+cards inone[coveragec
 
 DESIGN/MOTIONsource refinements preserveintentionalmedia/award/tierstyling, existingcontrolroles/actions/haptics: livepreference primarybutton+sheetrebound, shared20radius andreadabledarkjade/whiteSave inPicks. Independentreviewcaught callbackidentity snappingmanualdrag; booleaneligibilityfix protects35pxdrag/latestrelease. Final82integration andfull371suites3520mobile+217portal passedexit0; twofrozenreviewsaccepted, originalfixturefailureretained. Localclaimsreleased, no allscreen/deviceperfectionclaim, [UX-31](UX-31.md). Source/propproofnotallrenderedOS/native/AT/shortfitcertification. No newtheme/data/permission/provider/schema/dependency/role/commit; priorowner835/passes retained.
 
-## UPLOAD-RETURN-01 — installed Android Publish failure (2026-12-01, investigation)
+## UPLOAD-RETURN-01 — installed Android Publish failure (2026-12-02, local repair / physical investigation)
 
-Owner reports older Android EAS app on S26 Ultra: Publish leads to an entire blank screen, Back does nothing, and video is missing after reopening. [UPLOAD-RETURN-01](UPLOAD-RETURN-01.md) records independent source lifecycle review and 38 passing mounted tests; neither establishes a native fix. Installed build/stage/file/native evidence is pending. UPLOAD/HIGHLIGHTS owns the confirmed repair; owner/DEVICE_QA binds the reproduction and matching-build acceptance. Keep this defect separate from compression/cap proposals and concurrent UX-30 presentation; no deployment or source repair yet.
+Owner reports older Android EAS app on S26 Ultra: Publish leads to an entire blank screen, Back does nothing, and video is missing after reopening. [UPLOAD-RETURN-01](UPLOAD-RETURN-01.md) records independent source lifecycle review and 38 passing mounted tests; neither establishes a native fix. Installed build/stage/file/native evidence is pending. UPLOAD/HIGHLIGHTS owns the confirmed repair; owner/DEVICE_QA binds the reproduction and matching-build acceptance. December2 local native reader now rejects before oversize allocation and bounds unknown-size reads, validates offsets/EOF and keeps recoverable draft errors. Four focused suites/120 tests, independent corrected-source review and full repository gate+217portal pass exit0 at15:57:47Z. Keep the physical defect separate from compression/cap proposals and concurrent UI work; no deployment/native acceptance.
 
 ## UX-30 — iterative popup/menu coherence (owner2026-12-01)
 
@@ -1062,3 +1080,11 @@ Final REQUEST-AUDIT-01 local integration: retained detection scan started2026-11
 VENDOR-UPDATE-01 owner-authorized reusable staging tooling: root owns scripts/package/EAS preview config/docs/data+infra integration; outside guest_access_review owns bounded independent policy/runner review. Admin-ready policy checkpoint preceded runner/config, and corrective source findings retained. Offline plan tested; apply on actual dirty checkout safely refuses before auth/provider/state creation. SQL remains owner-reviewed, no hosted operation by agent. Final12behavior cases/full gate/source commit follow; web host and Stripe/account/secret/live release remain outside this routine. [Task](VENDOR-UPDATE-01.md).
 
 Final frozen-source retained scan started 2026-12-01T04:25:05.519Z: full quality gate and separate217portal tests pass/no checks skipped. Wrapper uses the same sanitized child environment and per-checkout source-state forwarding as the owner helper. Final12behavior cases and five-file source SHA09e7fc652892ad710d7dff06bb29160b0c5fd145f8a5d4058caaac5ce3cbe060 pass; generated Exit announcement7caab755bbc2 retained under standing owner approval, no formal acceptance invented. Current source/records/CLI evidence complete locally; actual owner migration/function/Expo commands, configured web hosting, runtime/device and production acceptance remain unverified. Root consolidates intended helper and existing UX-27 source after fullgate, excludes private CLI state/env/SQL/media/caches.
+
+## BOOSTER-DETAIL-01 — all-booster detail and business discovery
+
+Owner approved regular-card/search popup, mapped Ala account, Share, and explicit public business website/contact. Existing Boosters writes/Coverage oversight are being verified before fan UI. Root Codex owns UI/maps/integration; existing profile_crew_backend owns data/writer; guest_access_review independently reviews. No hosted SQL or payment/role changes. Evidence and remaining operator acceptance: [BOOSTER-DETAIL-01](BOOSTER-DETAIL-01.md).
+
+BOOSTER-DETAIL-01 local checkpoint:107focusedtests/41SQLchecks/TypeScript and independent corrected source reviews pass. Admin-first and fan metadata preserved; full gate running. Owner staging migration, business-approved public fields and current device handlers remain. [Evidence](BOOSTER-DETAIL-01.md).
+
+BOOSTER-DETAIL-01 final handoff: local source/docs/coordination complete. Full required check+217portal passed2026-12-01T23:13:53.305Z;107focused+18integration/41SQLchecks and independent corrected source reviews pass. Final map/type/register supplements reviewed; source currency does not prove delivery/provider/device readiness. Owner/operator retains staging migration, approved business contacts/account mappings and current-device acceptance. [Evidence](BOOSTER-DETAIL-01.md).

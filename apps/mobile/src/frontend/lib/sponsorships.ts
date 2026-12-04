@@ -5,7 +5,8 @@
  * @sideEffects `sponsorships` SELECT and INSERT; Storage upload; reads the signed-in user.
  */
 
-import { assertCurrent, isOfflineActorChanged } from '@/lib/offlineActor';
+import { assertCurrent, createOfflineActorClient, isOfflineActorChanged, type OfflineActor } from '@/lib/offlineActor';
+import { parseBoosterDetails } from '@/lib/boosterDetails';
 import type { PaymentActor } from '@/lib/payments';
 import { AVATARS_BUCKET, bytesFromUri, imageContentType } from '@/services/MediaUploadService';
 import { mediaValueToStore, publicMediaUrl } from '@/lib/media';
@@ -27,6 +28,7 @@ function parseSponsorship(row: Record<string, unknown>): Sponsorship | null {
   const aura = Number(row.aura_points);
   return {
     id,
+    ...parseBoosterDetails(row),
     sponsor_user_id: asText(row.sponsor_user_id) || null,
     business_name: businessName,
     logo_url: asText(row.logo_url),
@@ -88,15 +90,17 @@ export async function uploadSponsorLogo(localUri: string, payment?: PaymentActor
  * @returns Parsed rows (possibly empty), or null when the read failed so the caller can show the demo rail.
  * @sideEffects `sponsorships` SELECT.
  */
-export async function fetchActiveSponsorships(): Promise<Sponsorship[] | null> {
-  const { data, error } = await supabase
+export async function fetchActiveSponsorships(actor?: OfflineActor): Promise<Sponsorship[] | null> {
+  const client = actor ? await createOfflineActorClient(actor) : supabase;
+  if (actor) assertCurrent(actor);
+  const { data, error } = await client
     .from('sponsorships')
-    .select(
-      'id, sponsor_user_id, business_name, logo_url, school_team, tier, amount_cents, aura_points, billing_interval, status, created_at',
-    )
+    // Star preserves legacy basic listings before the nullable detail migration is applied.
+    .select('*')
     .eq('status', 'active')
     .order('created_at', { ascending: false })
     .limit(24);
+  if (actor) assertCurrent(actor);
   if (error || !data) return null;
   return parseRows(data);
 }
@@ -115,4 +119,16 @@ export async function insertSponsorship(
   if (client !== supabase && isOfflineActorChanged(error)) throw error;
   if (error || !data) return { ok: false };
   return { ok: true, sponsorship: parseSponsorship(data as Record<string, unknown>) };
+}
+
+/** @purpose Recheck one exact active listing before opening a public destination; never borrow a new viewer's token. */
+export async function fetchSponsorshipForAction(id: string, actor: OfflineActor): Promise<Sponsorship | null> {
+  assertCurrent(actor);
+  if (!parseBoosterDetails({ public_profile_id: id }).public_profile_id) return null;
+  const client = await createOfflineActorClient(actor);
+  assertCurrent(actor);
+  const { data, error } = await client.from('sponsorships').select('*').eq('id', id).eq('status', 'active').maybeSingle();
+  assertCurrent(actor);
+  if (error) throw new Error('This booster is unavailable right now. Please try again.');
+  return data ? parseSponsorship(data as Record<string, unknown>) : null;
 }

@@ -1,6 +1,12 @@
 <!-- Actual documentation/team-coordination execution record, separate from callable role definitions. -->
 # COORD-01 — Documentation and team coordination
 
+## CONSOLIDATE-01 — current local integration (2026-12-04)
+
+Owner authorizes consolidating both app checkouts. Outside Codex root owns snapshot/merge/docs/generators/checks; outside Codex consolidation_review supplies read-only history and frozen-source review. Working branch `codex/consolidated-20261204`, original snapshot `3161014`, prior integration `a24d6ef`; original checkout/index retained. [Task/evidence](INTEGRATE-UI-01.md#consolidate-01--two-checkout-consolidation-2026-12-04). No registry/model/reporting change or formal release approval inferred.
+
+Final local evidence: full detection/repository gate exit0/no skips; booster41/Vault30 SQL checks and independent source/documentation reviews pass. Root completes local merge/custody; existing current runtime/hosted/remote acceptance gates remain open.
+
 ## VAULT-02 — independent memberships and library (2026-12-01)
 
 Ownerapprovedfirstcollection/audience/previewfoundation. RootoutsideNativeAgent Engineering/DESIGN/COMMERCE integrates SDK/Admin/source-map/participant UI; backendchild9ff8b1ed owns scoped DDL/canonicalappend/replay; independentoutsideNativec020b689 provides precode/frozenData/Security/SDK/Admin/UI review. These are actual executors, not pinned-role/formalreleaseclaims. Defaultoff/no newbilling/mediaissuer, legacyone-timepurchase/corebehavior retained. Local69-featureadmin-ready precededparticipant edits; correctedSQL30/123,91focused/type andfull388mobile3688+217portal exit0 at2026-12-02T15:11:37Z. All frozen source andwide/320errorstate reviews accepted; source/claimsreleased, native/populated/editor/hosted/billingmedia remain separate. DOCsyncSTATE/history/queue/TEAMS/style/tester/Data/Privacy/Coverage/types/infra/layers/Exit executed; generated routing is notdelivery. Source/evidence [VAULT-02](VAULT-02.md).
@@ -16,6 +22,22 @@ RootoutsideNativeAgent Engineering/DESIGN/LOCAL implementation; independentoutsi
 ## UX-38 / INTEGRATE-UI-01 — current source continuation (2026-12-01)
 
 Root outside native Agent consolidates the exact current source snapshot with fetchedmain on an isolated local branch; independent outside native Agent audits incoming Upload Studio and caption lifetime, then the bounded shared foil/chip presentation. Original checkout/index untouched and no sharedmain push/deploy. Current scope/failed historical gate/final verification: [INTEGRATE-UI-01](INTEGRATE-UI-01.md), [UX-38](UX-38.md). Model pins/formal native/AT/hosted acceptance unchanged.
+
+## RELEASE-AUDIT-01 — bounded release basics (2026-12-02)
+
+Root outside Codex owns Auth restoration, selected/current web semantics and shared source/doc integration; actor_transport owns Activity friendship/Crew read/action recovery; guest_access_review independently reviews source/guards and compatibility. No role/model/department authority changes. Stop after confirmed ordinary local repairs, final frozen reviews/full gate/source currency and an explicit release ledger.86 root focused,52 Activity and27 consumer tests pass (overlapping cohorts); final independent reviews and full repository gate pass21:36:27Z. Local audit complete; release held. Data/Infrastructure/Layers/Exit/security records regenerated with standing-approved actual Exit acknowledgement. Actual current browser/AT/Android/device, hosted migrations/flags/commerce/native runtime and remote delivery remain open. [Evidence and next owners](RELEASE-AUDIT-01.md).
+
+## QUIZ-UX-01 answer-feedback follow-up — 2026-12-02
+
+Root outside Codex owns SportQuizRound and three existing test consumers; existing guest_access_review owns independent bounded outcome/privacy/accessibility source review. DOCUMENTATION/SUPPORT integration is performed by root with the original task and tester/menu records; no role/model/lead change. Ordinary visual repair under existing quiz/admin contract, no new data/export/provider/reward or hosted action. Explicit red missed choice versus green correction and neutral pending selection; 210 focused tests/mobile typecheck and independent frozen-source review pass; full repository gate passed20:23:22Z, final receipt in [QUIZ-UX-01](QUIZ-UX-01.md#answer-feedback-repair--2026-12-02). Owner/QA retains current phone/web/AT acceptance.
+
+## QUIZ-UX-01 — playful discovery / local navigation (2026-12-02)
+
+Root outside Codex performs POLLS/DESIGN implementation and DOCUMENTATION/Data/SUPPORT integration; guest_access_review performs independent pre-code/final source/navigation/consent review. Selected presentation-only admin-ready gate passed before production changes; no source/admin capability, role/model/reporting or reward authority change.194 component/hook tests/typecheck pass; corrected retained-Start and busy-Back safeguards plus exact current source hash in [QUIZ-UX-01](QUIZ-UX-01.md). Final frozen review and full gate+217portal pass exit0 at17:24:14Z; QA/owner retains rendered web, keyboard/AT and phone/native acceptance. Actual outside execution is not a pinned-role/formal release claim; routed maps record intended reviewers and gaps.
+
+## UPLOAD-RETURN-01 — bounded native media reader (2026-12-02)
+
+Root outside Codex session01a1fa24-77a1-7341-9c2e-28a3fb5cc352 performs UPLOAD implementation and DOCUMENTATION/Data/SUPPORT integration; existing guest_access_review performs independent native API/allocation/actor review. Bounded source goal: reject oversize before native buffering, bound unknown/stale-size reads, refuse padding/partial EOF and preserve account/draft recovery. Corrected reviewer findings and actual test evidence in [UPLOAD-RETURN-01](UPLOAD-RETURN-01.md); Four focused suites/120 tests, independent corrected-source review and full repository gate+217portal pass exit0 at15:57:47Z; sorted four-file hash in the task. Same-turn Data/Infrastructure/Layers/Exit/Security awareness synchronized; final documentation/source-currency checks follow. No role/model/hierarchy/cap/schema/path/provider change; no formal pinned-role/physical release claim. Owner/DEVICE_QA retains older installed S26 Ultra build/reproduction and matching-build publication/navigation acceptance.
 
 ## UX-37 — app/web visual continuation (2026-12-01)
 
@@ -870,3 +892,9 @@ Final REQUEST-AUDIT-01 local integration: retained detection scan started2026-11
 VENDOR-UPDATE-01 owner-authorized reusable staging tooling: root owns scripts/package/EAS preview config/docs/data+infra integration; outside guest_access_review owns bounded independent policy/runner review. Admin-ready policy checkpoint preceded runner/config, and corrective source findings retained. Offline plan tested; apply on actual dirty checkout safely refuses before auth/provider/state creation. SQL remains owner-reviewed, no hosted operation by agent. Final12behavior cases/full gate/source commit follow; web host and Stripe/account/secret/live release remain outside this routine. [Task](VENDOR-UPDATE-01.md).
 
 Final frozen-source retained scan started 2026-12-01T04:25:05.519Z: full quality gate and separate217portal tests pass/no checks skipped. Wrapper uses the same sanitized child environment and per-checkout source-state forwarding as the owner helper. Final12behavior cases and five-file source SHA09e7fc652892ad710d7dff06bb29160b0c5fd145f8a5d4058caaac5ce3cbe060 pass; generated Exit announcement7caab755bbc2 retained under standing owner approval, no formal acceptance invented. Current source/records/CLI evidence complete locally; actual owner migration/function/Expo commands, configured web hosting, runtime/device and production acceptance remain unverified. Root consolidates intended helper and existing UX-27 source after fullgate, excludes private CLI state/env/SQL/media/caches.
+
+### BOOSTER-DETAIL-01 actual coordination — 2026-12-01
+
+Root outside Codex session01a1fa24-77a1-7341-9c2e-28a3fb5cc352 integrated admin/fan UI, Coverage/portal, source detection and shared docs; existing profile_crew_backend delivered/froze SQL/validation/readback/Data ownership; existing guest_access_review independently found/revalidated admin and fan lifetime corrections with root matching fingerprints.107focusedtests/41SQLchecks pass; required full gate running. Documentation/SUPPORT/Data/Exit/Security awareness recorded, not proof of pinned specialist execution or hosted notification delivery. Operator owns migration/business consent/device acceptance. [Task](BOOSTER-DETAIL-01.md).
+
+BOOSTER-DETAIL-01 final handoff: local source/docs/coordination complete. Full required check+217portal passed2026-12-01T23:13:53.305Z;107focused+18integration/41SQLchecks and independent corrected source reviews pass. Final map/type/register supplements reviewed; source currency does not prove delivery/provider/device readiness. Owner/operator retains staging migration, approved business contacts/account mappings and current-device acceptance. [Evidence](BOOSTER-DETAIL-01.md).

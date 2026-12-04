@@ -11,9 +11,9 @@ This packet contains source fingerprints and supplied investigation notes. It is
 
 ## 1. Current source and open work
 
-- Inventory SHA-256: `3c53ba594f5207b7a551848299da8000eed4254bcf5716cf577059d7063843d6`
+- Inventory SHA-256: `63a439933a517bc78c697a1cf65aef7781723b4f6cb38dffd62d76da4dfc5261`
 - Register SHA-256: `86a11d86b776757dd362bc03cdfc5c8e88d1c7a862e65db85ba00dd7c6073a71`
-- Safe source/manifest files monitored: 1317. Git-tracked and non-ignored untracked source; excluded files require separate human review.
+- Safe source/manifest files monitored: 1327. Git-tracked and non-ignored untracked source; excluded files require separate human review.
 - Investigation candidates: 3; missing engineering reviews: 3; stale engineering reviews: 0.
 - Rights categories awaiting counsel review: 7.
 - Supplied filing receipts: 0. Receipt entries require independent verification; no legal status is inferred.
@@ -23,9 +23,9 @@ A changed inventory requires Documentation/feature-owner review for new capabili
 
 | Monitored area | Files |
 | --- | --- |
-| apps/ | 1142 |
+| apps/ | 1151 |
 | packages/ | 37 |
-| supabase/ | 135 |
+| supabase/ | 136 |
 
 ## 2. Technical investigation disclosures
 
@@ -35,7 +35,7 @@ These candidates are questions to investigate. None has an established novelty, 
 
 **Feature owner:** HIGHLIGHTS with ACCOUNT\_TAGS / PRIVACY\_ENGINEERING
 
-Candidate source SHA-256: `11b4c499859c0194fbb9a1a83102a41d1d9290f4d9e69284f223c235c4246018`
+Candidate source SHA-256: `95349aff498b04a325a7613b3437935c403017695da4f48be3a7e0b5112a2771`
 
 **Review state:** No engineering review supplied.
 
@@ -54,8 +54,8 @@ Candidate source SHA-256: `11b4c499859c0194fbb9a1a83102a41d1d9290f4d9e69284f223c
 | Source / reading reference | SHA-256 |
 | --- | --- |
 | [apps/mobile/src/frontend/lib/reels.ts](../../apps/mobile/src/frontend/lib/reels.ts) | `f9394d3059213450a985c6c895a8bb08005031341cf309c4a5ea0e6d5adadcd9` |
-| [apps/mobile/src/frontend/lib/privacy.ts](../../apps/mobile/src/frontend/lib/privacy.ts) | `7a8d8ffb55251199ca46dbebc0a9d34bb8ef0b160aeb5e45c9b710a9c9d91350` |
-| [apps/mobile/src/backend/db/schema.sql](../../apps/mobile/src/backend/db/schema.sql) | `e3549fc046f9a97c05e6272d195db8534c1d6b41788b9140fbd1c85886664f84` |
+| [apps/mobile/src/frontend/lib/privacy.ts](../../apps/mobile/src/frontend/lib/privacy.ts) | `fdcdaf053448b9aa9eb96e7979e1821420ef107408a50d73b3cc7336b0f4c57f` |
+| [apps/mobile/src/backend/db/schema.sql](../../apps/mobile/src/backend/db/schema.sql) | `bf60df73922359901666b450928c690b8c84e18794bd626bd302fefcf07d91f0` |
 | [docs/engineering/design/PROFILE\_PRIVACY\_DESIGN.md](../../docs/engineering/design/PROFILE_PRIVACY_DESIGN.md) | `2cd42389d6492030f1bf9ff40f47c1b085cdf01bc6ebc7f0cecdf17bdabe8168` |
 
 References are source reading locations, not evidence that tests or counsel review ran.
@@ -73,7 +73,7 @@ No records supplied.
 
 **Feature owner:** VAULT / STORAGE with RLS\_SECURITY
 
-Candidate source SHA-256: `6fedc29ee6539f54eb148c3127d1d09c284fac6a4f2dfb816b52b68427133614`
+Candidate source SHA-256: `6e11d98219e2872dde0771bb4af016c51d173fde2b691b1308f1abe3522b8c6e`
 
 **Review state:** No engineering review supplied.
 
@@ -93,8 +93,8 @@ Candidate source SHA-256: `6fedc29ee6539f54eb148c3127d1d09c284fac6a4f2dfb816b52b
 | --- | --- |
 | [apps/mobile/src/frontend/lib/vault.ts](../../apps/mobile/src/frontend/lib/vault.ts) | `402a1127c45c891ef29dd0dcce00074f8d65cded765692becd40ce291a769dcf` |
 | [apps/mobile/src/frontend/lib/media.ts](../../apps/mobile/src/frontend/lib/media.ts) | `e187e7d37869ff21a9257b66f82651cd4d004d01151d676061b4cb50dd348d41` |
-| [apps/mobile/src/backend/db/schema.sql](../../apps/mobile/src/backend/db/schema.sql) | `e3549fc046f9a97c05e6272d195db8534c1d6b41788b9140fbd1c85886664f84` |
-| [docs/engineering/design/MEDIA\_SERVICE\_PLAN.md](../../docs/engineering/design/MEDIA_SERVICE_PLAN.md) | `b8256eb494145f94ba46158a08efee55e26967adeca902ca0bc995332269d161` |
+| [apps/mobile/src/backend/db/schema.sql](../../apps/mobile/src/backend/db/schema.sql) | `bf60df73922359901666b450928c690b8c84e18794bd626bd302fefcf07d91f0` |
+| [docs/engineering/design/MEDIA\_SERVICE\_PLAN.md](../../docs/engineering/design/MEDIA_SERVICE_PLAN.md) | `2fd284803145bcf42de34bc83a23c626cac14d519afa46726466b57427b3410a` |
 
 References are source reading locations, not evidence that tests or counsel review ran.
 
@@ -111,7 +111,7 @@ No records supplied.
 
 **Feature owner:** OPERATOR / LIVE\_SCORES with BACKEND
 
-Candidate source SHA-256: `b360d4db1b0cb4873b983926cbc7aef9797b13a3caae6611ae755709d5ddb5ea`
+Candidate source SHA-256: `53043230ae91dc80ebfd48c49da42c99e130157879b7b0dfe9e7119fa3b6635d`
 
 **Review state:** No engineering review supplied.
 
@@ -131,7 +131,7 @@ Candidate source SHA-256: `b360d4db1b0cb4873b983926cbc7aef9797b13a3caae6611ae755
 | --- | --- |
 | [apps/mobile/src/frontend/lib/liveScoreSync.ts](../../apps/mobile/src/frontend/lib/liveScoreSync.ts) | `97952a2ab2ad2d0d48c909ab94fc0bc4bde26051478b6f3e3e4780ed88431b63` |
 | [apps/mobile/src/frontend/hooks/useLiveScores.ts](../../apps/mobile/src/frontend/hooks/useLiveScores.ts) | `eb41d5a58fbd01000263ce3a434a5dbb37bc97f1fc72509dd004d3a03bd266ec` |
-| [apps/mobile/src/backend/db/schema.sql](../../apps/mobile/src/backend/db/schema.sql) | `e3549fc046f9a97c05e6272d195db8534c1d6b41788b9140fbd1c85886664f84` |
+| [apps/mobile/src/backend/db/schema.sql](../../apps/mobile/src/backend/db/schema.sql) | `bf60df73922359901666b450928c690b8c84e18794bd626bd302fefcf07d91f0` |
 | [docs/agents/SCALE-03.md](../../docs/agents/SCALE-03.md) | `87325c3233d93ccb84701a6c182377a1cf89e80b77309ffcd7cda450333f0745` |
 
 References are source reading locations, not evidence that tests or counsel review ran.

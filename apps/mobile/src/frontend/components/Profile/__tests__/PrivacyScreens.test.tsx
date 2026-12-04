@@ -1,4 +1,4 @@
-/** PRIV-01 / MINOR-01 app screens: settings sheet (with the teen pieces), friend / block controls, friend requests. Synthetic data. */
+/** PRIV-01 / MINOR-01 app screens: settings sheet (with the teen pieces), friend / block controls, friend requests under a current real account and originating client. Synthetic data. */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 
@@ -23,9 +23,15 @@ let mockUser = 'A';
 let mockGuard = () => true;
 jest.mock('@/services/OfflineQueue', () => ({ offlineQueue: { captureActor: () => { const owner = mockUser, guard = mockGuard; return { userId: owner, isCurrent: () => owner === mockUser && guard === mockGuard }; } } }));
 const mockClient = {};
-jest.mock('@/lib/offlineActor', () => ({ createOfflineActorClient: async () => mockClient }));
+jest.mock('@/lib/offlineActor', () => ({
+  ...jest.requireActual('@/lib/offlineActor'),
+  createOfflineActorClient: async (actor: { isCurrent: () => boolean }) => {
+    if (!actor.isCurrent()) throw new Error('Synthetic account changed');
+    return mockClient;
+  },
+}));
 const mockRecordBirthMonth = jest.fn();
-jest.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: { id: mockUser }, isSessionCurrent: mockGuard, recordBirthMonth: mockRecordBirthMonth }) }));
+jest.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: { id: mockUser, is_anonymous: false }, isGuest: false, isSessionCurrent: mockGuard, recordBirthMonth: mockRecordBirthMonth }) }));
 jest.mock('@/components/Custodial/GuardianSupervisionPanel', () => ({ GuardianSupervisionPanel: () => null }));
 const m = jest.mocked(privacy);
 const mm = jest.mocked(minors);
@@ -146,9 +152,12 @@ it('FriendRequestsCard accepts and declines', async () => {
   ]);
   await render(<FriendRequestsCard />);
   await fireEvent.press(await screen.findByLabelText('Accept Sina'));
+  expect(m.fetchMyFriends).toHaveBeenCalledWith(mockClient);
   expect(await screen.findByText('You and Sina are friends.')).toBeTruthy();
+  expect(m.respondFriend).toHaveBeenCalledWith('r1', true, mockClient);
   await fireEvent.press(screen.getByLabelText('Decline Tavita'));
-  await waitFor(() => expect(m.respondFriend).toHaveBeenLastCalledWith('r2', false));
+  await waitFor(() => expect(m.respondFriend).toHaveBeenLastCalledWith('r2', false, mockClient));
+  expect(screen.queryByText('Tavita')).toBeNull();
 });
 
 it('masks outgoing private blocks immediately and rejects a delayed A load after B', async () => {
